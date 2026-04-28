@@ -1,0 +1,1738 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Gantt editor</title>
+  <meta name="theme-color" content="#ff7a00" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --line:#dde3ea;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --accentSoft:#fff4eb;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:18px;
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+      --weekend:#f2f4f7;
+      --holiday:#fff1f3;
+      --workday:#ecfdf3;
+      --leftW: 1020px;
+      --dayW: 36px;
+      --rowH: 44px;
+      --topMonthH: 34px;
+      --topDayH: 44px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:100;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+    }
+
+    .wrap{
+      max-width:1800px;
+      margin:0 auto;
+      padding:14px 18px;
+    }
+
+    .topbar{
+      display:flex;
+      gap:14px;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .brandMark{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg,var(--accent),#ff9e47);
+      color:#fff;
+      font-weight:1000;
+      box-shadow:0 10px 20px rgba(255,122,0,.24);
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:20px;
+      line-height:1.1;
+    }
+
+    .brand .sub{
+      margin-top:4px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+
+    .pill{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+
+    .btn{
+      border:0;
+      border-radius:12px;
+      padding:10px 14px;
+      font:inherit;
+      font-weight:900;
+      cursor:pointer;
+      transition:.15s ease;
+      background:var(--accent);
+      color:#fff;
+    }
+    .btn:hover{background:var(--accent2)}
+    .btn.secondary{background:#eef2f6;color:#111827}
+    .btn.secondary:hover{background:#e5e7eb}
+    .btn.ghost{background:#fff;color:#111827;border:1px solid var(--border)}
+    .btn.ghost:hover{background:#fafafa}
+    .btn.danger{background:var(--danger)}
+    .btn.small{padding:8px 10px;border-radius:10px;font-size:12px}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+
+    main{
+      max-width:1800px;
+      margin:0 auto;
+      padding:18px;
+    }
+
+    .card{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+
+    .topGrid{
+      display:grid;
+      grid-template-columns:1.3fr .9fr;
+      gap:18px;
+      margin-bottom:18px;
+    }
+    @media(max-width:1200px){
+      .topGrid{grid-template-columns:1fr}
+    }
+
+    .grid2,.grid3,.grid4{
+      display:grid;
+      gap:12px;
+    }
+    .grid2{grid-template-columns:1fr 1fr}
+    .grid3{grid-template-columns:1fr 1fr 1fr}
+    .grid4{grid-template-columns:repeat(4,1fr)}
+    @media(max-width:900px){
+      .grid2,.grid3,.grid4{grid-template-columns:1fr}
+    }
+
+    h2{
+      margin:0 0 6px;
+      font-size:18px;
+    }
+
+    .subtxt{
+      margin:0 0 12px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:10px 0 6px;
+    }
+
+    input,select,textarea{
+      width:100%;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fff;
+      padding:10px 12px;
+      font:inherit;
+      outline:none;
+    }
+
+    input:focus,select:focus,textarea:focus{
+      border-color:rgba(255,122,0,.6);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12);
+    }
+
+    textarea{
+      min-height:104px;
+      resize:vertical;
+    }
+
+    .switchWrap{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+    @media(max-width:900px){
+      .switchWrap{grid-template-columns:1fr}
+    }
+
+    .switchCard{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      padding:12px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .switchCard input{
+      width:auto;
+      margin-top:2px;
+    }
+    .switchCard b{
+      display:block;
+      margin-bottom:4px;
+      font-size:14px;
+    }
+    .switchCard span{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.4;
+    }
+
+    .notice{
+      margin-top:12px;
+      padding:12px;
+      border-radius:12px;
+      border:1px dashed var(--border);
+      background:#fff;
+      color:var(--muted);
+      white-space:pre-wrap;
+      word-break:break-word;
+      font-size:13px;
+    }
+    .notice.ok{background:#ecfdf3;border-color:#abefc6;color:#067647}
+    .notice.warn{background:#fffaeb;border-color:#fedf89;color:#b54708}
+    .notice.err{background:#fef3f2;border-color:#fecdca;color:#b42318}
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      margin-top:12px;
+    }
+    @media(max-width:1100px){
+      .stats{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:680px){
+      .stats{grid-template-columns:1fr}
+    }
+
+    .stat{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+      background:#fff;
+    }
+    .stat .k{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    .stat .v{
+      font-size:22px;
+      font-weight:1000;
+      line-height:1.1;
+    }
+
+    .toolbarRow{
+      display:flex;
+      gap:10px;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+
+    .legend{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .legendItem{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .sw{
+      width:16px;
+      height:16px;
+      border-radius:5px;
+      border:1px solid var(--border);
+      background:#fff;
+    }
+
+    .ganttCard{
+      padding:0;
+      overflow:hidden;
+    }
+
+    .tableShell{
+      overflow:auto;
+      background:#fff;
+      border-top:1px solid var(--border);
+    }
+
+    .ganttBoard{
+      position:relative;
+      min-width:max-content;
+      background:#fff;
+    }
+
+    .board{
+      display:grid;
+      grid-template-columns:var(--leftW) auto;
+      align-items:start;
+      min-width:max-content;
+    }
+
+    .leftPane{
+      position:sticky;
+      left:0;
+      z-index:20;
+      background:#fff;
+      border-right:1px solid var(--border);
+      min-width:var(--leftW);
+      max-width:var(--leftW);
+    }
+
+    .rightPane{
+      position:relative;
+      min-width:max-content;
+      background:#fff;
+    }
+
+    .leftHeadMonths{
+      height:var(--topMonthH);
+      border-bottom:1px solid var(--border);
+      background:#fff;
+    }
+
+    .leftHeadDays{
+      height:var(--topDayH);
+      border-bottom:1px solid var(--border);
+      display:grid;
+      grid-template-columns:54px 74px 280px 220px 128px 110px 130px 130px 116px 124px;
+      background:#fafafa;
+      position:sticky;
+      top:0;
+      z-index:24;
+    }
+
+    .leftHeadDays > div{
+      padding:10px 10px;
+      border-right:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      font-size:12px;
+      font-weight:900;
+      color:#475467;
+    }
+    .leftHeadDays > div:last-child{border-right:0}
+
+    .leftBody .row{
+      display:grid;
+      grid-template-columns:54px 74px 280px 220px 128px 110px 130px 130px 116px 124px;
+      min-height:var(--rowH);
+      border-bottom:1px solid var(--line);
+      background:#fff;
+      gap:0;
+      align-items:stretch;
+      flex-wrap:nowrap;
+    }
+
+    .leftBody .row:nth-child(even){
+      background:#fcfcfd;
+    }
+
+    .cell{
+      padding:0;
+      border-right:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      min-height:var(--rowH);
+      background:inherit;
+    }
+    .cell:last-child{border-right:0}
+
+    .cell.pad{
+      padding:6px 8px;
+    }
+
+    .cell.center{justify-content:center}
+    .cell.right{justify-content:flex-end;padding-right:10px}
+    .cell input,
+    .cell textarea{
+      width:100%;
+      height:100%;
+      min-height:var(--rowH);
+      border:0;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+      padding:10px 10px;
+    }
+    .cell textarea{
+      min-height:var(--rowH);
+      resize:vertical;
+      line-height:1.35;
+    }
+    .cell input:focus,
+    .cell textarea:focus{
+      background:var(--accentSoft);
+      outline:none;
+      box-shadow:inset 0 0 0 2px rgba(255,122,0,.9);
+    }
+
+    .readonly{
+      padding:0 10px;
+      width:100%;
+      font-size:13px;
+      font-weight:700;
+      color:#111827;
+    }
+
+    .readonly.small{
+      font-size:12px;
+      font-weight:600;
+      color:var(--muted);
+    }
+
+    .taskBadge{
+      width:34px;
+      height:26px;
+      border-radius:9px;
+      background:#111827;
+      color:#fff;
+      display:grid;
+      place-items:center;
+      font-weight:1000;
+      font-size:12px;
+    }
+
+    .idBadge{
+      width:56px;
+      height:28px;
+      border-radius:10px;
+      border:1px solid #fed7aa;
+      background:#fff7ed;
+      color:#b45309;
+      display:grid;
+      place-items:center;
+      font-weight:1000;
+      font-size:12px;
+      margin:auto;
+    }
+
+    .iconBtns{
+      display:flex;
+      gap:6px;
+      justify-content:center;
+      padding:0 6px;
+      width:100%;
+    }
+
+    .miniBtn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:10px;
+      padding:7px 8px;
+      font-size:11px;
+      font-weight:900;
+      cursor:pointer;
+      line-height:1;
+    }
+    .miniBtn:hover{background:#f8fafc}
+    .miniBtn.danger{color:#b42318;border-color:#fecdca}
+    .miniBtn.orange{color:#b54708;border-color:#fedf89}
+
+    .monthsRow{
+      display:flex;
+      height:var(--topMonthH);
+      position:sticky;
+      top:0;
+      z-index:22;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+    }
+
+    .monthCell{
+      height:var(--topMonthH);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-right:1px solid var(--line);
+      font-size:12px;
+      font-weight:900;
+      color:#111827;
+      background:#fff;
+      text-transform:capitalize;
+    }
+
+    .daysRow{
+      display:flex;
+      height:var(--topDayH);
+      position:sticky;
+      top:var(--topMonthH);
+      z-index:22;
+      background:#fafafa;
+      border-bottom:1px solid var(--border);
+    }
+
+    .dayCell{
+      width:var(--dayW);
+      min-width:var(--dayW);
+      height:var(--topDayH);
+      border-right:1px solid var(--line);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      line-height:1.05;
+      font-size:10px;
+      color:#667085;
+      background:#fafafa;
+    }
+    .dayCell .num{
+      font-size:11px;
+      font-weight:1000;
+      color:#111827;
+      margin-top:2px;
+    }
+    .dayCell.weekend{background:var(--weekend)}
+    .dayCell.holiday{background:var(--holiday)}
+    .dayCell.workday{background:var(--workday)}
+
+    .timelineRows{
+      position:relative;
+    }
+
+    .timelineRow{
+      position:relative;
+      display:flex;
+      min-height:var(--rowH);
+      border-bottom:1px solid var(--line);
+      background:#fff;
+    }
+    .timelineRow:nth-child(even){
+      background:#fcfcfd;
+    }
+
+    .slot{
+      width:var(--dayW);
+      min-width:var(--dayW);
+      border-right:1px solid var(--line);
+      background:transparent;
+    }
+    .slot.weekend{background:var(--weekend)}
+    .slot.holiday{background:var(--holiday)}
+    .slot.workday{background:var(--workday)}
+
+    .bar{
+      position:absolute;
+      top:8px;
+      height:28px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      padding:0 10px;
+      color:#fff;
+      font-size:11px;
+      font-weight:1000;
+      overflow:hidden;
+      white-space:nowrap;
+      text-overflow:ellipsis;
+      box-shadow:0 8px 20px rgba(16,24,40,.16);
+      border:1px solid rgba(255,255,255,.2);
+    }
+
+    .todayLine{
+      position:absolute;
+      top:0;
+      bottom:0;
+      width:2px;
+      background:#ef4444;
+      z-index:18;
+      pointer-events:none;
+    }
+
+    .todayTag{
+      position:absolute;
+      top:6px;
+      background:#ef4444;
+      color:#fff;
+      border-radius:999px;
+      padding:2px 7px;
+      font-size:10px;
+      font-weight:1000;
+      z-index:19;
+      white-space:nowrap;
+    }
+
+    .pdfRoot{
+      position:fixed;
+      left:-99999px;
+      top:-99999px;
+      background:#fff;
+      padding:18px;
+      width:2300px;
+    }
+
+    .footerHint{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .mono{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+    }
+
+    @media(max-width:1200px){
+      header{position:static}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brandMark">S</div>
+        <div>
+          <h1>STAVION – Gantt editor</h1>
+          <div class="sub">Testovací samostatná verze s návazností úkolů podle ID, víkendy, svátky a PDF exportem</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span class="pill">Režim: testovací</span>
+        <span class="pill" id="periodPill">Období: —</span>
+        <button class="btn ghost" id="sampleBtn">Načíst ukázková data</button>
+        <button class="btn secondary" id="saveBtn">Uložit</button>
+        <button class="btn secondary" id="loadBtn">Načíst</button>
+        <button class="btn danger" id="clearBtn">Vymazat</button>
+        <button class="btn" id="pdfBtn">Vygenerovat PDF</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="topGrid">
+    <section class="card">
+      <h2>Projekt a kalendář</h2>
+      <p class="subtxt">Tady nastavíš projekt, výchozí datum, víkendy a seznam nepracovních nebo mimořádně pracovních dnů.</p>
+
+      <div class="grid2">
+        <div>
+          <label>Název projektu</label>
+          <input id="projectName" placeholder="Např. RD – tepelné čerpadlo + podlahové topení" />
+        </div>
+        <div>
+          <label>Investor / klient</label>
+          <input id="projectClient" placeholder="Např. pan Hančík" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Zhotovitel</label>
+          <input id="projectContractor" placeholder="Např. STAVION test" />
+        </div>
+        <div>
+          <label>Vedoucí projektu</label>
+          <input id="projectManager" placeholder="Např. Tomáš Karel" />
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div>
+          <label>Výchozí datum zahájení</label>
+          <input id="baseStartDate" type="date" />
+        </div>
+        <div>
+          <label>Rezerva před plánem (dny)</label>
+          <input id="daysBefore" type="number" min="0" step="1" value="2" />
+        </div>
+        <div>
+          <label>Rezerva po plánu (dny)</label>
+          <input id="daysAfter" type="number" min="0" step="1" value="7" />
+        </div>
+      </div>
+
+      <div class="switchWrap">
+        <label class="switchCard">
+          <input id="workSaturday" type="checkbox" />
+          <div>
+            <b>Sobota je pracovní</b>
+            <span>Zapnutá sobota se počítá do délky úkolů a bere se jako normální pracovní den.</span>
+          </div>
+        </label>
+
+        <label class="switchCard">
+          <input id="workSunday" type="checkbox" />
+          <div>
+            <b>Neděle je pracovní</b>
+            <span>Zapnutá neděle se také počítá do délky úkolů a nebere se jako automatický výpadek.</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div>
+          <label>Nepracovní dny navíc</label>
+          <textarea id="holidays" placeholder="Jeden datum na řádek&#10;Např.&#10;2026-04-03&#10;2026-04-06"></textarea>
+        </div>
+        <div>
+          <label>Výjimky – pracovní dny navíc</label>
+          <textarea id="workOverrides" placeholder="Jeden datum na řádek&#10;Např.&#10;2026-04-04"></textarea>
+        </div>
+      </div>
+
+      <div class="notice" id="statusBox">Připraveno.</div>
+    </section>
+
+    <section class="card">
+      <h2>Souhrn</h2>
+      <p class="subtxt">Přehled se počítá automaticky podle zadaných úkolů a kalendáře.</p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k">Počet úkolů</div>
+          <div class="v" id="statTasks">0</div>
+        </div>
+        <div class="stat">
+          <div class="k">Pracovní dny celkem</div>
+          <div class="v" id="statWorkDays">0</div>
+        </div>
+        <div class="stat">
+          <div class="k">Začátek plánu</div>
+          <div class="v" id="statStart" style="font-size:18px">—</div>
+        </div>
+        <div class="stat">
+          <div class="k">Konec plánu</div>
+          <div class="v" id="statEnd" style="font-size:18px">—</div>
+        </div>
+      </div>
+
+      <div class="notice warn" style="margin-top:14px">
+        Návaznost funguje takto:
+        - každý řádek má vlastní <span class="mono">ID</span>
+        - do sloupce <span class="mono">Vázáno na ID</span> zadáš ID jiného úkolu
+        - začátek úkolu se automaticky nastaví na nejbližší pracovní den po dokončení navázaného úkolu
+        - pokud je pole prázdné, použije se ručně zadaný začátek
+      </div>
+
+      <div class="footerHint">
+        Pozn.: pokud zadáš neexistující ID nebo uděláš cyklickou vazbu, řádek se označí jako problémový a návaznost se ignoruje.
+      </div>
+    </section>
+  </div>
+
+  <section class="card ganttCard">
+    <div class="wrap" style="padding:16px">
+      <div class="toolbarRow">
+        <div>
+          <h2>Tabulka úkolů + Gantt</h2>
+          <p class="subtxt" style="margin:6px 0 0">
+            Editor je schválně udělaný víc jako Excel / Calc, ale vizuálně ve stylu STAVION.
+          </p>
+        </div>
+
+        <div class="actions">
+          <button class="btn secondary" id="addRowBtn">+ Přidat řádek</button>
+          <button class="btn ghost" id="chainBtn">Navázat vše za sebe</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legendItem"><span class="sw" style="background:var(--weekend)"></span>Víkend</div>
+        <div class="legendItem"><span class="sw" style="background:var(--holiday)"></span>Nepracovní den</div>
+        <div class="legendItem"><span class="sw" style="background:var(--workday)"></span>Výjimka – pracovní den</div>
+        <div class="legendItem"><span class="sw" style="background:linear-gradient(135deg,#ff7a00,#ff9f43);border:0"></span>Úkol</div>
+      </div>
+    </div>
+
+    <div class="tableShell">
+      <div class="ganttBoard" id="ganttBoard"></div>
+    </div>
+  </section>
+</main>
+
+<div class="pdfRoot" id="pdfRoot"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "stavion_gantt_editor_v2";
+  const DAY_W = 36;
+  const LEFT_W = 1020;
+
+  const el = id => document.getElementById(id);
+
+  const refs = {
+    projectName: el("projectName"),
+    projectClient: el("projectClient"),
+    projectContractor: el("projectContractor"),
+    projectManager: el("projectManager"),
+    baseStartDate: el("baseStartDate"),
+    daysBefore: el("daysBefore"),
+    daysAfter: el("daysAfter"),
+    workSaturday: el("workSaturday"),
+    workSunday: el("workSunday"),
+    holidays: el("holidays"),
+    workOverrides: el("workOverrides"),
+    statusBox: el("statusBox"),
+    statTasks: el("statTasks"),
+    statWorkDays: el("statWorkDays"),
+    statStart: el("statStart"),
+    statEnd: el("statEnd"),
+    periodPill: el("periodPill"),
+    ganttBoard: el("ganttBoard"),
+    pdfRoot: el("pdfRoot"),
+    addRowBtn: el("addRowBtn"),
+    chainBtn: el("chainBtn"),
+    sampleBtn: el("sampleBtn"),
+    saveBtn: el("saveBtn"),
+    loadBtn: el("loadBtn"),
+    clearBtn: el("clearBtn"),
+    pdfBtn: el("pdfBtn")
+  };
+
+  const palette = [
+    ["#ff7a00","#ff9f43"],
+    ["#0ea5e9","#38bdf8"],
+    ["#16a34a","#22c55e"],
+    ["#7c3aed","#8b5cf6"],
+    ["#dc2626","#ef4444"],
+    ["#0891b2","#06b6d4"],
+    ["#be185d","#ec4899"],
+    ["#475467","#667085"]
+  ];
+
+  const state = {
+    projectName: "",
+    projectClient: "",
+    projectContractor: "",
+    projectManager: "",
+    baseStartDate: "",
+    daysBefore: 2,
+    daysAfter: 7,
+    workSaturday: false,
+    workSunday: false,
+    holidays: [],
+    workOverrides: [],
+    tasks: []
+  };
+
+  function uid(){
+    return "tmp_" + Math.random().toString(36).slice(2,8);
+  }
+
+  function toIso(d){
+    const x = new Date(d);
+    x.setHours(0,0,0,0);
+    const y = x.getFullYear();
+    const m = String(x.getMonth()+1).padStart(2,"0");
+    const day = String(x.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function fromIso(iso){
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(!m) return null;
+    const d = new Date(Number(m[1]), Number(m[2])-1, Number(m[3]));
+    d.setHours(0,0,0,0);
+    return d;
+  }
+
+  function todayIso(){
+    return toIso(new Date());
+  }
+
+  function addDays(iso, days){
+    const d = fromIso(iso);
+    if(!d) return "";
+    d.setDate(d.getDate() + Number(days || 0));
+    return toIso(d);
+  }
+
+  function diffDays(a, b){
+    const da = fromIso(a);
+    const db = fromIso(b);
+    if(!da || !db) return 0;
+    return Math.round((db - da) / 86400000);
+  }
+
+  function fmtDate(iso){
+    const d = fromIso(iso);
+    if(!d) return "—";
+    return d.toLocaleDateString("cs-CZ");
+  }
+
+  function fmtWday(iso){
+    const d = fromIso(iso);
+    if(!d) return "";
+    return d.toLocaleDateString("cs-CZ", { weekday:"short" }).replace(".","");
+  }
+
+  function fmtMonth(iso){
+    const d = fromIso(iso);
+    if(!d) return "";
+    return d.toLocaleDateString("cs-CZ", { month:"long", year:"numeric" });
+  }
+
+  function esc(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function num(v){
+    const s = String(v ?? "").trim().replace(",",".");
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function parseDateList(str){
+    return String(str || "")
+      .split(/\r?\n/)
+      .map(x => x.trim())
+      .filter(Boolean)
+      .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x))
+      .filter((x,i,a) => a.indexOf(x) === i)
+      .sort();
+  }
+
+  function setStatus(msg, mode=""){
+    refs.statusBox.className = "notice" + (mode ? " " + mode : "");
+    refs.statusBox.textContent = msg;
+  }
+
+  function colorForIndex(i){
+    return palette[i % palette.length];
+  }
+
+  function isSaturday(iso){
+    const d = fromIso(iso);
+    return !!d && d.getDay() === 6;
+  }
+
+  function isSunday(iso){
+    const d = fromIso(iso);
+    return !!d && d.getDay() === 0;
+  }
+
+  function isHoliday(iso){
+    return state.holidays.includes(iso);
+  }
+
+  function isWorkOverride(iso){
+    return state.workOverrides.includes(iso);
+  }
+
+  function isWorkingDay(iso){
+    if(!iso) return false;
+    if(isWorkOverride(iso)) return true;
+    if(isHoliday(iso)) return false;
+    if(isSaturday(iso) && !state.workSaturday) return false;
+    if(isSunday(iso) && !state.workSunday) return false;
+    return true;
+  }
+
+  function nextWorkingDay(iso){
+    let current = addDays(iso, 1);
+    let guard = 0;
+    while(current && !isWorkingDay(current) && guard < 5000){
+      current = addDays(current, 1);
+      guard++;
+    }
+    return current;
+  }
+
+  function prevWorkingDayOrSame(iso){
+    if(isWorkingDay(iso)) return iso;
+    let current = iso;
+    let guard = 0;
+    while(current && !isWorkingDay(current) && guard < 5000){
+      current = addDays(current, 1);
+      guard++;
+    }
+    return current;
+  }
+
+  function taskDefault(idNum){
+    return {
+      uid: uid(),
+      id: String(idNum),
+      name: "",
+      note: "",
+      manualStartDate: state.baseStartDate || todayIso(),
+      duration: 1,
+      dependsOnId: ""
+    };
+  }
+
+  function syncStateFromInputs(){
+    state.projectName = refs.projectName.value.trim();
+    state.projectClient = refs.projectClient.value.trim();
+    state.projectContractor = refs.projectContractor.value.trim();
+    state.projectManager = refs.projectManager.value.trim();
+    state.baseStartDate = refs.baseStartDate.value || todayIso();
+    state.daysBefore = Math.max(0, Math.floor(num(refs.daysBefore.value)));
+    state.daysAfter = Math.max(0, Math.floor(num(refs.daysAfter.value)));
+    state.workSaturday = !!refs.workSaturday.checked;
+    state.workSunday = !!refs.workSunday.checked;
+    state.holidays = parseDateList(refs.holidays.value);
+    state.workOverrides = parseDateList(refs.workOverrides.value);
+  }
+
+  function syncInputsFromState(){
+    refs.projectName.value = state.projectName || "";
+    refs.projectClient.value = state.projectClient || "";
+    refs.projectContractor.value = state.projectContractor || "";
+    refs.projectManager.value = state.projectManager || "";
+    refs.baseStartDate.value = state.baseStartDate || todayIso();
+    refs.daysBefore.value = state.daysBefore ?? 2;
+    refs.daysAfter.value = state.daysAfter ?? 7;
+    refs.workSaturday.checked = !!state.workSaturday;
+    refs.workSunday.checked = !!state.workSunday;
+    refs.holidays.value = (state.holidays || []).join("\n");
+    refs.workOverrides.value = (state.workOverrides || []).join("\n");
+  }
+
+  function normalizeState(data){
+    state.projectName = String(data?.projectName || "");
+    state.projectClient = String(data?.projectClient || "");
+    state.projectContractor = String(data?.projectContractor || "");
+    state.projectManager = String(data?.projectManager || "");
+    state.baseStartDate = String(data?.baseStartDate || todayIso());
+    state.daysBefore = Math.max(0, Math.floor(num(data?.daysBefore ?? 2)));
+    state.daysAfter = Math.max(0, Math.floor(num(data?.daysAfter ?? 7)));
+    state.workSaturday = !!data?.workSaturday;
+    state.workSunday = !!data?.workSunday;
+    state.holidays = Array.isArray(data?.holidays) ? data.holidays.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)) : [];
+    state.workOverrides = Array.isArray(data?.workOverrides) ? data.workOverrides.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)) : [];
+    state.tasks = Array.isArray(data?.tasks) ? data.tasks.map((t, idx) => ({
+      uid: t?.uid || uid(),
+      id: String(t?.id || idx + 1),
+      name: String(t?.name || ""),
+      note: String(t?.note || ""),
+      manualStartDate: String(t?.manualStartDate || state.baseStartDate || todayIso()),
+      duration: Math.max(0, Math.floor(num(t?.duration || 1))),
+      dependsOnId: String(t?.dependsOnId || "")
+    })) : [];
+  }
+
+  function saveLocal(){
+    syncStateFromInputs();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    setStatus("Data byla uložena do localStorage.", "ok");
+  }
+
+  function loadLocal(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){
+      setStatus("V localStorage zatím nejsou žádná data.", "warn");
+      return;
+    }
+    try{
+      normalizeState(JSON.parse(raw));
+      syncInputsFromState();
+      renderAll();
+      setStatus("Data byla načtena z localStorage.", "ok");
+    }catch(err){
+      console.error(err);
+      setStatus("Načtení selhalo: " + (err?.message || err), "err");
+    }
+  }
+
+  function clearLocal(){
+    if(!confirm("Opravdu vymazat testovací data?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    normalizeState({
+      baseStartDate: todayIso(),
+      daysBefore: 2,
+      daysAfter: 7,
+      workSaturday: false,
+      workSunday: false,
+      tasks: []
+    });
+    syncInputsFromState();
+    renderAll();
+    setStatus("Data byla vymazána.", "ok");
+  }
+
+  function addTask(){
+    syncStateFromInputs();
+    const nextId = getNextNumericId();
+    state.tasks.push(taskDefault(nextId));
+    renderAll();
+    setStatus("Řádek byl přidán.", "ok");
+  }
+
+  function getNextNumericId(){
+    const ids = state.tasks
+      .map(t => Number(String(t.id || "").trim()))
+      .filter(n => Number.isInteger(n) && n > 0);
+    return ids.length ? Math.max(...ids) + 1 : 1;
+  }
+
+  function moveTask(index, dir){
+    const target = index + dir;
+    if(target < 0 || target >= state.tasks.length) return;
+    const temp = state.tasks[target];
+    state.tasks[target] = state.tasks[index];
+    state.tasks[index] = temp;
+    renderAll();
+  }
+
+  function copyTask(index){
+    const t = state.tasks[index];
+    if(!t) return;
+    const nextId = getNextNumericId();
+    state.tasks.splice(index + 1, 0, {
+      uid: uid(),
+      id: String(nextId),
+      name: (t.name || "Úkol") + " – kopie",
+      note: t.note || "",
+      manualStartDate: t.manualStartDate || state.baseStartDate || todayIso(),
+      duration: Math.max(0, Math.floor(num(t.duration || 1))),
+      dependsOnId: t.dependsOnId || ""
+    });
+    renderAll();
+  }
+
+  function deleteTask(index){
+    if(index < 0 || index >= state.tasks.length) return;
+    state.tasks.splice(index, 1);
+    renderAll();
+  }
+
+  function chainSequentially(){
+    syncStateFromInputs();
+    if(!state.tasks.length){
+      setStatus("Nejsou žádné řádky pro automatickou návaznost.", "warn");
+      return;
+    }
+
+    for(let i=0;i<state.tasks.length;i++){
+      state.tasks[i].dependsOnId = i === 0 ? "" : String(state.tasks[i - 1].id || "");
+    }
+    renderAll();
+    setStatus("Všechny řádky byly navázány za sebe podle ID předchozího řádku.", "ok");
+  }
+
+  function fillSampleData(){
+    const base = state.baseStartDate || todayIso();
+    state.projectName = "RD – podlahové topení a TČ";
+    state.projectClient = "Pan Hančík";
+    state.projectContractor = "STAVION test";
+    state.projectManager = "Tomáš Karel";
+    state.baseStartDate = base;
+    state.daysBefore = 2;
+    state.daysAfter = 7;
+    state.workSaturday = false;
+    state.workSunday = false;
+    state.holidays = [];
+    state.workOverrides = [];
+    state.tasks = [
+      { uid: uid(), id:"1", name:"Zhotovení hydroizolace + penetrace", note:"", manualStartDate:base, duration:7, dependsOnId:"" },
+      { uid: uid(), id:"2", name:"Pokládka podlahového topení", note:"systémová deska", manualStartDate:addDays(base,7), duration:1, dependsOnId:"1" },
+      { uid: uid(), id:"3", name:"Pokládka polystyrenu ve dvou vrstvách", note:"", manualStartDate:addDays(base,8), duration:1, dependsOnId:"2" },
+      { uid: uid(), id:"4", name:"Podezdění čerpadla", note:"", manualStartDate:addDays(base,9), duration:1, dependsOnId:"3" },
+      { uid: uid(), id:"5", name:"Napojení tepelného čerpadla", note:"včetně armatur", manualStartDate:addDays(base,10), duration:2, dependsOnId:"4" },
+      { uid: uid(), id:"6", name:"Betonové patky a elektro příprava", note:"", manualStartDate:addDays(base,12), duration:1, dependsOnId:"5" },
+      { uid: uid(), id:"7", name:"Spuštění systému a předání", note:"", manualStartDate:addDays(base,13), duration:1, dependsOnId:"6" }
+    ];
+    syncInputsFromState();
+    renderAll();
+    setStatus("Ukázková data byla načtena.", "ok");
+  }
+
+  function computeSchedule(){
+    const byId = new Map();
+    state.tasks.forEach((task, index) => {
+      byId.set(String(task.id || "").trim(), { task, index });
+    });
+
+    const computedByUid = new Map();
+    const visiting = new Set();
+
+    function computeTask(task){
+      if(computedByUid.has(task.uid)) return computedByUid.get(task.uid);
+
+      const taskId = String(task.id || "").trim();
+      const depId = String(task.dependsOnId || "").trim();
+
+      if(visiting.has(task.uid)){
+        const result = {
+          uid: task.uid,
+          id: taskId,
+          valid:false,
+          error:"Cyklická vazba",
+          name: task.name || "",
+          note: task.note || "",
+          manualStartDate: task.manualStartDate || "",
+          actualStartDate: task.manualStartDate || "",
+          endDate: task.manualStartDate || "",
+          duration: Math.max(0, Math.floor(num(task.duration || 0))),
+          calendarDays: 0,
+          dependsOnId: depId
+        };
+        computedByUid.set(task.uid, result);
+        return result;
+      }
+
+      visiting.add(task.uid);
+
+      let start = task.manualStartDate || state.baseStartDate || todayIso();
+      let valid = true;
+      let error = "";
+
+      if(depId){
+        if(depId === taskId){
+          valid = false;
+          error = "Úkol nemůže být navázán sám na sebe";
+        }else if(!byId.has(depId)){
+          valid = false;
+          error = "Navázané ID neexistuje";
+        }else{
+          const parent = byId.get(depId).task;
+          const parentComputed = computeTask(parent);
+          if(!parentComputed.valid){
+            valid = false;
+            error = "Navázáno na neplatný úkol";
+          }else{
+            start = nextWorkingDay(parentComputed.endDate);
+          }
+        }
+      }else{
+        start = prevWorkingDayOrSame(start);
+      }
+
+      const duration = Math.max(0, Math.floor(num(task.duration || 0)));
+      let end = start;
+      let workCount = 0;
+      let cursor = start;
+      let guard = 0;
+
+      if(valid && duration > 0 && start){
+        while(workCount < duration && guard < 5000){
+          if(isWorkingDay(cursor)){
+            workCount++;
+            end = cursor;
+          }
+          if(workCount >= duration) break;
+          cursor = addDays(cursor, 1);
+          guard++;
+        }
+      }else{
+        end = start || "";
+      }
+
+      const result = {
+        uid: task.uid,
+        id: taskId,
+        valid,
+        error,
+        name: task.name || "",
+        note: task.note || "",
+        manualStartDate: task.manualStartDate || "",
+        actualStartDate: start || "",
+        endDate: end || "",
+        duration,
+        calendarDays: (start && end) ? Math.max(0, diffDays(start, end) + 1) : 0,
+        dependsOnId: depId
+      };
+
+      visiting.delete(task.uid);
+      computedByUid.set(task.uid, result);
+      return result;
+    }
+
+    const result = state.tasks.map(computeTask);
+    return { rows: result, byId };
+  }
+
+  function getPeriod(rows){
+    const valid = rows.filter(r => r.actualStartDate && r.endDate && r.valid);
+    if(!valid.length){
+      const start = state.baseStartDate || todayIso();
+      return {
+        start: addDays(start, -Math.max(0, state.daysBefore || 0)),
+        end: addDays(start, Math.max(30, state.daysAfter || 0))
+      };
+    }
+
+    const starts = valid.map(r => r.actualStartDate).sort();
+    const ends = valid.map(r => r.endDate).sort();
+
+    return {
+      start: addDays(starts[0], -Math.max(0, state.daysBefore || 0)),
+      end: addDays(ends[ends.length - 1], Math.max(0, state.daysAfter || 0))
+    };
+  }
+
+  function enumerateDays(startIso, endIso){
+    const arr = [];
+    let cursor = startIso;
+    let guard = 0;
+    while(cursor && guard < 5000){
+      arr.push(cursor);
+      if(cursor === endIso) break;
+      cursor = addDays(cursor, 1);
+      guard++;
+    }
+    return arr;
+  }
+
+  function monthGroups(days){
+    const groups = [];
+    let current = null;
+    days.forEach(iso => {
+      const key = iso.slice(0,7);
+      if(!current || current.key !== key){
+        current = { key, label: fmtMonth(iso), count: 0 };
+        groups.push(current);
+      }
+      current.count++;
+    });
+    return groups;
+  }
+
+  function renderBoard(){
+    const schedule = computeSchedule();
+    const rows = schedule.rows;
+    const period = getPeriod(rows);
+    const days = enumerateDays(period.start, period.end);
+    const months = monthGroups(days);
+    const today = todayIso();
+    const todayIndex = days.indexOf(today);
+
+    refs.statTasks.textContent = String(state.tasks.length);
+    refs.statWorkDays.textContent = String(rows.reduce((a,b)=> a + Math.max(0, b.duration || 0), 0));
+    refs.statStart.textContent = fmtDate(period.start);
+    refs.statEnd.textContent = fmtDate(period.end);
+    refs.periodPill.textContent = `Období: ${fmtDate(period.start)} – ${fmtDate(period.end)}`;
+
+    let monthsHtml = "";
+    months.forEach(m => {
+      monthsHtml += `<div class="monthCell" style="width:${m.count * DAY_W}px">${esc(m.label)}</div>`;
+    });
+
+    let daysHtml = "";
+    days.forEach(iso => {
+      let cls = "dayCell";
+      if(isWorkOverride(iso)) cls += " workday";
+      else if(isHoliday(iso)) cls += " holiday";
+      else if((isSaturday(iso) && !state.workSaturday) || (isSunday(iso) && !state.workSunday)) cls += " weekend";
+
+      daysHtml += `
+        <div class="${cls}">
+          <div>${esc(fmtWday(iso))}</div>
+          <div class="num">${esc(String(fromIso(iso).getDate()))}</div>
+        </div>
+      `;
+    });
+
+    let leftRowsHtml = "";
+    let timelineRowsHtml = "";
+
+    rows.forEach((row, index) => {
+      const [c1,c2] = colorForIndex(index);
+      const errStyle = row.valid ? "" : " style='background:#fff5f5'";
+      const badge = row.id ? esc(row.id) : "—";
+
+      leftRowsHtml += `
+        <div class="row"${errStyle}>
+          <div class="cell center">
+            <div class="taskBadge">${index + 1}</div>
+          </div>
+
+          <div class="cell center">
+            <div class="idBadge">${badge}</div>
+          </div>
+
+          <div class="cell">
+            <input data-uid="${esc(row.uid)}" data-field="name" value="${esc(row.name)}" placeholder="Název úkolu" />
+          </div>
+
+          <div class="cell">
+            <textarea data-uid="${esc(row.uid)}" data-field="note" placeholder="Poznámka">${esc(row.note)}</textarea>
+          </div>
+
+          <div class="cell">
+            <input data-uid="${esc(row.uid)}" data-field="manualStartDate" type="date" value="${esc(row.manualStartDate)}" />
+          </div>
+
+          <div class="cell">
+            <input data-uid="${esc(row.uid)}" data-field="duration" type="number" min="0" step="1" value="${esc(String(row.duration))}" />
+          </div>
+
+          <div class="cell">
+            <input data-uid="${esc(row.uid)}" data-field="dependsOnId" value="${esc(row.dependsOnId)}" placeholder="např. 3" />
+          </div>
+
+          <div class="cell">
+            <div class="readonly">${esc(fmtDate(row.actualStartDate))}</div>
+          </div>
+
+          <div class="cell">
+            <div class="readonly">${esc(fmtDate(row.endDate))}</div>
+          </div>
+
+          <div class="cell">
+            <div style="width:100%">
+              <div class="iconBtns">
+                <button class="miniBtn" data-act="up" data-index="${index}" ${index===0 ? "disabled" : ""}>↑</button>
+                <button class="miniBtn" data-act="down" data-index="${index}" ${index===rows.length-1 ? "disabled" : ""}>↓</button>
+                <button class="miniBtn orange" data-act="copy" data-index="${index}">Kopie</button>
+                <button class="miniBtn danger" data-act="del" data-index="${index}">Smazat</button>
+              </div>
+              <div class="readonly small" style="padding:4px 10px 8px">
+                ${row.valid ? (row.dependsOnId ? `Navázáno na ID ${esc(row.dependsOnId)}` : "Bez návaznosti") : `Chyba: ${esc(row.error)}`}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      let slots = "";
+      days.forEach(iso => {
+        let cls = "slot";
+        if(isWorkOverride(iso)) cls += " workday";
+        else if(isHoliday(iso)) cls += " holiday";
+        else if((isSaturday(iso) && !state.workSaturday) || (isSunday(iso) && !state.workSunday)) cls += " weekend";
+        slots += `<div class="${cls}"></div>`;
+      });
+
+      let bar = "";
+      if(row.valid && row.actualStartDate && row.endDate){
+        const left = diffDays(period.start, row.actualStartDate) * DAY_W + 2;
+        const width = Math.max(18, (diffDays(row.actualStartDate, row.endDate) + 1) * DAY_W - 4);
+        bar = `
+          <div
+            class="bar"
+            style="left:${left}px;width:${width}px;background:linear-gradient(135deg,${c1},${c2})"
+            title="${esc((row.name || `Úkol ${index + 1}`) + " | " + fmtDate(row.actualStartDate) + " – " + fmtDate(row.endDate))}"
+          >
+            ${esc(row.id ? `#${row.id} ` : "")}${esc(row.name || `Úkol ${index + 1}`)}
+          </div>
+        `;
+      }
+
+      timelineRowsHtml += `
+        <div class="timelineRow">
+          ${slots}
+          ${bar}
+        </div>
+      `;
+    });
+
+    if(!rows.length){
+      leftRowsHtml = `
+        <div class="row">
+          <div class="cell center">—</div>
+          <div class="cell center">—</div>
+          <div class="cell"><div class="readonly">Zatím bez úkolů</div></div>
+          <div class="cell"><div class="readonly small">Přidej první řádek</div></div>
+          <div class="cell"><div class="readonly">—</div></div>
+          <div class="cell"><div class="readonly">0</div></div>
+          <div class="cell"><div class="readonly">—</div></div>
+          <div class="cell"><div class="readonly">—</div></div>
+          <div class="cell"><div class="readonly">—</div></div>
+          <div class="cell"><div class="readonly">—</div></div>
+        </div>
+      `;
+
+      let slots = "";
+      days.forEach(iso => {
+        let cls = "slot";
+        if(isWorkOverride(iso)) cls += " workday";
+        else if(isHoliday(iso)) cls += " holiday";
+        else if((isSaturday(iso) && !state.workSaturday) || (isSunday(iso) && !state.workSunday)) cls += " weekend";
+        slots += `<div class="${cls}"></div>`;
+      });
+      timelineRowsHtml = `<div class="timelineRow">${slots}</div>`;
+    }
+
+    let todayLineHtml = "";
+    if(todayIndex >= 0){
+      const x = todayIndex * DAY_W + 1;
+      todayLineHtml = `
+        <div class="todayLine" style="left:${x}px"></div>
+        <div class="todayTag" style="left:${x + 5}px">Dnes</div>
+      `;
+    }
+
+    refs.ganttBoard.innerHTML = `
+      <div class="board">
+        <div class="leftPane">
+          <div class="leftHeadMonths"></div>
+          <div class="leftHeadDays">
+            <div>Ř.</div>
+            <div>ID</div>
+            <div>Název úkolu</div>
+            <div>Poznámka</div>
+            <div>Ručně zadaný začátek</div>
+            <div>Délka (prac. dny)</div>
+            <div>Vázáno na ID</div>
+            <div>Skutečný začátek</div>
+            <div>Konec</div>
+            <div>Akce / stav</div>
+          </div>
+          <div class="leftBody">
+            ${leftRowsHtml}
+          </div>
+        </div>
+
+        <div class="rightPane" style="width:${days.length * DAY_W}px">
+          <div class="monthsRow">${monthsHtml}</div>
+          <div class="daysRow">${daysHtml}</div>
+          <div class="timelineRows">
+            ${todayLineHtml}
+            ${timelineRowsHtml}
+          </div>
+        </div>
+      </div>
+    `;
+
+    bindBoardEvents();
+  }
+
+  function bindBoardEvents(){
+    refs.ganttBoard.querySelectorAll("[data-field]").forEach(node => {
+      node.addEventListener("input", () => {
+        const uidVal = node.getAttribute("data-uid");
+        const field = node.getAttribute("data-field");
+        const task = state.tasks.find(t => t.uid === uidVal);
+        if(!task) return;
+
+        if(field === "duration"){
+          task[field] = Math.max(0, Math.floor(num(node.value)));
+        }else{
+          task[field] = node.value;
+        }
+
+        renderAll(true);
+      });
+    });
+
+    refs.ganttBoard.querySelectorAll("[data-act]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const index = Number(btn.getAttribute("data-index"));
+        const act = btn.getAttribute("data-act");
+        if(act === "up") moveTask(index, -1);
+        if(act === "down") moveTask(index, 1);
+        if(act === "copy") copyTask(index);
+        if(act === "del") deleteTask(index);
+      });
+    });
+  }
+
+  function renderAll(silent=false){
+    syncStateFromInputs();
+    renderBoard();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if(!silent) setStatus("Přepočítáno.", "ok");
+  }
+
+  async function generatePdf(){
+    syncStateFromInputs();
+
+    const btn = refs.pdfBtn;
+    btn.disabled = true;
+    btn.textContent = "Generuji PDF…";
+    setStatus("Připravuji PDF export…", "warn");
+
+    try{
+      const board = refs.ganttBoard;
+      if(!board || !board.innerHTML.trim()){
+        throw new Error("Není co exportovat.");
+      }
+
+      const holder = refs.pdfRoot;
+      holder.innerHTML = "";
+
+      const header = document.createElement("div");
+      header.style.marginBottom = "16px";
+      header.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px">
+          <div>
+            <div style="font-size:28px;font-weight:1000;line-height:1;color:#111827">STAVION – Gantt</div>
+            <div style="margin-top:6px;font-size:15px;color:#667085">${esc(state.projectName || "Bez názvu projektu")}</div>
+          </div>
+          <div style="font-size:12px;color:#475467;text-align:right;line-height:1.6">
+            <div><b>Investor:</b> ${esc(state.projectClient || "—")}</div>
+            <div><b>Zhotovitel:</b> ${esc(state.projectContractor || "—")}</div>
+            <div><b>Vedoucí projektu:</b> ${esc(state.projectManager || "—")}</div>
+            <div><b>Vygenerováno:</b> ${esc(new Date().toLocaleString("cs-CZ"))}</div>
+          </div>
+        </div>
+      `;
+
+      const clone = board.cloneNode(true);
+      holder.appendChild(header);
+      holder.appendChild(clone);
+
+      const canvas = await html2canvas(holder, {
+        backgroundColor: "#ffffff",
+        scale: 2,
+        useCORS: true,
+        windowWidth: holder.scrollWidth,
+        windowHeight: holder.scrollHeight
+      });
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: "a3"
+      });
+
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const imgData = canvas.toDataURL("image/png");
+      const imgW = pageW;
+      const imgH = canvas.height * imgW / canvas.width;
+
+      let heightLeft = imgH;
+      let position = 0;
+
+      pdf.addImage(imgData, "PNG", 0, position, imgW, imgH);
+      heightLeft -= pageH;
+
+      while(heightLeft > 0){
+        position = heightLeft - imgH;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, position, imgW, imgH);
+        heightLeft -= pageH;
+      }
+
+      const filename = (state.projectName || "stavion-gantt")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9_-]+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "")
+        .toLowerCase() + ".pdf";
+
+      pdf.save(filename);
+      setStatus("PDF bylo úspěšně vygenerováno.", "ok");
+    }catch(err){
+      console.error(err);
+      setStatus("Chyba při generování PDF: " + (err?.message || err), "err");
+    }finally{
+      btn.disabled = false;
+      btn.textContent = "Vygenerovat PDF";
+    }
+  }
+
+  function attachTopEvents(){
+    [
+      refs.projectName,
+      refs.projectClient,
+      refs.projectContractor,
+      refs.projectManager,
+      refs.baseStartDate,
+      refs.daysBefore,
+      refs.daysAfter,
+      refs.workSaturday,
+      refs.workSunday,
+      refs.holidays,
+      refs.workOverrides
+    ].forEach(node => {
+      node.addEventListener("input", () => renderAll(true));
+      node.addEventListener("change", () => renderAll(true));
+    });
+
+    refs.addRowBtn.onclick = addTask;
+    refs.chainBtn.onclick = chainSequentially;
+    refs.sampleBtn.onclick = fillSampleData;
+    refs.saveBtn.onclick = saveLocal;
+    refs.loadBtn.onclick = loadLocal;
+    refs.clearBtn.onclick = clearLocal;
+    refs.pdfBtn.onclick = generatePdf;
+  }
+
+  function init(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      try{
+        normalizeState(JSON.parse(raw));
+      }catch(err){
+        console.warn(err);
+        normalizeState({ baseStartDate: todayIso(), tasks: [] });
+      }
+    }else{
+      normalizeState({ baseStartDate: todayIso(), tasks: [] });
+    }
+
+    syncInputsFromState();
+    attachTopEvents();
+    renderAll(true);
+    setStatus("Editor Ganttu je připraven.", "ok");
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

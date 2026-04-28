@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Osobní finance – Má dáti / Dal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      margin: 0 0 10px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 3px;
+      color: #555;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      background: #fafafa;
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #ff7a00;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button:active {
+      background: #e26a00;
+      transform: scale(0.99);
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .pill {
+      flex: 1 1 45%;
+      padding: 8px;
+      border-radius: 999px;
+      background: #f0f0f0;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .pill.plus {
+      background: #e6f6ea;
+      color: #146c2b;
+    }
+
+    .pill.minus {
+      background: #ffe9e7;
+      color: #b3261e;
+    }
+
+    .pill.neutral {
+      background: #e7f1ff;
+      color: #174ea6;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-row input {
+      flex: 1;
+    }
+
+    .small {
+      font-size: 0.78rem;
+      color: #777;
+    }
+
+    .list {
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+
+    .entry {
+      border-bottom: 1px solid #eee;
+      padding: 8px 0;
+      font-size: 0.9rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 8px;
+      align-items: center;
+    }
+
+    .entry:last-child {
+      border-bottom: none;
+    }
+
+    .entry-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .entry-name {
+      font-weight: 600;
+    }
+
+    .entry-direction {
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      background: #e7f1ff;
+      color: #174ea6;
+    }
+
+    .entry-direction.me-owe {
+      background: #ffe9e7;
+      color: #b3261e;
+    }
+
+    .entry-note {
+      font-size: 0.8rem;
+      color: #555;
+    }
+
+    .entry-meta {
+      font-size: 0.75rem;
+      color: #888;
+    }
+
+    .entry-amount {
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .entry-actions {
+      text-align: right;
+    }
+
+    .delete-btn {
+      border: none;
+      background: transparent;
+      color: #b3261e;
+      font-size: 0.9rem;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .delete-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Má dáti / Dal</h1>
+      <div class="small">Jednoduchý přehled: komu dlužíš ty a kdo dluží tobě. Data se ukládají do tohoto zařízení.</div>
+    </div>
+
+    <!-- Formulář pro přidání položky -->
+    <div class="card">
+      <label for="direction">Typ záznamu</label>
+      <select id="direction">
+        <option value="they_owe_me">Dluží MĚ (má mi zaplatit)</option>
+        <option value="i_owe_them">Dlužím JÁ (mám zaplatit)</option>
+      </select>
+
+      <label for="name">Jméno / osoba</label>
+      <input id="name" type="text" placeholder="Např. Aleš" />
+
+      <label for="amount">Částka (Kč)</label>
+      <input id="amount" type="number" inputmode="decimal" step="0.01" placeholder="Např. 1500" />
+
+      <label for="note">Poznámka (za co)</label>
+      <textarea id="note" placeholder="Např. půjčka na naftu, oběd, materiál..."></textarea>
+
+      <button id="addBtn">Přidat záznam</button>
+      <div class="small">
+        Částku piš bez mezer, čárka nebo tečka pro haléře (např. 1200.50).
+      </div>
+    </div>
+
+    <!-- Souhrn -->
+    <div class="card">
+      <div class="summary">
+        <div class="pill plus" id="sumTheyOwe">Mi dluží: 0 Kč</div>
+        <div class="pill minus" id="sumIOwe">Dlužím já: 0 Kč</div>
+        <div class="pill neutral" id="sumBalance">Celkový rozdíl: 0 Kč</div>
+      </div>
+      <div class="small" id="personSummary" style="margin-top: 6px;"></div>
+    </div>
+
+    <!-- Filtrování a seznam -->
+    <div class="card">
+      <div class="filter-row">
+        <input id="filterName" type="text" placeholder="Filtr podle jména (např. Aleš)" />
+      </div>
+      <div class="small" style="margin-top:4px;">
+        Jakmile začneš psát třeba „Aleš“, zobrazí se jen záznamy pro něj a souhrn se přepočítá.
+      </div>
+
+      <div class="list" id="entriesList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "md_finance_evidence";
+
+    let records = [];
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        records = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(records)) records = [];
+      } catch (e) {
+        records = [];
+      }
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function formatAmount(num) {
+      if (isNaN(num)) return "0 Kč";
+      return num.toLocaleString("cs-CZ", {
+        minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      }) + " Kč";
+    }
+
+    function addRecord() {
+      const direction = document.getElementById("direction").value;
+      const nameInput = document.getElementById("name");
+      const amountInput = document.getElementById("amount");
+      const noteInput = document.getElementById("note");
+
+      const name = (nameInput.value || "").trim();
+      let amountRaw = (amountInput.value || "").toString().replace(",", ".");
+      const amount = parseFloat(amountRaw);
+      const note = (noteInput.value || "").trim();
+
+      if (!name) {
+        alert("Zadej prosím jméno.");
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) {
+        alert("Zadej prosím částku větší než 0.");
+        return;
+      }
+
+      const now = new Date();
+      const record = {
+        id: Date.now(),
+        direction,
+        name,
+        amount,
+        note,
+        date: now.toISOString()
+      };
+
+      records.unshift(record); // nejnovější nahoru
+      saveRecords();
+
+      // vyčistit formulář
+      amountInput.value = "";
+      noteInput.value = "";
+      nameInput.value = "";
+
+      render();
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("Opravdu smazat tento záznam?")) return;
+      records = records.filter(r => r.id !== id);
+      saveRecords();
+      render();
+    }
+
+    function render() {
+      const filterValue = (document.getElementById("filterName").value || "").trim().toLowerCase();
+      const listElement = document.getElementById("entriesList");
+      listElement.innerHTML = "";
+
+      let filtered = records;
+      if (filterValue) {
+        filtered = records.filter(r => r.name.toLowerCase().includes(filterValue));
+      }
+
+      let sumTheyOwe = 0; // dluží mně
+      let sumIOwe = 0;    // dlužím já
+
+      filtered.forEach(r => {
+        if (r.direction === "they_owe_me") {
+          sumTheyOwe += r.amount;
+        } else {
+          sumIOwe += r.amount;
+        }
+      });
+
+      // Souhrn celkový
+      document.getElementById("sumTheyOwe").textContent = "Mi dluží: " + formatAmount(sumTheyOwe);
+      document.getElementById("sumIOwe").textContent = "Dlužím já: " + formatAmount(sumIOwe);
+      const balance = sumTheyOwe - sumIOwe;
+      document.getElementById("sumBalance").textContent = "Celkový rozdíl: " + formatAmount(balance);
+
+      // Souhrn pro konkrétní osobu (pokud je filtrováno)
+      const personSummary = document.getElementById("personSummary");
+      if (filterValue && filtered.length > 0) {
+        let pTheyOwe = 0;
+        let pIOwe = 0;
+        filtered.forEach(r => {
+          if (r.direction === "they_owe_me") pTheyOwe += r.amount;
+          else pIOwe += r.amount;
+        });
+
+        let txt = `Osoba „${filtered[0].name}“ – `;
+        txt += `mi dluží ${formatAmount(pTheyOwe)}, já dlužím ${formatAmount(pIOwe)}.`;
+        const diff = pTheyOwe - pIOwe;
+        txt += " Rozdíl: " + formatAmount(diff) + (diff >= 0 ? " (jsem v plusu)" : " (jsem v mínusu)");
+        personSummary.textContent = txt;
+      } else if (filterValue && filtered.length === 0) {
+        personSummary.textContent = "Pro zadané jméno zatím nemáš žádné záznamy.";
+      } else {
+        personSummary.textContent = "";
+      }
+
+      // Seznam záznamů
+      if (filtered.length === 0) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "small";
+        emptyDiv.style.marginTop = "8px";
+        emptyDiv.textContent = "Zatím žádné záznamy.";
+        listElement.appendChild(emptyDiv);
+        return;
+      }
+
+      filtered.forEach(r => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "entry";
+
+        const main = document.createElement("div");
+        main.className = "entry-main";
+
+        const topRow = document.createElement("div");
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "entry-name";
+        nameSpan.textContent = r.name;
+
+        const dirSpan = document.createElement("span");
+        dirSpan.className = "entry-direction " + (r.direction === "i_owe_them" ? "me-owe" : "");
+        dirSpan.textContent = r.direction === "they_owe_me" ? "Dluží mně" : "Dlužím já";
+
+        topRow.appendChild(nameSpan);
+        topRow.appendChild(document.createTextNode(" "));
+        topRow.appendChild(dirSpan);
+
+        const noteDiv = document.createElement("div");
+        noteDiv.className = "entry-note";
+        noteDiv.textContent = r.note || "Bez poznámky";
+
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "entry-meta";
+        const d = new Date(r.date);
+        metaDiv.textContent = d.toLocaleDateString("cs-CZ") + " " + d.toLocaleTimeString("cs-CZ", {hour: "2-digit", minute: "2-digit"});
+
+        main.appendChild(topRow);
+        main.appendChild(noteDiv);
+        main.appendChild(metaDiv);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.flexDirection = "column";
+        right.style.alignItems = "flex-end";
+        right.style.gap = "4px";
+
+        const amountDiv = document.createElement("div");
+        amountDiv.className = "entry-amount";
+        amountDiv.textContent = formatAmount(r.amount);
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "entry-actions";
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "Smazat";
+        delBtn.onclick = () => deleteRecord(r.id);
+        actionsDiv.appendChild(delBtn);
+
+        right.appendChild(amountDiv);
+        right.appendChild(actionsDiv);
+
+        wrapper.appendChild(main);
+        wrapper.appendChild(right);
+
+        listElement.appendChild(wrapper);
+      });
+    }
+
+    // Eventy
+    document.getElementById("addBtn").addEventListener("click", addRecord);
+
+    document.getElementById("filterName").addEventListener("input", () => {
+      render();
+    });
+
+    // Enter na částce/note přidá záznam (pro rychlost)
+    document.getElementById("amount").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addRecord();
+      }
+    });
+    document.getElementById("note").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        addRecord();
+      }
+    });
+
+    // Start
+    loadRecords();
+    render();
+  </script>
+</body>
+</html>

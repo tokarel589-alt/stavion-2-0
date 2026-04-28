@@ -1,0 +1,13 @@
+---
+description: Keep onboarding, billing, and team in one flow
+globs: "{functions/src/index.ts,app/src/main.tsx}"
+alwaysApply: false
+---
+
+# Onboarding Billing Team
+
+- Treat org registration, Stripe checkout, billing state, memberships, and invites as one joined company-entry flow.
+- Do not split onboarding, team setup, and billing into disconnected user journeys.
+- Changes here must preserve the sequence:
+  checkout -> paid registration -> org creation -> team access -> ongoing billing state
+- Escalate before changing Stripe flow, billing semantics, or invite trust rules.

@@ -1,0 +1,1562 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Právní dokumenty (Plná moc / Reklamace / Mimosoudní)</title>
+
+  <!-- PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#0f1218;
+      --card:#141a23;
+      --text:#f3f4f6;
+      --muted:#a6adbb;
+      --line:rgba(255,255,255,.10);
+      --accent:#ff6b00;
+      --shadow:0 18px 50px rgba(0,0,0,.45);
+      --r:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+
+      /* FIT-TO-SCREEN: dopočítává JS */
+      --fitPage: .78; /* fallback */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans); color:var(--text);
+      background:
+        radial-gradient(900px 600px at 10% -10%, rgba(255,107,0,.22), transparent 60%),
+        radial-gradient(900px 600px at 110% 10%, rgba(18,183,106,.10), transparent 60%),
+        linear-gradient(180deg, #0b0e13 0%, var(--bg) 100%);
+      min-height:100vh;
+    }
+    .wrap{max-width:1280px;margin:0 auto;padding:22px}
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; margin-bottom:16px; flex-wrap:wrap;
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background:linear-gradient(135deg,var(--accent),#ff9b3d);
+      box-shadow:0 14px 30px rgba(255,107,0,.25);
+      display:grid; place-items:center; font-weight:900; letter-spacing:.5px;
+      color:#101;
+    }
+    h1{margin:0;font-size:18px}
+    .sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+    .topActions{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .btn{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 12px; border-radius:12px;
+      cursor:pointer; user-select:none;
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn:hover{border-color:rgba(255,255,255,.18); background:rgba(255,255,255,.05)}
+    .btn.primary{border-color:rgba(255,107,0,.35); background:rgba(255,107,0,.12)}
+    .btn.primary:hover{background:rgba(255,107,0,.16)}
+    .btn.good{border-color:rgba(18,183,106,.30); background:rgba(18,183,106,.10)}
+    .btn.bad{border-color:rgba(240,68,56,.35); background:rgba(240,68,56,.10)}
+
+    .grid{
+      display:grid; grid-template-columns: 1.1fr .9fr; gap:14px;
+    }
+    @media(max-width:1050px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .cardHd{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px; border-bottom:1px solid var(--line);
+      background:rgba(0,0,0,.18);
+      gap:10px; flex-wrap:wrap;
+    }
+    .cardHd strong{font-size:14px}
+    .cardBd{padding:14px}
+    .tabs{display:flex; gap:8px; flex-wrap:wrap}
+    .tab{
+      padding:9px 10px; border-radius:12px; border:1px solid var(--line);
+      color:var(--muted); cursor:pointer; background:rgba(255,255,255,.02);
+      font-size:13px;
+    }
+    .tab.on{color:var(--text); border-color:rgba(255,107,0,.35); background:rgba(255,107,0,.10)}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px; border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted); font-size:12px;
+      background:rgba(255,255,255,.02);
+    }
+    .pill b{color:var(--text)}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    @media(max-width:650px){ .row{grid-template-columns:1fr} }
+
+    label{display:block; font-size:12px; color:var(--muted); margin:0 0 6px}
+    input, select, textarea{
+      width:100%;
+      background:rgba(0,0,0,.20);
+      border:1px solid var(--line);
+      color:var(--text);
+      border-radius:12px;
+      padding:10px 10px;
+      outline:none;
+      font-size:14px;
+    }
+    textarea{min-height:88px; resize:vertical}
+    input:focus, select:focus, textarea:focus{
+      border-color:rgba(255,107,0,.45);
+      box-shadow:0 0 0 4px rgba(255,107,0,.12);
+    }
+    .hint{color:var(--muted); font-size:12px; margin-top:6px}
+    .sep{height:1px; background:var(--line); margin:14px 0}
+    .mini{font-size:12px; color:var(--muted)}
+    .k{font-family:var(--mono); font-size:12px}
+    .list{display:flex; flex-direction:column; gap:10px}
+    .item{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      background:rgba(0,0,0,.16);
+    }
+    .itemHd{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+    .itemHd b{font-size:13px}
+    .itemActions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .sm{
+      padding:7px 10px; border-radius:10px; font-size:12px;
+      border:1px solid var(--line); background:rgba(255,255,255,.02); color:var(--text);
+      cursor:pointer;
+    }
+    .sm:hover{background:rgba(255,255,255,.04)}
+    .sm.bad{border-color:rgba(240,68,56,.35); background:rgba(240,68,56,.10)}
+    .sm.good{border-color:rgba(18,183,106,.30); background:rgba(18,183,106,.10)}
+    .grid3{display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px}
+    @media(max-width:950px){ .grid3{grid-template-columns:1fr} }
+
+    /* ===== PREVIEW (FIT-TO-SCREEN, CELÁ STRÁNKA) ===== */
+    .rightCol .cardBd{padding:0}
+    .previewTop{padding:14px; border-bottom:1px solid var(--line)}
+    .previewArea{
+      height: calc(100vh - 260px); /* uprav si dle svého headeru */
+      overflow: hidden;            /* žádný scroll v náhledu */
+      border-top:1px solid var(--line);
+      background:rgba(255,255,255,.02);
+      padding:12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+    }
+    @media(max-width:1050px){
+      .previewArea{ height: 62vh; }
+    }
+
+    /* A4 plátno (render) */
+    .pdfStage{
+      background:#fff;
+      color:#111;
+      width:794px; /* A4 ~96dpi */
+      padding:34px 38px;
+      border-radius:12px;
+      transform-origin: top center;
+      transform: scale(var(--fitPage, .78));
+    }
+
+    /* PDF typografie */
+    .pdfTop{
+      display:flex; justify-content:space-between; gap:16px; align-items:flex-start;
+      border-bottom:1px solid #e8e8e8; padding-bottom:12px; margin-bottom:14px;
+    }
+    .pdfTop .h{font-weight:800; letter-spacing:.2px; font-size:15px}
+    .pdfTop .meta{font-size:11px; color:#444; line-height:1.35}
+    .pdfBox{
+      border:1px solid #eee; border-radius:10px; padding:12px; background:#fafafa;
+    }
+    .pdfTitle{font-size:16px; font-weight:900; margin:8px 0 6px}
+    .pdfSub{font-size:12px; color:#333; margin:0 0 10px}
+    .pdfP{font-size:12.5px; line-height:1.55; margin:10px 0}
+    .pdfSmall{font-size:11px; color:#444; line-height:1.45}
+    .pdfHr{height:1px; background:#eee; margin:14px 0}
+    .pdfH2{font-size:13px; font-weight:900; margin:12px 0 6px}
+    .pdfTbl{width:100%; border-collapse:collapse; font-size:11.5px}
+    .pdfTbl th, .pdfTbl td{border:1px solid #eee; padding:7px 8px; vertical-align:top}
+    .pdfTbl th{background:#f6f6f6; text-align:left}
+    .pdfBadge{display:inline-block; font-size:10px; padding:2px 8px; border-radius:999px; background:#111; color:#fff; margin-left:8px}
+    .pdfFoot{display:flex; justify-content:space-between; gap:20px; margin-top:18px}
+    .sigBox{min-width:260px}
+    .sigLine{height:1px; background:#999; margin-top:40px}
+    .sigLbl{font-size:11px; color:#333; margin-top:6px}
+    .evidenceGrid{display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:8px}
+    .ev{border:1px solid #eee; border-radius:10px; padding:8px; background:#fff}
+    .ev img{width:100%; height:180px; object-fit:cover; border-radius:8px; border:1px solid #eee}
+    .ev .cap{font-size:11px; color:#333; margin-top:6px}
+    .ev .cap .n{display:block; font-size:10.5px; color:#666; margin-top:2px}
+
+    /* Saved list (dole vpravo) */
+    .savedWrap{padding:14px; border-top:1px solid var(--line)}
+    .toast{
+      position:fixed; right:16px; bottom:16px;
+      background:rgba(0,0,0,.70);
+      border:1px solid rgba(255,255,255,.12);
+      color:#fff;
+      padding:10px 12px;
+      border-radius:14px;
+      font-size:13px;
+      max-width:340px;
+      display:none;
+      z-index:9999;
+      box-shadow:0 18px 40px rgba(0,0,0,.4);
+    }
+    .toast.show{display:block}
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>STAVION – Právní dokumenty</h1>
+        <div class="sub">Reklamace • Plná moc • Mimosoudní vyrovnání → PDF + důkazy (fotky) + popisky/normy</div>
+      </div>
+    </div>
+
+    <div class="topActions">
+      <button class="btn" id="btnNew">🧾 Nový případ</button>
+      <button class="btn" id="btnLoad">📥 Načíst z uložených</button>
+      <button class="btn bad" id="btnDelete">🗑️ Smazat uložený</button>
+      <button class="btn good" id="btnSave">💾 Uložit</button>
+      <button class="btn primary" id="btnPDF">📄 Vygenerovat PDF</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT: FORMS -->
+    <div class="card">
+      <div class="cardHd">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+          <strong>Formulář</strong>
+          <span class="pill">Případ: <b id="caseNamePill">Nový</b></span>
+          <span class="pill">Typ: <b id="docTypePill">Reklamace</b></span>
+        </div>
+        <div class="tabs" id="docTabs">
+          <div class="tab on" data-type="reklamace">Reklamace</div>
+          <div class="tab" data-type="plnamoc">Plná moc</div>
+          <div class="tab" data-type="mimosoudni">Mimosoudní</div>
+        </div>
+      </div>
+
+      <div class="cardBd">
+        <div class="row">
+          <div>
+            <label>Název případu (interně)</label>
+            <input id="caseName" placeholder="např. RD Novák – reklamace podlahy" />
+            <div class="hint">Ukládá se do localStorage jako jedna karta případu.</div>
+          </div>
+          <div>
+            <label>Datum dokumentu</label>
+            <input id="docDate" type="date" />
+            <div class="hint">Do PDF se propíše jako datum vystavení.</div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="grid3">
+          <div class="item">
+            <div class="itemHd"><b>Klient (objednatel / zmocnitel)</b><span class="mini">FO / Firma</span></div>
+            <div style="margin-top:10px" class="row">
+              <div>
+                <label>Typ</label>
+                <select id="clientType">
+                  <option value="FO">Fyzická osoba (FO)</option>
+                  <option value="FIRMA">Firma</option>
+                </select>
+              </div>
+              <div>
+                <label>Telefon</label>
+                <input id="clientPhone" placeholder="+420 ..." />
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <div>
+                <label>Jméno / Název</label>
+                <input id="clientName" placeholder="Jan Novák / Novák s.r.o." />
+              </div>
+              <div>
+                <label>Příjmení / Zastoupení</label>
+                <input id="clientSurname" placeholder="(FO) Novák / (Firma) jednatel" />
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <div>
+                <label>Datum narození (FO) / IČO (Firma)</label>
+                <input id="clientId" placeholder="např. 01.01.1980 / 12345678" />
+              </div>
+              <div>
+                <label>E-mail</label>
+                <input id="clientEmail" placeholder="klient@email.cz" />
+              </div>
+            </div>
+            <div style="margin-top:10px">
+              <label>Adresa</label>
+              <textarea id="clientAddr" placeholder="Ulice, č.p., město, PSČ"></textarea>
+            </div>
+          </div>
+
+          <div class="item">
+            <div class="itemHd"><b>STAVION / Zmocněnec</b><span class="mini">předvyplněno</span></div>
+            <div style="margin-top:10px" class="row">
+              <div>
+                <label>Jméno / Název</label>
+                <input id="stavionName" value="Tomáš Karel" />
+              </div>
+              <div>
+                <label>IČO</label>
+                <input id="stavionIco" value="87603306" />
+              </div>
+            </div>
+            <div style="margin-top:10px">
+              <label>Adresa</label>
+              <textarea id="stavionAddr">Hodkovická 408
+463 12 Liberec</textarea>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <div>
+                <label>Telefon</label>
+                <input id="stavionPhone" placeholder="+420 ..." />
+              </div>
+              <div>
+                <label>E-mail</label>
+                <input id="stavionEmail" placeholder="info@stavion.cz" />
+              </div>
+            </div>
+          </div>
+
+          <div class="item">
+            <div class="itemHd"><b>Zhotovitel (reklamovaný subjekt)</b><span class="mini">FO / Firma</span></div>
+            <div style="margin-top:10px" class="row">
+              <div>
+                <label>Typ</label>
+                <select id="vendorType">
+                  <option value="FIRMA">Firma</option>
+                  <option value="FO">Fyzická osoba (FO)</option>
+                </select>
+              </div>
+              <div>
+                <label>Telefon</label>
+                <input id="vendorPhone" placeholder="+420 ..." />
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <div>
+                <label>Název / Jméno</label>
+                <input id="vendorName" placeholder="Zhotovitel s.r.o." />
+              </div>
+              <div>
+                <label>IČO / datum narození</label>
+                <input id="vendorIco" placeholder="12345678 / 01.01.1980" />
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <div>
+                <label>E-mail</label>
+                <input id="vendorEmail" placeholder="info@zhotovitel.cz" />
+              </div>
+              <div>
+                <label>Kontakt (osoba)</label>
+                <input id="vendorContact" placeholder="např. p. Novotný" />
+              </div>
+            </div>
+            <div style="margin-top:10px">
+              <label>Adresa / sídlo</label>
+              <textarea id="vendorAddr" placeholder="Ulice, č.p., město, PSČ"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="item">
+          <div class="itemHd"><b>Zakázka / Dílo</b><span class="mini">identifikace</span></div>
+          <div style="margin-top:10px" class="row">
+            <div>
+              <label>Název zakázky</label>
+              <input id="jobName" placeholder="např. RD Novák – podlahy + topení" />
+            </div>
+            <div>
+              <label>Adresa realizace</label>
+              <input id="jobAddr" placeholder="např. Liberec, ..." />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label>Číslo smlouvy / objednávky</label>
+              <input id="jobContractNo" placeholder="volitelné" />
+            </div>
+            <div>
+              <label>Datum předání / zjištění vad</label>
+              <input id="jobIssueDate" type="date" />
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <label>Stručný popis díla</label>
+            <textarea id="jobDesc" placeholder="1–3 věty: co bylo provedeno, rozsah, návaznosti..."></textarea>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="item">
+          <div class="itemHd"><b>Průvodní dopis (proč se to řeší + co hrozí)</b><span class="mini">hlavní text</span></div>
+          <div style="margin-top:10px" class="row">
+            <div>
+              <label>Tonalita</label>
+              <select id="tone">
+                <option value="vecna">Věcná / technická (doporučeno)</option>
+                <option value="tvrdsi">Důrazná, ale slušná</option>
+              </select>
+            </div>
+            <div>
+              <label>Lhůta na vyjádření (dny)</label>
+              <input id="lhVyjadreni" type="number" min="1" value="14" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label>Lhůta na nápravu (dny)</label>
+              <input id="lhNaprav" type="number" min="1" value="30" />
+            </div>
+            <div>
+              <label>Návrh termínu prohlídky</label>
+              <input id="visitTerm" placeholder="např. 20.02.2026 v 10:00" />
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <label>Text průvodního dopisu</label>
+            <textarea id="coverText" placeholder="Stručně a věcně: vada, dopady, rizika, proč řešit hned..."></textarea>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="item">
+          <div class="itemHd">
+            <b>Vady (katalog vad)</b>
+            <div class="itemActions">
+              <button class="sm good" id="addDefect">+ Přidat vadu</button>
+            </div>
+          </div>
+          <div id="defectsList" class="list" style="margin-top:10px"></div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="item" id="damageBox">
+          <div class="itemHd">
+            <b>Vyčíslení škody (souhrn + položky)</b>
+            <div class="itemActions">
+              <button class="sm good" id="addDamageItem">+ Položka</button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label>Souhrnná škoda (Kč)</label>
+              <input id="damageTotalManual" type="number" min="0" step="1" placeholder="např. 45000" />
+            </div>
+            <div>
+              <label>Odůvodnění souhrnné škody</label>
+              <textarea id="damageReason" placeholder="Proč je škoda takto vyčíslená (materiál, práce, návaznosti, prodlení...)"></textarea>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div id="damageItems" class="list"></div>
+          <div style="display:flex; justify-content:flex-end; margin-top:10px">
+            <span class="pill">Součet položek: <b id="damageItemsSum">0 Kč</b></span>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="item">
+          <div class="itemHd">
+            <b>Důkazy (fotky / přílohy) – budou dole v PDF</b>
+            <div class="itemActions">
+              <label class="sm" style="cursor:pointer">
+                📎 Přidat fotky
+                <input id="evidenceFiles" type="file" accept="image/*" multiple style="display:none" />
+              </label>
+            </div>
+          </div>
+          <div id="evidenceList" class="list" style="margin-top:10px"></div>
+        </div>
+
+        <div class="sep"></div>
+
+        <!-- PLNÁ MOC -->
+        <div class="item" id="plnaMocBox" style="display:none">
+          <div class="itemHd"><b>Plná moc – rozsah zmocnění</b><span class="mini">výběr</span></div>
+
+          <div class="row" style="margin-top:10px">
+            <label style="display:flex; gap:10px; align-items:center; margin:0">
+              <input type="checkbox" id="pmKomunikace" checked style="width:auto" />
+              <span>Komunikace se zhotovitelem (včetně přebírání písemností)</span>
+            </label>
+            <label style="display:flex; gap:10px; align-items:center; margin:0">
+              <input type="checkbox" id="pmKD" checked style="width:auto" />
+              <span>Účast na kontrolních dnech / prohlídkách</span>
+            </label>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <label style="display:flex; gap:10px; align-items:center; margin:0">
+              <input type="checkbox" id="pmReklamace" checked style="width:auto" />
+              <span>Uplatnění reklamace + doplňování</span>
+            </label>
+            <label style="display:flex; gap:10px; align-items:center; margin:0">
+              <input type="checkbox" id="pmSleva" checked style="width:auto" />
+              <span>Jednání o slevě / náhradě škody</span>
+            </label>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <label style="display:flex; gap:10px; align-items:center; margin:0">
+              <input type="checkbox" id="pmDohoda" checked style="width:auto" />
+              <span>Mimosoudní vyrovnání (návrhy dohody)</span>
+            </label>
+            <label style="display:flex; gap:10px; align-items:center; margin:0">
+              <input type="checkbox" id="pmPlatnostDo" style="width:auto" />
+              <span>Platnost do data (jinak do odvolání)</span>
+            </label>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label>Místo podpisu</label>
+              <input id="pmMisto" placeholder="např. Liberec" />
+            </div>
+            <div>
+              <label>Platnost do (pokud zaškrtnuto)</label>
+              <input id="pmDo" type="date" />
+            </div>
+          </div>
+
+          <div class="sep"></div>
+
+          <div class="row">
+            <div>
+              <label>Podpis klienta – nakresli</label>
+              <div style="border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,.2); padding:10px">
+                <canvas id="sigCanvas" width="600" height="160" style="width:100%; height:160px; background:rgba(255,255,255,.04); border-radius:10px"></canvas>
+                <div style="display:flex; gap:8px; margin-top:10px; justify-content:flex-end">
+                  <button class="sm" id="sigClear">Smazat podpis</button>
+                </div>
+              </div>
+              <div class="hint">Vizuální podpis do PDF (ne kvalifikovaný elektronický podpis).</div>
+            </div>
+            <div>
+              <label>Podpis zmocněnce (text do PDF)</label>
+              <input id="sigAgentName" value="Tomáš Karel" />
+              <div class="hint">Nech prázdné, pokud nechceš uvádět.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIMOSOUDNÍ -->
+        <div class="item" id="mimosoudniBox" style="display:none">
+          <div class="itemHd"><b>Mimosoudní vyrovnání – návrh plnění</b><span class="mini">co přesně navrhuješ</span></div>
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label>Forma řešení</label>
+              <select id="settleForm">
+                <option value="oprava">Oprava vad zhotovitelem</option>
+                <option value="sleva">Sleva z ceny</option>
+                <option value="nahrada">Finanční náhrada</option>
+                <option value="kombinace">Kombinace</option>
+              </select>
+            </div>
+            <div>
+              <label>Termín plnění</label>
+              <input id="settleDue" type="date" />
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <label>Konkrétní návrh dohody (text)</label>
+            <textarea id="settleText" placeholder="Body dohody: co, kdy, za kolik, jak se předá..."></textarea>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: PREVIEW -->
+    <div class="card rightCol">
+      <div class="cardHd">
+        <strong>PDF náhled (fit na obrazovku – celá stránka)</strong>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+          <span class="pill">Výstup: <b>A4 PDF</b></span>
+          <span class="pill">Měřítko: <b id="fitLabel">—</b></span>
+        </div>
+      </div>
+
+      <div class="previewTop">
+        <div class="hint">Náhled se automaticky přizpůsobí velikosti zařízení tak, aby se vešla celá stránka bez scrollu.</div>
+      </div>
+
+      <div class="previewArea">
+        <div id="pdfRender" class="pdfStage" aria-label="PDF render area"></div>
+      </div>
+
+      <div class="savedWrap">
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap">
+          <span class="pill">Uloženo: <b id="savedCount">0</b></span>
+          <span class="pill">Lokálně: <b class="k">localStorage</b></span>
+        </div>
+        <div class="sep"></div>
+        <div id="savedList" class="list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const LS_KEY = "stavion_legal_cases_v1";
+  const $ = (id)=>document.getElementById(id);
+
+  const fmtKc = (n)=>{
+    const x = Number(n||0);
+    if(!isFinite(x)) return "0 Kč";
+    return x.toLocaleString("cs-CZ") + " Kč";
+  };
+  const todayISO = ()=>{
+    const d = new Date();
+    const z = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+    return z.toISOString().slice(0,10);
+  };
+  function toast(msg){
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._tm);
+    toast._tm = setTimeout(()=>t.classList.remove("show"), 2600);
+  }
+  function safeId(){
+    return "c_" + Math.random().toString(36).slice(2,9) + Date.now().toString(36);
+  }
+  function deepClone(obj){ return JSON.parse(JSON.stringify(obj)); }
+
+  // ===== state =====
+  let currentId = null;
+  let evidence = [];     // {id, dataUrl, name, caption, normNote, dateISO}
+  let defects = [];      // {id, title, desc, impact, fix, norm}
+  let damageItems = [];  // {id, name, qty, unit, price, note}
+  let docType = "reklamace"; // reklamace | plnamoc | mimosoudni
+
+  // ===== signature (plná moc) =====
+  const sig = {
+    canvas: $("sigCanvas"),
+    ctx: null,
+    drawing:false,
+    last:null,
+    getDataURL(){
+      const c = this.canvas;
+      if(!c) return null;
+      const img = this.ctx.getImageData(0,0,c.width,c.height).data;
+      let nonZero=false;
+      for(let i=3;i<img.length;i+=4){ if(img[i]!==0){ nonZero=true; break; } }
+      if(!nonZero) return null;
+      return c.toDataURL("image/png");
+    },
+    clear(){
+      if(!this.canvas) return;
+      this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
+    }
+  };
+  if(sig.canvas){
+    sig.ctx = sig.canvas.getContext("2d");
+    sig.ctx.lineWidth = 3;
+    sig.ctx.lineCap = "round";
+    sig.ctx.strokeStyle = "#fff";
+
+    function canvasPos(e){
+      const r = sig.canvas.getBoundingClientRect();
+      const p = (e.touches && e.touches[0]) ? e.touches[0] : e;
+      return {
+        x:(p.clientX - r.left) * (sig.canvas.width / r.width),
+        y:(p.clientY - r.top)  * (sig.canvas.height/ r.height)
+      };
+    }
+    function startDraw(e){ sig.drawing=true; sig.last=canvasPos(e); e.preventDefault(); }
+    function moveDraw(e){
+      if(!sig.drawing) return;
+      const p = canvasPos(e);
+      sig.ctx.beginPath();
+      sig.ctx.moveTo(sig.last.x, sig.last.y);
+      sig.ctx.lineTo(p.x, p.y);
+      sig.ctx.stroke();
+      sig.last = p;
+      renderAll();
+      e.preventDefault();
+    }
+    function endDraw(){ sig.drawing=false; sig.last=null; }
+
+    sig.canvas.addEventListener("mousedown", startDraw);
+    sig.canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    sig.canvas.addEventListener("touchstart", startDraw, {passive:false});
+    sig.canvas.addEventListener("touchmove", moveDraw, {passive:false});
+    sig.canvas.addEventListener("touchend", endDraw);
+
+    $("sigClear").addEventListener("click", ()=>{ sig.clear(); renderAll(); });
+  }
+
+  // ===== UI tabs =====
+  function docTypeLabel(t){ return (t==="reklamace"?"Reklamace":t==="plnamoc"?"Plná moc":"Mimosoudní"); }
+  function setDocType(t){
+    docType = t;
+    $("docTypePill").textContent = docTypeLabel(t);
+    [...document.querySelectorAll("#docTabs .tab")].forEach(x=>x.classList.toggle("on", x.dataset.type===t));
+    $("plnaMocBox").style.display = (t==="plnamoc") ? "" : "none";
+    $("mimosoudniBox").style.display = (t==="mimosoudni") ? "" : "none";
+
+    // škoda nedává smysl pro plnou moc -> skryj box škody
+    $("damageBox").style.display = (t==="plnamoc") ? "none" : "";
+
+    renderAll();
+  }
+  $("docTabs").addEventListener("click", (e)=>{
+    const tab = e.target.closest(".tab");
+    if(!tab) return;
+    setDocType(tab.dataset.type);
+  });
+
+  // ===== defects =====
+  function addDefect(d){
+    defects.push(Object.assign({ id: safeId(), title:"", desc:"", impact:"", fix:"", norm:"" }, d||{}));
+    renderDefects(); renderAll();
+  }
+  function removeDefect(id){
+    defects = defects.filter(x=>x.id!==id);
+    renderDefects(); renderAll();
+  }
+  function renderDefects(){
+    const root = $("defectsList");
+    root.innerHTML = "";
+    if(defects.length===0){
+      const div = document.createElement("div");
+      div.className="hint";
+      div.textContent="Zatím žádné vady. Klikni „Přidat vadu“.";
+      root.appendChild(div);
+      return;
+    }
+    defects.forEach((d, idx)=>{
+      const el = document.createElement("div");
+      el.className="item";
+      el.innerHTML = `
+        <div class="itemHd">
+          <b>Vada ${idx+1}</b>
+          <div class="itemActions"><button class="sm bad" data-del="${d.id}">Smazat</button></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label>Název vady</label>
+            <input data-f="title" data-id="${d.id}" value="${escapeHtml(d.title)}" placeholder="např. Nedodržení rovinnosti..." />
+          </div>
+          <div>
+            <label>Norma / požadavek (volitelné)</label>
+            <input data-f="norm" data-id="${d.id}" value="${escapeHtml(d.norm)}" placeholder="např. ČSN..., technický list..." />
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label>Popis vady</label>
+          <textarea data-f="desc" data-id="${d.id}" placeholder="Fakta, rozsah, kde...">${escapeHtml(d.desc)}</textarea>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label>Dopad / riziko</label>
+            <textarea data-f="impact" data-id="${d.id}" placeholder="Funkce, životnost, bezpečnost...">${escapeHtml(d.impact)}</textarea>
+          </div>
+          <div>
+            <label>Požadovaná náprava</label>
+            <textarea data-f="fix" data-id="${d.id}" placeholder="Oprava / výměna / sleva...">${escapeHtml(d.fix)}</textarea>
+          </div>
+        </div>
+      `;
+      root.appendChild(el);
+    });
+
+    root.querySelectorAll("button[data-del]").forEach(btn=>{
+      btn.addEventListener("click", ()=>removeDefect(btn.dataset.del));
+    });
+    root.querySelectorAll("input[data-f], textarea[data-f]").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const id = inp.dataset.id, f = inp.dataset.f;
+        const it = defects.find(x=>x.id===id);
+        if(it){ it[f]=inp.value; renderAll(); }
+      });
+    });
+  }
+  $("addDefect").addEventListener("click", ()=>addDefect());
+
+  // ===== damage items =====
+  function addDamageItem(it){
+    damageItems.push(Object.assign({ id:safeId(), name:"", qty:1, unit:"ks", price:0, note:"" }, it||{}));
+    renderDamageItems(); renderAll();
+  }
+  function removeDamageItem(id){
+    damageItems = damageItems.filter(x=>x.id!==id);
+    renderDamageItems(); renderAll();
+  }
+  function sumDamageItems(){
+    return damageItems.reduce((s,x)=> s + (Number(x.qty||0) * Number(x.price||0)), 0);
+  }
+  function renderDamageItems(){
+    const root = $("damageItems");
+    root.innerHTML = "";
+    if(damageItems.length===0){
+      const div = document.createElement("div");
+      div.className="hint";
+      div.textContent="Zatím žádné položky škody. Klikni „Položka“.";
+      root.appendChild(div);
+      $("damageItemsSum").textContent = fmtKc(0);
+      return;
+    }
+    damageItems.forEach((x, idx)=>{
+      const el = document.createElement("div");
+      el.className="item";
+      el.innerHTML = `
+        <div class="itemHd">
+          <b>Položka ${idx+1}</b>
+          <div class="itemActions"><button class="sm bad" data-del="${x.id}">Smazat</button></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label>Název</label>
+            <input data-f="name" data-id="${x.id}" value="${escapeHtml(x.name)}" placeholder="např. Oprava podkladu..." />
+          </div>
+          <div>
+            <label>Poznámka (volitelné)</label>
+            <input data-f="note" data-id="${x.id}" value="${escapeHtml(x.note)}" placeholder="např. doprava, prodlení..." />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label>Množství</label>
+            <input data-f="qty" data-id="${x.id}" type="number" step="0.01" value="${x.qty}" />
+          </div>
+          <div>
+            <label>Jednotka</label>
+            <input data-f="unit" data-id="${x.id}" value="${escapeHtml(x.unit)}" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label>Cena / jednotka (Kč)</label>
+            <input data-f="price" data-id="${x.id}" type="number" step="1" value="${x.price}" />
+          </div>
+          <div>
+            <label>Celkem (Kč)</label>
+            <input value="${Math.round((Number(x.qty||0)*Number(x.price||0)))}" disabled />
+          </div>
+        </div>
+      `;
+      root.appendChild(el);
+    });
+
+    root.querySelectorAll("button[data-del]").forEach(btn=>{
+      btn.addEventListener("click", ()=>removeDamageItem(btn.dataset.del));
+    });
+    root.querySelectorAll("input[data-f]").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const id=inp.dataset.id, f=inp.dataset.f;
+        const it = damageItems.find(z=>z.id===id);
+        if(!it) return;
+        if(f==="qty" || f==="price") it[f]=Number(inp.value||0);
+        else it[f]=inp.value;
+        $("damageItemsSum").textContent = fmtKc(sumDamageItems());
+        renderAll();
+      });
+    });
+    $("damageItemsSum").textContent = fmtKc(sumDamageItems());
+  }
+  $("addDamageItem").addEventListener("click", ()=>addDamageItem());
+
+  // ===== evidence upload =====
+  $("evidenceFiles").addEventListener("change", async (e)=>{
+    const files = [...(e.target.files||[])];
+    if(!files.length) return;
+    for(const f of files){
+      if(!f.type.startsWith("image/")) continue;
+      const dataUrl = await fileToDataURL(f);
+      evidence.push({ id:safeId(), dataUrl, name:f.name, caption:"", normNote:"", dateISO: todayISO() });
+    }
+    e.target.value = "";
+    renderEvidence(); renderAll();
+    toast("Fotky přidány. Doplň popisky/normy.");
+  });
+
+  function renderEvidence(){
+    const root = $("evidenceList");
+    root.innerHTML = "";
+    if(evidence.length===0){
+      const div=document.createElement("div");
+      div.className="hint";
+      div.textContent="Zatím žádné důkazy. Přidej fotky.";
+      root.appendChild(div);
+      return;
+    }
+    evidence.forEach((x, idx)=>{
+      const el=document.createElement("div");
+      el.className="item";
+      el.innerHTML = `
+        <div class="itemHd">
+          <b>Důkaz ${idx+1}</b>
+          <div class="itemActions"><button class="sm bad" data-del="${x.id}">Smazat</button></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <img src="${x.dataUrl}" alt="evidence" style="width:100%; height:160px; object-fit:cover; border-radius:12px; border:1px solid var(--line);" />
+            <div class="hint">Soubor: <span class="k">${escapeHtml(x.name)}</span></div>
+          </div>
+          <div>
+            <label>Popisek</label>
+            <textarea data-f="caption" data-id="${x.id}" placeholder="Co je na fotce, kde, jaký problém...">${escapeHtml(x.caption)}</textarea>
+            <label style="margin-top:10px">Norma / poznámka (volitelné)</label>
+            <input data-f="normNote" data-id="${x.id}" value="${escapeHtml(x.normNote)}" placeholder="např. ČSN..., technický list..." />
+            <label style="margin-top:10px">Datum</label>
+            <input data-f="dateISO" data-id="${x.id}" type="date" value="${x.dateISO || todayISO()}" />
+          </div>
+        </div>
+      `;
+      root.appendChild(el);
+    });
+
+    root.querySelectorAll("button[data-del]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        evidence = evidence.filter(z=>z.id!==btn.dataset.del);
+        renderEvidence(); renderAll();
+      });
+    });
+    root.querySelectorAll("textarea[data-f], input[data-f]").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const id=inp.dataset.id, f=inp.dataset.f;
+        const it=evidence.find(z=>z.id===id);
+        if(!it) return;
+        it[f]=inp.value;
+        renderAll();
+      });
+    });
+  }
+
+  // ===== watch form changes =====
+  const watchIds = [
+    "caseName","docDate",
+    "clientType","clientPhone","clientName","clientSurname","clientId","clientEmail","clientAddr",
+    "stavionName","stavionIco","stavionAddr","stavionPhone","stavionEmail",
+    "vendorType","vendorPhone","vendorName","vendorIco","vendorEmail","vendorContact","vendorAddr",
+    "jobName","jobAddr","jobContractNo","jobIssueDate","jobDesc",
+    "tone","lhVyjadreni","lhNaprav","visitTerm","coverText",
+    "damageTotalManual","damageReason",
+    "pmKomunikace","pmKD","pmReklamace","pmSleva","pmDohoda","pmPlatnostDo","pmMisto","pmDo","sigAgentName",
+    "settleForm","settleDue","settleText"
+  ];
+  watchIds.forEach(id=>{
+    const el=$(id);
+    if(!el) return;
+    el.addEventListener("input", renderAll);
+    el.addEventListener("change", renderAll);
+  });
+
+  // ===== saved cases =====
+  function loadAllCases(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveAllCases(arr){ localStorage.setItem(LS_KEY, JSON.stringify(arr)); }
+  function updateSavedUI(){
+    const arr = loadAllCases();
+    $("savedCount").textContent = String(arr.length);
+    const root = $("savedList");
+    root.innerHTML = "";
+    if(arr.length===0){
+      const div=document.createElement("div");
+      div.className="hint";
+      div.textContent="Zatím nic uloženého. Vyplň formulář → Uložit.";
+      root.appendChild(div);
+      return;
+    }
+    arr.slice().sort((a,b)=> (b.updatedAt||0)-(a.updatedAt||0)).forEach(c=>{
+      const el=document.createElement("div");
+      el.className="item";
+      const dt = c.updatedAt ? new Date(c.updatedAt).toLocaleString("cs-CZ") : "";
+      el.innerHTML = `
+        <div class="itemHd">
+          <b>${escapeHtml(c.caseName || "Bez názvu")}</b>
+          <div class="itemActions"><button class="sm" data-open="${c.id}">Načíst</button></div>
+        </div>
+        <div class="mini">Typ: <span class="k">${escapeHtml(c.docType||"reklamace")}</span> • Aktualizace: ${escapeHtml(dt)}</div>
+        <div class="mini" style="opacity:.85">Zakázka: ${escapeHtml((c.form?.jobName)||"")}</div>
+      `;
+      root.appendChild(el);
+    });
+
+    root.querySelectorAll("button[data-open]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const id = btn.dataset.open;
+        const arr = loadAllCases();
+        const found = arr.find(x=>x.id===id);
+        if(!found) return toast("Nenalezeno.");
+        applyCase(found);
+        toast("Načteno.");
+      });
+    });
+  }
+
+  function collectForm(){
+    const data = {};
+    watchIds.forEach(id=>{
+      const el=$(id);
+      if(!el) return;
+      if(el.type==="checkbox") data[id]=!!el.checked;
+      else data[id]=el.value;
+    });
+    return data;
+  }
+
+  function buildCaseObject(){
+    return {
+      id: currentId || safeId(),
+      caseName: $("caseName").value.trim(),
+      docType,
+      updatedAt: Date.now(),
+      form: collectForm(),
+      defects: deepClone(defects),
+      damageItems: deepClone(damageItems),
+      evidence: deepClone(evidence),
+      signature: (docType==="plnamoc") ? { clientSig: sig.getDataURL() } : null
+    };
+  }
+
+  function applyCase(obj){
+    currentId = obj.id;
+    $("caseName").value = obj.caseName || "";
+    setDocType(obj.docType || "reklamace");
+    const form = obj.form || {};
+    watchIds.forEach(id=>{
+      const el=$(id);
+      if(!el) return;
+      if(el.type==="checkbox") el.checked = !!form[id];
+      else el.value = (form[id] ?? "");
+    });
+
+    defects = Array.isArray(obj.defects) ? obj.defects : [];
+    damageItems = Array.isArray(obj.damageItems) ? obj.damageItems : [];
+    evidence = Array.isArray(obj.evidence) ? obj.evidence : [];
+
+    if(sig.canvas){
+      sig.clear();
+      const sigData = obj.signature?.clientSig;
+      if(sigData){
+        const img = new Image();
+        img.onload = ()=>{ sig.ctx.drawImage(img,0,0,sig.canvas.width,sig.canvas.height); renderAll(); };
+        img.src = sigData;
+      }
+    }
+
+    renderDefects();
+    renderDamageItems();
+    renderEvidence();
+    renderAll();
+  }
+
+  // ===== actions =====
+  $("btnNew").addEventListener("click", ()=>{
+    if(confirm("Opravdu vytvořit nový případ? (neuložené změny se ztratí)")){
+      resetAll();
+      toast("Nový případ připraven.");
+    }
+  });
+
+  $("btnSave").addEventListener("click", ()=>{
+    const obj = buildCaseObject();
+    if(!obj.caseName){
+      if(!confirm("Případ nemá název. Uložit i tak?")) return;
+    }
+    const arr = loadAllCases();
+    const idx = arr.findIndex(x=>x.id===obj.id);
+    if(idx>=0) arr[idx]=obj; else arr.push(obj);
+    saveAllCases(arr);
+    currentId = obj.id;
+    updateSavedUI();
+    renderAll();
+    toast("Uloženo.");
+  });
+
+  $("btnLoad").addEventListener("click", ()=>{
+    updateSavedUI();
+    toast("Seznam uložených je dole vpravo.");
+  });
+
+  $("btnDelete").addEventListener("click", ()=>{
+    const arr = loadAllCases();
+    if(!arr.length) return toast("Není co mazat.");
+    if(!currentId) return toast("Nejdřív načti/ulož konkrétní případ.");
+    const found = arr.find(x=>x.id===currentId);
+    if(!found) return toast("Aktuální případ není uložený.");
+    if(confirm(`Smazat uložený případ: "${found.caseName || "Bez názvu"}"?`)){
+      saveAllCases(arr.filter(x=>x.id!==currentId));
+      resetAll();
+      updateSavedUI();
+      toast("Smazáno.");
+    }
+  });
+
+  $("btnPDF").addEventListener("click", async ()=>{
+    try{ await exportPDF(); }
+    catch(err){ console.error(err); toast("Chyba při exportu PDF (koukni do konzole)."); }
+  });
+
+  function resetAll(){
+    currentId = null;
+    $("caseName").value = "";
+    $("docDate").value = todayISO();
+    $("jobIssueDate").value = "";
+    $("visitTerm").value = "";
+    $("coverText").value = "";
+    $("damageTotalManual").value = "";
+    $("damageReason").value = "";
+    $("settleDue").value = "";
+    $("settleText").value = "";
+    $("pmMisto").value = "";
+    $("pmDo").value = "";
+    defects = [];
+    damageItems = [];
+    evidence = [];
+    if(sig.canvas) sig.clear();
+    setDocType("reklamace");
+    renderDefects();
+    renderDamageItems();
+    renderEvidence();
+    renderAll();
+  }
+
+  // ===== FIT-TO-SCREEN (celá stránka) =====
+  function applyFitPage(){
+    const stage = $("pdfRender");
+    const area = stage ? stage.closest(".previewArea") : null;
+    if(!stage || !area) return;
+
+    const areaW = area.clientWidth - 24;
+    const areaH = area.clientHeight - 24;
+
+    const baseW = 794;
+    const baseH = stage.scrollHeight;
+
+    if(baseH <= 0) return;
+
+    const fitW = areaW / baseW;
+    const fitH = areaH / baseH;
+
+    let fit = Math.min(fitW, fitH);
+    fit = Math.max(0.30, Math.min(1.10, fit)); // limity
+
+    document.documentElement.style.setProperty("--fitPage", fit.toFixed(3));
+    $("fitLabel").textContent = Math.round(fit*100) + "%";
+  }
+  window.addEventListener("resize", applyFitPage);
+
+  // ===== render PDF HTML =====
+  function renderAll(){
+    $("caseNamePill").textContent = $("caseName").value.trim() || "Nový";
+    $("damageItemsSum").textContent = fmtKc(sumDamageItems());
+
+    $("pdfRender").innerHTML = buildPdfHTML();
+
+    updateSavedUI();
+
+    // po každém renderu přepočítej fit (obsah se mohl změnit)
+    requestAnimationFrame(applyFitPage);
+  }
+
+  function buildPdfHTML(){
+    const F = collectForm();
+    const dateTxt = formatDateHuman(F.docDate || todayISO());
+    const issueDateTxt = formatDateHuman(F.jobIssueDate || "");
+    const lhV = Number(F.lhVyjadreni||14);
+    const lhN = Number(F.lhNaprav||30);
+    const tone = F.tone || "vecna";
+
+    const heading = (docType==="reklamace")
+      ? "Uplatnění reklamace vad díla + výzva k nápravě"
+      : (docType==="plnamoc")
+        ? "Plná moc – zastupování ve věci reklamace díla"
+        : "Návrh na mimosoudní vyrovnání ve věci vad díla";
+
+    const docBadge = (docType==="reklamace") ? "REKLAMACE" : (docType==="plnamoc") ? "PLNÁ MOC" : "MIMOSOUDNÍ";
+
+    const cover = (F.coverText||"").trim() || defaultCoverText(docType, issueDateTxt, lhV, lhN, F.visitTerm||"", tone);
+
+    const damageSumItems = sumDamageItems();
+    const manual = Number(F.damageTotalManual||0);
+    const showManual = isFinite(manual) && manual>0;
+    const showItems = damageItems.length>0;
+    const totalShown = showManual ? manual : (showItems ? damageSumItems : 0);
+
+    const pmScope = (docType==="plnamoc") ? buildPmScopeText(F) : "";
+    const pmValid = (docType==="plnamoc")
+      ? (F.pmPlatnostDo ? `Plná moc se uděluje do ${formatDateHuman(F.pmDo||"") || "[doplnit datum]"}.` : "Plná moc se uděluje do odvolání.")
+      : "";
+
+    const settle = (docType==="mimosoudni") ? buildSettleText(F, totalShown) : "";
+
+    const defectsHTML = defects.length
+      ? defects.map((d,i)=>`
+          <div class="pdfBox" style="margin:10px 0">
+            <div style="font-weight:900; font-size:12.5px">
+              Vada ${i+1}: ${escapeHtml(d.title||"[bez názvu]")}
+              ${d.norm ? `<span class="pdfBadge">Norma/požadavek</span>` : ``}
+            </div>
+            ${d.norm ? `<div class="pdfSmall"><b>${escapeHtml(d.norm)}</b></div>` : ``}
+            ${d.desc ? `<div class="pdfP"><b>Popis:</b> ${nl2br(escapeHtml(d.desc))}</div>` : ``}
+            ${d.impact ? `<div class="pdfP"><b>Dopad / riziko:</b> ${nl2br(escapeHtml(d.impact))}</div>` : ``}
+            ${d.fix ? `<div class="pdfP"><b>Požadovaná náprava:</b> ${nl2br(escapeHtml(d.fix))}</div>` : ``}
+          </div>
+        `).join("")
+      : `<div class="pdfSmall">Katalog vad nebyl vyplněn.</div>`;
+
+    const damageTbl = showItems ? `
+      <table class="pdfTbl" style="margin-top:8px">
+        <thead>
+          <tr>
+            <th style="width:38%">Položka</th>
+            <th style="width:10%">Množ.</th>
+            <th style="width:10%">Jedn.</th>
+            <th style="width:14%">Cena/jedn.</th>
+            <th style="width:14%">Celkem</th>
+            <th>Pozn.</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${damageItems.map(it=>{
+            const cel = Number(it.qty||0)*Number(it.price||0);
+            return `
+              <tr>
+                <td>${escapeHtml(it.name||"")}</td>
+                <td>${escapeHtml(String(it.qty??""))}</td>
+                <td>${escapeHtml(it.unit||"")}</td>
+                <td>${fmtPlain(it.price)} Kč</td>
+                <td><b>${fmtPlain(Math.round(cel))} Kč</b></td>
+                <td>${escapeHtml(it.note||"")}</td>
+              </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+      <div class="pdfSmall" style="margin-top:8px"><b>Součet položek:</b> ${fmtPlain(Math.round(damageSumItems))} Kč</div>
+    ` : `<div class="pdfSmall" style="margin-top:6px">Položkový rozpis nebyl vyplněn.</div>`;
+
+    const damageReason = (F.damageReason||"").trim();
+    const damageReasonHtml = damageReason ? `<div class="pdfP"><b>Odůvodnění:</b> ${nl2br(escapeHtml(damageReason))}</div>` : "";
+
+    const evHTML = evidence.length
+      ? `
+        <div class="evidenceGrid">
+          ${evidence.map((x,idx)=>`
+            <div class="ev">
+              <img src="${x.dataUrl}" alt="Důkaz ${idx+1}">
+              <div class="cap">
+                <b>Důkaz ${idx+1}</b> • ${escapeHtml(formatDateHuman(x.dateISO||"") || "")}
+                ${x.caption ? `<div>${nl2br(escapeHtml(x.caption))}</div>` : ``}
+                ${x.normNote ? `<span class="n">Norma/pozn.: ${escapeHtml(x.normNote)}</span>` : ``}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      ` : `<div class="pdfSmall">Nebyla přiložena fotodokumentace / důkazy.</div>`;
+
+    const clientLine = buildPartyLineClient(F);
+    const vendorLine = buildPartyLineVendor(F);
+    const stavionLine = buildPartyLineStavion(F);
+
+    const agentSigName = (F.sigAgentName||"").trim();
+    const pmSigImg = (docType==="plnamoc") ? sig.getDataURL() : null;
+
+    return `
+      <div class="pdfTop">
+        <div>
+          <div class="h">STAVION – ${escapeHtml(F.stavionName||"")}</div>
+          <div class="meta">
+            IČO: ${escapeHtml(F.stavionIco||"")}<br>
+            ${nl2br(escapeHtml(F.stavionAddr||""))}<br>
+            ${escapeHtml(F.stavionPhone||"")} ${F.stavionEmail ? " • " + escapeHtml(F.stavionEmail) : ""}
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="h">${docBadge}</div>
+          <div class="meta">Datum: ${escapeHtml(dateTxt)}</div>
+        </div>
+      </div>
+
+      <div class="pdfBox">
+        <div class="pdfTitle">${escapeHtml(heading)}</div>
+        <div class="pdfSub">
+          Zakázka: <b>${escapeHtml(F.jobName||"[doplň název zakázky]")}</b> • ${escapeHtml(F.jobAddr||"")} ${F.jobContractNo ? " • Sml./Obj.: " + escapeHtml(F.jobContractNo) : ""}
+          ${F.jobIssueDate ? " • Zjištění vad: " + escapeHtml(issueDateTxt) : ""}
+        </div>
+
+        <div class="pdfHr"></div>
+
+        <div class="pdfH2">Adresát (zhotovitel)</div>
+        <div class="pdfSmall">${vendorLine}</div>
+
+        <div class="pdfH2" style="margin-top:12px">Objednatel / klient</div>
+        <div class="pdfSmall">${clientLine}</div>
+
+        <div class="pdfH2" style="margin-top:12px">Zástupce / zmocněnec</div>
+        <div class="pdfSmall">${stavionLine}</div>
+
+        <div class="pdfHr"></div>
+
+        <div class="pdfH2">Průvodní text</div>
+        <div class="pdfP">${nl2br(escapeHtml(cover))}</div>
+
+        ${docType==="mimosoudni" ? `
+          <div class="pdfHr"></div>
+          <div class="pdfH2">Návrh mimosoudního vyrovnání</div>
+          <div class="pdfP">${nl2br(escapeHtml(settle))}</div>
+        ` : ``}
+
+        ${docType==="plnamoc" ? `
+          <div class="pdfHr"></div>
+          <div class="pdfH2">Rozsah zmocnění</div>
+          <div class="pdfP">${nl2br(escapeHtml(pmScope))}</div>
+          <div class="pdfP">${escapeHtml(pmValid)}</div>
+        ` : ``}
+
+        ${docType!=="plnamoc" ? `
+          <div class="pdfHr"></div>
+          <div class="pdfH2">Katalog vad</div>
+          ${defectsHTML}
+
+          <div class="pdfHr"></div>
+          <div class="pdfH2">Vyčíslení škody</div>
+          ${showManual ? `<div class="pdfP"><b>Souhrnná škoda:</b> ${fmtPlain(Math.round(manual))} Kč</div>` : ``}
+          ${damageReasonHtml}
+          ${damageTbl}
+          ${(!showManual && !showItems) ? `<div class="pdfSmall" style="margin-top:8px">Škoda nebyla vyčíslena.</div>` : ``}
+        ` : ``}
+
+        <div class="pdfHr"></div>
+        <div class="pdfH2">Důkazy / fotodokumentace</div>
+        ${evHTML}
+
+        <div class="pdfHr"></div>
+
+        <div class="pdfFoot">
+          <div class="sigBox">
+            <div class="pdfSmall"><b>${docType==="plnamoc" ? "Zmocnitel / klient" : "Objednatel / klient"}</b></div>
+            ${docType==="plnamoc" && pmSigImg ? `<img src="${pmSigImg}" alt="podpis klienta" style="width:240px; height:auto; margin-top:8px; border:1px solid #eee; border-radius:10px; padding:6px">` : ``}
+            <div class="sigLine"></div>
+            <div class="sigLbl">${escapeHtml(F.clientName||"")} ${escapeHtml(F.clientSurname||"")}</div>
+          </div>
+
+          <div class="sigBox">
+            <div class="pdfSmall"><b>${docType==="plnamoc" ? "Zmocněnec" : "Zpracoval / zástupce"}</b></div>
+            <div class="sigLine"></div>
+            <div class="sigLbl">${escapeHtml(agentSigName || F.stavionName || "")}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildPartyLineClient(F){
+    const typ = F.clientType || "FO";
+    let line = `<b>${escapeHtml((F.clientName||"") + (F.clientSurname ? " " + F.clientSurname : ""))}</b>`;
+    if(typ==="FIRMA"){
+      if(F.clientId) line += ` • IČO: ${escapeHtml(F.clientId)}`;
+      if(F.clientSurname) line += ` • Zastoupení: ${escapeHtml(F.clientSurname)}`;
+    }else{
+      if(F.clientId) line += ` • datum narození: ${escapeHtml(F.clientId)}`;
+    }
+    const addr = (F.clientAddr||"").trim();
+    if(addr) line += `<br>${nl2br(escapeHtml(addr))}`;
+    const c = [F.clientPhone, F.clientEmail].filter(Boolean).map(escapeHtml).join(" • ");
+    if(c) line += `<br>${c}`;
+    return line;
+  }
+  function buildPartyLineVendor(F){
+    let line = `<b>${escapeHtml(F.vendorName||"[doplň zhotovitele]")}</b>`;
+    if(F.vendorIco) line += ` • ${escapeHtml(F.vendorType==="FO" ? "datum narození" : "IČO")}: ${escapeHtml(F.vendorIco)}`;
+    const addr = (F.vendorAddr||"").trim();
+    if(addr) line += `<br>${nl2br(escapeHtml(addr))}`;
+    const c = [F.vendorContact, F.vendorPhone, F.vendorEmail].filter(Boolean).map(escapeHtml).join(" • ");
+    if(c) line += `<br>${c}`;
+    return line;
+  }
+  function buildPartyLineStavion(F){
+    let line = `<b>${escapeHtml(F.stavionName||"")}</b> • IČO: ${escapeHtml(F.stavionIco||"")}`;
+    const addr = (F.stavionAddr||"").trim();
+    if(addr) line += `<br>${nl2br(escapeHtml(addr))}`;
+    const c = [F.stavionPhone, F.stavionEmail].filter(Boolean).map(escapeHtml).join(" • ");
+    if(c) line += `<br>${c}`;
+    return line;
+  }
+
+  function defaultCoverText(type, issueDateTxt, lhV, lhN, visitTerm, tone){
+    const base = type==="reklamace"
+      ? `Dne ${issueDateTxt || "[datum]"} byly na díle zjištěny vady provedení, které mohou vést k dalším škodám, omezení funkce a komplikacím navazujících prací. Vady současně mohou způsobit znehodnocení díla a prohlubování škod v čase.
+
+Tímto Vás vyzýváme k písemnému vyjádření k reklamaci do ${lhV} dnů a k návrhu a provedení nápravy do ${lhN} dnů, případně k dohodě na jiném způsobu řešení (sleva / finanční kompenzace / náhrada škody).`
+      : type==="mimosoudni"
+        ? `Navazujeme na zjištěné vady na díle a na předchozí komunikaci/reklamaci. V zájmu rychlého a efektivního řešení bez další eskalace navrhujeme mimosoudní vyrovnání dle bodů níže.`
+        : `Já, jako zmocnitel, tímto uděluji plnou moc zmocněnci k jednání se zhotovitelem ve věci reklamace díla a souvisejících úkonů.`;
+
+    const extra = visitTerm ? `\n\nNavrhujeme termín místní prohlídky: ${visitTerm}.` : "";
+    const end = (type==="reklamace" || type==="mimosoudni")
+      ? (tone==="tvrdsi"
+          ? `\n\nŽádáme o potvrzení přijetí tohoto podání. V případě nečinnosti nebo odmítnutí řešení bude věc řešena dalšími právními prostředky.`
+          : `\n\nŽádáme o potvrzení přijetí tohoto podání a návrh termínu prohlídky na místě.`)
+      : "";
+    return base + extra + end;
+  }
+
+  function buildPmScopeText(F){
+    const lines = [];
+    if(F.pmKomunikace) lines.push("Komunikace se zhotovitelem, včetně přebírání písemností.");
+    if(F.pmKD) lines.push("Účast na kontrolních dnech, místních šetřeních a prohlídkách.");
+    if(F.pmReklamace) lines.push("Uplatnění reklamace vad díla, její doplňování a jednání o nápravě.");
+    if(F.pmSleva) lines.push("Jednání o slevě z ceny, náhradě škody a souvisejících kompenzacích.");
+    if(F.pmDohoda) lines.push("Jednání o mimosoudním vyrovnání a přípravě návrhů dohody.");
+    if(!lines.length) lines.push("Rozsah zmocnění nebyl vybrán.");
+    return lines.map((x,i)=>`${i+1}) ${x}`).join("\n");
+  }
+
+  function buildSettleText(F, totalShown){
+    const form = F.settleForm || "oprava";
+    const due = formatDateHuman(F.settleDue||"") || "[doplň termín]";
+    const head = (form==="oprava") ? "Navrhujeme provedení opravy vad zhotovitelem."
+      : (form==="sleva") ? "Navrhujeme dohodu o slevě z ceny díla."
+      : (form==="nahrada") ? "Navrhujeme finanční náhradu škody."
+      : "Navrhujeme kombinované řešení (oprava + kompenzace).";
+
+    const sumLine = totalShown>0
+      ? `Výše kompenzace / vyčíslení: ${Math.round(totalShown)} Kč (viz odůvodnění a rozpis).`
+      : "Výše kompenzace bude stanovena dle skutečného rozsahu nákladů (viz odůvodnění/rozpis).";
+
+    const body = (F.settleText||"").trim();
+    const tail = `Termín plnění: ${due}\nProsíme o stanovisko do ${Number(F.lhVyjadreni||14)} dnů.`;
+    return [head, sumLine, body, tail].filter(Boolean).join("\n\n");
+  }
+
+  // ===== export PDF (multi-page) =====
+  async function exportPDF(){
+    renderAll();
+    const el = $("pdfRender");
+    const { jsPDF } = window.jspdf;
+
+    // do canvasu to renderujeme v 100% (bez fit scale)
+    // -> dočasně vypneme transform, aby PDF nebylo “zmenšené”
+    const prev = document.documentElement.style.getPropertyValue("--fitPage");
+    document.documentElement.style.setProperty("--fitPage", "1");
+
+    await new Promise(r=>requestAnimationFrame(r));
+
+    const canvas = await html2canvas(el, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      windowWidth: 794
+    });
+
+    // vrátit fit
+    document.documentElement.style.setProperty("--fitPage", prev || ".78");
+    requestAnimationFrame(applyFitPage);
+
+    const imgData = canvas.toDataURL("image/jpeg", 0.92);
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    const pageWidth = 210;
+    const pageHeight = 297;
+
+    const imgProps = pdf.getImageProperties(imgData);
+    const imgWidth = pageWidth;
+    const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+
+    let heightLeft = imgHeight;
+    let position = 0;
+
+    pdf.addImage(imgData, "JPEG", 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+
+    while(heightLeft > 0){
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, "JPEG", 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
+
+    const name = ($("caseName").value.trim() || "stavion-dokument").replace(/[^\w\-]+/g,"_");
+    pdf.save(`${name}_${docType}.pdf`);
+    toast("PDF vygenerováno.");
+  }
+
+  // ===== init =====
+  $("docDate").value = todayISO();
+  setDocType("reklamace");
+  addDefect({});
+  renderDamageItems();
+  renderEvidence();
+  updateSavedUI();
+  renderAll();
+
+  // MutationObserver -> když se změní výška obsahu (fotky/text), přepočítej fit
+  new MutationObserver(() => requestAnimationFrame(applyFitPage))
+    .observe($("pdfRender"), { childList:true, subtree:true, characterData:true });
+
+  // ===== utils =====
+  function escapeHtml(s){
+    s = String(s ?? "");
+    return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
+  }
+  function nl2br(s){ return String(s).replace(/\n/g,"<br>"); }
+  function fmtPlain(n){
+    const x = Number(n||0);
+    if(!isFinite(x)) return "0";
+    return Math.round(x).toLocaleString("cs-CZ");
+  }
+  function formatDateHuman(iso){
+    if(!iso) return "";
+    if(/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(iso.trim())) return iso.trim();
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if(!m) return iso;
+    const d = new Date(Number(m[1]), Number(m[2])-1, Number(m[3]));
+    return d.toLocaleDateString("cs-CZ");
+  }
+  function fileToDataURL(file){
+    return new Promise((resolve,reject)=>{
+      const r=new FileReader();
+      r.onload=()=>resolve(r.result);
+      r.onerror=reject;
+      r.readAsDataURL(file);
+    });
+  }
+})();
+</script>
+</body>
+</html>

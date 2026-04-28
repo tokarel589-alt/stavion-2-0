@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAVION.cz — Kontroly staveb, podlahy, weby pro řemeslníky</title>
+<meta name="description" content="STAVION — 15 let praxe na stavbách. Nezávislé kontroly staveb, realizace podlah, vedení stavebních deníků a tvorba webů pro řemeslníky.">
+<meta name="theme-color" content="#ff6b00">
+
+<style>
+:root {
+  --orange:#ff6b00;
+  --orange2:#e25e00;
+  --dark:#0f0f11;
+  --light:#f4f4f4;
+  --text:#1c1c1c;
+  --muted:#666;
+  --card:#fff;
+  --border:#eee;
+  --shadow:0 2px 8px rgba(0,0,0,.08);
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Segoe UI", Roboto, Arial, sans-serif;
+  background:var(--light);
+  color:var(--text);
+  line-height:1.6;
+}
+a{color:inherit}
+
+/* HEADER & MENU */
+header{
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+.container{width:min(1200px,92%); margin:0 auto}
+nav{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  padding:8px 0;
+}
+.nav-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:max-content;
+}
+nav img{height:60px; width:auto; display:block}
+.brand{
+  font-weight:800;
+  letter-spacing:.03em;
+  color:var(--text);
+  text-decoration:none;
+  font-size:1.05rem;
+}
+
+.nav-right{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  margin-left:auto;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+nav ul{
+  list-style:none;
+  display:flex;
+  gap:16px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+nav ul li a{
+  text-decoration:none;
+  color:var(--text);
+  font-weight:600;
+  font-size:.92rem;
+  padding:4px 0;
+  border-bottom:2px solid transparent;
+}
+nav ul li a:hover{
+  color:var(--orange);
+  border-bottom-color:var(--orange);
+}
+
+/* CTA BLOK V MENU */
+.nav-cta{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:nowrap;
+}
+
+/* BUTTONS */
+.btn{
+  display:inline-block;
+  background:var(--orange);
+  color:#fff;
+  padding:.55rem 1.05rem;
+  border-radius:999px;
+  text-decoration:none;
+  font-weight:800;
+  font-size:.9rem;
+  box-shadow:0 6px 16px rgba(255,107,0,.2);
+  border:none;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.btn:hover{background:var(--orange2)}
+.btn.secondary{
+  background:#2f3135;
+  box-shadow:none;
+}
+.btn.secondary:hover{background:#191b1f}
+
+/* INFO STRIP */
+.info-strip{
+  background:#fff7f0;
+  border-bottom:1px solid rgba(255,107,0,.25);
+}
+.info-strip-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:8px 0;
+  font-size:.9rem;
+  color:#7a4a1a;
+  flex-wrap:wrap;
+}
+.info-strip strong{color:var(--orange)}
+.info-countdown{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-weight:700;
+}
+
+/* HERO */
+.hero{
+  background:linear-gradient(135deg,#fff,#f6f6f6);
+  padding:60px 0 40px 0;
+}
+.hero-inner{
+  display:grid;
+  grid-template-columns:1.3fr 1.1fr;
+  gap:26px;
+  align-items:flex-start;
+}
+@media (max-width:900px){
+  .hero-inner{grid-template-columns:1fr}
+}
+.hero h1{
+  font-size:2.5rem;
+  color:var(--orange);
+  margin-bottom:.6rem;
+  line-height:1.1;
+}
+.hero p{
+  max-width:740px;
+  color:var(--muted);
+}
+
+/* HERO METRICS */
+.hero-metrics{
+  margin-top:1.1rem;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:.9rem;
+}
+.metric-card{
+  background:#fff;
+  border-radius:10px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  padding:.7rem .9rem;
+}
+.metric-label{
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--muted);
+  margin-bottom:.25rem;
+}
+.metric-value{
+  font-size:1.6rem;
+  font-weight:800;
+  color:var(--orange);
+}
+.metric-note{
+  font-size:.8rem;
+  color:var(--muted);
+  margin-top:.1rem;
+}
+
+/* HERO PŘEDREGISTRACE BLOK */
+.hero-prereg{
+  background:#fff;
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  padding:1rem 1.1rem;
+  display:flex;
+  flex-direction:column;
+  gap:.7rem;
+}
+.hero-prereg-title{
+  font-weight:700;
+  font-size:.95rem;
+  margin-bottom:.2rem;
+}
+.hero-prereg-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:1rem;
+  align-items:center;
+  justify-content:space-between;
+}
+.hero-prereg-item{
+  min-width:0;
+}
+.hero-prereg-label{
+  font-size:.8rem;
+  color:var(--muted);
+}
+.hero-prereg-value{
+  font-size:1rem;
+  font-weight:700;
+}
+.hero-prereg-value span{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+.hero-prereg-progress{
+  margin-top:.3rem;
+  width:100%;
+  height:7px;
+  border-radius:999px;
+  background:#f1f1f1;
+  overflow:hidden;
+}
+.hero-prereg-progress-bar{
+  height:100%;
+  width:0;
+  border-radius:999px;
+  background:linear-gradient(90deg,#ffbf69,var(--orange));
+  transition:width .4s ease-out;
+}
+.hero-prereg-cta{
+  margin-top:.2rem;
+}
+
+/* OBECNÉ SEKCE */
+.section{padding:60px 0}
+.section h2{
+  font-size:1.9rem;
+  color:var(--text);
+  margin-bottom:.6rem;
+}
+.section p.lead{
+  max-width:900px;
+  color:var(--muted);
+  margin-bottom:1.2rem;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.4rem;
+}
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:1.5rem;
+  border:1px solid var(--border);
+}
+.card h3{color:var(--orange); margin-bottom:.35rem}
+.card p{color:var(--muted)}
+
+/* BENEFITY */
+.benefits-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:1rem;
+  margin:1.2rem 0 1.8rem 0;
+}
+.benefit{
+  background:#fff;
+  border-radius:10px;
+  padding:1rem 1.1rem;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+  font-size:.92rem;
+  border:1px solid var(--border);
+}
+.benefit strong{color:var(--orange); display:block; margin-bottom:.25rem}
+
+/* EKOSYSTÉM */
+.ekosystem-grid{
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:1.4rem;
+  margin-top:1.4rem;
+}
+@media (max-width:900px){
+  .ekosystem-grid{grid-template-columns:1fr}
+}
+.ekosystem-list{
+  list-style:none;
+  padding-left:0;
+}
+.ekosystem-list li{
+  margin:.35rem 0;
+  padding-left:1.6rem;
+  position:relative;
+  font-size:.95rem;
+  color:var(--muted);
+}
+.ekosystem-list li::before{
+  content:"✓";
+  position:absolute;
+  left:0;
+  top:0;
+  color:var(--orange);
+  font-weight:800;
+}
+.ekosystem-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:.4rem;
+  padding:.35rem .7rem;
+  border-radius:999px;
+  background:#fff7f0;
+  border:1px solid rgba(255,107,0,.25);
+  font-size:.8rem;
+  color:#7a4a1a;
+}
+
+/* TABLES / PARTNERS / CONTACT */
+.table-wrap{
+  background:#fff;
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+}
+table{width:100%; border-collapse:collapse}
+th,td{padding:.75rem .8rem; border-bottom:1px solid #eee; text-align:left; vertical-align:top}
+thead{background:#fafafa; font-weight:800}
+tfoot td{font-style:italic; color:var(--muted)}
+
+.partners{
+  display:flex;
+  flex-wrap:wrap;
+  gap:1.2rem;
+  align-items:center;
+  justify-content:center;
+  margin-top:2rem;
+}
+.partners img{
+  height:54px;
+  width:auto;
+  opacity:.88;
+  transition:opacity .2s, transform .2s;
+  filter:grayscale(0);
+}
+.partners img:hover{
+  opacity:1;
+  transform:translateY(-1px);
+}
+
+.kontakt-grid{
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:1.4rem;
+  margin-top:1.2rem;
+}
+.kontakt-card{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:1.3rem 1.4rem;
+}
+.kontakt-card h3{color:var(--orange); margin-bottom:.4rem}
+.kontakt-row{margin:.4rem 0; color:var(--muted)}
+.kontakt-row a{color:var(--text); font-weight:800; text-decoration:none}
+.kontakt-row a:hover{color:var(--orange)}
+
+/* FOOTER */
+footer{
+  background:var(--dark);
+  color:#ccc;
+  padding:40px 0;
+  text-align:center;
+  margin-top:50px;
+}
+footer img{height:46px; margin-bottom:.6rem}
+footer a{color:#fff; text-decoration:none}
+footer a:hover{color:var(--orange)}
+
+/* HAMBURGER */
+.hamburger{
+  display:none;
+  margin-left:auto;
+  background:none;
+  border:0;
+  cursor:pointer;
+  padding:10px;
+  border-radius:10px;
+}
+.hamburger:focus-visible{
+  outline:3px solid rgba(255,107,0,.35);
+  outline-offset:2px;
+}
+.hamburger span{
+  display:block;
+  width:26px;
+  height:3px;
+  background:var(--text);
+  margin:5px 0;
+  border-radius:3px;
+  transition:.25s ease;
+}
+
+/* Mobilní optimalizace */
+@media (max-width: 980px){
+  nav{flex-wrap:wrap}
+  nav img{height:56px}
+  .hamburger{display:block}
+
+  .nav-right{
+    display:none;
+    width:100%;
+    margin-left:0;
+    flex-direction:column;
+    gap:14px;
+    background:#fff;
+    padding:10px 0 14px 0;
+    border-top:1px solid var(--border);
+    justify-content:flex-start;
+  }
+  .nav-right.open{display:flex}
+
+  nav ul{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:10px;
+    padding:0 4px 0 2px;
+  }
+  nav ul li a{
+    padding:4px 16px;
+    border-bottom:0;
+  }
+
+  .nav-cta{
+    flex-direction:column;
+    width:100%;
+    padding:0 16px;
+    gap:8px;
+  }
+  .nav-right .btn{
+    width:100%;
+    text-align:center;
+    margin:0;
+  }
+
+  .hero{padding:46px 0 34px 0}
+  .hero-inner{grid-template-columns:1fr}
+  .hero h1{font-size:2.1rem}
+  .kontakt-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="container">
+    <nav>
+      <div class="nav-left">
+        <a href="#top" aria-label="STAVION.cz domů">
+          <img src="media/stavion_logo.png" alt="STAVION logo">
+        </a>
+        <a href="#top" class="brand" aria-label="STAVION.cz domů">STAVION.cz</a>
+      </div>
+
+      <!-- HAMBURGER (mobil) -->
+      <button class="hamburger" type="button" aria-label="Otevřít menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-right" id="mainNav">
+        <ul>
+          <li><a href="#sluzby">Služby</a></li>
+          <li><a href="#predregistrace">Předregistrace</a></li>
+          <li><a href="#reference">Reference</a></li>
+          <li><a href="#remeslnici">Pro řemeslníky</a></li>
+          <li><a href="#ekosystem">Ekosystém STAVION</a></li>
+          <li><a href="registrovane_firmy.html">Registrované firmy</a></li>
+          <li><a href="ome.html">O mně</a></li>
+          <li><a href="#partneri">Partneři</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
+        </ul>
+
+        <div class="nav-cta">
+          <a href="shanim-praci.html" class="btn secondary">Sháním práci</a>
+          <a href="shanim-remeslnika.html" class="btn secondary">Sháním řemeslníka</a>
+          <a href="remeslnici.html" class="btn">Klientská zóna</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- INFO STRIP O VÝVOJI EKOSYSTÉMU -->
+<section class="info-strip">
+  <div class="container">
+    <div class="info-strip-inner">
+      <div>
+        <strong>Ekosystém STAVION.cz</strong> je aktuálně ve vývoji.
+      </div>
+      <div>
+        Spuštění za
+        <span id="ecosystemCountdownTop" class="info-countdown">— dní --:--:--</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<a id="top"></a>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <h1>STAVION nastavuje laťku.</h1>
+      <p>
+        15 let praxe na stavbách. Nezávislé kontroly staveb, organizace zakázek,
+        online stavební deník, realizace podlah a tvorba webů pro řemeslníky.
+        Ekosystém STAVION (klientská zóna, deníky, protokoly, evidence práce…) je ve vývoji.
+      </p>
+
+      <!-- METRIKY -->
+      <div class="hero-metrics">
+        <div class="metric-card">
+          <div class="metric-label">Registrovaných IČO</div>
+          <div class="metric-value" id="statOrgsTotal">—</div>
+          <div class="metric-note">Firmy registrované v systému STAVION.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Certifikované firmy</div>
+          <div class="metric-value" id="statCertifiedTotal">—</div>
+          <div class="metric-note">Firmy s platným certifikátem STAVION.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Zkušební období</div>
+          <div class="metric-value">1 měsíc zdarma</div>
+          <div class="metric-note">
+            Tarif si vybereš už při registraci, zadáš kartu, první měsíc neplatíš
+            a po skončení zkušebního období se platba strhává automaticky.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOK PŘEDREGISTRACE NAHOŘE -->
+    <aside class="hero-prereg">
+      <div class="hero-prereg-title">Předregistrace STAVION.cz</div>
+
+      <div class="hero-prereg-row">
+        <div class="hero-prereg-item" style="flex:1 1 180px;">
+          <div class="hero-prereg-label">Volná místa předregistrace</div>
+          <div class="hero-prereg-value">
+            <span id="preRegSlots">— / 2000</span>
+          </div>
+          <div class="hero-prereg-progress">
+            <div class="hero-prereg-progress-bar" id="preRegProgress"></div>
+          </div>
+        </div>
+
+        <div class="hero-prereg-item" style="flex:0 0 190px;">
+          <div class="hero-prereg-label">Konec akční nabídky</div>
+          <div class="hero-prereg-value">
+            <span id="preRegCountdown">— dní --:--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-prereg-cta">
+        <a href="#predregistrace" class="btn">Chci se předregistrovat</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- PŘEDREGISTRACE DETAIL -->
+<section class="section" id="predregistrace">
+  <div class="container">
+    <h2>Předregistrace STAVION.cz – zvýhodněná doživotní cena FULL verze</h2>
+    <p class="lead">
+      Prvním <strong>2 000 firmám</strong> nebo všem, kdo se zaregistrují do <strong>28. 2. 2026</strong>,
+      garantujeme zvýhodněnou cenu <strong>1 000 Kč / měsíc bez DPH</strong>
+      (fakturace 1× ročně, tedy <strong>12 000 Kč / rok bez DPH</strong>) za
+      <strong>plnou verzi STAVION (FULL) s neomezeným počtem uživatelů</strong> pro jedno IČO.
+      Cena je garantovaná na neomezeně dlouhou dobu při včasných úhradách a dodržení podmínek STAVION.cz.
+    </p>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Pre-order (akční nabídka do 28. 2. 2026)</h3>
+        <p>
+          • <strong>Kompletní FULL verze STAVION</strong> – všechny moduly, neomezený počet uživatelů (1 licence = 1 IČO).<br>
+          • Cena <strong>1 000 Kč / měsíc bez DPH</strong>, fakturace 1× ročně (12 000 Kč / rok bez DPH).<br>
+          • <strong>Garance ceny doživotně</strong>, pokud každý rok včas zaplatíš a dodržíš podmínky.<br>
+          • Omezeno na <strong>2 000 registrovaných IČO</strong> nebo do <strong>28. 2. 2026</strong>
+            (podle toho, co nastane dříve).<br>
+          • <strong>Přednostní zobrazení v poptávkovém formuláři</strong> před BASIC a necertifikovanými firmami.<br>
+          • <strong>Možnost udělení certifikátu STAVION i dříve</strong>, pokud splníš podmínky a požádáš si.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Standardní BASIC</h3>
+        <p>
+          • Stejné možnosti jako u tarifu <strong>Founder</strong>, ale <strong>bez časového omezení</strong> – tarif „na stálo“. <br>
+          • Zaměření na menší firmy / živnostníky, kteří nepotřebují celý ekosystém,
+            ale chtějí <strong>protokoly</strong>, <strong>základní přehled zakázek</strong>,
+            <strong>harmonogram (kalendář)</strong> a <strong>zobrazení v poptávkovém formuláři</strong> níže než FULL / Pre-order.<br>
+          • Vhodné pro firmy, které chtějí být v systému STAVION a využívat standardizované dokumenty,
+            ale nepotřebují kompletní evidenci pracovníků, mezd, dopravy a skladu.<br>
+          • Cena při měsíční platbě:
+            <strong>1 800 Kč / měsíc bez DPH</strong>.<br>
+          • Při roční platbě:
+            <strong>1 500 Kč / měsíc bez DPH</strong> (tedy 18 000 Kč / rok bez DPH).
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Standardní FULL</h3>
+        <p>
+          • <strong>Všechny moduly bez omezení</strong> – zakázky, stavební deník, harmonogram (HMG),
+            evidence pracovníků, dopravy, skladu a nákladů, podklady pro mzdy a fakturaci, exporty a reporty.<br>
+          • <strong>Neomezený počet uživatelů</strong> v rámci jednoho IČO (1 účet = 1 IČO = 1 licence).<br>
+          • Plný nárok na certifikaci STAVION a <strong>nejvyšší pozice v poptávkovém systému</strong>.<br>
+          • Vhodné pro firmy, které chtějí mít celý provoz pod kontrolou – od deníku po ekonomiku zakázek.<br>
+          • Cena při měsíční platbě:
+            <strong>2 700 Kč / měsíc bez DPH</strong>.<br>
+          • Při roční platbě:
+            <strong>2 500 Kč / měsíc bez DPH</strong> (tedy 30 000 Kč / rok bez DPH).
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Founder tarif</h3>
+        <p>
+          • Speciální <strong>zakládající tarif</strong> pro první partnery projektu STAVION – udělovaný ručně,
+            na základě individuální domluvy a spolupráce (reference, testování, zpětná vazba).<br>
+          • <strong>Maximálně 1 uživatel</strong> na licenci – ideální pro majitele / jednoho hlavního uživatele.<br>
+          • <strong>Kalendář v rámci harmonogramu</strong>, zobrazení v seznamu poptávajících,
+            přístup k <strong>protokolům</strong> a základní funkcionalitě STAVION.<br>
+          • Cena <strong>500 Kč / měsíc bez DPH</strong>, fakturace <strong>1× za 3 měsíce</strong>
+            (tedy 1 500 Kč / 3 měsíce bez DPH).<br>
+          • Tarif je vždy <strong>na 1 rok</strong>. Po roce je nutné přejít na standardní BASIC nebo FULL
+            za platnou veřejnou cenu.<br>
+          • <strong>Certifikát STAVION</strong> lze udělit až po roce používání a splnění podmínek.
+        </p>
+      </div>
+    </div>
+
+    <p style="margin-top:1.1rem;color:var(--muted);max-width:900px;">
+      Každá nově registrovaná firma získá <strong>1. měsíc zdarma</strong>.
+      Při registraci si zvolíš tarif, zadáš platební kartu a první měsíc neplatíš.
+      Po skončení zkušebního období se platba strhává automaticky podle zvoleného tarifu
+      (měsíčně, 1× za 3 měsíce nebo ročně – podle typu licence a nastavení).
+    </p>
+  </div>
+</section>
+
+<section class="section" id="sluzby">
+  <div class="container">
+    <h2>Naše služby</h2>
+    <p class="lead">Kompletní podpora od kontroly provedení až po realizaci a digitální nástroje pro řemeslníky.</p>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Kontroly staveb</h3>
+        <p>Nezávislé kontroly (TDI, second opinion), průběžné zápisy a doporučení. Férový pohled na kvalitu provedení.</p>
+      </div>
+
+      <div class="card">
+        <h3>Podlahy</h3>
+        <p>Anhydrit, cementové potěry, izolace i finální vrstvy. Záruka, měření vlhkosti a poradenství v ceně.</p>
+      </div>
+
+      <div class="card">
+        <h3>Weby pro řemeslníky</h3>
+        <p>Moderní web na míru, hotový během několika dní. Jednoduchá správa, texty i fotky připravíme.</p>
+      </div>
+
+      <div class="card">
+        <h3>Online stavební deník</h3>
+        <p>Přehledná evidence staveb — zápisy, úkoly, počasí, fotografie, export do PDF. Přístup pro investory i dodavatele.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="remeslnici">
+  <div class="container">
+    <h2>Pro řemeslníky – klientský přístup</h2>
+    <p class="lead">
+      Každý řemeslník, který si službu uhradí, získá vlastní přístupové údaje do klientské zóny STAVION.
+      V ní se mu budou ukládat všechny vystavené protokoly a podklady k zakázkám.
+    </p>
+
+    <div class="benefits-list">
+      <div class="benefit">
+        <strong>Protokoly na jednom místě</strong>
+        Přehled všech protokolů ze zaměření, izolací, tlakových zkoušek a předání.
+      </div>
+      <div class="benefit">
+        <strong>Historie zakázek</strong>
+        Uvidíš, co se kdy dělalo, za jakou cenu a s jakým výsledkem. Ideální i pro reklamace.
+      </div>
+      <div class="benefit">
+        <strong>Přístup odkudkoliv</strong>
+        Stačí mobil nebo tablet – protokol vyplníš na stavbě a rovnou uložíš k zakázce.
+      </div>
+      <div class="benefit">
+        <strong>Příprava na fakturaci</strong>
+        Údaje z protokolů můžeš použít pro kalkulace a faktury bez dalšího přepisování.
+      </div>
+    </div>
+
+    <p style="margin-bottom:1.2rem;color:var(--muted);max-width:900px">
+      Přístup do klientské zóny ti aktivujeme po úhradě licence. Následně obdržíš e-mail s přihlašovacími údaji.
+    </p>
+
+    <a href="remeslnici.html" class="btn">Vstoupit do klientské zóny</a>
+  </div>
+</section>
+
+<section class="section" id="ekosystem">
+  <div class="container">
+    <h2>Ekosystém STAVION – všechno pro tvoje zakázky</h2>
+    <p class="lead">
+      STAVION.cz postupně vzniká jako jednotný ekosystém pro stavební firmy a řemeslníky.
+      Cílem je nahradit papírové deníky, tabulky a roztříštěné aplikace jedním přehledným systémem.
+    </p>
+
+    <span class="ekosystem-badge">
+      Probíhá vývoj • Odhadované spuštění za
+      <span id="ecosystemCountdownInline" class="info-countdown">— dní --:--:--</span>
+    </span>
+
+    <div class="ekosystem-grid">
+      <div>
+        <ul class="ekosystem-list">
+          <li>Klientská zóna pro řemeslníky – přístup k zakázkám, protokolům a historii prací.</li>
+          <li>Digitální stavební deník – zápisy, fotky, počasí, export do PDF pro investora i do archivu.</li>
+          <li>Evidence zakázek – přehled rozpracovaných i dokončených projektů včetně základních čísel.</li>
+          <li>Protokoly – zaměření, izolace, tlakové zkoušky, předávací protokoly a další, vše pod jednou střechou.</li>
+          <li>Evidence práce a docházky – kdo kdy kde pracoval, ujeté kilometry, náklady na techniku.</li>
+          <li>Podklady pro fakturaci – exportované souhrny pro rychlé vystavení faktur.</li>
+          <li>Napojení na web – formuláře pro poptávky, sdílené reference, certifikované firmy.</li>
+          <li>Bezpečné uložení dat – dokumenty a fotky na jednom místě, včetně záloh.</li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="cards">
+          <div class="card">
+            <h3>Pro koho ekosystém bude</h3>
+            <p>
+              Podlaháři, topenáři, stavební firmy, TDI, rekonstrukce na klíč, samostatní řemeslníci i menší týmy,
+              které chtějí mít pořádek v zakázkách bez zbytečné byrokracie.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Jak to bude fungovat</h3>
+            <p>
+              Každá firma získá svůj účet, přístup pro pracovníky a modul pro zakázky.
+              Postupně budeme přidávat další funkce – za stejnou nebo rozumně navýšenou cenu.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="reference">
+  <div class="container">
+    <h2>Reference</h2>
+    <p class="lead">Výběr staveb, kde jsme zajišťovali kontroly, organizaci nebo podlahy.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Projekt</th><th>Lokalita</th><th>Typ</th><th>Role</th><th>Rok</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Stáje pro žokeje Váňu</td><td>Lysá nad Labem</td><td>Výstavba</td><td>Kontroly</td><td>2010</td></tr>
+          <tr><td>2</td><td>Rodinné domy – etapa A</td><td>Kralice nad Oslavou</td><td>Výstavba</td><td>Organizace</td><td>2022</td></tr>
+          <tr><td>3</td><td>Rodinný dům</td><td>Zaříčany</td><td>Výstavba</td><td>Podlahy</td><td>2024</td></tr>
+          <tr><td>4</td><td>Rekonstrukce objektu</td><td>Nový Bor</td><td>Rekonstrukce</td><td>Kontroly</td><td>2021</td></tr>
+          <tr><td>5</td><td>Administrativní objekt</td><td>Praha</td><td>Rekonstrukce</td><td>TDI</td><td>2019</td></tr>
+          <tr><td>6</td><td>Bytový dům BD12</td><td>Hradec Králové</td><td>Výstavba</td><td>Kontroly</td><td>2022</td></tr>
+          <tr><td>7</td><td>Průmyslový sklad</td><td>Mladá Boleslav</td><td>Výstavba</td><td>Podlahy</td><td>2023</td></tr>
+          <tr><td>8</td><td>Retail jednotky Palladium</td><td>Praha</td><td>Výstavba</td><td>Koordinace</td><td>2018</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="6">…a mnoho dalších staveb po celé ČR</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="partneri">
+  <div class="container">
+    <h2>Partneři</h2>
+    <p class="lead">Spolupracujeme s firmami, na které je spoleh.</p>
+
+    <div class="partners">
+      <img src="media/property_logo_2.png" alt="J&F Property">
+      <img src="media/gienger.png" alt="Gienger">
+      <img src="media/anhycem_logo.png" alt="Anhycem">
+      <img src="media/KTVServis.png" alt="KTV Servis">
+      <img src="media/ivar.png" alt="IVAR">
+      <img src="media/elegroup.png" alt="ELE Group">
+      <img src="media/logo-biodry.png" alt="BioDry">
+    </div>
+  </div>
+</section>
+
+<section class="section" id="kontakt">
+  <div class="container">
+    <h2>Kontakt</h2>
+    <p class="lead">Napiš nebo zavolej. Ozveme se a domluvíme další krok.</p>
+
+    <div class="kontakt-grid">
+      <div class="kontakt-card">
+        <h3>STAVION.cz</h3>
+        <div class="kontakt-row">E-mail: <a href="mailto:info@stavion.cz">info@stavion.cz</a></div>
+        <div class="kontakt-row">Web: <a href="https://stavion.cz" target="_blank" rel="noopener">stavion.cz</a></div>
+        <div class="kontakt-row">Poptávka: <a href="mailto:info@stavion.cz?subject=Nez%C3%A1vazn%C3%A1%20popt%C3%A1vka%20%E2%80%93%20STAVION">klikni pro e-mail</a></div>
+        <div class="kontakt-row" style="margin-top:.8rem;color:var(--muted)">
+          Do e-mailu ideálně napiš: lokalitu, stručný popis zakázky, termín a telefon.
+        </div>
+      </div>
+
+      <div class="kontakt-card">
+        <h3>Rychlé odkazy</h3>
+        <div class="kontakt-row"><a href="shanim-praci.html">Sháním práci</a></div>
+        <div class="kontakt-row"><a href="shanim-remeslnika.html">Sháním řemeslníka</a></div>
+        <div class="kontakt-row"><a href="eshop.html">E-shop podlahového topení</a></div>
+        <div class="kontakt-row"><a href="remeslnici.html">Klientská zóna</a></div>
+        <div class="kontakt-row"><a href="registrovane_firmy.html">Registrované firmy</a></div>
+        <div class="kontakt-row"><a href="ome.html">O mně</a></div>
+        <div class="kontakt-row"><a href="#sluzby">Služby</a></div>
+        <div class="kontakt-row"><a href="#reference">Reference</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <img src="media/stavion_logo.png" alt="STAVION logo">
+    <div>© <span id="y"></span> STAVION.cz — Kontroly staveb, podlahy, weby pro řemeslníky</div>
+    <div style="margin-top:.5rem;color:#aaa">
+      Kontakt: <a href="mailto:info@stavion.cz">info@stavion.cz</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('y').textContent = new Date().getFullYear();
+
+  // Hamburger toggle
+  const burger = document.querySelector('.hamburger');
+  const navRight = document.querySelector('.nav-right');
+
+  burger.addEventListener('click', () => {
+    const opened = navRight.classList.toggle('open');
+    burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
+  });
+
+  // Po kliknutí na položku v menu na mobilu menu zavři
+  navRight.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      if (window.matchMedia('(max-width: 980px)').matches) {
+        navRight.classList.remove('open');
+        burger.setAttribute('aria-expanded','false');
+      }
+    });
+  });
+
+  // =========================
+  // ODPOČET EKOSYSTÉMU
+  // =========================
+  const countdownTopEl   = document.getElementById('ecosystemCountdownTop');
+  const countdownHeroEl  = document.getElementById('ecosystemCountdownHero'); // ponecháno pro kompatibilitu
+  const countdownInlineEl = document.getElementById('ecosystemCountdownInline');
+  const countdownBtn     = document.getElementById('ecosystemCountdownBtn');
+
+  // Cíl: za 2 měsíce od aktuálního data (informativně)
+  const launchDate = new Date();
+  launchDate.setMonth(launchDate.getMonth() + 2);
+  launchDate.setHours(9, 0, 0, 0);
+
+  function pad2(n){ return String(n).padStart(2,'0'); }
+
+  function formatDiff(ms){
+    if(ms <= 0){
+      return '0 dní 00:00:00';
+    }
+    const totalSec = Math.floor(ms / 1000);
+    const sec = totalSec % 60;
+    const totalMin = Math.floor(totalSec / 60);
+    const min = totalMin % 60;
+    const totalHours = Math.floor(totalMin / 60);
+    const hours = totalHours % 24;
+    const days = Math.floor(totalHours / 24);
+    return days + ' dní ' + pad2(hours) + ':' + pad2(min) + ':' + pad2(sec);
+  }
+
+  function updateCountdown(){
+    const now = new Date();
+    const diff = launchDate - now;
+    const text = formatDiff(diff);
+
+    if(countdownTopEl)    countdownTopEl.textContent    = text;
+    if(countdownHeroEl)   countdownHeroEl.textContent   = text;
+    if(countdownInlineEl) countdownInlineEl.textContent = text;
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  if(countdownBtn){
+    countdownBtn.addEventListener('click', () => {
+      const target = document.getElementById('ekosystem');
+      if(target){
+        target.scrollIntoView({ behavior:'smooth' });
+      }
+    });
+  }
+
+  // =========================
+  // ODPOČET KONCE PŘEDREGISTRACE (pevný datum)
+  // =========================
+  const preRegCountdownEl = document.getElementById('preRegCountdown');
+  // pevně 28.2.2026 23:59 (časové pásmo ČR)
+  const preRegEndDate = new Date("2026-02-28T23:59:59+01:00");
+
+  function updatePreRegCountdown(){
+    if(!preRegCountdownEl) return;
+    const now = new Date();
+    const diff = preRegEndDate - now;
+    preRegCountdownEl.textContent = formatDiff(diff);
+  }
+  updatePreRegCountdown();
+  setInterval(updatePreRegCountdown, 1000);
+</script>
+
+<!-- STATISTIKY – LIVE NAČTENÍ Z KOLEKCE ORGS -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    getDocs
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  function isCertifiedNow(data){
+    if(!data) return false;
+    const certifiedFlag = data.certified === true;
+
+    let certExpired = false;
+    if (data.certificateValidUntil) {
+      const ms = data.certificateValidUntil.toMillis
+        ? data.certificateValidUntil.toMillis()
+        : (new Date(data.certificateValidUntil)).getTime();
+      if (!isNaN(ms) && ms < Date.now()) {
+        certExpired = true;
+      }
+    }
+    return certifiedFlag && !certExpired;
+  }
+
+  async function loadPublicStats(){
+    const orgsEl        = document.getElementById('statOrgsTotal');
+    const certEl        = document.getElementById('statCertifiedTotal');
+    const preRegSlotsEl = document.getElementById('preRegSlots');
+    const preRegProgEl  = document.getElementById('preRegProgress');
+
+    try {
+      const snap = await getDocs(collection(db, "orgs"));
+
+      let totalOrgs      = 0;
+      let totalCertified = 0;
+
+      snap.forEach(docSnap => {
+        const d = docSnap.data() || {};
+        totalOrgs++;
+        if (isCertifiedNow(d)) {
+          totalCertified++;
+        }
+      });
+
+      if (orgsEl) orgsEl.textContent = totalOrgs;
+      if (certEl) certEl.textContent = totalCertified;
+
+      // Předregistrace – počítáme z počtu firem
+      const limit      = 2000;
+      const used       = totalOrgs;
+      const remaining  = Math.max(0, limit - used);
+      const pct        = Math.max(0, Math.min(100, (used / limit) * 100));
+
+      if (preRegSlotsEl) preRegSlotsEl.textContent = remaining + " / " + limit;
+      if (preRegProgEl)  preRegProgEl.style.width  = pct + "%";
+
+    } catch (err) {
+      console.error("Chyba při načítání statistik z orgs:", err);
+    }
+  }
+
+  loadPublicStats();
+</script>
+
+</body>
+</html>

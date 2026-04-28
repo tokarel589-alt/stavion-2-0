@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Test párování (PDF)</title>
+  <meta name="theme-color" content="#ff6b00" />
+
+  <style>
+    :root{
+      --bg:#f6f7f9; --card:#fff; --text:#101828; --muted:#667085; --border:#e4e7ec;
+      --accent:#ff7a00; --accent2:#e36400; --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px; --ok:#12b76a; --danger:#d92d20; --warn:#f79009;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    header{background:#fff;border-bottom:1px solid var(--border)}
+    .wrap{max-width:1100px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+    .brand img{height:34px;width:auto}
+    .tag{font-size:12px;color:var(--muted)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{background:#fff;border:1px solid var(--border);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .btn{border:0;border-radius:12px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:900;cursor:pointer}
+    .btn:hover{background:var(--accent2)}
+    .btn.secondary{background:#eef1f5;color:#111}
+    .btn.secondary:hover{background:#e4e7ec}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+
+    main{max-width:1100px;margin:0 auto;padding:18px 18px 44px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+    h1{margin:0 0 4px;font-size:22px}
+    .sub{color:var(--muted);font-size:13px;line-height:1.45;margin:0 0 14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .box{border:1px solid var(--border);border-radius:12px;padding:12px;background:#fff}
+    .box h3{margin:0 0 8px;font-size:13px}
+    .kv{display:grid;grid-template-columns:160px 1fr;gap:8px;font-size:13px}
+    .kv div{padding:2px 0}
+    .kv .k{color:var(--muted)}
+    .notice{margin-top:12px;padding:12px;border-radius:12px;background:#fff;border:1px dashed var(--border);color:var(--muted);white-space:pre-wrap}
+    .rowBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .statusLine{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .dot{width:10px;height:10px;border-radius:999px;background:var(--border)}
+    .dot.ok{background:var(--ok)}
+    .dot.bad{background:var(--danger)}
+    .dot.warn{background:var(--warn)}
+    a.link{color:var(--accent2);font-weight:800;text-decoration:none}
+    a.link:hover{text-decoration:underline}
+  </style>
+
+  <!-- PDF-LIB (pro generování PDF) -->
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" id="brandLink" href="remeslnici.html">
+      <img src="/media/stavion_logo.png" alt="STAVION" onerror="this.style.display='none'">
+      <div>
+        <b>STAVION.cz</b>
+        <div class="tag">Test párování → PDF</div>
+      </div>
+    </a>
+
+    <div class="actions">
+      <span class="pill">Firma: <span id="orgPill" class="mono">—</span></span>
+      <span class="pill">Zakázka: <span id="projPill" class="mono">—</span></span>
+      <button class="btn secondary" id="backBtn">Zpět do zakázky</button>
+      <button class="btn secondary" id="logoutBtn">Odhlásit</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h1>Test párování dat → jednoduché PDF</h1>
+    <p class="sub" id="sub">Načítám…</p>
+
+    <div class="grid">
+      <div class="box">
+        <h3>Zhotovitel (org)</h3>
+        <div class="kv" id="orgBox">
+          <div class="k">Název</div><div>—</div>
+          <div class="k">IČO</div><div>—</div>
+          <div class="k">DIČ</div><div>—</div>
+          <div class="k">Adresa</div><div>—</div>
+          <div class="k">Telefon</div><div>—</div>
+          <div class="k">E-mail</div><div>—</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Objednatel + stavba (project)</h3>
+        <div class="kv" id="projBox">
+          <div class="k">Zakázka</div><div>—</div>
+          <div class="k">Investor</div><div>—</div>
+          <div class="k">Kontakt</div><div>—</div>
+          <div class="k">Adresa investora</div><div>—</div>
+          <div class="k">Katastr</div><div>—</div>
+          <div class="k">Adresa stavby</div><div>—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rowBtns">
+      <button class="btn" id="genBtn" disabled>Vygenerovat a uložit PDF</button>
+      <button class="btn secondary" id="reloadBtn" disabled>Obnovit data</button>
+    </div>
+
+    <div class="notice" id="out">…</div>
+
+    <div style="margin-top:10px" class="statusLine">
+      <span class="dot" id="dotAuth"></span><span class="tag">Auth</span>
+      <span class="dot" id="dotAccess"></span><span class="tag">Přístup</span>
+      <span class="dot" id="dotData"></span><span class="tag">Data</span>
+      <span class="dot" id="dotPdf"></span><span class="tag">PDF</span>
+      <span class="dot" id="dotSave"></span><span class="tag">Uložení</span>
+    </div>
+
+    <div id="result" style="margin-top:10px"></div>
+  </div>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc, getDoc, collection, addDoc, updateDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+  import {
+    getStorage, ref as sRef, uploadBytes, getDownloadURL
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
+
+  // === Firebase config (stejné jako ve zakazka.html) ===
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  const qs = new URLSearchParams(location.search);
+  const ORG_ID = (qs.get("org") || "").trim();
+  const PROJECT_ID = (qs.get("project") || "").trim();
+
+  const el = (id)=>document.getElementById(id);
+  const out = el("out");
+  const result = el("result");
+
+  const dot = {
+    auth: el("dotAuth"),
+    access: el("dotAccess"),
+    data: el("dotData"),
+    pdf: el("dotPdf"),
+    save: el("dotSave"),
+  };
+  function setDot(which, state){
+    const d = dot[which];
+    d.classList.remove("ok","bad","warn");
+    if(state === "ok") d.classList.add("ok");
+    else if(state === "bad") d.classList.add("bad");
+    else if(state === "warn") d.classList.add("warn");
+  }
+
+  function safeStr(v){ return (v === null || v === undefined) ? "" : String(v); }
+  function joinNonEmpty(parts, sep=", "){
+    return parts.map(x=>safeStr(x).trim()).filter(Boolean).join(sep);
+  }
+  function fmtAddr(a){
+    if(!a) return "";
+    if(typeof a === "string") return a.trim();
+    const street = a.street || "";
+    const no = a.no || "";
+    const city = a.city || "";
+    const zip = a.zip || "";
+    const country = a.country || "";
+    const line1 = joinNonEmpty([street, no], " ");
+    const line2 = joinNonEmpty([zip, city], " ");
+    return joinNonEmpty([line1, line2, country], ", ");
+  }
+
+  function setKV(containerId, rows){
+    const box = el(containerId);
+    box.innerHTML = "";
+    for(const [k,v] of rows){
+      const dk = document.createElement("div");
+      dk.className = "k";
+      dk.textContent = k;
+      const dv = document.createElement("div");
+      dv.textContent = v || "—";
+      box.appendChild(dk);
+      box.appendChild(dv);
+    }
+  }
+
+  function navToZakazka(){
+    if(!ORG_ID || !PROJECT_ID){
+      window.location.href = "zakazky.html";
+      return;
+    }
+    const u = new URL("zakazka.html", location.href);
+    u.searchParams.set("org", ORG_ID);
+    u.searchParams.set("project", PROJECT_ID);
+    window.location.href = u.pathname + "?" + u.searchParams.toString();
+  }
+
+  el("backBtn").onclick = navToZakazka;
+  el("brandLink").onclick = (e)=>{ e.preventDefault(); window.location.href = "remeslnici.html?org=" + encodeURIComponent(ORG_ID || ""); };
+  el("logoutBtn").onclick = async ()=>{ await signOut(auth); window.location.href = "login.html"; };
+
+  if(!ORG_ID || !PROJECT_ID){
+    out.textContent = "Chybí parametry v URL. Otevři stránku takto:\n\ntestparovani.html?org=...&project=...";
+    el("sub").textContent = "Chybí kontext (org / project).";
+    setDot("data","bad");
+  } else {
+    el("orgPill").textContent = ORG_ID;
+    el("projPill").textContent = PROJECT_ID;
+  }
+
+  // === Membership fallback stejně jako ve zakazka.html ===
+  async function loadMembership(orgId, uid){
+    const tryPaths = [
+      doc(db, "orgs", orgId, "members", uid),
+      doc(db, "orgs", orgId, "users", uid),
+    ];
+    for(const ref of tryPaths){
+      const snap = await getDoc(ref);
+      if(snap.exists()){
+        const mem = snap.data() || {};
+        if(mem.active !== true) throw new Error("Účet čeká na schválení správcem firmy.");
+        return mem; // {role, active, ...}
+      }
+    }
+    throw new Error("Nemáš přístup do této firmy.");
+  }
+
+  function hasAssigned(project, uid){
+    const arr = Array.isArray(project?.assignedUids) ? project.assignedUids : [];
+    return arr.includes(uid);
+  }
+
+  async function fetchData(orgId, projectId){
+    const orgRef = doc(db, "orgs", orgId);
+    const projRef = doc(db, "orgs", orgId, "projects", projectId);
+    const [oSnap, pSnap] = await Promise.all([getDoc(orgRef), getDoc(projRef)]);
+    if(!oSnap.exists()) throw new Error("Firma (org) neexistuje.");
+    if(!pSnap.exists()) throw new Error("Zakázka (project) neexistuje.");
+    return { orgRef, projRef, org: (oSnap.data()||{}), project: (pSnap.data()||{}) };
+  }
+
+  function mapOrgToPdf(org){
+    const name = org.tradeName || org.legalName || "";
+    const ico = org.ico || "";
+    const dic = org.dic || "";
+    const phone = org.phone || "";
+    const email = org.contactEmail || "";
+    const addr = (org.seatAddress || org.seat?.seatAddress || org.address || "");
+    const logoUrl = org.logoUrl || "";
+    return { name, ico, dic, phone, email, address: fmtAddr(addr), logoUrl };
+  }
+
+  function mapProjectToPdf(project){
+    const title = project.title || "";
+    const code = project.code || project.projectNo || "";
+    const year = project.year || "";
+    const investor = project.investor || {};
+    const invAddr = investor.address || {};
+    const invName = investor.name || "";
+    const invContact = investor.contactPerson || "";
+    const invPhone = investor.phone || "";
+    const invEmail = investor.email || "";
+    const invIco = investor.ico || "";
+    const invDic = investor.dic || "";
+
+    const site = project.site || {};
+    const cadastral = site.cadastral || "";
+    const siteAddr = site.address || {};
+
+    return {
+      title, code, year,
+      investor: {
+        name: invName,
+        contactPerson: invContact,
+        phone: invPhone,
+        email: invEmail,
+        ico: invIco,
+        dic: invDic,
+        address: fmtAddr(invAddr)
+      },
+      site: {
+        cadastral,
+        address: fmtAddr(siteAddr)
+      }
+    };
+  }
+
+  function nowLocalCz(){
+    const d = new Date();
+    const pad = (n)=>String(n).padStart(2,"0");
+    return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  async function buildPdfBytes({ orgPdf, projPdf, uid, orgId, projectId }){
+    const { PDFDocument, StandardFonts } = window.PDFLib;
+
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([595.28, 841.89]); // A4
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+    let y = 800;
+    const left = 50;
+    const line = (txt, size=11, bold=false)=>{
+      page.drawText(String(txt || ""), { x:left, y, size, font: bold ? fontBold : font });
+      y -= (size + 6);
+    };
+    const spacer = (h=8)=>{ y -= h; };
+
+    line("TEST – Protokol tlakové zkoušky (párování dat)", 16, true);
+    spacer(4);
+    line(`Zakázka: ${projPdf.title || "—"}  |  Kód: ${projPdf.code || projectId}  |  Rok: ${projPdf.year || "—"}`, 11, false);
+    line(`Org: ${orgId}  |  Project: ${projectId}`, 10, false);
+    line(`Vygenerováno: ${nowLocalCz()}  |  UID: ${uid}`, 10, false);
+
+    spacer(10);
+    line("Zhotovitel", 13, true);
+    line(`Název: ${orgPdf.name || "—"}`);
+    line(`IČO: ${orgPdf.ico || "—"}   DIČ: ${orgPdf.dic || "—"}`);
+    line(`Adresa: ${orgPdf.address || "—"}`);
+    line(`Tel: ${orgPdf.phone || "—"}   E-mail: ${orgPdf.email || "—"}`);
+
+    spacer(10);
+    line("Objednatel (investor)", 13, true);
+    line(`Název/Jméno: ${projPdf.investor.name || "—"}`);
+    line(`Kontakt: ${projPdf.investor.contactPerson || "—"}`);
+    line(`Tel: ${projPdf.investor.phone || "—"}   E-mail: ${projPdf.investor.email || "—"}`);
+    line(`IČO: ${projPdf.investor.ico || "—"}   DIČ: ${projPdf.investor.dic || "—"}`);
+    line(`Adresa: ${projPdf.investor.address || "—"}`);
+
+    spacer(10);
+    line("Stavba", 13, true);
+    line(`Katastr/obec: ${projPdf.site.cadastral || "—"}`);
+    line(`Adresa stavby: ${projPdf.site.address || "—"}`);
+
+    spacer(14);
+    line("Výsledek (test)", 13, true);
+    line("• Načtení org + project: OK");
+    line("• Sestavení PDF: OK");
+    line("• Uložení do Storage + zápis do Firestore: OK (po uložení)");
+
+    return await pdfDoc.save();
+  }
+
+  async function uploadPdfAndWriteProtocol({ orgId, projectId, orgRef, projRef, orgPdf, projPdf, uid }){
+    setDot("save","warn");
+    out.textContent = "Ukládám PDF do Storage…";
+
+    const ts = Date.now();
+    const fileName = `testparovani_${ts}.pdf`;
+    const storagePath = `orgs/${orgId}/projects/${projectId}/protocols/testparovani/${fileName}`;
+
+    const bytes = await buildPdfBytes({ orgPdf, projPdf, uid, orgId, projectId });
+    setDot("pdf","ok");
+
+    const fileRef = sRef(storage, storagePath);
+    await uploadBytes(fileRef, new Blob([bytes], { type: "application/pdf" }));
+    const pdfUrl = await getDownloadURL(fileRef);
+
+    out.textContent = "Zapisuji záznam do Firestore…";
+
+    const protocolsCol = collection(db, "orgs", orgId, "projects", projectId, "protocols");
+    const protocolDoc = await addDoc(protocolsCol, {
+      type: "testparovani",
+      title: "TEST – Protokol tlakové zkoušky (párování)",
+      createdAt: serverTimestamp(),
+      createdBy: uid,
+      orgId,
+      projectId,
+      storagePath,
+      pdfUrl,
+      // malé snapshoty pro rychlý náhled:
+      org: { name: orgPdf.name || "", ico: orgPdf.ico || "", dic: orgPdf.dic || "", address: orgPdf.address || "" },
+      investor: { name: projPdf.investor.name || "", phone: projPdf.investor.phone || "", email: projPdf.investor.email || "" },
+      site: { cadastral: projPdf.site.cadastral || "", address: projPdf.site.address || "" },
+      meta: { generatedAtMs: ts }
+    });
+
+    // nastavení flagu v projektu (máš už protokolTlak v projektu)
+    await updateDoc(projRef, {
+      protokolTlak: true,
+      protokolTlakUpdatedAt: serverTimestamp(),
+      protokolTlakLastProtocolId: protocolDoc.id,
+      updatedAt: serverTimestamp(),
+      updatedBy: uid
+    });
+
+    setDot("save","ok");
+    return { pdfUrl, storagePath, protocolId: protocolDoc.id };
+  }
+
+  let __user = null;
+  let __cached = null; // {orgRef, projRef, org, project, orgPdf, projPdf}
+
+  async function refreshAll(){
+    if(!__user) return;
+
+    setDot("data","warn");
+    setDot("pdf","");
+    setDot("save","");
+    result.innerHTML = "";
+    el("genBtn").disabled = true;
+    el("reloadBtn").disabled = true;
+
+    out.textContent = "Načítám data z Firestore…";
+    const { orgRef, projRef, org, project } = await fetchData(ORG_ID, PROJECT_ID);
+
+    // přístup: buď assignedUids nebo membership (fallback)
+    out.textContent = "Ověřuji přístup…";
+    let okAccess = false;
+
+    if(hasAssigned(project, __user.uid)){
+      okAccess = true;
+    } else {
+      // fallback membership do org
+      await loadMembership(ORG_ID, __user.uid);
+      okAccess = true;
+    }
+
+    if(!okAccess) throw new Error("Nemáš přístup k této zakázce.");
+
+    setDot("access","ok");
+
+    const orgPdf = mapOrgToPdf(org);
+    const projPdf = mapProjectToPdf(project);
+
+    setKV("orgBox", [
+      ["Název", orgPdf.name],
+      ["IČO", orgPdf.ico],
+      ["DIČ", orgPdf.dic],
+      ["Adresa", orgPdf.address],
+      ["Telefon", orgPdf.phone],
+      ["E-mail", orgPdf.email],
+    ]);
+
+    setKV("projBox", [
+      ["Zakázka", joinNonEmpty([projPdf.title, projPdf.code ? `(${projPdf.code})` : ""], " ")],
+      ["Investor", projPdf.investor.name],
+      ["Kontakt", joinNonEmpty([projPdf.investor.contactPerson, projPdf.investor.phone, projPdf.investor.email], " | ")],
+      ["Adresa investora", projPdf.investor.address],
+      ["Katastr", projPdf.site.cadastral],
+      ["Adresa stavby", projPdf.site.address],
+    ]);
+
+    __cached = { orgRef, projRef, org, project, orgPdf, projPdf };
+
+    setDot("data","ok");
+    el("sub").textContent = "Data načtena. Můžeš vygenerovat testovací PDF.";
+    out.textContent = "Připraveno ✅";
+    el("genBtn").disabled = false;
+    el("reloadBtn").disabled = false;
+  }
+
+  el("reloadBtn").onclick = async ()=>{
+    try{
+      el("reloadBtn").disabled = true;
+      await refreshAll();
+    }catch(err){
+      console.error(err);
+      setDot("data","bad");
+      out.textContent = "Chyba: " + (err?.message || err);
+      el("sub").textContent = "Chyba při načítání.";
+      el("genBtn").disabled = true;
+      el("reloadBtn").disabled = false;
+    }
+  };
+
+  el("genBtn").onclick = async ()=>{
+    if(!__cached || !__user) return;
+    try{
+      el("genBtn").disabled = true;
+      el("reloadBtn").disabled = true;
+      setDot("pdf","warn");
+      setDot("save","warn");
+      out.textContent = "Generuji PDF…";
+
+      const r = await uploadPdfAndWriteProtocol({
+        orgId: ORG_ID,
+        projectId: PROJECT_ID,
+        orgRef: __cached.orgRef,
+        projRef: __cached.projRef,
+        orgPdf: __cached.orgPdf,
+        projPdf: __cached.projPdf,
+        uid: __user.uid
+      });
+
+      out.textContent = "Hotovo ✅ PDF je uložené a záznam je ve Firestore.";
+      result.innerHTML = `
+        <div class="notice" style="border-style:solid">
+          <b>Výsledek:</b><br>
+          • Storage path: <span class="mono">${r.storagePath}</span><br>
+          • Protocol ID: <span class="mono">${r.protocolId}</span><br>
+          • PDF: <a class="link" href="${r.pdfUrl}" target="_blank" rel="noopener">Otevřít PDF</a>
+        </div>
+      `;
+    }catch(err){
+      console.error(err);
+      setDot("pdf","bad");
+      setDot("save","bad");
+      out.textContent = "Chyba: " + (err?.message || err);
+    }finally{
+      el("reloadBtn").disabled = false;
+      el("genBtn").disabled = false;
+    }
+  };
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      setDot("auth","bad");
+      window.location.href = "login.html";
+      return;
+    }
+    __user = user;
+    setDot("auth","ok");
+
+    try{
+      if(!ORG_ID || !PROJECT_ID) return;
+      setDot("access","warn");
+      el("sub").textContent = "Přihlášeno. Načítám data…";
+      el("reloadBtn").disabled = false;
+      await refreshAll();
+    }catch(err){
+      console.error(err);
+      setDot("access","bad");
+      setDot("data","bad");
+      el("sub").textContent = "Nelze načíst / nemáš přístup.";
+      out.textContent = "Chyba: " + (err?.message || err);
+      el("genBtn").disabled = true;
+      el("reloadBtn").disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

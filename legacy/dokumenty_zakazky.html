@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Dokumenty zakázky</title>
+  <meta name="theme-color" content="#ff6b00" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#fff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+      --danger:#d92d20;
+      --ok:#12b76a;
+      --warn:#f79009;
+      --dark:#111827;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      position:sticky;
+      top:0;
+      z-index:100;
+    }
+
+    .wrap{
+      max-width:1480px;
+      margin:0 auto;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .brand{display:flex;align-items:center;gap:12px}
+    .tag{font-size:12px;color:var(--muted)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:8px 12px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+
+    .btn{
+      border:0;
+      border-radius:12px;
+      padding:10px 14px;
+      background:var(--accent);
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .btn:hover{background:var(--accent2)}
+    .btn.secondary{background:#eef1f5;color:#111}
+    .btn.secondary:hover{background:#e4e7ec}
+    .btn.ghost{background:#fff;color:#111;border:1px solid var(--border)}
+    .btn.ghost:hover{background:#fafafa}
+    .btn.ok{background:var(--ok)}
+    .btn.danger{background:var(--danger)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+
+    main{
+      max-width:1480px;
+      margin:0 auto;
+      padding:18px 18px 44px;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 430px;
+      gap:18px;
+    }
+    @media(max-width:1180px){
+      .layout{grid-template-columns:1fr}
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+    }
+
+    h1{margin:0 0 4px;font-size:22px}
+    h2{margin:0;font-size:18px}
+    h3{margin:0;font-size:16px}
+    .sub{color:var(--muted);font-size:13px;line-height:1.45;margin:0 0 14px}
+    .muted{color:var(--muted)}
+    .hidden{display:none!important}
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    @media(max-width:960px){
+      .grid2,.grid3{grid-template-columns:1fr}
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .notice{
+      margin-top:12px;
+      padding:12px;
+      border-radius:12px;
+      background:#fff;
+      border:1px dashed var(--border);
+      color:var(--muted);
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+    .okBox{background:#ecfdf3;border:1px solid #abefc6;color:#067647}
+    .warnBox{background:#fffaeb;border:1px solid #fedf89;color:#b54708}
+    .errBox{background:#fef3f2;border:1px solid #fecdca;color:#b42318}
+
+    .summary{position:sticky;top:88px}
+    .sumRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin:8px 0;
+      font-size:14px;
+    }
+
+    .docItem{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+      background:#fff;
+      margin-top:12px;
+    }
+    .docHead{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .docTitle{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .docCheck{
+      margin-top:2px;
+      width:18px;
+      height:18px;
+      accent-color:var(--accent);
+    }
+    .docMeta{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+      line-height:1.45;
+    }
+    .badge{
+      border:1px solid var(--border);
+      background:#fafafa;
+      color:#344054;
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .badge.ok{background:#ecfdf3;border-color:#abefc6;color:#067647}
+    .badge.warn{background:#fffaeb;border-color:#fedf89;color:#b54708}
+    .badge.err{background:#fef3f2;border-color:#fecdca;color:#b42318}
+
+    .smallBtn{
+      border:1px solid var(--border);
+      background:#fff;
+      color:#111;
+      border-radius:10px;
+      padding:8px 10px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:12px;
+    }
+    .smallBtn:hover{background:#f8fafc}
+
+    input,select{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      outline:none;
+      background:#fff;
+      font:inherit;
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:10px 0 6px;
+    }
+
+    .pdfPreviewFrame{
+      width:100%;
+      min-height:76vh;
+      border:0;
+      border-radius:16px;
+      background:#fff;
+    }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(15,23,42,.35);
+      backdrop-filter:blur(2px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      padding:18px;
+    }
+    .modal.open{display:flex}
+    .modalBox{
+      width:min(1280px,96vw);
+      max-height:92vh;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:20px;
+      box-shadow:0 30px 90px rgba(0,0,0,.22);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+    }
+    .modalHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      background:#fff;
+    }
+    .modalHeadTitle{font-weight:1000}
+    .modalBody{
+      padding:16px;
+      background:#f5f7fa;
+      overflow:auto;
+      min-height:0;
+    }
+    .modalFoot{
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:14px 16px;
+      border-top:1px solid var(--border);
+      background:#fff;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div>
+        <b>STAVION.cz</b>
+        <div class="tag">Dokumenty zakázky – společné PDF</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <span class="pill">Zakázka: <span id="projectPill" class="mono">—</span></span>
+      <span class="pill">Nabídka: <span id="offerPill" class="mono">—</span></span>
+      <span class="pill">Souborů: <span id="selectedPill" class="mono">0</span></span>
+      <button class="btn secondary" id="backBtn">Zpět na nabídku</button>
+      <button class="btn secondary" id="logoutBtn">Odhlásit</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h1>Kompletní PDF zakázky</h1>
+        <p class="sub">Vyber dokumenty, které chceš spojit do jednoho PDF souboru. Nabídka a smlouva se vezmou z již uložených PDF ve Storage. Výsledný komplet se také uloží do Storage.</p>
+
+        <div class="grid3">
+          <div>
+            <label>Název výsledného PDF</label>
+            <input id="bundleName" placeholder="Např. kompletni_dokumentace_zakazky" />
+          </div>
+          <div>
+            <label>Uložit do cesty</label>
+            <input id="bundlePath" disabled />
+          </div>
+          <div>
+            <label>Pořadí dokumentů</label>
+            <select id="sortMode">
+              <option value="default">Výchozí pořadí</option>
+              <option value="selected">Jen zaškrtnuté v pořadí níže</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="notice" id="out">Načítám dokumenty…</div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="row" style="justify-content:space-between">
+          <div style="font-weight:1000">Dokumenty k dispozici</div>
+          <div class="row">
+            <button class="smallBtn" id="checkAllBtn">Zaškrtnout vše dostupné</button>
+            <button class="smallBtn" id="uncheckAllBtn">Odznačit vše</button>
+          </div>
+        </div>
+
+        <div id="docsRoot"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card summary">
+        <div style="font-weight:1000;margin-bottom:10px">Souhrn exportu</div>
+
+        <div class="sumRow">
+          <span class="muted">Zakázka</span>
+          <span id="sumProjectName" style="font-weight:1000">—</span>
+        </div>
+
+        <div class="sumRow">
+          <span class="muted">Nabídka</span>
+          <span id="sumOfferNumber" style="font-weight:1000">—</span>
+        </div>
+
+        <div class="sumRow">
+          <span class="muted">Vybrané dokumenty</span>
+          <span id="sumSelectedCount" style="font-weight:1000">0</span>
+        </div>
+
+        <div class="sumRow">
+          <span class="muted">Dostupné stránky</span>
+          <span id="sumPages" style="font-weight:1000">—</span>
+        </div>
+
+        <div class="notice" id="statusBox">Společné PDF zatím nebylo vygenerováno.</div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn secondary" id="previewBtn">Náhled PDF</button>
+          <button class="btn" id="bundleBtn">Vygenerovat společné PDF</button>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <button class="btn ok" id="saveOnlyBtn">Vygenerovat a uložit do Storage</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="modal" id="previewModal" aria-hidden="true">
+  <div class="modalBox">
+    <div class="modalHead">
+      <div class="modalHeadTitle">Náhled společného PDF</div>
+      <button class="btn secondary" id="closePreviewBtn">Zavřít</button>
+    </div>
+    <div class="modalBody">
+      <iframe id="pdfPreviewFrame" class="pdfPreviewFrame" title="Náhled PDF"></iframe>
+    </div>
+    <div class="modalFoot">
+      <button class="btn" id="previewDownloadBtn">Stáhnout PDF</button>
+      <button class="btn secondary" id="previewCloseBtn2">Zavřít</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc, getDoc, updateDoc, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+  import {
+    getStorage, ref, uploadBytes, getDownloadURL
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  const { PDFDocument } = PDFLib;
+
+  const qs = new URLSearchParams(location.search);
+  const orgId = (qs.get("org") || "").trim();
+  const projectId = (qs.get("project") || "").trim();
+  const offerId = (qs.get("offer") || "").trim();
+
+  const el = (id)=>document.getElementById(id);
+
+  let __user = null;
+  let __role = "worker";
+  let __org = null;
+  let __project = null;
+  let __offerRef = null;
+  let __offer = null;
+  let __lastBundleBlob = null;
+  let __lastPreviewUrl = null;
+
+  const docs = [
+    { id:"offer", title:"Nabídka", order:1, selected:true, available:false, pages:0, url:"", note:"PDF cenové nabídky uložené ve Storage." },
+    { id:"contract", title:"Smlouva", order:2, selected:true, available:false, pages:0, url:"", note:"PDF smlouvy uložené ve Storage." },
+    { id:"schedule", title:"Harmonogram", order:3, selected:false, available:false, pages:0, url:"", note:"PDF harmonogramu, pokud je k dispozici." },
+    { id:"invoice", title:"Faktura", order:4, selected:false, available:false, pages:0, url:"", note:"PDF faktury, pokud je k dispozici." },
+    { id:"protocols", title:"Protokoly", order:5, selected:false, available:false, pages:0, urls:[], note:"Všechny nalezené PDF protokoly." }
+  ];
+
+  function fileSafe(s){
+    return String(s || "kompletni_dokumentace")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .toLowerCase() || "kompletni_dokumentace";
+  }
+
+  function setStatus(msg, mode="info"){
+    const box = el("statusBox");
+    box.className = "notice";
+    if(mode === "ok") box.classList.add("okBox");
+    if(mode === "warn") box.classList.add("warnBox");
+    if(mode === "err") box.classList.add("errBox");
+    box.textContent = msg;
+  }
+
+  function setOut(msg, mode="info"){
+    const box = el("out");
+    box.className = "notice";
+    if(mode === "ok") box.classList.add("okBox");
+    if(mode === "warn") box.classList.add("warnBox");
+    if(mode === "err") box.classList.add("errBox");
+    box.textContent = msg;
+  }
+
+  function getBundlePath(){
+    const name = fileSafe(el("bundleName").value || `kompletni_dokumentace_${__offer?.offerNumber || offerId}`);
+    return `orgs/${orgId}/projects/${projectId}/bundle/${name}.pdf`;
+  }
+
+  function updateBundlePathField(){
+    el("bundlePath").value = getBundlePath();
+  }
+
+  function revokePreview(){
+    if(__lastPreviewUrl){
+      URL.revokeObjectURL(__lastPreviewUrl);
+      __lastPreviewUrl = null;
+    }
+  }
+
+  function updateSummary(){
+    const selected = docs.filter(d=>d.selected && d.available);
+    const pages = selected.reduce((sum, d)=> sum + Number(d.pages || 0), 0);
+
+    el("sumProjectName").textContent = __project?.name || "—";
+    el("sumOfferNumber").textContent = __offer?.offerNumber || "—";
+    el("sumSelectedCount").textContent = String(selected.length);
+    el("sumPages").textContent = selected.length ? String(pages) : "—";
+    el("selectedPill").textContent = String(selected.length);
+    updateBundlePathField();
+  }
+
+  function getDocById(id){
+    return docs.find(x=>x.id === id);
+  }
+
+  function renderDocs(){
+    const root = el("docsRoot");
+    root.innerHTML = docs.map(docItem=>{
+      const count = docItem.id === "protocols"
+        ? (Array.isArray(docItem.urls) ? docItem.urls.length : 0)
+        : (docItem.available ? 1 : 0);
+
+      const badgeClass = docItem.available ? "ok" : "warn";
+      const badgeText = docItem.available
+        ? (docItem.id === "protocols" ? `${count} PDF` : "Dostupné")
+        : "Nedostupné";
+
+      return `
+        <div class="docItem">
+          <div class="docHead">
+            <div class="docTitle">
+              <input class="docCheck" type="checkbox" id="chk_${docItem.id}" ${docItem.selected && docItem.available ? "checked" : ""} ${docItem.available ? "" : "disabled"} />
+              <div>
+                <div style="font-weight:1000">${docItem.title}</div>
+                <div class="docMeta">${docItem.note}</div>
+                <div class="docMeta">Počet stran: <b>${docItem.available ? docItem.pages : 0}</b></div>
+              </div>
+            </div>
+            <div class="row">
+              <span class="badge ${badgeClass}">${badgeText}</span>
+              <button class="smallBtn" data-open-source="${docItem.id}" ${docItem.available ? "" : "disabled"}>Otevřít zdroj</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    docs.forEach(docItem=>{
+      const chk = el(`chk_${docItem.id}`);
+      if(chk){
+        chk.addEventListener("change", ()=>{
+          docItem.selected = chk.checked;
+          updateSummary();
+        });
+      }
+    });
+
+    document.querySelectorAll("[data-open-source]").forEach(btn=>{
+      btn.onclick = ()=>{
+        const id = btn.getAttribute("data-open-source");
+        const item = getDocById(id);
+        if(!item || !item.available) return;
+
+        if(id === "protocols"){
+          const first = Array.isArray(item.urls) ? item.urls[0] : "";
+          if(first) window.open(first, "_blank");
+        }else if(item.url){
+          window.open(item.url, "_blank");
+        }
+      };
+    });
+
+    updateSummary();
+  }
+
+  async function loadMembership(){
+    const tryPaths = [
+      doc(db, "orgs", orgId, "members", __user.uid),
+      doc(db, "orgs", orgId, "users", __user.uid),
+    ];
+
+    for(const refDoc of tryPaths){
+      const snap = await getDoc(refDoc);
+      if(snap.exists()){
+        const mem = snap.data() || {};
+        if(mem.active !== true) throw new Error("Účet čeká na schválení správcem firmy.");
+        __role = mem.role || "worker";
+        return mem;
+      }
+    }
+
+    throw new Error("Nemáš přístup do této firmy.");
+  }
+
+  async function loadContext(){
+    const orgSnap = await getDoc(doc(db, "orgs", orgId));
+    __org = orgSnap.exists() ? (orgSnap.data() || {}) : {};
+
+    const projectSnap = await getDoc(doc(db, "orgs", orgId, "projects", projectId));
+    if(!projectSnap.exists()) throw new Error("Zakázka neexistuje.");
+    __project = projectSnap.data() || {};
+
+    const assigned = Array.isArray(__project.assignedUids) ? __project.assignedUids : [];
+    if(__role !== "owner" && !assigned.includes(__user.uid)){
+      throw new Error("Nemáš oprávnění k této zakázce.");
+    }
+
+    __offerRef = doc(db, "orgs", orgId, "projects", projectId, "offers", offerId);
+    const offerSnap = await getDoc(__offerRef);
+    if(!offerSnap.exists()) throw new Error("Nabídka neexistuje.");
+    __offer = offerSnap.data() || {};
+  }
+
+  function firstString(...values){
+    for(const value of values){
+      if(typeof value === "string" && value.trim()) return value.trim();
+    }
+    return "";
+  }
+
+  function arrayOfStrings(...values){
+    for(const value of values){
+      if(Array.isArray(value)){
+        const arr = value.filter(x => typeof x === "string" && x.trim());
+        if(arr.length) return arr;
+      }
+    }
+    return [];
+  }
+
+  async function countPdfPagesFromUrl(url){
+    if(!url) return 0;
+    try{
+      const res = await fetch(url);
+      if(!res.ok) throw new Error(`HTTP ${res.status}`);
+      const bytes = await res.arrayBuffer();
+      const pdf = await PDFDocument.load(bytes);
+      return pdf.getPageCount();
+    }catch{
+      return 0;
+    }
+  }
+
+  async function hydrateDocuments(){
+    const offerUrl = firstString(__offer?.pdfUrl, __offer?.offerPdfUrl);
+    const contractUrl = firstString(__offer?.contractPdfUrl);
+    const scheduleUrl = firstString(
+      __offer?.schedulePdfUrl,
+      __offer?.harmonogramPdfUrl,
+      __project?.schedulePdfUrl,
+      __project?.harmonogramPdfUrl
+    );
+    const invoiceUrl = firstString(
+      __offer?.invoicePdfUrl,
+      __offer?.fakturaPdfUrl,
+      __project?.invoicePdfUrl,
+      __project?.fakturaPdfUrl
+    );
+    const protocolUrls = arrayOfStrings(
+      __offer?.protocolPdfUrls,
+      __project?.protocolPdfUrls
+    );
+
+    const offerDoc = getDocById("offer");
+    offerDoc.url = offerUrl;
+    offerDoc.available = !!offerUrl;
+    offerDoc.pages = offerUrl ? await countPdfPagesFromUrl(offerUrl) : 0;
+
+    const contractDoc = getDocById("contract");
+    contractDoc.url = contractUrl;
+    contractDoc.available = !!contractUrl;
+    contractDoc.pages = contractUrl ? await countPdfPagesFromUrl(contractUrl) : 0;
+
+    const scheduleDoc = getDocById("schedule");
+    scheduleDoc.url = scheduleUrl;
+    scheduleDoc.available = !!scheduleUrl;
+    scheduleDoc.pages = scheduleUrl ? await countPdfPagesFromUrl(scheduleUrl) : 0;
+
+    const invoiceDoc = getDocById("invoice");
+    invoiceDoc.url = invoiceUrl;
+    invoiceDoc.available = !!invoiceUrl;
+    invoiceDoc.pages = invoiceUrl ? await countPdfPagesFromUrl(invoiceUrl) : 0;
+
+    const protocolsDoc = getDocById("protocols");
+    protocolsDoc.urls = protocolUrls;
+    protocolsDoc.available = protocolUrls.length > 0;
+    protocolsDoc.pages = 0;
+    for(const url of protocolUrls){
+      protocolsDoc.pages += await countPdfPagesFromUrl(url);
+    }
+
+    renderDocs();
+
+    const availableCount = docs.filter(x=>x.available).length;
+    if(availableCount){
+      setOut(`Načteno ${availableCount} dostupných typů dokumentů. Nabídku a smlouvu lze okamžitě spojit do jednoho PDF.`, "ok");
+    }else{
+      setOut("K nabídce zatím nejsou uložena žádná PDF. Nejdřív vygeneruj nabídku a smlouvu.", "warn");
+    }
+  }
+
+  async function fetchPdfBytes(url){
+    const res = await fetch(url);
+    if(!res.ok) throw new Error(`Nepodařilo se stáhnout PDF: ${url}`);
+    return await res.arrayBuffer();
+  }
+
+  function getSelectedDocsInOrder(){
+    const selected = docs.filter(d=>d.selected && d.available);
+    return selected.sort((a,b)=> Number(a.order || 0) - Number(b.order || 0));
+  }
+
+  async function buildBundlePdfBlob(){
+    const selected = getSelectedDocsInOrder();
+    if(!selected.length){
+      throw new Error("Není vybrán žádný dostupný dokument.");
+    }
+
+    const merged = await PDFDocument.create();
+
+    for(const item of selected){
+      if(item.id === "protocols"){
+        for(const url of (item.urls || [])){
+          const srcBytes = await fetchPdfBytes(url);
+          const srcPdf = await PDFDocument.load(srcBytes);
+          const copiedPages = await merged.copyPages(srcPdf, srcPdf.getPageIndices());
+          copiedPages.forEach(p => merged.addPage(p));
+        }
+      }else{
+        const srcBytes = await fetchPdfBytes(item.url);
+        const srcPdf = await PDFDocument.load(srcBytes);
+        const copiedPages = await merged.copyPages(srcPdf, srcPdf.getPageIndices());
+        copiedPages.forEach(p => merged.addPage(p));
+      }
+    }
+
+    const bytes = await merged.save();
+    const blob = new Blob([bytes], { type: "application/pdf" });
+    __lastBundleBlob = blob;
+    return blob;
+  }
+
+  async function uploadBundle(blob){
+    const bundlePath = getBundlePath();
+    const pdfRef = ref(storage, bundlePath);
+
+    await uploadBytes(pdfRef, blob, { contentType: "application/pdf" });
+    const downloadUrl = await getDownloadURL(pdfRef);
+
+    const selectedIds = getSelectedDocsInOrder().map(x=>x.id);
+
+    await updateDoc(__offerRef, {
+      bundlePdfUrl: downloadUrl,
+      bundlePdfPath: bundlePath,
+      bundlePdfIncluded: selectedIds,
+      bundlePdfUpdatedAt: serverTimestamp(),
+      bundlePdfUpdatedBy: __user.uid,
+      updatedAt: serverTimestamp(),
+      updatedBy: __user.uid
+    });
+
+    const projectRef = doc(db, "orgs", orgId, "projects", projectId);
+    await updateDoc(projectRef, {
+      bundlePdfUrl: downloadUrl,
+      bundlePdfPath: bundlePath,
+      bundlePdfIncluded: selectedIds,
+      bundlePdfUpdatedAt: serverTimestamp(),
+      bundlePdfUpdatedBy: __user.uid,
+      updatedAt: serverTimestamp(),
+      updatedBy: __user.uid
+    });
+
+    return { bundlePath, downloadUrl };
+  }
+
+  async function downloadBlob(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=> URL.revokeObjectURL(url), 2000);
+  }
+
+  async function openPreview(){
+    const btn = el("previewBtn");
+    btn.disabled = true;
+    setStatus("Generuji náhled společného PDF…", "warn");
+
+    try{
+      const blob = await buildBundlePdfBlob();
+      revokePreview();
+      __lastPreviewUrl = URL.createObjectURL(blob);
+      el("pdfPreviewFrame").src = __lastPreviewUrl;
+      el("previewModal").classList.add("open");
+      el("previewModal").setAttribute("aria-hidden", "false");
+      setStatus("Náhled společného PDF je připraven.", "ok");
+    }catch(err){
+      console.error(err);
+      setStatus("Chyba při generování náhledu: " + (err?.message || err), "err");
+    }finally{
+      btn.disabled = false;
+    }
+  }
+
+  function closePreview(){
+    el("pdfPreviewFrame").src = "about:blank";
+    revokePreview();
+    el("previewModal").classList.remove("open");
+    el("previewModal").setAttribute("aria-hidden", "true");
+  }
+
+  async function handleGenerateBundle(downloadAfter=true){
+    const btn1 = el("bundleBtn");
+    const btn2 = el("saveOnlyBtn");
+    btn1.disabled = true;
+    btn2.disabled = true;
+
+    try{
+      setStatus("Sestavuji společné PDF…", "warn");
+
+      const blob = await buildBundlePdfBlob();
+      const uploaded = await uploadBundle(blob);
+
+      if(downloadAfter){
+        const filename = `${fileSafe(el("bundleName").value || `kompletni_dokumentace_${__offer?.offerNumber || offerId}`)}.pdf`;
+        await downloadBlob(blob, filename);
+      }
+
+      setStatus(
+        "Společné PDF bylo úspěšně vytvořeno a uloženo do Firebase Storage.\n" +
+        uploaded.downloadUrl,
+        "ok"
+      );
+    }catch(err){
+      console.error(err);
+      setStatus("Chyba při generování společného PDF: " + (err?.message || err), "err");
+    }finally{
+      btn1.disabled = false;
+      btn2.disabled = false;
+    }
+  }
+
+  function bindButtons(){
+    el("logoutBtn").onclick = async ()=>{
+      await signOut(auth);
+      location.href = "login.html";
+    };
+
+    el("backBtn").onclick = ()=>{
+      const url = new URL("nabidka_editor.html", location.href);
+      url.searchParams.set("org", orgId);
+      url.searchParams.set("project", projectId);
+      url.searchParams.set("offer", offerId);
+      location.href = url.toString();
+    };
+
+    el("bundleName").addEventListener("input", updateBundlePathField);
+
+    el("checkAllBtn").onclick = ()=>{
+      docs.forEach(d=>{
+        if(d.available) d.selected = true;
+      });
+      renderDocs();
+    };
+
+    el("uncheckAllBtn").onclick = ()=>{
+      docs.forEach(d=> d.selected = false);
+      renderDocs();
+    };
+
+    el("previewBtn").onclick = ()=> openPreview();
+    el("bundleBtn").onclick = ()=> handleGenerateBundle(true);
+    el("saveOnlyBtn").onclick = ()=> handleGenerateBundle(false);
+
+    el("closePreviewBtn").onclick = ()=> closePreview();
+    el("previewCloseBtn2").onclick = ()=> closePreview();
+
+    el("previewDownloadBtn").onclick = async ()=>{
+      try{
+        if(!__lastBundleBlob){
+          __lastBundleBlob = await buildBundlePdfBlob();
+        }
+        const filename = `${fileSafe(el("bundleName").value || `kompletni_dokumentace_${__offer?.offerNumber || offerId}`)}.pdf`;
+        await downloadBlob(__lastBundleBlob, filename);
+      }catch(err){
+        console.error(err);
+        setStatus("Chyba při stahování PDF: " + (err?.message || err), "err");
+      }
+    };
+
+    el("previewModal").addEventListener("click", (e)=>{
+      if(e.target === el("previewModal")) closePreview();
+    });
+
+    document.addEventListener("keydown", (e)=>{
+      if(e.key === "Escape" && el("previewModal").classList.contains("open")) closePreview();
+    });
+  }
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      location.href = "login.html";
+      return;
+    }
+
+    __user = user;
+
+    try{
+      if(!orgId || !projectId || !offerId){
+        throw new Error("Chybí org/project/offer v URL.");
+      }
+
+      bindButtons();
+      await loadMembership();
+      await loadContext();
+
+      el("projectPill").textContent = __project?.name || projectId;
+      el("offerPill").textContent = __offer?.offerNumber || offerId;
+      el("bundleName").value = `kompletni_dokumentace_${fileSafe(__offer?.offerNumber || offerId)}`;
+      updateBundlePathField();
+
+      await hydrateDocuments();
+
+      setStatus("Vyber dokumenty a vygeneruj společné PDF.", "ok");
+    }catch(err){
+      console.error(err);
+      setOut("Chyba: " + (err?.message || err), "err");
+      setStatus("Editor dokumentů se nepodařilo načíst: " + (err?.message || err), "err");
+      ["previewBtn","bundleBtn","saveOnlyBtn","checkAllBtn","uncheckAllBtn"].forEach(id=>{
+        el(id).disabled = true;
+      });
+    }
+  });
+</script>
+</body>
+</html>

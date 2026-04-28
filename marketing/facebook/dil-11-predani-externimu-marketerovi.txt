@@ -1,0 +1,56 @@
+================================================================================
+STAVION — předání externímu marketérovi / agentuře (Meta/Facebook + obsah z repa)
+Doplněk k: marketing/facebook/reklama-stavion-facebook.txt
+
+Účelem je předejít chaosu přístupů, únikům přihlašovacích údajů a kampaním v rozporu se
+značkou — bez náhrady smlouvy mezi vámi a dodavatelem ani NDA/DPA od právníka.
+================================================================================
+
+1) Komu co předat jako vstupy
+
+   • Celý adresář **`marketing/facebook/`** v repozitáři STAVION (kopie nebo vyčtení z Gitu)
+     — obsahuje díly 3–11, copy, šablony, varování ke značce.
+   • Odkaz na **veřejný web** (`stavion.cz`) a **aplikaci** jen pokud kampaně na ně mají vést —
+     měly by běžet ve shodě s `docs/GO-LIVE-CS.md`.
+   • Jedna stránka výslovně pro dodavatele: **dil-9** (tón, čemu se vyhnout).
+
+2) Přístupy do Meta Business (zásada nejmenších oprávnění)
+
+   • Preferuj přidání osoby jako **uživatele s rolí na konkrétní Ad účet a stránku**,
+     ne sdílení hesla k osobnímu Facebook profilu.
+   • Rozlišení: někdy agentura používá **Business Manager Partner** přístup — nastavuje
+     se v Meta podle dokumentace Meta; měj vlastní Billing na vaší straně nebo jednoznačně
+     smluvený model (karta firmy vs. provize agentury).
+   • **Neodesílat** Stripe ani Firebase přístupy jen kvůli „reklamě“ — nepatří tam.
+
+3) Co externista potřebuje z techniky
+
+   • **Facebook Pixel / Events Manager** — interně někdo z STAVION ověří měření; UTM v odkazech musí
+     sedět s analytikou (viz `reklama-stavion-facebook.txt` bod 11).
+   • Volitelně přístup do **GA4** jen read-only, pokud reportuje web — ne nutně z Admin úrovně.
+
+4) Rozpočet a limity
+
+   • Písemně: **denní / měsíční strop** útraty a kdo schvaluje navýšení.
+   • Kdo může **pozastavit** kampaň při incidentu (web down, masové zamítnutí reklam).
+
+5) Komunikace a eskalace
+
+   • První linie řešení zamítnutých reklam a BM problémů: **dil-7**; spory o znění textu
+     vůči značce: **dil-9**.
+   • Komentáře pod boosty: **moderace-komentaru.txt** (může dodavatel držet s vaším tónem).
+
+6) Právní minimum (zjednodušeně)
+
+   • Dodavatel pracuje s údaji o návštěvnících jen v rozsahu, který kryje vaše zásady
+     a jeho smlouva/NDA s vámi — u leadů držte **dil-6**.
+   • Fotky a práva k použitým assetům: licence k stocku nebo vlastní materiál ze zakázek.
+
+7) Kontrolní seznam před startem práce dodavatele
+
+   [ ] Přístupy Meta přidány; přihlašovací údaje neposílejte přes nešifrovaný chat jako čistý text
+   [ ] Rozpočtový strop schválen
+   [ ] Odkázán na README index `README-marketing-facebook.txt`
+   [ ] Jedno kontaktní osoba ze STAVION pro schvalování kreativy nebo SLA odpovědi
+
+================================================================================

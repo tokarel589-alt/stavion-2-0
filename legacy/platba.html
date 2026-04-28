@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Platba licence</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+      --danger:#d92d20;
+      --ok:#12b76a;
+      --warn:#f79009;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+    }
+
+    .wrap{
+      max-width:920px;
+      margin:0 auto;
+      padding:16px 24px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      text-decoration:none;
+      color:inherit;
+    }
+
+    .brand img{
+      height:36px;
+    }
+
+    .tag{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    main{
+      max-width:920px;
+      margin:0 auto;
+      padding:30px 24px 40px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:24px;
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-size:28px;
+    }
+
+    p{
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .summary{
+      background:#fafafa;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      margin-bottom:14px;
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    .btn{
+      display:inline-block;
+      padding:12px 18px;
+      border-radius:12px;
+      border:0;
+      background:var(--accent);
+      color:#fff;
+      font-weight:700;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    .btn:hover{
+      background:var(--accent2);
+    }
+
+    .btn:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+
+    .out{
+      margin-top:16px;
+      padding:12px;
+      border-radius:12px;
+      border:1px dashed var(--border);
+      background:#fafafa;
+      min-height:50px;
+      white-space:pre-wrap;
+      font-size:14px;
+    }
+
+    .note{
+      margin-top:12px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .err{
+      color:var(--danger);
+      font-weight:600;
+    }
+
+    @media (max-width:700px){
+      .wrap, main{
+        padding-left:14px;
+        padding-right:14px;
+      }
+
+      .card{
+        padding:18px;
+      }
+
+      h1{
+        font-size:24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="media/stavion_logo.png" alt="STAVION">
+      <b>STAVION.cz</b>
+    </a>
+    <div class="tag">Platba licence</div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h1>Platba za licenci STAVION</h1>
+    <p>Zkontroluj údaje a pokračuj na bezpečnou platební bránu Stripe.</p>
+
+    <div id="firmInfo" class="summary">Načítám údaje firmy…</div>
+    <div id="planInfo" class="summary">Načítám tarif…</div>
+
+    <button id="payBtn" class="btn" type="button">Zaplatit kartou</button>
+
+    <div id="out" class="out"></div>
+
+    <div class="note">
+      Firma se založí až po úspěšné platbě.
+    </div>
+  </div>
+</main>
+
+<script>
+  const payBtn = document.getElementById("payBtn");
+  const out = document.getElementById("out");
+  const firmInfoEl = document.getElementById("firmInfo");
+  const planInfoEl = document.getElementById("planInfo");
+
+  const params = new URLSearchParams(window.location.search);
+  const pendingId = params.get("pending");
+
+  function setMsg(message, isError = false){
+    out.textContent = message || "";
+    out.classList.toggle("err", !!isError);
+  }
+
+  function loadPending(){
+    if(!pendingId) return null;
+    const key = "stavion_pending_registration_" + pendingId;
+    const raw = localStorage.getItem(key);
+    if(!raw) return null;
+
+    try{
+      return JSON.parse(raw);
+    }catch{
+      return null;
+    }
+  }
+
+  function formatPlan(plan, interval){
+    const planMap = {
+      founder: "Founder",
+      preorder: "Pre-order",
+      basic: "BASIC",
+      full: "FULL"
+    };
+
+    const intervalMap = {
+      monthly: "měsíčně",
+      yearly: "ročně"
+    };
+
+    const p = planMap[plan] || plan || "-";
+    const i = intervalMap[interval] || interval || "-";
+
+    return `${p} / ${i}`;
+  }
+
+  function formatPrice(plan, interval){
+    const prices = {
+      founder_yearly: "6 050 Kč / rok",
+      preorder_yearly: "14 520 Kč / rok",
+      basic_monthly: "2 420 Kč / měsíc",
+      basic_yearly: "24 200 Kč / rok",
+      full_monthly: "3 812 Kč / měsíc",
+      full_yearly: "38 115 Kč / rok"
+    };
+
+    return prices[`${plan}_${interval}`] || "Cena nenalezena";
+  }
+
+  const pendingPayload = loadPending();
+
+  if(!pendingPayload){
+    firmInfoEl.textContent = "Chybí data registrace.";
+    planInfoEl.textContent = "";
+    setMsg("Vrať se na registraci firmy.", true);
+    payBtn.disabled = true;
+  } else {
+    const c = pendingPayload.company || {};
+    const lic = pendingPayload.license || {};
+    const owner = pendingPayload.owner || {};
+
+    firmInfoEl.innerHTML =
+      "<b>" + (c.name || "") + "</b><br>" +
+      "IČO: " + (c.ico || "") + "<br>" +
+      "E-mail: " + (owner.email || "");
+
+    planInfoEl.innerHTML =
+      "<b>" + formatPlan(lic.plan, lic.interval) + "</b><br>" +
+      "Cena: " + formatPrice(lic.plan, lic.interval);
+  }
+
+  payBtn.onclick = async () => {
+    if(!pendingPayload){
+      setMsg("Chybí data registrace.", true);
+      return;
+    }
+
+    payBtn.disabled = true;
+    setMsg("Připravuji platební bránu…");
+
+    try{
+      const lic = pendingPayload.license || {};
+      const owner = pendingPayload.owner || {};
+
+      const priceMap = {
+        founder_yearly: "price_1TBVsXJMrjEME3KnmAsp2LjZ",
+        preorder_yearly: "price_1TBWrjJMrjEME3KnW9SUFSr3",
+        basic_monthly: "price_1TBWtcJMrjEME3KnEA0QBN6h",
+        basic_yearly: "price_1TBWuBJMrjEME3KnHO2cr0RK",
+        full_monthly: "price_1TBWusJMrjEME3Kn832VrXPc",
+        full_yearly: "price_1TBWvwJMrjEME3KnEovoZrIB"
+      };
+
+      const planKey = (lic.plan || "") + "_" + (lic.interval || "");
+      const priceId = priceMap[planKey];
+
+      const orgId = pendingPayload.orgId || pendingId;
+      const uid = owner.uid || owner.email || pendingId;
+
+      if(!priceId){
+        throw new Error("Pro tento tarif není nastaven Stripe price.");
+      }
+
+      const res = await fetch("https://createcheckoutsession-3jx5ez6ufq-ew.a.run.app", {
+        method: "POST",
+        headers: {
+          "Content-Type":"application/json"
+        },
+        body: JSON.stringify({
+          pendingId,
+          pendingPayload,
+          priceId,
+          orgId,
+          uid,
+          planKey
+        })
+      });
+
+      const rawText = await res.text();
+
+      let data = {};
+      try{
+        data = rawText ? JSON.parse(rawText) : {};
+      }catch{
+        data = { raw: rawText };
+      }
+
+      if(!res.ok){
+        throw new Error(
+          "Backend chyba " + res.status +
+          (data && data.error ? " | " + data.error : rawText ? " | " + rawText : "")
+        );
+      }
+
+      if(!data.url){
+        throw new Error("Stripe nevrátil URL.");
+      }
+
+      window.location.href = data.url;
+
+    }catch(e){
+      console.error(e);
+      setMsg("Chyba při vytváření platby.\n" + (e && e.message ? e.message : ""), true);
+      payBtn.disabled = false;
+    }
+  };
+</script>
+
+</body>
+</html>

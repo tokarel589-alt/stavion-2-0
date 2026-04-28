@@ -1,0 +1,12 @@
+---
+description: Keep documents and diary attached to projects
+globs: "{storage.rules,docs/cors-storage-example.json,app/src/main.tsx,functions/src/index.ts}"
+alwaysApply: false
+---
+
+# Documents And Construction Diary
+
+- Documents and future construction diary belong to the project flow, not to a separate storage silo.
+- Preserve the rule: one project is the source of truth for files, logs, and handover records.
+- Keep upload/download secure through signed URLs and server-managed metadata.
+- When adding diary or protocol features, attach them to project context first.

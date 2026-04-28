@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Finance (Zakázky + Zápisy + Přijaté FA) – Firebase</title>
+
+  <style>
+    :root{
+      --bg:#0f1218;
+      --card:#141a23;
+      --text:#f3f4f6;
+      --muted:#a6adbb;
+      --line:rgba(255,255,255,.10);
+      --accent:#ff6b00;
+      --ok:#12b76a;
+      --warn:#f79009;
+      --bad:#f04438;
+      --shadow:0 14px 40px rgba(0,0,0,.35);
+      --r:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans);
+      background:radial-gradient(1200px 600px at 20% -20%, rgba(255,107,0,.22), transparent 60%),
+                 radial-gradient(900px 500px at 110% 10%, rgba(0,160,255,.16), transparent 55%),
+                 var(--bg);
+      color:var(--text);
+    }
+    .wrap{max-width:1300px; margin:0 auto; padding:18px}
+    header{display:flex; gap:14px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; margin-bottom:14px;}
+    h1{margin:0; font-size:20px}
+    .sub{color:var(--muted); font-size:13px; margin-top:6px}
+    .btn{
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      color:var(--text); padding:10px 12px; border-radius:12px; cursor:pointer;
+      box-shadow:0 8px 18px rgba(0,0,0,.25); font-weight:800; font-size:13px;
+    }
+    .btn.primary{border-color:rgba(255,107,0,.35); background:linear-gradient(180deg, rgba(255,107,0,.28), rgba(255,107,0,.14));}
+    .btn.danger{border-color:rgba(240,68,56,.35); background:linear-gradient(180deg, rgba(240,68,56,.22), rgba(240,68,56,.10));}
+    .btn.ghost{background:rgba(0,0,0,.18)}
+    .bar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:10px 0 14px}
+    .tabs{display:flex; gap:10px; flex-wrap:wrap}
+    .tab{
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.18);
+      padding:10px 12px; border-radius:999px; cursor:pointer;
+      font-weight:900; font-size:13px;
+    }
+    .tab.active{border-color:rgba(255,107,0,.45); background:rgba(255,107,0,.10)}
+    .grid{display:grid; grid-template-columns: 460px 1fr; gap:14px;}
+    @media (max-width: 1050px){ .grid{grid-template-columns:1fr} }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      padding:14px;
+    }
+    .card h2{margin:0 0 10px 0; font-size:15px}
+    label{display:block; font-size:12px; color:var(--muted); margin:10px 0 6px}
+    input, select{
+      width:100%;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.18);
+      color:var(--text);
+      padding:10px 10px; border-radius:12px; outline:none;
+    }
+    input:focus, select:focus{border-color:rgba(255,107,0,.45)}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+    .help{font-size:12px; color:var(--muted); margin-top:8px; line-height:1.45}
+    .kpis{display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:10px}
+    @media (max-width: 1050px){ .kpis{grid-template-columns:repeat(2,1fr)} }
+    .kpi{
+      background:linear-gradient(180deg, rgba(0,0,0,.20), rgba(0,0,0,.05));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      padding:10px; min-height:72px;
+    }
+    .kpi .t{font-size:11px; color:var(--muted)}
+    .kpi .v{font-size:18px; font-weight:900; margin-top:4px}
+    .kpi .s{font-size:11px; color:var(--muted); margin-top:2px}
+    .tableWrap{overflow:auto; border-radius:14px; border:1px solid rgba(255,255,255,.10)}
+    table{width:100%; border-collapse:collapse; min-width:1100px; background:rgba(0,0,0,.08)}
+    th, td{padding:10px 10px; border-bottom:1px solid rgba(255,255,255,.08); vertical-align:middle; font-size:13px}
+    th{
+      text-align:left; position:sticky; top:0; z-index:2;
+      background:linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.15));
+      font-size:12px; color:#d4d8e1;
+    }
+    .mono{font-family:var(--mono)}
+    .right{text-align:right}
+    .pill{
+      display:inline-flex; align-items:center; gap:7px;
+      border:1px solid rgba(255,255,255,.14);
+      padding:6px 10px; border-radius:999px;
+      font-size:12px; font-weight:900;
+      background:rgba(0,0,0,.18); white-space:nowrap;
+    }
+    .pill.ok{border-color:rgba(18,183,106,.35); background:rgba(18,183,106,.10)}
+    .pill.warn{border-color:rgba(247,144,9,.35); background:rgba(247,144,9,.10)}
+    .pill.bad{border-color:rgba(240,68,56,.35); background:rgba(240,68,56,.10)}
+    .muted{color:var(--muted)}
+    .actions{display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap}
+    .iconBtn{
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.18);
+      color:var(--text);
+      padding:8px 10px; border-radius:12px;
+      cursor:pointer; font-weight:900; font-size:12px;
+    }
+    .iconBtn.danger{border-color:rgba(240,68,56,.35)}
+    .loginBox{max-width:520px; margin:10vh auto 0; padding:16px}
+    .note{
+      border:1px dashed rgba(255,255,255,.18);
+      padding:10px; border-radius:14px;
+      background:rgba(0,0,0,.14);
+      color:var(--muted); font-size:12px; line-height:1.45;
+      margin-top:10px;
+    }
+    .hide{display:none !important;}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Finance (Zakázky + Zápisy + Přijaté FA) – Firebase</h1>
+        <div class="sub">
+          Ukládá se do <span class="mono" id="pathHint">orgs/{orgId}/finance/*</span>
+          <span class="muted" id="orgHint"></span>
+        </div>
+      </div>
+      <div class="actions">
+        <!-- NOVĚ: zpět do klientské zóny -->
+        <button class="btn" id="btnClientZone">Klientská zóna</button>
+
+        <span class="pill" id="userPill">Nepřihlášen</span>
+        <button class="btn ghost" id="btnLogout">Odhlásit</button>
+      </div>
+    </header>
+
+    <!-- ACCESS / ORG CHECK -->
+    <div class="card" id="accessBox" style="display:none; max-width:820px; margin:10vh auto 0;">
+      <h2 id="accessTitle">Přístup</h2>
+      <div class="note" id="accessMsg"></div>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn" id="btnGoBack" style="display:none;">Zpět</button>
+        <button class="btn danger" id="btnLogout2">Odhlásit</button>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="loginBox card" id="loginBox">
+      <h2>Přihlášení</h2>
+      <div class="row">
+        <div>
+          <label>E-mail</label>
+          <input id="loginEmail" type="email" placeholder="např. info@..." />
+        </div>
+        <div>
+          <label>Heslo</label>
+          <input id="loginPass" type="password" placeholder="••••••••" />
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn primary" id="btnLogin">Přihlásit</button>
+        <button class="btn" id="btnRegister">Registrovat</button>
+      </div>
+      <div class="note">
+        Tato stránka vyžaduje URL parametr <b>?org=ORG_ID</b> a členství v organizaci (<span class="mono">orgs/{orgId}/users/{uid}</span> s <b>active:true</b>).
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app" class="hide">
+      <div class="bar">
+        <div class="tabs">
+          <div class="tab active" data-tab="projects">Zakázky</div>
+          <div class="tab" data-tab="entries">Akce / Režie / Ostatní</div>
+          <div class="tab" data-tab="invoicesIn">Přijaté faktury</div>
+        </div>
+        <div class="tabs">
+          <button class="btn" id="btnRefresh">Obnovit</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card" id="leftCard"></div>
+
+        <div class="card">
+          <h2 id="rightTitle">Přehled</h2>
+
+          <div class="row" style="margin-bottom:10px;">
+            <div>
+              <label>Zakázka (filtr)</label>
+              <select id="filterProject">
+                <option value="all" selected>Všechny zakázky</option>
+              </select>
+            </div>
+            <div>
+              <label>Hledat</label>
+              <input id="filterSearch" placeholder="název, číslo FA, popis..." />
+            </div>
+          </div>
+
+          <div class="kpis" id="kpis"></div>
+
+          <div class="tableWrap" style="margin-top:12px;">
+            <table>
+              <thead id="thead"></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="help" id="footerHelp"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut }
+      from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDoc, getDocs, query, orderBy, limit }
+      from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+      authDomain: "stavion.firebaseapp.com",
+      projectId: "stavion",
+      storageBucket: "stavion.firebasestorage.app",
+      messagingSenderId: "216853535480",
+      appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d",
+      measurementId: "G-7JKJYSSHF7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const el = (id) => document.getElementById(id);
+    const escapeHtml = (s) => String(s ?? "")
+      .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+
+    const qs = new URLSearchParams(location.search);
+    const ORG_ID = (qs.get("org") || "").trim();
+    const PRESELECT_PROJECT = (qs.get("project") || "").trim(); // volitelné
+
+    // === NOVĚ: helper pro návrat do klientské zóny se stejným org + (případně) project ===
+    function goClientZone(){
+      const u = new URL("remeslnici.html", location.href);
+      if(ORG_ID) u.searchParams.set("org", ORG_ID);
+
+      // když je vybraný konkrétní filtr zakázky, pošli ho taky
+      const fp = document.getElementById("filterProject");
+      const selected = fp ? (fp.value || "all") : "all";
+      if(selected && selected !== "all") u.searchParams.set("project", selected);
+
+      window.location.href = u.pathname + "?" + u.searchParams.toString();
+    }
+
+    const todayISO = () => {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2,"0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    };
+
+    const parseAmount = (s) => {
+      if (typeof s !== "string") return NaN;
+      const clean = s.trim().replace(/\s+/g,"").replace(",",".");
+      const n = Number(clean);
+      return Number.isFinite(n) ? n : NaN;
+    };
+
+    const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+    const money = (n, cur="CZK") => {
+      if (!Number.isFinite(n)) return "-";
+      try { return new Intl.NumberFormat("cs-CZ", { style:"currency", currency:cur, maximumFractionDigits:2 }).format(n); }
+      catch { return `${n.toFixed(2)} ${cur}`; }
+    };
+
+    const statusDue = (dueISO, paid) => {
+      if (paid) return { label:"Uhrazeno", cls:"ok" };
+      if (!dueISO) return { label:"Neuhrazeno", cls:"warn" };
+      const t = todayISO();
+      if (dueISO < t) return { label:"Po splatnosti", cls:"bad" };
+      if (dueISO === t) return { label:"Splatné dnes", cls:"warn" };
+      const td = new Date(t+"T00:00:00");
+      const dd = new Date(dueISO+"T00:00:00");
+      const diff = Math.round((dd-td)/(1000*60*60*24));
+      if (diff >= 0 && diff <= 7) return { label:`Brzy (${diff} dnů)`, cls:"warn" };
+      return { label:"Neuhrazeno", cls:"" };
+    };
+
+    // === STATE ===
+    let currentUser = null;
+    let currentRole = null;
+    let tab = "projects";
+    let projects = [];
+    let entries = [];
+    let invoicesIn = [];
+
+    const userPill = el("userPill");
+    const loginBox = el("loginBox");
+    const appBox = el("app");
+    const leftCard = el("leftCard");
+    const rightTitle = el("rightTitle");
+    const filterProject = el("filterProject");
+    const filterSearch = el("filterSearch");
+    const kpis = el("kpis");
+    const thead = el("thead");
+    const tbody = el("tbody");
+    const footerHelp = el("footerHelp");
+
+    const accessBox = el("accessBox");
+    const accessTitle = el("accessTitle");
+    const accessMsg = el("accessMsg");
+
+    const showAccess = (title, msg, showBack=false) => {
+      accessTitle.textContent = title;
+      accessMsg.innerHTML = msg;
+      accessBox.style.display = "";
+      loginBox.classList.add("hide");
+      appBox.classList.add("hide");
+      el("btnGoBack").style.display = showBack ? "" : "none";
+    };
+
+    el("btnGoBack").addEventListener("click", () => history.back());
+    el("btnLogout2").addEventListener("click", async () => { await signOut(auth); });
+
+    // === NOVĚ: tlačítko klientská zóna ===
+    el("btnClientZone").addEventListener("click", goClientZone);
+
+    // === UI events ===
+    el("btnLogin").addEventListener("click", async () => {
+      try{
+        await signInWithEmailAndPassword(auth, el("loginEmail").value.trim(), el("loginPass").value);
+      }catch(e){ alert("Přihlášení selhalo: " + (e?.message || e)); }
+    });
+
+    el("btnRegister").addEventListener("click", async () => {
+      try{
+        await createUserWithEmailAndPassword(auth, el("loginEmail").value.trim(), el("loginPass").value);
+        alert("Registrováno. Jsi přihlášen.");
+      }catch(e){ alert("Registrace selhala: " + (e?.message || e)); }
+    });
+
+    el("btnLogout").addEventListener("click", async () => { await signOut(auth); });
+    el("btnRefresh").addEventListener("click", async () => { await loadAll(); render(); });
+
+    document.querySelectorAll(".tab").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        tab = t.dataset.tab;
+        render();
+      });
+    });
+
+    filterProject.addEventListener("change", render);
+    filterSearch.addEventListener("input", render);
+
+    // === Firestore paths: org-based ===
+    const colProjects = () => collection(db, "orgs", ORG_ID, "finance", "projects", "items");
+    const colEntries  = () => collection(db, "orgs", ORG_ID, "finance", "entries", "items");
+    const colInvIn    = () => collection(db, "orgs", ORG_ID, "finance", "invoices_in", "items");
+
+    // === Membership check ===
+    async function checkMembershipOrStop(){
+      if(!ORG_ID){
+        showAccess(
+          "Chybí org v URL",
+          `Tato stránka musí být spuštěná jako <span class="mono">finance.html?org=ORG_ID</span>.<br><br>
+           Otevři ji z klientské zóny, kde se orgId doplní automaticky.`,
+          true
+        );
+        return false;
+      }
+      el("pathHint").textContent = `orgs/${ORG_ID}/finance/*`;
+      el("orgHint").textContent = ` — org: ${ORG_ID}`;
+
+      const memberRef = doc(db, "orgs", ORG_ID, "users", currentUser.uid);
+      const snap = await getDoc(memberRef);
+
+      if(!snap.exists()){
+        showAccess(
+          "Nemáš přístup do této organizace",
+          `Nejsi člen této firmy (<span class="mono">orgs/${ORG_ID}/users/${currentUser.uid}</span> neexistuje).`,
+          true
+        );
+        return false;
+      }
+
+      const data = snap.data() || {};
+      if(data.active !== true){
+        showAccess(
+          "Přístup je vypnutý",
+          `Tvoje členství je neaktivní (<b>active</b> není <b>true</b>).`,
+          true
+        );
+        return false;
+      }
+
+      currentRole = String(data.role || "");
+      return true;
+    }
+
+    async function loadAll(){
+      if(!currentUser) return;
+
+      const pSnap = await getDocs(query(colProjects(), orderBy("createdAt","desc"), limit(300)));
+      projects = pSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+
+      const eSnap = await getDocs(query(colEntries(), orderBy("date","desc"), limit(1200)));
+      entries = eSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+
+      const iSnap = await getDocs(query(colInvIn(), orderBy("dueDate","desc"), limit(1200)));
+      invoicesIn = iSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+
+      rebuildProjectFilter();
+    }
+
+    function rebuildProjectFilter(){
+      const current = filterProject.value || "all";
+      filterProject.innerHTML =
+        `<option value="all">Všechny zakázky</option>` +
+        projects.slice().sort((a,b)=> (a.name||"").localeCompare(b.name||"","cs"))
+          .map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name || "(bez názvu)")} ${p.code ? "— "+escapeHtml(p.code) : ""}</option>`)
+          .join("");
+
+      // preselect by URL ?project=
+      if(PRESELECT_PROJECT && [...filterProject.options].some(o => o.value === PRESELECT_PROJECT)){
+        filterProject.value = PRESELECT_PROJECT;
+        return;
+      }
+
+      if ([...filterProject.options].some(o => o.value === current)) filterProject.value = current;
+      else filterProject.value = "all";
+    }
+
+    function filteredProjectId(){
+      const v = filterProject.value || "all";
+      return v === "all" ? null : v;
+    }
+    function filteredSearch(){
+      return (filterSearch.value || "").trim().toLowerCase();
+    }
+
+    function renderLeft(){
+      if(tab === "projects"){
+        leftCard.innerHTML = `
+          <h2>Nová zakázka</h2>
+          <label>Název zakázky</label>
+          <input id="pName" placeholder="Např. RD Zaříčany – rekonstrukce" />
+          <div class="row">
+            <div>
+              <label>Kód / číslo zakázky (volitelné)</label>
+              <input id="pCode" placeholder="Např. ZAR-2026-01" />
+            </div>
+            <div>
+              <label>Klient (volitelné)</label>
+              <input id="pClient" placeholder="Např. Novák" />
+            </div>
+          </div>
+          <label>Místo (volitelné)</label>
+          <input id="pAddr" placeholder="Adresa stavby" />
+          <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn primary" id="btnAddProject">Přidat zakázku</button>
+          </div>
+          <div class="note">
+            Zakázka je kontejner. Zápisy (akce/režie) i faktury se párují přes <b>projectId</b>.
+          </div>
+        `;
+        el("btnAddProject").addEventListener("click", async () => {
+          const name = el("pName").value.trim();
+          if(!name){ alert("Vyplň název zakázky."); return; }
+          await addDoc(colProjects(), {
+            name,
+            code: el("pCode").value.trim(),
+            client: el("pClient").value.trim(),
+            address: el("pAddr").value.trim(),
+            createdAt: Date.now(),
+            createdByUid: currentUser.uid
+          });
+          await loadAll(); render();
+        });
+      }
+
+      if(tab === "entries"){
+        leftCard.innerHTML = `
+          <h2>Nový zápis do zakázky</h2>
+          <label>Zakázka</label>
+          <select id="eProject"></select>
+
+          <div class="row">
+            <div>
+              <label>Typ</label>
+              <select id="eType">
+                <option value="ACTION" selected>Akce (práce / úkon)</option>
+                <option value="OVERHEAD">Režie</option>
+                <option value="OTHER">Ostatní</option>
+              </select>
+            </div>
+            <div>
+              <label>Datum</label>
+              <input id="eDate" type="date" />
+            </div>
+          </div>
+
+          <label>Popis</label>
+          <input id="eDesc" placeholder="Např. montáž rozvodů, doprava, materiál..." />
+
+          <div class="row3">
+            <div>
+              <label>Částka bez DPH</label>
+              <input id="eNet" inputmode="decimal" placeholder="např. 3500" />
+            </div>
+            <div>
+              <label>DPH</label>
+              <select id="eVat">
+                <option value="0">0 %</option>
+                <option value="12">12 %</option>
+                <option value="21" selected>21 %</option>
+              </select>
+            </div>
+            <div>
+              <label>Měna</label>
+              <select id="eCur">
+                <option value="CZK" selected>CZK</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>DPH (výpočet)</label>
+              <input id="eVatOut" disabled />
+            </div>
+            <div>
+              <label>Celkem s DPH (výpočet)</label>
+              <input id="eGrossOut" disabled />
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn primary" id="btnAddEntry">Přidat zápis</button>
+          </div>
+          <div class="note">Zápisy jsou ledger položky navázané na zakázku.</div>
+        `;
+
+        const sel = el("eProject");
+        sel.innerHTML = projects.slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"","cs"))
+          .map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} ${p.code ? "— "+escapeHtml(p.code) : ""}</option>`)
+          .join("");
+        el("eDate").value = todayISO();
+
+        const recalc = () => {
+          const net = parseAmount(el("eNet").value);
+          const rate = Number(el("eVat").value||0);
+          const cur = el("eCur").value || "CZK";
+          if(!Number.isFinite(net) || net < 0){
+            el("eVatOut").value = "";
+            el("eGrossOut").value = "";
+            return;
+          }
+          const vat = round2(net*(rate/100));
+          const gross = round2(net+vat);
+          el("eVatOut").value = money(vat, cur);
+          el("eGrossOut").value = money(gross, cur);
+        };
+        ["eNet","eVat","eCur"].forEach(id => el(id).addEventListener("input", recalc));
+        ["eVat","eCur"].forEach(id => el(id).addEventListener("change", recalc));
+        recalc();
+
+        el("btnAddEntry").addEventListener("click", async () => {
+          const projectId = el("eProject").value;
+          const desc = el("eDesc").value.trim();
+          const net = parseAmount(el("eNet").value);
+          const vatRate = Number(el("eVat").value||0);
+          const currency = el("eCur").value || "CZK";
+          if(!projectId){ alert("Vyber zakázku."); return; }
+          if(!desc){ alert("Vyplň popis."); return; }
+          if(!Number.isFinite(net) || net <= 0){ alert("Zadej platnou částku bez DPH."); return; }
+          const vat = round2(net*(vatRate/100));
+          const gross = round2(net+vat);
+
+          await addDoc(colEntries(), {
+            projectId,
+            type: el("eType").value,
+            date: el("eDate").value || todayISO(),
+            desc,
+            net, vatRate, vat, gross, currency,
+            createdAt: Date.now(),
+            createdByUid: currentUser.uid
+          });
+          await loadAll(); render();
+        });
+      }
+
+      if(tab === "invoicesIn"){
+        leftCard.innerHTML = `
+          <h2>Nová přijatá faktura</h2>
+          <label>Zakázka</label>
+          <select id="iProject"></select>
+
+          <div class="row">
+            <div>
+              <label>Dodavatel (zatím ručně / IČO doplníme později)</label>
+              <input id="iSupplier" placeholder="Např. Ptáček / IČO 12345678" />
+            </div>
+            <div>
+              <label>Číslo FA</label>
+              <input id="iNo" placeholder="Např. 2026-00125" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Datum vystavení (volitelné)</label>
+              <input id="iIssued" type="date" />
+            </div>
+            <div>
+              <label>Datum splatnosti</label>
+              <input id="iDue" type="date" />
+            </div>
+          </div>
+
+          <div class="row3">
+            <div>
+              <label>Částka bez DPH</label>
+              <input id="iNet" inputmode="decimal" placeholder="např. 12500" />
+            </div>
+            <div>
+              <label>DPH</label>
+              <select id="iVat">
+                <option value="0">0 %</option>
+                <option value="12">12 %</option>
+                <option value="21" selected>21 %</option>
+              </select>
+            </div>
+            <div>
+              <label>Měna</label>
+              <select id="iCur">
+                <option value="CZK" selected>CZK</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>DPH (výpočet)</label>
+              <input id="iVatOut" disabled />
+            </div>
+            <div>
+              <label>Celkem s DPH (výpočet)</label>
+              <input id="iGrossOut" disabled />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Bankovní spojení dodavatele (volitelné)</label>
+              <input id="iAcc" placeholder="IBAN nebo účet/kód banky" />
+            </div>
+            <div>
+              <label>Poznámka</label>
+              <input id="iNote" placeholder="např. materiál, záloha..." />
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn primary" id="btnAddInvIn">Přidat fakturu</button>
+          </div>
+
+          <div class="note">
+            Uhrazení řešíš v přehledu (checkbox + datum). Dodavatele/ARES doplníme jako další krok.
+          </div>
+        `;
+
+        const sel = el("iProject");
+        sel.innerHTML = projects.slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"","cs"))
+          .map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} ${p.code ? "— "+escapeHtml(p.code) : ""}</option>`)
+          .join("");
+        el("iDue").value = todayISO();
+
+        const recalc = () => {
+          const net = parseAmount(el("iNet").value);
+          const rate = Number(el("iVat").value||0);
+          const cur = el("iCur").value || "CZK";
+          if(!Number.isFinite(net) || net < 0){
+            el("iVatOut").value = "";
+            el("iGrossOut").value = "";
+            return;
+          }
+          const vat = round2(net*(rate/100));
+          const gross = round2(net+vat);
+          el("iVatOut").value = money(vat, cur);
+          el("iGrossOut").value = money(gross, cur);
+        };
+        ["iNet","iVat","iCur"].forEach(id => el(id).addEventListener("input", recalc));
+        ["iVat","iCur"].forEach(id => el(id).addEventListener("change", recalc));
+        recalc();
+
+        el("btnAddInvIn").addEventListener("click", async () => {
+          const projectId = el("iProject").value;
+          const supplier = el("iSupplier").value.trim();
+          const invoiceNo = el("iNo").value.trim();
+          const issuedDate = el("iIssued").value || "";
+          const dueDate = el("iDue").value || "";
+          const net = parseAmount(el("iNet").value);
+          const vatRate = Number(el("iVat").value||0);
+          const currency = el("iCur").value || "CZK";
+          const account = el("iAcc").value.trim();
+          const note = el("iNote").value.trim();
+
+          if(!projectId){ alert("Vyber zakázku."); return; }
+          if(!supplier){ alert("Vyplň dodavatele."); return; }
+          if(!invoiceNo){ alert("Vyplň číslo FA."); return; }
+          if(!dueDate){ alert("Vyplň datum splatnosti."); return; }
+          if(!Number.isFinite(net) || net <= 0){ alert("Zadej platnou částku bez DPH."); return; }
+
+          const vat = round2(net*(vatRate/100));
+          const gross = round2(net+vat);
+
+          await addDoc(colInvIn(), {
+            projectId,
+            supplier,
+            invoiceNo,
+            issuedDate,
+            dueDate,
+            net, vatRate, vat, gross, currency,
+            supplierAccountSnapshot: account || "",
+            note,
+            paid: false,
+            paidDate: "",
+            createdAt: Date.now(),
+            createdByUid: currentUser.uid
+          });
+
+          await loadAll(); render();
+        });
+      }
+    }
+
+    function render(){
+      renderLeft();
+
+      if(tab === "projects") rightTitle.textContent = "Zakázky – přehled";
+      if(tab === "entries") rightTitle.textContent = "Zápisy – přehled";
+      if(tab === "invoicesIn") rightTitle.textContent = "Přijaté faktury – přehled";
+
+      const pid = filteredProjectId();
+      const q = filteredSearch();
+
+      if(tab === "projects"){
+        const rows = projects
+          .filter(p => !q || `${p.name||""} ${p.code||""} ${p.client||""} ${p.address||""}`.toLowerCase().includes(q))
+          .filter(p => !pid || p.id === pid)
+          .map(p => {
+            const ent = entries.filter(e => e.projectId === p.id);
+            const inv = invoicesIn.filter(i => i.projectId === p.id);
+            const sumCZK = (arr) => arr.filter(x => (x.currency||"CZK")==="CZK").reduce((a,x)=>a+(Number(x.gross)||0),0);
+            const entCZK = sumCZK(ent);
+            const invCZK = sumCZK(inv);
+            const invUnpaidCZK = sumCZK(inv.filter(x=>!x.paid));
+            return { ...p, entCZK, invCZK, invUnpaidCZK, invCount: inv.length };
+          });
+
+        const totalProjects = rows.length;
+        const totalEnt = rows.reduce((a,x)=>a+x.entCZK,0);
+        const totalInv = rows.reduce((a,x)=>a+x.invCZK,0);
+        const totalUnpaid = rows.reduce((a,x)=>a+x.invUnpaidCZK,0);
+
+        kpis.innerHTML = `
+          <div class="kpi"><div class="t">Zakázek</div><div class="v">${totalProjects}</div><div class="s">—</div></div>
+          <div class="kpi"><div class="t">Zápisy CZK (s DPH)</div><div class="v">${money(totalEnt,"CZK")}</div><div class="s">—</div></div>
+          <div class="kpi"><div class="t">FA přijaté CZK</div><div class="v">${money(totalInv,"CZK")}</div><div class="s">—</div></div>
+          <div class="kpi"><div class="t">Neuhrazeno CZK</div><div class="v">${money(totalUnpaid,"CZK")}</div><div class="s">—</div></div>
+        `;
+
+        thead.innerHTML = `
+          <tr>
+            <th>Název</th>
+            <th style="width:170px;">Kód</th>
+            <th style="width:220px;">Klient</th>
+            <th>Adresa</th>
+            <th style="width:160px;" class="right">Zápisy CZK</th>
+            <th style="width:160px;" class="right">FA CZK</th>
+            <th style="width:160px;" class="right">Neuhrazeno CZK</th>
+            <th style="width:220px;" class="right">Akce</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = rows.map(p => `
+          <tr data-id="${escapeHtml(p.id)}">
+            <td><b>${escapeHtml(p.name||"")}</b></td>
+            <td class="mono">${escapeHtml(p.code||"—")}</td>
+            <td>${escapeHtml(p.client||"—")}</td>
+            <td class="muted">${escapeHtml(p.address||"—")}</td>
+            <td class="right mono">${money(p.entCZK,"CZK")}</td>
+            <td class="right mono">${money(p.invCZK,"CZK")} <span class="muted">(${p.invCount}×)</span></td>
+            <td class="right mono"><b>${money(p.invUnpaidCZK,"CZK")}</b></td>
+            <td class="right">
+              <div class="actions">
+                <button class="iconBtn btnPick">Filtrovat</button>
+                <button class="iconBtn danger btnDelP">Smazat</button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+
+        footerHelp.innerHTML = `<span class="muted">Tip: “Filtrovat” nastaví filtr zakázky nahoře. Tlačítko Klientská zóna tě vrátí se stejným org (+ případně project).</span>`;
+      }
+
+      if(tab === "entries"){
+        const rows = entries
+          .filter(e => !pid || e.projectId === pid)
+          .filter(e => !q || `${e.desc||""} ${e.type||""}`.toLowerCase().includes(q));
+
+        const sumCZK = (arr) => arr.filter(x => (x.currency||"CZK")==="CZK").reduce((a,x)=>a+(Number(x.gross)||0),0);
+        const byType = (t) => rows.filter(r => r.type===t);
+
+        kpis.innerHTML = `
+          <div class="kpi"><div class="t">Zápisů</div><div class="v">${rows.length}</div><div class="s">—</div></div>
+          <div class="kpi"><div class="t">Akce CZK</div><div class="v">${money(sumCZK(byType("ACTION")),"CZK")}</div><div class="s">—</div></div>
+          <div class="kpi"><div class="t">Režie CZK</div><div class="v">${money(sumCZK(byType("OVERHEAD")),"CZK")}</div><div class="s">—</div></div>
+          <div class="kpi"><div class="t">Ostatní CZK</div><div class="v">${money(sumCZK(byType("OTHER")),"CZK")}</div><div class="s">—</div></div>
+        `;
+
+        const pMap = new Map(projects.map(p => [p.id, p]));
+        const typeLabel = (t) => t==="ACTION" ? "Akce" : t==="OVERHEAD" ? "Režie" : "Ostatní";
+
+        thead.innerHTML = `
+          <tr>
+            <th style="width:140px;">Datum</th>
+            <th style="width:160px;">Typ</th>
+            <th>Popis</th>
+            <th style="width:150px;" class="right">Bez DPH</th>
+            <th style="width:110px;">DPH</th>
+            <th style="width:160px;" class="right">S DPH</th>
+            <th style="width:180px;">Zakázka</th>
+            <th style="width:180px;" class="right">Akce</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = rows.map(r => `
+          <tr data-id="${escapeHtml(r.id)}">
+            <td class="mono">${escapeHtml(r.date||"—")}</td>
+            <td><span class="pill">${escapeHtml(typeLabel(r.type||""))}</span></td>
+            <td>${escapeHtml(r.desc||"")}</td>
+            <td class="right mono">${money(Number(r.net)||0, r.currency||"CZK")}</td>
+            <td><span class="pill">${escapeHtml(String(r.vatRate||0))} %</span></td>
+            <td class="right mono"><b>${money(Number(r.gross)||0, r.currency||"CZK")}</b></td>
+            <td class="muted">${escapeHtml(pMap.get(r.projectId)?.name || "—")}</td>
+            <td class="right"><div class="actions"><button class="iconBtn danger btnDelE">Smazat</button></div></td>
+          </tr>
+        `).join("");
+
+        footerHelp.innerHTML = `<span class="muted">Zápisy jsou náklady/úkoly. Tlačítko Klientská zóna tě vrátí se stejným org (+ případně project).</span>`;
+      }
+
+      if(tab === "invoicesIn"){
+        const rows = invoicesIn
+          .filter(i => !pid || i.projectId === pid)
+          .filter(i => !q || `${i.supplier||""} ${i.invoiceNo||""} ${i.note||""}`.toLowerCase().includes(q));
+
+        const sumCZK = (arr) => arr.filter(x => (x.currency||"CZK")==="CZK").reduce((a,x)=>a+(Number(x.gross)||0),0);
+        const unpaid = rows.filter(x=>!x.paid);
+        const overdue = rows.filter(x=>!x.paid && (x.dueDate||"") < todayISO());
+        const paid = rows.filter(x=>x.paid);
+
+        kpis.innerHTML = `
+          <div class="kpi"><div class="t">FA (viditelné)</div><div class="v">${rows.length}</div><div class="s">—</div></div>
+          <div class="kpi"><div class="t">Neuhrazeno CZK</div><div class="v">${money(sumCZK(unpaid),"CZK")}</div><div class="s">—</div></div>
+          <div class="kpi"><div class="t">Po splatnosti CZK</div><div class="v">${money(sumCZK(overdue),"CZK")}</div><div class="s">${overdue.length}×</div></div>
+          <div class="kpi"><div class="t">Uhrazeno CZK</div><div class="v">${money(sumCZK(paid),"CZK")}</div><div class="s">—</div></div>
+        `;
+
+        const pMap = new Map(projects.map(p => [p.id, p]));
+
+        thead.innerHTML = `
+          <tr>
+            <th>Dodavatel</th>
+            <th style="width:160px;">Číslo FA</th>
+            <th style="width:130px;">Splatnost</th>
+            <th style="width:150px;" class="right">Bez DPH</th>
+            <th style="width:110px;">DPH</th>
+            <th style="width:160px;" class="right">S DPH</th>
+            <th style="width:170px;">Stav</th>
+            <th style="width:170px;">Uhrazeno</th>
+            <th style="width:180px;">Zakázka</th>
+            <th style="width:220px;" class="right">Akce</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = rows.map(r => {
+          const st = statusDue(r.dueDate, !!r.paid);
+          return `
+            <tr data-id="${escapeHtml(r.id)}">
+              <td><b>${escapeHtml(r.supplier||"")}</b>${r.note ? `<div class="muted" style="font-size:12px;">${escapeHtml(r.note)}</div>`:""}</td>
+              <td class="mono">${escapeHtml(r.invoiceNo||"")}</td>
+              <td class="mono">${escapeHtml(r.dueDate||"—")}</td>
+              <td class="right mono">${money(Number(r.net)||0, r.currency||"CZK")}</td>
+              <td><span class="pill">${escapeHtml(String(r.vatRate||0))} %</span></td>
+              <td class="right mono"><b>${money(Number(r.gross)||0, r.currency||"CZK")}</b></td>
+              <td><span class="pill ${st.cls}">${escapeHtml(st.label)}</span></td>
+              <td>
+                <label style="margin:0; color:var(--muted); font-size:11px; display:flex; align-items:center; gap:8px;">
+                  <input type="checkbox" class="chkPaid" ${r.paid ? "checked":""} style="width:auto; transform:translateY(1px);" />
+                  Uhrazeno
+                </label>
+                <input type="date" class="inpPaidDate" value="${escapeHtml(r.paidDate||"")}" ${r.paid ? "" : "disabled"} />
+              </td>
+              <td class="muted">${escapeHtml(pMap.get(r.projectId)?.name || "—")}</td>
+              <td class="right"><div class="actions"><button class="iconBtn danger btnDelI">Smazat</button></div></td>
+            </tr>
+          `;
+        }).join("");
+
+        footerHelp.innerHTML = `<span class="muted">Zaškrtni Uhrazeno → doplní se datum. Tlačítko Klientská zóna tě vrátí se stejným org (+ případně project).</span>`;
+      }
+    }
+
+    tbody.addEventListener("click", async (e) => {
+      const tr = e.target.closest("tr[data-id]");
+      if(!tr) return;
+      const id = tr.dataset.id;
+
+      if(e.target.classList.contains("btnPick")){
+        filterProject.value = id;
+        render();
+        return;
+      }
+      if(e.target.classList.contains("btnDelP")){
+        if(!confirm("Smazat zakázku?")) return;
+        await deleteDoc(doc(db, "orgs", ORG_ID, "finance", "projects", "items", id));
+        await loadAll(); render();
+        return;
+      }
+      if(e.target.classList.contains("btnDelE")){
+        if(!confirm("Smazat zápis?")) return;
+        await deleteDoc(doc(db, "orgs", ORG_ID, "finance", "entries", "items", id));
+        await loadAll(); render();
+        return;
+      }
+      if(e.target.classList.contains("btnDelI")){
+        if(!confirm("Smazat fakturu?")) return;
+        await deleteDoc(doc(db, "orgs", ORG_ID, "finance", "invoices_in", "items", id));
+        await loadAll(); render();
+        return;
+      }
+    });
+
+    tbody.addEventListener("change", async (e) => {
+      const tr = e.target.closest("tr[data-id]");
+      if(!tr) return;
+      const id = tr.dataset.id;
+
+      if(tab !== "invoicesIn") return;
+
+      if(e.target.classList.contains("chkPaid")){
+        const checked = e.target.checked;
+        const dateInp = tr.querySelector(".inpPaidDate");
+        const ref = doc(db, "orgs", ORG_ID, "finance", "invoices_in", "items", id);
+
+        if(checked){
+          dateInp.disabled = false;
+          if(!dateInp.value) dateInp.value = new Date().toISOString().slice(0,10);
+          await updateDoc(ref, {
+            paid: true,
+            paidDate: dateInp.value,
+            paidAt: Date.now(),
+            paidByUid: currentUser.uid
+          });
+        }else{
+          dateInp.value = "";
+          dateInp.disabled = true;
+          await updateDoc(ref, {
+            paid: false,
+            paidDate: "",
+            paidAt: null,
+            paidByUid: null
+          });
+        }
+        await loadAll(); render();
+      }
+
+      if(e.target.classList.contains("inpPaidDate")){
+        const ref = doc(db, "orgs", ORG_ID, "finance", "invoices_in", "items", id);
+        await updateDoc(ref, { paidDate: e.target.value || "" });
+        await loadAll(); render();
+      }
+    });
+
+    onAuthStateChanged(auth, async (u) => {
+      currentUser = u;
+
+      if(!u){
+        userPill.textContent = "Nepřihlášen";
+        accessBox.style.display = "none";
+        loginBox.classList.remove("hide");
+        appBox.classList.add("hide");
+        return;
+      }
+
+      userPill.textContent = u.email || u.uid;
+
+      const ok = await (async () => {
+        if(!ORG_ID){
+          showAccess(
+            "Chybí org v URL",
+            `Tato stránka musí být spuštěná jako <span class="mono">finance.html?org=ORG_ID</span>.<br><br>
+             Otevři ji z klientské zóny, kde se orgId doplní automaticky.`,
+            true
+          );
+          return false;
+        }
+        el("pathHint").textContent = `orgs/${ORG_ID}/finance/*`;
+        el("orgHint").textContent = ` — org: ${ORG_ID}`;
+
+        const memberRef = doc(db, "orgs", ORG_ID, "users", currentUser.uid);
+        const snap = await getDoc(memberRef);
+
+        if(!snap.exists()){
+          showAccess(
+            "Nemáš přístup do této organizace",
+            `Nejsi člen této firmy (<span class="mono">orgs/${ORG_ID}/users/${currentUser.uid}</span> neexistuje).`,
+            true
+          );
+          return false;
+        }
+
+        const data = snap.data() || {};
+        if(data.active !== true){
+          showAccess(
+            "Přístup je vypnutý",
+            `Tvoje členství je neaktivní (<b>active</b> není <b>true</b>).`,
+            true
+          );
+          return false;
+        }
+
+        currentRole = String(data.role || "");
+        return true;
+      })();
+
+      if(!ok) return;
+
+      // má přístup
+      accessBox.style.display = "none";
+      loginBox.classList.add("hide");
+      appBox.classList.remove("hide");
+
+      await loadAll();
+      render();
+    });
+  </script>
+</body>
+</html>

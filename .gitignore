@@ -1,0 +1,10 @@
+node_modules
+dist
+lib
+.firebase
+.env
+.env.*
+firebase-debug.log
+
+# Lokální exporty Meta Ads Manageru (Citlivá data účtu — nekomitovat)
+marketing/facebook/exports/

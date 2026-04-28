@@ -1,0 +1,1528 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <title>STAVION – Protokol výpočtu zateplení</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <!-- PDF knihovny -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#eef1f5;
+      --card:#f9fafb;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e2e8f0;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 8px 24px rgba(15,23,42,.06);
+      --radius:16px;
+
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+
+      --chip:#f8fafc;
+      --soft:#f9fafb;
+      --soft2:#f1f5f9;
+      --focus:#cbd5f5;
+    }
+
+    *{box-sizing:border-box;}
+
+    body{
+      margin:0;
+      padding:18px;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    .layout{
+      max-width:980px;
+      margin:0 auto;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:22px 22px 26px;
+      border:1px solid var(--border);
+    }
+
+    h1{
+      margin:0 0 4px;
+      font-size:22px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      text-align:center;
+      color:#111827;
+    }
+
+    .subtitle{
+      text-align:center;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:16px;
+    }
+
+    h2{
+      font-size:15px;
+      margin:20px 0 8px;
+      padding-bottom:6px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:#111827;
+    }
+
+    h2::before{
+      content:"";
+      width:3px;height:16px;
+      border-radius:999px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      opacity:.7;
+    }
+
+    p.helper{
+      margin:0 0 8px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .grid2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px 22px;
+    }
+
+    @media (max-width:720px){
+      body{padding:10px;}
+      .card{padding:16px;}
+      .grid2{grid-template-columns:1fr;}
+    }
+
+    .row{margin-bottom:10px;}
+    label{
+      display:block;
+      font-size:12px;
+      margin-bottom:4px;
+      color:var(--muted);
+    }
+    input,textarea,select{
+      width:100%;
+      padding:7px 9px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:#ffffff;
+      font-size:13px;
+      color:var(--text);
+    }
+    input:focus,textarea:focus,select:focus{
+      outline:none;
+      border-color:rgba(59,130,246,.6);
+      box-shadow:0 0 0 3px rgba(59,130,246,.2);
+    }
+    textarea{min-height:70px;resize:vertical;}
+    input::placeholder,textarea::placeholder{color:#9ca3af;}
+    input[type="number"]{-moz-appearance:textfield;text-align:right;}
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+
+    .btn-row{
+      margin-top:16px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:flex-end;
+    }
+    button{
+      border:none;
+      cursor:pointer;
+      border-radius:999px;
+      padding:8px 16px;
+      font-size:13px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;
+      box-shadow:0 8px 18px rgba(148,81,0,.28);
+    }
+    .btn-secondary{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+    .btn-add{
+      background:#ffffff;
+      color:var(--accent);
+      border:1px dashed rgba(148,81,0,0.6);
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--chip);
+      font-size:11px;
+      color:var(--muted);
+    }
+    .badge-dot{
+      width:7px;height:7px;border-radius:50%;background:var(--accent);
+    }
+
+    .logo-preview{
+      margin-top:6px;
+      max-height:56px;
+      border-radius:10px;
+      background:#000;
+      padding:4px;
+      box-shadow:0 0 8px rgba(0,0,0,.45);
+    }
+
+    /* Tabulka stěn */
+    .walls-header{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .walls-table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      font-size:12px;
+      border-radius:12px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      background:var(--soft);
+    }
+    .walls-table th,
+    .walls-table td{
+      border-bottom:1px solid var(--border);
+      padding:6px 8px;
+      vertical-align:top;
+      background:#ffffff;
+    }
+    .walls-table th{
+      background:#f9fafb;
+      font-weight:700;
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      color:#475569;
+    }
+    .walls-table tr:last-child td{border-bottom:none;}
+    .walls-table input[type="text"],
+    .walls-table input[type="number"],
+    .walls-table select{font-size:12px;}
+    .walls-table select{padding:5px 7px;}
+    .cell-actions{
+      text-align:center;
+      width:40px;
+    }
+    .btn-icon{
+      padding:4px 8px;
+      border-radius:999px;
+      font-size:11px;
+      background:#fee2e2;
+      color:#b91c1c;
+      border:1px solid #fecaca;
+      text-transform:none;
+      letter-spacing:0;
+    }
+
+    .total-area{
+      margin-top:10px;
+      font-size:13px;
+      font-weight:600;
+      display:flex;
+      justify-content:flex-end;
+      gap:6px;
+      align-items:center;
+    }
+    .total-area span.value{
+      font-size:15px;
+      color:#111827;
+    }
+
+    /* Otvory */
+    .openings-wrapper{
+      padding:8px 10px;
+      background:var(--soft2);
+      border-radius:10px;
+      margin-top:4px;
+      border:1px dashed var(--border);
+    }
+    .openings-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:6px;
+      font-size:12px;
+    }
+    .openings-header label{
+      margin:0;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:12px;
+      color:var(--text);
+    }
+    .openings-table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:11px;
+    }
+    .openings-table th,
+    .openings-table td{
+      border:1px solid var(--border);
+      padding:3px 4px;
+      background:#ffffff;
+    }
+    .openings-table th{
+      background:#f9fafb;
+      font-weight:600;
+    }
+    .openings-table input{
+      padding:4px 5px;
+      font-size:11px;
+    }
+    .openings-table .btn-icon{
+      font-size:10px;
+      padding:2px 6px;
+    }
+
+    /* Náhled tvaru */
+    .shape-preview{
+      margin-top:14px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed var(--border);
+      background:#fff;
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+    }
+    .shape-card{
+      flex:1 1 220px;
+      min-width:0;
+    }
+    .shape-title{
+      font-size:12px;
+      font-weight:600;
+      margin-bottom:6px;
+      color:#111827;
+    }
+    .shape-note{
+      font-size:11px;
+      color:#6b7280;
+      margin-top:6px;
+    }
+    .shape-box{
+      border-radius:12px;
+      border:1px solid #cbd5e1;
+      background:#f8fafc;
+      padding:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+    .shape-rect{
+      width:160px;
+      height:80px;
+      border-radius:8px;
+      border:2px solid #1e293b;
+      background:#e2e8f0;
+      position:relative;
+    }
+    .shape-rect .label-a{
+      position:absolute;
+      bottom:-18px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:11px;
+    }
+    .shape-rect .label-b{
+      position:absolute;
+      left:-14px;
+      top:50%;
+      transform:translateY(-50%);
+      font-size:11px;
+    }
+    .shape-tri{
+      width:0;
+      height:0;
+      border-left:80px solid transparent;
+      border-right:80px solid transparent;
+      border-bottom:80px solid #e2e8f0;
+      position:relative;
+    }
+    .shape-tri::before{
+      content:"";
+      position:absolute;
+      left:-80px;
+      top:0;
+      width:160px;
+      height:80px;
+      border-bottom:2px solid #1e293b;
+      border-left:2px solid transparent;
+      border-right:2px solid transparent;
+      border-top:none;
+    }
+    .shape-tri .label-a{
+      position:absolute;
+      bottom:-18px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:11px;
+    }
+    .shape-tri .label-b{
+      position:absolute;
+      left:50%;
+      top:10px;
+      transform:translateX(4px);
+      font-size:11px;
+    }
+
+    /* Poznámka */
+    .note-area{
+      margin-top:10px;
+      background:var(--soft2);
+      border-radius:12px;
+      padding:10px 12px;
+      border:1px dashed var(--border);
+    }
+    .note-area textarea{
+      background:#fff;
+    }
+
+    /* PDF náhled */
+    .pdf-preview{
+      margin-top:24px;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px dashed var(--border);
+      background:var(--soft2);
+    }
+    .pdf-preview-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:8px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .pdf-preview-image{
+      max-width:100%;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:#fff;
+      display:none;
+    }
+    .pdf-preview-empty{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    /* Skrytý obsah pro PDF */
+    #pdfContent{
+      width:210mm;
+      position:absolute;
+      top:0;
+      left:-9999px;
+      background:#ffffff;
+      font-family:"Segoe UI",sans-serif;
+      font-size:11px;
+      color:#111827;
+    }
+    .pdf-page{
+      width:210mm;
+      min-height:297mm;
+      padding:18mm 18mm 20mm;
+      box-sizing:border-box;
+      background:#ffffff;
+      position:relative;
+      overflow:hidden;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .pdf-watermark{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:130mm;
+      opacity:0.06;
+      pointer-events:none;
+      z-index:1;
+    }
+    .pdf-header{
+      position:relative;
+      z-index:2;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      margin-bottom:6mm;
+    }
+    .pdf-header-left h1{
+      margin:0 0 3mm;
+      font-size:15px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:#111827;
+    }
+    .pdf-header-left div{font-size:10px;color:#4b5563;}
+    .pdf-logo-main{
+      max-height:20mm;
+      max-width:40mm;
+    }
+    .pdf-section-title{
+      position:relative;
+      z-index:2;
+      margin-top:4mm;
+      margin-bottom:1mm;
+      font-weight:700;
+      font-size:11px;
+      border-bottom:1px solid #d1d5db;
+    }
+    .pdf-table{
+      position:relative;
+      z-index:2;
+      width:100%;
+      border-collapse:collapse;
+      margin-bottom:3mm;
+      font-size:10px;
+    }
+    .pdf-table th,
+    .pdf-table td{
+      border:1px solid #d1d5db;
+      padding:2px 4px;
+      background:#ffffff;
+    }
+    .pdf-table th{font-weight:700;background:#f9fafb;}
+    .pdf-meta{
+      position:relative;
+      z-index:2;
+      font-size:9.5px;
+      margin-top:1mm;
+      color:#4b5563;
+    }
+    .pdf-notes{
+      position:relative;
+      z-index:2;
+      font-size:10px;
+      margin-top:2mm;
+      background:#f9fafb;
+      padding:3mm;
+      border-radius:2mm;
+      border:1px solid #e5e7eb;
+      min-height:20mm;
+    }
+    .pdf-footer{
+      position:absolute;
+      bottom:8mm;
+      left:0;
+      right:0;
+      text-align:center;
+      font-size:9px;
+      color:#6b7280;
+      z-index:2;
+    }
+    .pdf-footer-logo{
+      max-width:16mm;
+      display:block;
+      margin:0 auto 1mm;
+      opacity:0.95;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="card">
+      <h1>PROTOKOL VÝPOČTU ZATEPLENÍ OBJEKTU</h1>
+      <div class="subtitle">Elektronický protokol vytvořen v systému STAVION.cz</div>
+
+      <div class="row" style="margin-bottom:16px;">
+        <span class="badge">
+          <span class="badge-dot"></span>
+          Připraveno k vyplnění
+        </span>
+      </div>
+
+      <!-- ZHOTOVITEL -->
+      <h2>Zhotovitel</h2>
+      <p class="helper">Vyplň IČO a načti údaje z ARESu. Název firmy, DIČ a adresa se doplní automaticky, lze je pak ručně upravit. Údaje můžeš uložit do paměti.</p>
+      <div class="grid2">
+        <div class="row">
+          <label for="zhotovitelIco">IČO zhotovitele *</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="zhotovitelIco" type="text" placeholder="např. 12345678" />
+            <button
+              type="button"
+              id="aresBtnZhot"
+              style="padding:7px 12px;font-size:11px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer;font-weight:700;white-space:nowrap;"
+            >
+              Načíst z ARESu
+            </button>
+          </div>
+          <div id="aresStatusZhot" style="font-size:11px;color:var(--muted);margin-top:3px;"></div>
+        </div>
+        <div class="row">
+          <label for="zhotovitelDic">DIČ (pokud je plátce DPH)</label>
+          <input id="zhotovitelDic" type="text" placeholder="např. CZ12345678" />
+        </div>
+        <div class="row">
+          <label for="zhotovitelNazev">Název zhotovitele / firmy *</label>
+          <input id="zhotovitelNazev" type="text" placeholder="STAVION s.r.o." />
+        </div>
+        <div class="row">
+          <label for="zhotovitelAdresa">Adresa sídla</label>
+          <input id="zhotovitelAdresa" type="text" placeholder="Ulice 1, 123 45 Město" />
+        </div>
+        <div class="row">
+          <label for="zhotovitelKontakt">Kontakt (telefon / e-mail)</label>
+          <input id="zhotovitelKontakt" type="text" placeholder="+420 123 456 789, info@stavion.cz" />
+        </div>
+        <div class="row">
+          <label for="logoZhotInput">Logo zhotovitele (použije se v PDF)</label>
+          <input id="logoZhotInput" type="file" accept="image/*" />
+          <img id="logoZhotPreview" class="logo-preview" alt="Náhled loga" style="display:none;">
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content:flex-start;">
+        <button type="button" class="btn-secondary" onclick="saveContractor()">Uložit zhotovitele</button>
+        <button type="button" class="btn-secondary" onclick="clearContractor()">Smazat uložené údaje</button>
+      </div>
+
+      <!-- OBJEDNATEL & OBJEKT -->
+      <h2>Objednatel a objekt</h2>
+      <div class="grid2">
+        <div class="row">
+          <label for="objednatel">Objednatel / investor *</label>
+          <input id="objednatel" type="text" placeholder="Jméno / název investora" />
+        </div>
+        <div class="row">
+          <label for="objednatelIco">IČO objednatele (nepovinné)</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="objednatelIco" type="text" />
+            <button
+              type="button"
+              id="aresBtnObj"
+              style="padding:7px 12px;font-size:11px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer;font-weight:700;white-space:nowrap;"
+            >
+              Načíst z ARESu
+            </button>
+          </div>
+          <div id="aresStatusObj" style="font-size:11px;color:var(--muted);margin-top:3px;"></div>
+        </div>
+        <div class="row">
+          <label for="objednatelAdresa">Adresa objednatele</label>
+          <input id="objednatelAdresa" type="text" />
+        </div>
+        <div class="row">
+          <label for="adresaObjektu">Adresa objektu *</label>
+          <input id="adresaObjektu" type="text" placeholder="Ulice, číslo, město" />
+        </div>
+        <div class="row">
+          <label for="datumVypoctu">Datum výpočtu *</label>
+          <input id="datumVypoctu" type="date" />
+        </div>
+        <div class="row">
+          <label for="zpracoval">Zpracoval (firma / technik)</label>
+          <input id="zpracoval" type="text" placeholder="např. STAVION s.r.o. / Jan Novák" />
+        </div>
+        <div class="row">
+          <label for="logoObjInput">Logo objednatele (volitelné do PDF)</label>
+          <input id="logoObjInput" type="file" accept="image/*" />
+          <img id="logoObjPreview" class="logo-preview" alt="Náhled loga objednatele" style="display:none;">
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content:flex-start;">
+        <button type="button" class="btn-secondary" onclick="saveOrderer()">Uložit objednatele</button>
+        <button type="button" class="btn-secondary" onclick="clearOrderer()">Smazat uloženého objednatele</button>
+      </div>
+
+      <!-- ZATEPLOVANÉ STĚNY -->
+      <h2>Zateplované stěny / plochy</h2>
+      <p class="helper">
+        U každé stěny zvol tvar (Obdélník / Trojúhelník), zadej rozměry a systém automaticky spočítá plochu.
+        Ve sloupci „Výpočet“ vždy vidíš vzorec a dosazené hodnoty. Vpravo dole uvidíš celkovou plochu zateplení.
+        Obdélník: a = vodorovná strana (délka), b = svislá strana (výška). Trojúhelník: a = základna, b = výška na stranu a.
+      </p>
+      <p class="helper">
+        Přes volbu „Odečítat otvory“ můžeš u vybrané stěny zadat otvory (okna, dveře) jako obdélníky A × B.
+        Jejich plochy se odečtou od plochy stěny. Vše se přehledně propíše do PDF.
+      </p>
+
+      <div class="walls-header">
+        <div class="badge">
+          Př.: popis stěny „S1 – severní štít“, „S2 – západní fasáda“, „S3 – sokl u terasy“…
+        </div>
+        <button type="button" class="btn-add" onclick="addWallRow()">
+          + Přidat stěnu
+        </button>
+      </div>
+
+      <table class="walls-table" id="wallsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Popis stěny</th>
+            <th>Tvar</th>
+            <th>Strana A [m]</th>
+            <th>Strana B / výška na A [m]</th>
+            <th>Výpočet</th>
+            <th>Plocha [m²]</th>
+            <th>Odečítat otvory?</th>
+            <th class="cell-actions">×</th>
+          </tr>
+        </thead>
+        <tbody id="wallsTbody">
+          <!-- řádky generuje skript -->
+        </tbody>
+      </table>
+
+      <div class="total-area">
+        <span>Celková plocha zateplení:</span>
+        <span class="value" id="totalArea">0,00</span>
+        <span>m²</span>
+      </div>
+
+      <div class="shape-preview">
+        <div class="shape-card">
+          <div class="shape-title">Obdélník</div>
+          <div class="shape-box">
+            <div class="shape-rect">
+              <div class="label-a">a – vodorovná strana (délka)</div>
+              <div class="label-b">b – svislá strana (výška)</div>
+            </div>
+          </div>
+          <div class="shape-note">
+            Použití např. pro běžné stěny, štíty, sokly apod. Plocha: S = a × b.
+          </div>
+        </div>
+        <div class="shape-card">
+          <div class="shape-title">Trojúhelník</div>
+          <div class="shape-box">
+            <div class="shape-tri">
+              <div class="label-a">a – základna</div>
+              <div class="label-b">b – výška na stranu a</div>
+            </div>
+          </div>
+          <div class="shape-note">
+            Použití např. pro štítové trojúhelníky. Plocha: S = a × b × 0,5.
+          </div>
+        </div>
+      </div>
+
+      <div class="note-area">
+        <label for="obecnaPoznamka">Poznámka k výpočtu (odpočty otvorů, specifika řešení…)</label>
+        <textarea id="obecnaPoznamka" placeholder="Např. od plochy stěn odečteny okenní a dveřní otvory, lokální zesílení izolace v soklové části apod."></textarea>
+      </div>
+
+      <!-- TLAČÍTKA -->
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="resetForm()">Vymazat formulář</button>
+        <button type="button" class="btn-secondary" onclick="previewPdf()">Zobrazit náhled PDF</button>
+        <button type="button" class="btn-primary" onclick="generatePdf()">Vytvořit PDF protokol</button>
+      </div>
+
+      <!-- NÁHLED PDF -->
+      <div class="pdf-preview">
+        <div class="pdf-preview-header">
+          <span>Náhled PDF protokolu</span>
+          <span style="font-size:11px;">Náhled je pouze informativní, pro tisk použij uložený PDF soubor.</span>
+        </div>
+        <img id="pdfPreviewImage" class="pdf-preview-image" alt="Náhled PDF">
+        <div id="pdfPreviewEmpty" class="pdf-preview-empty">
+          Zatím není načten žádný náhled. Klikni na „Zobrazit náhled PDF“.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SKRYTÁ A4 PRO PDF -->
+  <div id="pdfContent"></div>
+
+  <script>
+    window.jsPDF = window.jspdf.jsPDF;
+
+    const CONTRACTOR_KEY = 'stavion_zatepleni_zhotovitel_v1';
+    const ORDERER_KEY    = 'stavion_zatepleni_objednatel_v1';
+
+    let logoZhotDataUrl = '';
+    let logoObjDataUrl  = '';
+
+    function pad2(n){return String(n).padStart(2,'0');}
+    function formatDateCz(d){return pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'.'+d.getFullYear();}
+    function formatDateTimeCz(d){
+      return formatDateCz(d)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+    }
+    function escapeHtml(str){
+      if(!str) return '';
+      return String(str).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function sanitizeFileName(str){
+      if(!str) return 'zatepleni';
+      return String(str)
+        .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+        .replace(/[^a-zA-Z0-9-_ ]/g,'')
+        .replace(/\s+/g,'_');
+    }
+    function parseNum(val){
+      if(!val) return 0;
+      const n = parseFloat(String(val).replace(',', '.'));
+      return isNaN(n)?0:n;
+    }
+    function fmt(val){
+      return (typeof val==='number'?val:parseNum(val)).toFixed(2).replace('.',',');
+    }
+
+    /* ===== LOGA – náhled ===== */
+    document.getElementById('logoZhotInput').addEventListener('change', e=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const r = new FileReader();
+      r.onload = ev=>{
+        logoZhotDataUrl = ev.target.result;
+        const img = document.getElementById('logoZhotPreview');
+        img.src = logoZhotDataUrl;
+        img.style.display = 'block';
+      };
+      r.readAsDataURL(file);
+    });
+    document.getElementById('logoObjInput').addEventListener('change', e=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const r = new FileReader();
+      r.onload = ev=>{
+        logoObjDataUrl = ev.target.result;
+        const img = document.getElementById('logoObjPreview');
+        img.src = logoObjDataUrl;
+        img.style.display = 'block';
+      };
+      r.readAsDataURL(file);
+    });
+
+    /* ===== ZHOTOVITEL – localStorage ===== */
+    function saveContractor(){
+      const data = {
+        nazev: document.getElementById('zhotovitelNazev').value.trim(),
+        ico: document.getElementById('zhotovitelIco').value.trim(),
+        dic: document.getElementById('zhotovitelDic').value.trim(),
+        adresa: document.getElementById('zhotovitelAdresa').value.trim(),
+        kontakt: document.getElementById('zhotovitelKontakt').value.trim(),
+        logo: logoZhotDataUrl || document.getElementById('logoZhotPreview').src || ''
+      };
+      localStorage.setItem(CONTRACTOR_KEY, JSON.stringify(data));
+      alert('Údaje zhotovitele byly uloženy.');
+    }
+    function clearContractor(){
+      if(!confirm('Opravdu smazat uložené údaje zhotovitele?')) return;
+      localStorage.removeItem(CONTRACTOR_KEY);
+      location.reload();
+    }
+    function loadContractor(){
+      const raw = localStorage.getItem(CONTRACTOR_KEY);
+      if(!raw) return;
+      try{
+        const d = JSON.parse(raw);
+        document.getElementById('zhotovitelNazev').value = d.nazev || '';
+        document.getElementById('zhotovitelIco').value   = d.ico   || '';
+        document.getElementById('zhotovitelDic').value   = d.dic   || '';
+        document.getElementById('zhotovitelAdresa').value= d.adresa|| '';
+        document.getElementById('zhotovitelKontakt').value = d.kontakt || '';
+        if(d.logo){
+          logoZhotDataUrl = d.logo;
+          const img = document.getElementById('logoZhotPreview');
+          img.src = d.logo;
+          img.style.display = 'block';
+        }
+      }catch(e){console.error(e);}
+    }
+
+    /* ===== OBJEDNATEL – localStorage ===== */
+    function saveOrderer(){
+      const data = {
+        jmeno:  document.getElementById('objednatel').value.trim(),
+        ico:    document.getElementById('objednatelIco').value.trim(),
+        adresa: document.getElementById('objednatelAdresa').value.trim(),
+        adresaObj: document.getElementById('adresaObjektu').value.trim(),
+        zpracoval: document.getElementById('zpracoval').value.trim(),
+        logo: logoObjDataUrl || document.getElementById('logoObjPreview').src || ''
+      };
+      localStorage.setItem(ORDERER_KEY, JSON.stringify(data));
+      alert('Údaje objednatele byly uloženy.');
+    }
+    function clearOrderer(){
+      if(!confirm('Opravdu smazat uložené údaje objednatele?')) return;
+      localStorage.removeItem(ORDERER_KEY);
+      location.reload();
+    }
+    function loadOrderer(){
+      const raw = localStorage.getItem(ORDERER_KEY);
+      if(!raw) return;
+      try{
+        const d = JSON.parse(raw);
+        document.getElementById('objednatel').value      = d.jmeno      || '';
+        document.getElementById('objednatelIco').value   = d.ico        || '';
+        document.getElementById('objednatelAdresa').value= d.adresa     || '';
+        document.getElementById('adresaObjektu').value   = d.adresaObj  || '';
+        document.getElementById('zpracoval').value       = d.zpracoval  || '';
+        if(d.logo){
+          logoObjDataUrl = d.logo;
+          const img = document.getElementById('logoObjPreview');
+          img.src = d.logo;
+          img.style.display = 'block';
+        }
+      }catch(e){console.error(e);}
+    }
+
+    /* ===== ARES – generická funkce ===== */
+    async function loadFromAresGeneric(cfg){
+      const icoInput = document.getElementById(cfg.icoId);
+      const dicInput = cfg.dicId ? document.getElementById(cfg.dicId) : null;
+      const nameInput= cfg.nameId? document.getElementById(cfg.nameId): null;
+      const addrInput= cfg.addrId? document.getElementById(cfg.addrId): null;
+      const statusEl = document.getElementById(cfg.statusId);
+
+      const setStatus = (txt,isErr=false)=>{
+        if(!statusEl) return;
+        statusEl.textContent = txt || '';
+        statusEl.style.color = isErr ? '#d92d20' : '#667085';
+      };
+
+      if(!icoInput) return;
+      const rawIco = icoInput.value.replace(/\D+/g,"");
+      if(dicInput) dicInput.value = '';
+
+      if(!rawIco || rawIco.length<7 || rawIco.length>8){
+        setStatus('Nezadali jste platné IČO.',true);
+        return;
+      }
+      try{
+        setStatus('Načítám údaje z ARESu…');
+        const resp = await fetch('/ares_proxy.php?ico='+encodeURIComponent(rawIco));
+        if(!resp.ok){
+          setStatus('Nezadali jste platné IČO.',true);
+          return;
+        }
+        const data = await resp.json();
+        if(!data || !data.ok){
+          setStatus('Nezadali jste platné IČO.',true);
+          return;
+        }
+        let a = data.ares || {};
+        if(Array.isArray(a)) a = a[0] || {};
+
+        if(nameInput && a.obchodniJmeno){
+          nameInput.value = a.obchodniJmeno;
+        }
+        if(dicInput){
+          const dicFromAres =
+            a.dic || a.dicDPH ||
+            (a.dph && a.dph.dic) ||
+            (a.dph && a.dph.dicDPH) ||
+            a.vatId || null;
+          if(dicFromAres) dicInput.value = dicFromAres;
+        }
+
+        let sidlo = a.sidlo || a.adresaSidla || a.adresa || a.sidloRes || null;
+        if(Array.isArray(sidlo)) sidlo = sidlo[0] || null;
+        if(addrInput && sidlo && typeof sidlo==='object'){
+          const street =
+            sidlo.ulice || sidlo.nazevUlice || sidlo.nazevUliceText || sidlo.textovaAdresa || '';
+          const cp =
+            sidlo.cisloDomovni || sidlo.cisloOrientacni || sidlo.cisloPopisne || '';
+          const cityName =
+            sidlo.nazevObce || sidlo.nazevCastObce || sidlo.nazevMestskeCastObce || sidlo.obec || '';
+          const psc = sidlo.psc || '';
+          const parts = [];
+          if(street || cp) parts.push(`${street} ${cp}`.trim());
+          if(psc || cityName) parts.push(`${psc} ${cityName}`.trim());
+          const fullAddr = parts.join(', ');
+          if(fullAddr) addrInput.value = fullAddr;
+        }
+        icoInput.value = rawIco;
+        setStatus('Údaje z ARESu byly načteny. Zkontroluj je prosím před uložením.');
+      }catch(e){
+        console.error(e);
+        setStatus('Nezadali jste platné IČO.',true);
+      }
+    }
+
+    document.getElementById('aresBtnZhot').addEventListener('click', ()=>{
+      loadFromAresGeneric({
+        icoId:'zhotovitelIco',
+        dicId:'zhotovitelDic',
+        nameId:'zhotovitelNazev',
+        addrId:'zhotovitelAdresa',
+        statusId:'aresStatusZhot'
+      });
+    });
+    document.getElementById('aresBtnObj').addEventListener('click', ()=>{
+      loadFromAresGeneric({
+        icoId:'objednatelIco',
+        dicId:null,
+        nameId:'objednatel',
+        addrId:'objednatelAdresa',
+        statusId:'aresStatusObj'
+      });
+    });
+
+    /* ===== STĚNY A OTVORY ===== */
+    function renumberWalls(){
+      const rows = Array.from(document.querySelectorAll('#wallsTbody tr.wall-row'));
+      rows.forEach((tr,i)=>{
+        tr.dataset.index = i+1;
+        const idxCell = tr.querySelector('.cell-index');
+        if(idxCell) idxCell.textContent = i+1;
+        // aktualizovat popisek v řádku otvorů
+        const openingsRow = tr.nextElementSibling;
+        if(openingsRow && openingsRow.classList.contains('openings-row')){
+          const label = openingsRow.querySelector('.openings-wall-label');
+          if(label){
+            const desc = tr.querySelector('.wall-desc').value.trim();
+            label.textContent = `Otvory pro stěnu ${i+1}${desc? ' – '+desc : ''}`;
+          }
+        }
+      });
+    }
+
+    function addWallRow(){
+      const tbody = document.getElementById('wallsTbody');
+      const index = tbody.querySelectorAll('tr.wall-row').length + 1;
+
+      const tr = document.createElement('tr');
+      tr.className = 'wall-row';
+      tr.dataset.index = index;
+
+      tr.innerHTML = `
+        <td class="cell-index">${index}</td>
+        <td>
+          <input type="text" class="wall-desc" placeholder="Např. S1 – severní štít">
+        </td>
+        <td>
+          <select class="wall-shape">
+            <option value="rect">Obdélník</option>
+            <option value="tri">Trojúhelník</option>
+          </select>
+        </td>
+        <td>
+          <input type="text" class="wall-a" placeholder="a" inputmode="decimal">
+        </td>
+        <td>
+          <input type="text" class="wall-b" placeholder="b / výška na a" inputmode="decimal">
+        </td>
+        <td class="wall-calc"></td>
+        <td class="wall-area" style="font-weight:600;"></td>
+        <td style="text-align:center;">
+          <input type="checkbox" class="wall-use-openings">
+        </td>
+        <td class="cell-actions">
+          <button type="button" class="btn-icon">Smazat</button>
+        </td>
+      `;
+
+      const openingsTr = document.createElement('tr');
+      openingsTr.className = 'openings-row';
+      openingsTr.innerHTML = `
+        <td colspan="9">
+          <div class="openings-wrapper">
+            <div class="openings-header">
+              <div class="openings-wall-label">Otvory pro stěnu ${index}</div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <label style="font-size:12px;">
+                  <input type="checkbox" class="openings-enabled"> Odečítat otvory z plochy této stěny
+                </label>
+                <button type="button" class="btn-secondary btn-openings-add" style="padding:5px 10px;font-size:11px;">+ Přidat otvor</button>
+              </div>
+            </div>
+            <table class="openings-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Popis otvoru</th>
+                  <th>Strana A [m]</th>
+                  <th>Strana B [m]</th>
+                  <th>Plocha [m²]</th>
+                  <th>×</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </td>
+      `;
+      openingsTr.style.display = 'none';
+
+      tbody.appendChild(tr);
+      tbody.appendChild(openingsTr);
+
+      // Eventy
+      tr.querySelector('.btn-icon').addEventListener('click', ()=>{
+        // smazat i řádek otvorů
+        tbody.removeChild(openingsTr);
+        tbody.removeChild(tr);
+        if(!tbody.querySelector('tr.wall-row')) addWallRow();
+        renumberWalls();
+        recalcAll();
+      });
+
+      const inputs = tr.querySelectorAll('.wall-desc,.wall-shape,.wall-a,.wall-b');
+      inputs.forEach(el=>{
+        el.addEventListener('input', recalcAll);
+        if(el.classList.contains('wall-shape')){
+          el.addEventListener('change', recalcAll);
+        }
+      });
+
+      const useOpeningsChk = tr.querySelector('.wall-use-openings');
+      const openingsEnabledChk = openingsTr.querySelector('.openings-enabled');
+      const btnAddOpening = openingsTr.querySelector('.btn-openings-add');
+
+      const syncOpeningsVisibility = ()=>{
+        const enabled = useOpeningsChk.checked || openingsEnabledChk.checked;
+        openingsTr.style.display = enabled ? '' : 'none';
+        openingsEnabledChk.checked = enabled;
+        useOpeningsChk.checked = enabled;
+        recalcAll();
+      };
+
+      useOpeningsChk.addEventListener('change', syncOpeningsVisibility);
+      openingsEnabledChk.addEventListener('change', syncOpeningsVisibility);
+
+      btnAddOpening.addEventListener('click', ()=>{
+        useOpeningsChk.checked = true;
+        openingsEnabledChk.checked = true;
+        openingsTr.style.display = '';
+        addOpeningRow(openingsTr);
+        recalcAll();
+      });
+
+      renumberWalls();
+    }
+
+    function addOpeningRow(openingsTr){
+      const tbody = openingsTr.querySelector('tbody');
+      const idx = tbody.querySelectorAll('tr.opening-row').length + 1;
+      const tr = document.createElement('tr');
+      tr.className = 'opening-row';
+      tr.innerHTML = `
+        <td class="opening-index">${idx}</td>
+        <td><input type="text" class="opening-desc" placeholder="Okno, dveře…"></td>
+        <td><input type="text" class="opening-a" placeholder="a" inputmode="decimal"></td>
+        <td><input type="text" class="opening-b" placeholder="b" inputmode="decimal"></td>
+        <td class="opening-area"></td>
+        <td style="text-align:center;">
+          <button type="button" class="btn-icon">Smazat</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+
+      tr.querySelectorAll('input').forEach(el=>{
+        el.addEventListener('input', recalcAll);
+      });
+      tr.querySelector('.btn-icon').addEventListener('click', ()=>{
+        tbody.removeChild(tr);
+        Array.from(tbody.querySelectorAll('tr.opening-row')).forEach((r,i)=>{
+          r.querySelector('.opening-index').textContent = i+1;
+        });
+        recalcAll();
+      });
+    }
+
+    function collectWallsData(){
+      const walls = [];
+      const openings = [];
+      let totalArea = 0;
+
+      const wallRows = Array.from(document.querySelectorAll('#wallsTbody tr.wall-row'));
+      wallRows.forEach(row=>{
+        const idx = row.dataset.index || '';
+        const desc = row.querySelector('.wall-desc').value.trim();
+        const shape = row.querySelector('.wall-shape').value;
+        const aVal = row.querySelector('.wall-a').value.trim();
+        const bVal = row.querySelector('.wall-b').value.trim();
+        const a = parseNum(aVal);
+        const b = parseNum(bVal);
+
+        let baseArea = 0;
+        let baseFormula = '';
+        if(a>0 && b>0){
+          if(shape==='rect'){
+            baseArea = a*b;
+            baseFormula = `S = a × b = ${fmt(a)} × ${fmt(b)} = ${fmt(baseArea)} m²`;
+          }else{
+            baseArea = a*b*0.5;
+            baseFormula = `S = a × b × 0,5 = ${fmt(a)} × ${fmt(b)} × 0,5 = ${fmt(baseArea)} m²`;
+          }
+        }
+
+        let openingsArea = 0;
+        const openingsRow = row.nextElementSibling;
+        const useOpenings = row.querySelector('.wall-use-openings').checked ||
+                            (openingsRow && openingsRow.querySelector('.openings-enabled')?.checked);
+        if(openingsRow && openingsRow.classList.contains('openings-row') && useOpenings){
+          const oRows = Array.from(openingsRow.querySelectorAll('tr.opening-row'));
+          oRows.forEach(or=>{
+            const oDesc = or.querySelector('.opening-desc').value.trim();
+            const oaVal = or.querySelector('.opening-a').value.trim();
+            const obVal = or.querySelector('.opening-b').value.trim();
+            const oa = parseNum(oaVal);
+            const ob = parseNum(obVal);
+            const oArea = oa>0 && ob>0 ? oa*ob : 0;
+            if(oArea>0){
+              openingsArea += oArea;
+            }
+            openings.push({
+              wallIndex: idx,
+              wallDesc: desc,
+              desc: oDesc,
+              a: oa,
+              b: ob,
+              area: oArea
+            });
+          });
+        }
+
+        let netArea = baseArea - (useOpenings ? openingsArea : 0);
+        if(netArea < 0) netArea = 0;
+        if(netArea>0) totalArea += netArea;
+
+        let calcText = baseFormula;
+        if(baseArea>0 && useOpenings && openingsArea>0){
+          calcText += ` – Σ otvory ${fmt(openingsArea)} = ${fmt(netArea)} m²`;
+        }
+
+        walls.push({
+          index: idx,
+          desc,
+          shape,
+          a,
+          b,
+          baseArea,
+          openingsArea: useOpenings?openingsArea:0,
+          netArea,
+          calcText
+        });
+      });
+
+      return {walls, openings, totalArea};
+    }
+
+    function recalcAll(){
+      const data = collectWallsData();
+      // zapsat do tabulky
+      const wallRows = Array.from(document.querySelectorAll('#wallsTbody tr.wall-row'));
+      wallRows.forEach(row=>{
+        const idx = row.dataset.index || '';
+        const item = data.walls.find(w=>String(w.index)===String(idx));
+        if(!item) return;
+        const calcCell = row.querySelector('.wall-calc');
+        const areaCell = row.querySelector('.wall-area');
+        calcCell.textContent = item.calcText || '';
+        areaCell.textContent = item.netArea>0 ? fmt(item.netArea) : '';
+        // otvory – dílčí plocha
+        const openingsRow = row.nextElementSibling;
+        if(openingsRow && openingsRow.classList.contains('openings-row')){
+          const oRows = Array.from(openingsRow.querySelectorAll('tr.opening-row'));
+          oRows.forEach(or=>{
+            const oa = parseNum(or.querySelector('.opening-a').value.trim());
+            const ob = parseNum(or.querySelector('.opening-b').value.trim());
+            const area = oa>0 && ob>0 ? oa*ob : 0;
+            or.querySelector('.opening-area').textContent = area>0 ? fmt(area) : '';
+          });
+        }
+      });
+      document.getElementById('totalArea').textContent = fmt(data.totalArea);
+    }
+
+    /* ===== FORM DATA + PDF DOM ===== */
+    function collectFormData(requireRequired){
+      const objednatel = document.getElementById('objednatel').value.trim();
+      const adresaObj  = document.getElementById('adresaObjektu').value.trim();
+      const datumStr   = document.getElementById('datumVypoctu').value;
+
+      if(requireRequired && (!objednatel || !adresaObj || !datumStr)){
+        alert('Vyplň prosím minimálně: objednatel / investor, adresa objektu a datum výpočtu.');
+        return null;
+      }
+
+      const zhot = {
+        nazev: document.getElementById('zhotovitelNazev').value.trim(),
+        ico:   document.getElementById('zhotovitelIco').value.trim(),
+        dic:   document.getElementById('zhotovitelDic').value.trim(),
+        adresa:document.getElementById('zhotovitelAdresa').value.trim(),
+        kontakt:document.getElementById('zhotovitelKontakt').value.trim(),
+        logo: logoZhotDataUrl || document.getElementById('logoZhotPreview').src || ''
+      };
+      const obj = {
+        jmeno: objednatel,
+        ico: document.getElementById('objednatelIco').value.trim(),
+        adresa: document.getElementById('objednatelAdresa').value.trim(),
+        adresaObj: adresaObj,
+        zpracoval: document.getElementById('zpracoval').value.trim(),
+        logo: logoObjDataUrl || document.getElementById('logoObjPreview').src || ''
+      };
+
+      const datumText = datumStr ? formatDateCz(new Date(datumStr)) : '';
+      const now = new Date();
+      const vyhotovenoText = formatDateTimeCz(now);
+      const poznamka = document.getElementById('obecnaPoznamka').value.trim();
+
+      const wallsData = collectWallsData();
+
+      return {
+        zhot,
+        obj,
+        datumText,
+        vyhotovenoText,
+        poznamka,
+        walls: wallsData.walls,
+        openings: wallsData.openings,
+        totalArea: wallsData.totalArea
+      };
+    }
+
+    function buildPdfDom(v){
+      const wrap = document.getElementById('pdfContent');
+
+      let section = 3;
+
+      // tabulka stěn
+      let wallsHtml = '';
+      if(v.walls.length){
+        wallsHtml += `<div class="pdf-section-title">${section}. Zateplované stěny / plochy</div>`;
+        wallsHtml += '<table class="pdf-table"><thead><tr>'+
+          '<th>#</th><th>Popis stěny</th><th>Tvar / rozměry</th><th>Výpočet</th><th>Plocha [m²]</th>'+
+          '</tr></thead><tbody>';
+        v.walls.forEach(w=>{
+          if(!w.a || !w.b) return;
+          const tvarText = w.shape==='rect' ? 'Obdélník' : 'Trojúhelník';
+          const rozmerText = `a = ${fmt(w.a)} m, b = ${fmt(w.b)} m`;
+          const plochaText = w.netArea>0 ? fmt(w.netArea) : '';
+          wallsHtml += '<tr>'+
+            `<td>${escapeHtml(w.index)}</td>`+
+            `<td>${escapeHtml(w.desc||'')}</td>`+
+            `<td>${tvarText}<br>${rozmerText}</td>`+
+            `<td>${escapeHtml(w.calcText||'')}</td>`+
+            `<td>${plochaText}</td>`+
+          '</tr>';
+        });
+        wallsHtml += '</tbody></table>';
+        wallsHtml += `<div class="pdf-meta"><strong>Celková plocha zateplení:</strong> ${fmt(v.totalArea)} m²</div>`;
+        section++;
+      }
+
+      // tabulka otvorů
+      let openingsHtml = '';
+      if(v.openings.length){
+        openingsHtml += `<div class="pdf-section-title">${section}. Otvory odečtené od ploch stěn</div>`;
+        openingsHtml += '<table class="pdf-table"><thead><tr>'+
+          '<th>Stěna</th><th>Popis otvoru</th><th>a [m]</th><th>b [m]</th><th>Plocha [m²]</th>'+
+          '</tr></thead><tbody>';
+        v.openings.forEach(o=>{
+          if(!o.area) return;
+          openingsHtml += '<tr>'+
+            `<td>${escapeHtml(o.wallIndex)}${o.wallDesc ? ' – '+escapeHtml(o.wallDesc) : ''}</td>`+
+            `<td>${escapeHtml(o.desc||'')}</td>`+
+            `<td>${fmt(o.a)}</td>`+
+            `<td>${fmt(o.b)}</td>`+
+            `<td>${fmt(o.area)}</td>`+
+          '</tr>';
+        });
+        openingsHtml += '</tbody></table>';
+        section++;
+      }
+
+      const notesHtml =
+        `<div class="pdf-section-title">${section}. Poznámka k výpočtu</div>`+
+        `<div class="pdf-notes">${v.poznamka ? escapeHtml(v.poznamka).replace(/\n/g,'<br>') : '&nbsp;'}</div>`;
+      section++;
+
+      let metaHtml = '';
+      if(v.datumText){
+        metaHtml += `<div class="pdf-meta">Výpočet byl proveden pro objekt k datu ${escapeHtml(v.datumText)}.</div>`;
+      }
+      metaHtml += `<div class="pdf-meta">Protokol byl vytvořen elektronicky v systému STAVION.cz dne ${escapeHtml(v.vyhotovenoText)}.</div>`;
+
+      wrap.innerHTML = `
+        <div class="pdf-page" id="pdfPage">
+          <img src="media/stavion_logo.png" alt="STAVION" class="pdf-watermark">
+
+          <div class="pdf-header">
+            <div class="pdf-header-left">
+              <h1>PROTOKOL VÝPOČTU ZATEPLENÍ OBJEKTU</h1>
+              <div>Vyhotoveno: ${escapeHtml(v.vyhotovenoText)}</div>
+            </div>
+            <div>
+              ${v.zhot.logo ? `<img src="${v.zhot.logo}" class="pdf-logo-main" alt="Logo zhotovitele">` : ''}
+            </div>
+          </div>
+
+          <div class="pdf-section-title">1. Zhotovitel</div>
+          <table class="pdf-table">
+            <tr><th>Firma</th><td>${escapeHtml(v.zhot.nazev||'')}</td></tr>
+            <tr><th>IČO</th><td>${escapeHtml(v.zhot.ico||'')}</td></tr>
+            ${v.zhot.dic ? `<tr><th>DIČ</th><td>${escapeHtml(v.zhot.dic)}</td></tr>` : ''}
+            ${v.zhot.adresa ? `<tr><th>Adresa</th><td>${escapeHtml(v.zhot.adresa)}</td></tr>` : ''}
+            ${v.zhot.kontakt ? `<tr><th>Kontakt</th><td>${escapeHtml(v.zhot.kontakt)}</td></tr>` : ''}
+          </table>
+
+          <div class="pdf-section-title">2. Objednatel a objekt</div>
+          <table class="pdf-table">
+            <tr><th>Objednatel / investor</th><td>${escapeHtml(v.obj.jmeno||'')}</td></tr>
+            ${v.obj.ico ? `<tr><th>IČO objednatele</th><td>${escapeHtml(v.obj.ico)}</td></tr>` : ''}
+            ${v.obj.adresa ? `<tr><th>Adresa objednatele</th><td>${escapeHtml(v.obj.adresa)}</td></tr>` : ''}
+            <tr><th>Adresa objektu</th><td>${escapeHtml(v.obj.adresaObj||'')}</td></tr>
+            ${v.datumText ? `<tr><th>Datum výpočtu</th><td>${escapeHtml(v.datumText)}</td></tr>` : ''}
+            ${v.obj.zpracoval ? `<tr><th>Zpracoval</th><td>${escapeHtml(v.obj.zpracoval)}</td></tr>` : ''}
+          </table>
+
+          ${wallsHtml}
+          ${openingsHtml}
+          ${notesHtml}
+          ${metaHtml}
+
+          <div class="pdf-footer">
+            <img src="media/stavion_logo.png" alt="STAVION" class="pdf-footer-logo">
+            <div>Protokol výpočtu zateplení byl vygenerován v systému STAVION.cz</div>
+          </div>
+        </div>
+      `;
+
+      return document.getElementById('pdfPage');
+    }
+
+    /* ===== GENEROVÁNÍ PDF / NÁHLED ===== */
+    function generatePdf(){
+      const v = collectFormData(true);
+      if(!v) return;
+
+      const pdfPage = buildPdfDom(v);
+      const dpr = window.devicePixelRatio || 1;
+      const renderScale = Math.min(4.0, Math.max(3.0, dpr*2.0));
+
+      html2canvas(pdfPage,{
+        scale:renderScale,
+        useCORS:true,
+        backgroundColor:"#ffffff",
+        logging:false
+      }).then(canvas=>{
+        const imgData = canvas.toDataURL('image/jpeg',0.98);
+        const pdf = new jsPDF({orientation:'p',unit:'mm',format:'a4',compressPdf:true});
+        const pageWidth  = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        let imgWidth = pageWidth;
+        let imgHeight = canvas.height * imgWidth / canvas.width;
+        let x=0, y=0;
+        if(imgHeight > pageHeight){
+          const sc = pageHeight/imgHeight;
+          imgWidth *= sc;
+          imgHeight*= sc;
+          x = (pageWidth - imgWidth)/2;
+          y = (pageHeight - imgHeight)/2;
+        }
+        pdf.addImage(imgData,'JPEG',x,y,imgWidth,imgHeight,undefined,'FAST');
+        pdf.setFontSize(9);
+        pdf.setTextColor(90,90,90);
+        pdf.text('Stránka 1/1', pageWidth-28, pageHeight-5);
+
+        const safeName = sanitizeFileName(v.obj.adresaObj || v.obj.jmeno || 'zatepleni');
+        pdf.save('protokol_zatepleni_'+safeName+'.pdf');
+      }).catch(err=>{
+        console.error(err);
+        alert('Chyba při generování PDF – zkontroluj konzoli.');
+      });
+    }
+
+    function previewPdf(){
+      const v = collectFormData(true);
+      if(!v) return;
+      const pdfPage = buildPdfDom(v);
+
+      const dpr = window.devicePixelRatio || 1;
+      const renderScale = Math.min(2.5, Math.max(2.0, dpr*1.5));
+
+      html2canvas(pdfPage,{
+        scale:renderScale,
+        useCORS:true,
+        backgroundColor:"#ffffff",
+        logging:false
+      }).then(canvas=>{
+        const imgData = canvas.toDataURL('image/jpeg',0.85);
+        const img = document.getElementById('pdfPreviewImage');
+        const empty = document.getElementById('pdfPreviewEmpty');
+        img.src = imgData;
+        img.style.display = 'block';
+        empty.style.display = 'none';
+      }).catch(err=>{
+        console.error(err);
+        alert('Chyba při vytváření náhledu PDF – zkontroluj konzoli.');
+      });
+    }
+
+    /* ===== RESET FORMULÁŘE ===== */
+    function resetForm(){
+      if(!confirm('Vymazat celý formulář? (Uložené údaje v paměti zůstanou.)')) return;
+
+      document.getElementById('objednatel').value = '';
+      document.getElementById('objednatelIco').value = '';
+      document.getElementById('objednatelAdresa').value = '';
+      document.getElementById('adresaObjektu').value = '';
+      document.getElementById('datumVypoctu').value = new Date().toISOString().slice(0,10);
+      document.getElementById('zpracoval').value = '';
+      document.getElementById('obecnaPoznamka').value = '';
+
+      document.getElementById('wallsTbody').innerHTML = '';
+      addWallRow();
+      recalcAll();
+
+      const imgPrev = document.getElementById('pdfPreviewImage');
+      const empty = document.getElementById('pdfPreviewEmpty');
+      imgPrev.style.display = 'none';
+      imgPrev.src = '';
+      empty.style.display = 'block';
+    }
+
+    /* ===== INIT ===== */
+    window.addEventListener('DOMContentLoaded', ()=>{
+      loadContractor();
+      loadOrderer();
+      const dInput = document.getElementById('datumVypoctu');
+      if(dInput && !dInput.value){
+        dInput.value = new Date().toISOString().slice(0,10);
+      }
+      document.getElementById('wallsTbody').innerHTML = '';
+      addWallRow();
+      recalcAll();
+    });
+  </script>
+</body>
+</html>

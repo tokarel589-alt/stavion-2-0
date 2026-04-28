@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Test importu položek z PDF</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:24px;background:#f6f7fb;color:#111}
+    .card{background:#fff;border:1px solid #e7e8ee;border-radius:14px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.06);max-width:1100px}
+    h1{font-size:18px;margin:0 0 10px}
+    .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+    input[type="file"]{padding:10px;border:1px dashed #cfd3e2;border-radius:12px;background:#fafbff}
+    button{padding:12px 16px;border:0;border-radius:12px;background:#ff6b00;color:#fff;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .muted{color:#666;font-size:13px;margin-top:6px}
+    .err{color:#b42318;font-weight:700;margin-top:10px;white-space:pre-wrap}
+    .ok{color:#067647;font-weight:700;margin-top:10px}
+    textarea{width:100%;min-height:200px;margin-top:14px;border:1px solid #e7e8ee;border-radius:12px;padding:12px;font-family:ui-monospace,Consolas,monospace}
+    table{width:100%;border-collapse:collapse;margin-top:14px;overflow:hidden;border-radius:12px;border:1px solid #e7e8ee}
+    th,td{padding:10px;border-bottom:1px solid #eef0f6;text-align:left;font-size:13px;vertical-align:top}
+    th{background:#fafbff}
+    .pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#fff3ea;color:#a13e00;font-weight:700;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Import položek z PDF (test)</h1>
+    <div class="row">
+      <input id="pdfFile" type="file" accept="application/pdf" />
+      <button id="btn" disabled>NAČÍST PDF</button>
+      <span class="pill" id="mode">CDN pdf.js</span>
+    </div>
+    <div class="muted">
+      Funguje pro <b>textové PDF</b> (ne sken/obrázek). Pokud je PDF sken, musí se OCR (to je jiná liga).
+    </div>
+
+    <div id="status" class="muted"></div>
+    <div id="error" class="err" style="display:none"></div>
+    <div id="success" class="ok" style="display:none"></div>
+
+    <textarea id="raw" placeholder="Zde se zobrazí surový text z PDF…"></textarea>
+
+    <table id="tbl" style="display:none">
+      <thead>
+        <tr>
+          <th style="width:70px">Řádek</th>
+          <th>Název / text</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script type="module">
+    // ✅ Správné cdnjs soubory pro pdf.js (js modul)
+    import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs";
+
+    // ✅ Worker musí ukazovat na .mjs worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs";
+
+    const elFile = document.getElementById("pdfFile");
+    const elBtn  = document.getElementById("btn");
+    const elRaw  = document.getElementById("raw");
+    const elTbl  = document.getElementById("tbl");
+    const elTbody= elTbl.querySelector("tbody");
+    const elStatus = document.getElementById("status");
+    const elErr = document.getElementById("error");
+    const elOk  = document.getElementById("success");
+
+    const showError = (msg) => {
+      elErr.style.display = "block";
+      elErr.textContent = msg;
+      elOk.style.display = "none";
+    };
+    const showOk = (msg) => {
+      elOk.style.display = "block";
+      elOk.textContent = msg;
+      elErr.style.display = "none";
+    };
+    const setStatus = (msg) => { elStatus.textContent = msg || ""; };
+
+    elFile.addEventListener("change", () => {
+      elBtn.disabled = !elFile.files?.length;
+      elRaw.value = "";
+      elTbl.style.display = "none";
+      elTbody.innerHTML = "";
+      elErr.style.display = "none";
+      elOk.style.display = "none";
+      setStatus("");
+    });
+
+    elBtn.addEventListener("click", async () => {
+      try{
+        elErr.style.display = "none";
+        elOk.style.display = "none";
+        elTbl.style.display = "none";
+        elTbody.innerHTML = "";
+        elRaw.value = "";
+
+        const file = elFile.files?.[0];
+        if(!file) return;
+
+        setStatus("Načítám PDF…");
+
+        const buf = await file.arrayBuffer();
+
+        // Načtení PDF
+        const loadingTask = pdfjsLib.getDocument({ data: buf });
+        const pdf = await loadingTask.promise;
+
+        setStatus(`PDF načteno. Stran: ${pdf.numPages}. Čtu text…`);
+
+        // Vytáhneme text ze všech stran
+        let allLines = [];
+        for(let p=1; p<=pdf.numPages; p++){
+          const page = await pdf.getPage(p);
+          const text = await page.getTextContent();
+
+          // Spojíme textové položky
+          const pageText = text.items.map(it => (it.str || "").trim()).filter(Boolean).join(" ");
+
+          // Hrubé rozdělení na "řádky" – pro kontrolu
+          // (reálně záleží na PDF; pro rozpočet je to často OK aspoň na diagnostiku)
+          const roughLines = pageText
+            .replace(/\s{2,}/g, " ")
+            .split(/(?<=Kč)\s+|(?<=ks)\s+|(?<=m2)\s+|(?<=m3)\s+|(?<=m)\s+|(?<=hod)\s+|\s{1,}(?=\d+\.\d+|\d+,\d+|\d+\s*Kč)/g)
+            .map(s => s.trim())
+            .filter(s => s.length > 2);
+
+          allLines.push(`--- STRANA ${p} ---`);
+          allLines.push(...roughLines);
+        }
+
+        // Výpis surového textu
+        elRaw.value = allLines.join("\n");
+
+        // Tabulka řádků pro rychlou kontrolu
+        elTbl.style.display = "table";
+        allLines.forEach((line, i) => {
+          const tr = document.createElement("tr");
+          const td1 = document.createElement("td");
+          const td2 = document.createElement("td");
+          td1.textContent = String(i+1);
+          td2.textContent = line;
+          tr.appendChild(td1);
+          tr.appendChild(td2);
+          elTbody.appendChild(tr);
+        });
+
+        showOk("Hotovo. PDF přečteno a text vytažen do pole + tabulky.");
+        setStatus("");
+
+      }catch(e){
+        console.error(e);
+
+        // Nejčastější problém: worker blokovaný / CORS / běh z file://
+        showError(
+`Chyba při čtení PDF:
+${e?.message || e}
+
+Tipy:
+1) Ověř, že PDF je textové (ne sken).
+2) Pokud to otevíráš jako soubor z disku (file://), zkus to přes web (stavion.cz) nebo lokální server.
+3) Pokud máš firewall/adblock, může blokovat načítání workeru z CDN.`
+        );
+        setStatus("");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+================================================================================
+STAVION — Meta Ads Manager: struktura kampaně, pojmenování (ABO + poznámka k Advantage+)
+Doplněk k: marketing/facebook/reklama-stavion-facebook.txt
+================================================================================
+
+1) Zásada
+   • Jedna kampaň = jeden **obchodní cíl** (OUTCOME), který sedí s cílem v Meta.
+   • Kreativu a text testuj v **ad setech** nebo ve **více inzerátech** se stejným cílením.
+   • Pojmenování piš tak, aby za 3 měsíce bylo jasné: co, komu, která kreativa.
+
+--------------------------------------------------------------------------------
+2) Šablona názvů (zkopíruj a doplň datum / verzi)
+
+   Kampaň (Campaign):
+   STAVION | <CÍL> | <TRH> | <ROK_Q>
+   Příklady:
+   STAVION | Traffic | CZ | 2026Q2
+   STAVION | Leads | CZ | 2026Q2
+
+   Sada inzerátů (Ad set):
+   STAVION | <CÍL> | <PUBLIKUM> | <PLACEMENT volitelně>
+   Příklady:
+   STAVION | Traffic | Cold-Interests-Construction | Feed
+   STAVION | Traffic | Warm-Engagement-30d | Auto
+   STAVION | Leads | RT-Website-14d | Feed
+
+   Inzerát (Ad):
+   STAVION | <KREATIVA-ID> | <TEXT-VARIANTA>
+   Příklady:
+   STAVION | IMG-feed-1200 | Copy-A-hero
+   STAVION | IMG-square | Copy-B-bolest
+   STAVION | CAR-6 | Proc-slidy
+
+   Kreativa-ID doporučení (krátké kódy):
+   IMG-feed-1200, IMG-square, IMG-stories, CAR-6, VID-reels-15s
+
+--------------------------------------------------------------------------------
+3) Doporučená stromová struktura (start — ČR, B2B řemeslo)
+
+   Úroveň kampaň A — POVĚDOMÍ / NÁVŠTĚVNOST (Outcome: Traffic nebo Awareness)
+   ├── Ad set A1: Cold — zájmy (stavba, řemesla, živnost, rekonstrukce)
+   │     └── Ads: 2–3 kreativy (feed + čtverec), stejná nebo A/B kopie
+   ├── Ad set A2: Cold — širší + věk/geo rozumně (pokud A1 škrtá moc)
+   └── (volitelně) Ad set A3: Advantage+ creative only — jen pokud máš rozpočet na učení
+
+   Úroveň kampaň B — KONVERZE / LEADY (Outcome: Leads nebo přímo konverze z Pixelu)
+   ├── Ad set B1: Warm — engagement 30 dní s fanpage / IG
+   ├── Ad set B2: RT — návštěvníci webu 14 / 30 dní (Pixel)
+   └── Ad set B3: RT — kontaktní seznam (custom audience upload, pokud legálně máš)
+
+   POZNÁMKA: „Advantage+ shopping / ASC“ se u B2B SaaS často liší — v Meta se rozhraní
+   mění; pokud vidíš „Advantage+ audience“ nebo automatické placementy, je to v pořádku
+   u testu, ale při učení sleduj rozpis podle placementu v reportu.
+
+--------------------------------------------------------------------------------
+4) Rozpočet mezi sadami (orientačně)
+
+   Fáze učení (první týdny): 60–70 % cold traffic, 30–40 % warm/RT pokud už máš data.
+   Bez Pixelu a bez návštěvnosti webu: casem začínej jen A1 + jedna silná kreativa.
+
+--------------------------------------------------------------------------------
+5) Frekvence a únava kreativy
+
+   • Ve sloupcích reportu sleduj **Frequency** (frekvence) u feedu — nad cca 3–4 u
+     malého publika často klesá CTR — připrav další variantu kreativy nebo zuž publikum.
+   • Měň thumbstop u Reels / video (první 1 s) dřív než měníš celé cílení.
+
+--------------------------------------------------------------------------------
+6) Sladění s UTM
+
+   V názvu inzerátu udržuj stejný „Copy-A / Copy-B“ jako v **utm_content** v odkazu,
+   ať v analytice (GA4 / jiné) vidíš stejnou logiku jako v Ads Manageru.
+
+--------------------------------------------------------------------------------
+7) Rychlý přehled cílů Meta vs. STAVION
+
+   Traffic / kliky na web        → vhodné na první dotek, test kreativy, Pixel learn
+   Engagement                    → pokud buduješ komunitu na FB/IG
+   Leads (formulář Meta)         → pokud nechceš táhnout lidi jen na web (ověř GDPR texty)
+   Sales / konverze (Pixel)      → až máš stabilní signál (např. dokončení registrace)
+
+================================================================================

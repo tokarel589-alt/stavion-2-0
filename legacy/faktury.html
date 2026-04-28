@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>STAVION – Faktury</title>
+
+<script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+:root{
+--bg:#f6f7f9;
+--card:#ffffff;
+--border:#e4e7ec;
+--text:#101828;
+--muted:#667085;
+--accent:#ff7a00;
+--accent2:#e36400;
+--danger:#d92d20;
+--ok:#12b76a;
+--shadow:0 10px 30px rgba(16,24,40,.08);
+--radius:16px;
+}
+
+body{
+margin:0;
+font-family:system-ui;
+background:var(--bg);
+color:var(--text);
+}
+
+header{
+background:white;
+border-bottom:1px solid var(--border);
+}
+
+.wrap{
+max-width:1200px;
+margin:auto;
+padding:14px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+h1{
+margin:0;
+font-size:22px;
+}
+
+main{
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:var(--card);
+border:1px solid var(--border);
+border-radius:var(--radius);
+box-shadow:var(--shadow);
+padding:16px;
+margin-bottom:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid var(--border);
+font-size:14px;
+}
+
+th{
+text-align:left;
+color:var(--muted);
+}
+
+.bad{
+color:var(--danger);
+font-weight:700;
+}
+
+.good{
+color:var(--ok);
+font-weight:700;
+}
+
+.qr{
+width:40px;
+cursor:pointer;
+}
+
+button{
+background:var(--accent);
+border:0;
+color:white;
+padding:8px 12px;
+border-radius:10px;
+cursor:pointer;
+font-weight:700;
+}
+
+button:hover{
+background:var(--accent2);
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="wrap">
+<h1>Faktury</h1>
+<button onclick="location.href='remeslnici.html'">Zpět</button>
+</div>
+</header>
+
+<main>
+
+<div class="grid">
+
+<div class="card">
+<h3>Ekonomika firmy</h3>
+<canvas id="ecoChart"></canvas>
+<div id="ecoNumbers"></div>
+</div>
+
+<div class="card">
+<h3>Dluhy dodavatelům</h3>
+<div id="suppliers"></div>
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Vystavené faktury</h3>
+
+<table id="issuedTable">
+
+<thead>
+<tr>
+<th>číslo</th>
+<th>odběratel</th>
+<th>částka</th>
+<th>splatnost</th>
+<th>QR</th>
+<th>zaplaceno</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+<div class="card">
+
+<h3>Přijaté faktury</h3>
+
+<table id="receivedTable">
+
+<thead>
+<tr>
+<th>číslo</th>
+<th>dodavatel</th>
+<th>částka</th>
+<th>splatnost</th>
+<th>QR</th>
+<th>zaplaceno</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+</main>
+
+<script>
+
+const firebaseConfig={
+apiKey:"AIzaSy",
+authDomain:"stavion.firebaseapp.com",
+projectId:"stavion"
+}
+
+const app=firebase.initializeApp(firebaseConfig)
+const db=firebase.firestore()
+
+let issuedSum=0
+let receivedSum=0
+
+async function loadInvoices(){
+
+const issuedSnap=await db.collection("invoicesIssued").get()
+const receivedSnap=await db.collection("invoicesReceived").get()
+
+const issuedBody=document.querySelector("#issuedTable tbody")
+const receivedBody=document.querySelector("#receivedTable tbody")
+
+const supplierMap={}
+
+issuedSnap.forEach(doc=>{
+
+const d=doc.data()
+
+issuedSum+=d.total
+
+const tr=document.createElement("tr")
+
+const overdue=new Date(d.dueDate)<new Date() && !d.paid
+
+tr.innerHTML=`
+
+<td>${d.number}</td>
+<td>${d.customer}</td>
+<td>${d.total} Kč</td>
+<td class="${overdue?'bad':''}">${d.dueDate}</td>
+
+<td>
+<img class="qr"
+src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=${d.qr}">
+</td>
+
+<td>
+<input type="checkbox" ${d.paid?'checked':''}
+onclick="markPaid('${doc.id}','issued')">
+</td>
+
+`
+
+issuedBody.appendChild(tr)
+
+})
+
+receivedSnap.forEach(doc=>{
+
+const d=doc.data()
+
+receivedSum+=d.total
+
+supplierMap[d.supplier]=(supplierMap[d.supplier]||0)+d.total
+
+const tr=document.createElement("tr")
+
+const overdue=new Date(d.dueDate)<new Date() && !d.paid
+
+tr.innerHTML=`
+
+<td>${d.number}</td>
+<td>${d.supplier}</td>
+<td>${d.total} Kč</td>
+<td class="${overdue?'bad':''}">${d.dueDate}</td>
+
+<td>
+<img class="qr"
+src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=${d.qr}">
+</td>
+
+<td>
+<input type="checkbox" ${d.paid?'checked':''}
+onclick="markPaid('${doc.id}','received')">
+</td>
+
+`
+
+receivedBody.appendChild(tr)
+
+})
+
+drawChart()
+
+drawSuppliers(supplierMap)
+
+}
+
+function drawChart(){
+
+const profit=issuedSum-receivedSum
+
+const ctx=document.getElementById("ecoChart")
+
+new Chart(ctx,{
+type:"doughnut",
+data:{
+labels:["Příjmy","Náklady"],
+datasets:[{
+data:[issuedSum,receivedSum],
+backgroundColor:["#12b76a","#d92d20"]
+}]
+}
+})
+
+document.getElementById("ecoNumbers").innerHTML=`
+
+<p>Příjmy: ${issuedSum} Kč</p>
+<p>Náklady: ${receivedSum} Kč</p>
+<p class="${profit>=0?'good':'bad'}">
+Zisk: ${profit} Kč
+</p>
+
+`
+
+}
+
+function drawSuppliers(map){
+
+let html=""
+
+for(const s in map){
+
+html+=`
+<p>${s} — ${map[s]} Kč</p>
+`
+
+}
+
+document.getElementById("suppliers").innerHTML=html
+
+}
+
+async function markPaid(id,type){
+
+const ref=db.collection(type==="issued"?"invoicesIssued":"invoicesReceived").doc(id)
+
+await ref.update({
+paid:true,
+paidDate:new Date()
+})
+
+}
+
+loadInvoices()
+
+</script>
+
+</body>
+</html>

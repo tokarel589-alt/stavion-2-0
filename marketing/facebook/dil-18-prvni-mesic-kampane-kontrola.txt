@@ -1,0 +1,57 @@
+================================================================================
+STAVION — kontrola po prvním měsíci placených reklam na Meta (co měnit × co nechat dojet)
+Souvisí s: dil-4 (metriky), dil-13 (měsíční řádek), dil-12 při problému s výsledkem
+
+„První měsíc“ = prvních cca 30 dnů ostrého rozpočtu — po testování 7–14 dní z hlavního dokumentu § 13.
+================================================================================
+
+1) Proč neměnit kampaň příliš často hned na začátku
+
+   Prvních 7–14 dní ostrého běhu je často fáze učení (viz dil-16 — learning). Neměnit denně
+   celý koncept jen kvůli jednomu nízkému CTR dne. Týdně spíše drobnosti; za měsíc větší rozhodnutí.
+
+2) Kontrolní body na konci prvního měsíce
+
+   Metriky a výpis
+   [ ] Vyplněn měsíční řádek podle dil-13 (utrata, jeden sledovaný výsledek, OK/POZOR/STOP)
+   [ ] Archiv min. jednoho exportu Ad-level za měsíc nebo export uložen dle dil-14
+   [ ] V GA4 / analytice ověřeny session s `utm_source=facebook` nebo vaší UTM politikou
+
+   Kreativa a texty
+   [ ] U každé hlavní sady je jasné, která 2–3 kreativy vedou k nejlepšímu poměru náklad / výsledek
+   [ ] Kreativy s opakovaně špatným výkonem buď vypnuty nebo nahrazeny novou variantou (ne třetí vrstva patchí)
+   [ ] Texty stále v souladu s dil-9 (žádné nové neověřené superlativy z tlaku na výsledek)
+
+   Publikum a rozpočet
+   [ ] Frekvence u retargetu nebo úzkého publika — pokud vysoká a výkon klesá, dil-5 (užší skupina nebo grafika)
+   [ ] Rozpočet kampaně odpovídá výsledku — při hodnotě SCALE z dil-12 jen tehdy bezpečně navýšit
+
+   Orgániky a web
+   [ ] Landing po celý měsíc stabilní HTTPS (bez opakovaných 5xx výpadků významných pro měření)
+
+3) Co typicky měnit jako první (nízké riziko)
+
+   • Vypínání nejhůře fungujících inzerátů, ne mazání celé historie kampaně
+   • Nový vizuál u stejné kopie nebo kopie B u stejného vizuálu — jedna proměnná najednou v testech
+   • Zužování nebo rozšíření zájmů v ad setu po analýze breakdownu (věk, placement)
+
+4) Co raději nerozbíjet bez důvodu
+
+   • Celý obchodní cíl kampaně (Traffic → Leads) uprostřed měsíce — nutí novou fázi učení
+   • Pixel a konverzní události během běžící kampaně na konverze
+   • Změna UTM u stále běžících reklam bez důvodu — rozbije srovnání v analytice
+
+5) Kdy svolat mimořádné částečné retro
+
+   • Měsíční stav STOP dle dil-13 dva měsíce po sobě
+   • Útrata vysoká, výsledek nulový a landing i měření jsou ověřeně v pořádku — připravit podklady pro dil-12
+
+6) Krátký zápis na 5 řádků (šablona)
+
+   Měsíc / rok: ______
+   Celková utrata Meta: ______
+   Hlavní pozitivum (kreativa nebo sada): ______
+   Hlavní problém a plán: ______
+   Rozhodnutí na příští měsíc (udržet / zvýšit / snížit / test): ______
+
+================================================================================

@@ -1,0 +1,57 @@
+================================================================================
+STAVION — archiv výpisů z Meta Ads Manageru (pojmenování, struktura, Git)
+Doplněk k: dil-4 (sloupce exportu), dil-13 (měsíční řádek), dil-12 (retro)
+
+Účel: aby se dalo dohledat „co jsme měli v lednu za čísla“ bez hledání v e-mailech;
+exporty mohou obsahovat citlivá čísla o účtu — drž je mimo veřejný repozitář.
+================================================================================
+
+1) Kam ukládat (doporučení)
+
+   • Preferuj firemní **sdílené úložiště** (např. OneDrive/Google Drive ve složce jen pro tým s přístupem).
+   • Lokální kopie vedle projektu: vytvoř si **`marketing/facebook/exports/`**. V tomto repozitáři je
+     tato složka uvedená v **`.gitignore`** — exporty se do Git necommitují (citlivá čísla účtu).
+
+2) Struktura složek podle měsíce
+
+   Příklad:
+   ```
+   STAVION-Meta-archiv/
+     2026-01/
+       2026-01-31_ads-level_export.csv
+     2026-02/
+       2026-02-28_ads-level_export.csv
+   ```
+
+   Jedna složka = jeden kalendářní měsíc závěrkového výpisu — nebo častěji, pokud reportujete častěji.
+
+3) Konvence názvu souboru
+
+   Šablona:
+   `YYYYMMDD_stavion_meta_<úroveň>_export.<ext>`
+   kde **úroveň** je krátce: `campaign`, `adset`, nebo `ad` (v češtině z Meta se názvy liší — drž v názvu
+   vlastní označení, kterým se řídíte interně).
+
+   Příklad: `20260131_stavion_meta_ad_export.csv`
+
+   Důvody:
+   • řadí se lexikograficky podle data,
+   • je jasná značka STAVION a zdroj (meta).
+
+4) Co archivovat (minimum)
+
+   • Alespoň export na úrovni **Ad** jednou měsíčně (nebo kopie řádku do `mesicni-status-sablona.tsv` +
+     odkaz „plný výkaz viz soubor XYZ“).
+   • Při velkých změnách cílení: export **Ad set** pro dané období.
+
+5) Registr řádek (volitelný)
+
+   Soubor **export-log-sablona.tsv** ve stejné složce jako tento dokument — jeden řádek na stažený
+   soubor: datum stažení, cesta/nebo odkaz Drive, úroveň výpisu, kdo vyexportoval.
+
+6) Retence (kolik let držet)
+
+   Obchodní rozhodnutí firmy; typicky 2–3 roky pro porovnání trendu — u GDPR u remarketingových exportů
+   zákazníků platí samostatná pravidla (u čistého Ads výpisu jde o vlastní výkonové metriky).
+
+================================================================================

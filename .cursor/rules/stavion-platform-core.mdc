@@ -1,0 +1,13 @@
+---
+description: Protect contracts, rules, and release core
+globs: "{shared/src/index.ts,docs/api-contracts.md,firestore.rules,storage.rules,firestore.indexes.json,firebase.json,docs/GO-LIVE-CS.md,docs/release.ps1,docs/preflight-*.ps1}"
+alwaysApply: false
+---
+
+# Platform Core
+
+- These files are central architecture and must stay consistent together.
+- Treat `shared/src/index.ts` as the source of truth for request/response contracts.
+- If contracts change, update backend expectations and `docs/api-contracts.md` in the same task.
+- Be conservative with `firestore.rules`, `storage.rules`, indexes, and release scripts.
+- Stop and ask before changing RBAC, write-through-functions policy, or deploy behavior.

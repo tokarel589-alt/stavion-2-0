@@ -1,0 +1,2427 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Stavební deník</title>
+  <meta name="theme-color" content="#ff7a00" />
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --card-soft:#fbfcfd;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --line:#eef2f6;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --accent-soft:#fff1e7;
+      --blue:#175cd3;
+      --blue-soft:#eff4ff;
+      --ok:#12b76a;
+      --ok-soft:#ecfdf3;
+      --warn:#f79009;
+      --warn-soft:#fff7ed;
+      --danger:#d92d20;
+      --danger-soft:#fef3f2;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+      --radius-sm:12px;
+      --header-h:72px;
+      --nav-h:56px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    a{color:inherit}
+    button,input,select,textarea{font:inherit}
+
+    .page{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:rgba(246,247,249,.95);
+      backdrop-filter:blur(8px);
+      border-bottom:1px solid var(--border);
+    }
+
+    .topbarInner{
+      max-width:1360px;
+      margin:0 auto;
+      min-height:var(--header-h);
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+    }
+
+    .brandWrap{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+
+    .logo{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      background:linear-gradient(135deg,var(--accent),#ff9c47);
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-weight:900;
+      box-shadow:0 10px 22px rgba(255,122,0,.25);
+      flex:0 0 auto;
+    }
+
+    .brandText{
+      min-width:0;
+    }
+
+    .brandTitle{
+      margin:0;
+      font-size:18px;
+      line-height:1.1;
+      font-weight:800;
+      letter-spacing:-.02em;
+    }
+
+    .brandSub{
+      margin:3px 0 0;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width:600px;
+    }
+
+    .topActions{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .subnav{
+      border-top:1px solid var(--line);
+      background:#fff;
+    }
+
+    .subnavInner{
+      max-width:1360px;
+      margin:0 auto;
+      min-height:var(--nav-h);
+      padding:10px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .navLeft,.navRight{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:1360px;
+      margin:0 auto;
+      padding:18px;
+    }
+
+    .btn{
+      appearance:none;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      padding:11px 14px;
+      border-radius:14px;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      font-weight:700;
+      text-decoration:none;
+      transition:.18s ease;
+      box-shadow:0 1px 0 rgba(16,24,40,.02);
+    }
+    .btn:hover{
+      border-color:#d0d5dd;
+      transform:translateY(-1px);
+      box-shadow:0 6px 18px rgba(16,24,40,.06);
+    }
+    .btn:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+      transform:none;
+      box-shadow:none;
+    }
+
+    .btnPrimary{
+      border-color:transparent;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;
+    }
+    .btnPrimary:hover{
+      box-shadow:0 8px 24px rgba(255,122,0,.22);
+    }
+
+    .btnSoft{
+      background:var(--accent-soft);
+      color:var(--accent2);
+      border-color:#ffd7b5;
+    }
+
+    .btnBlue{
+      background:var(--blue-soft);
+      color:var(--blue);
+      border-color:#c7d7fe;
+    }
+
+    .btnWarn{
+      background:var(--warn-soft);
+      color:#b54708;
+      border-color:#fed7aa;
+    }
+
+    .btnDanger{
+      background:var(--danger-soft);
+      color:var(--danger);
+      border-color:#fecdca;
+    }
+
+    .btnOk{
+      background:var(--ok-soft);
+      color:#027a48;
+      border-color:#abefc6;
+    }
+
+    .btnSmall{
+      padding:9px 12px;
+      font-size:13px;
+      border-radius:12px;
+    }
+
+    .tabBtn{
+      padding:10px 14px;
+      border-radius:999px;
+      background:#fff;
+      border:1px solid var(--border);
+      color:var(--muted);
+      font-weight:700;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .tabBtn.active{
+      background:var(--accent-soft);
+      color:var(--accent2);
+      border-color:#ffd7b5;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid var(--border);
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      background:#fff;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .pill.ok{background:var(--ok-soft);border-color:#abefc6;color:#027a48}
+    .pill.warn{background:var(--warn-soft);border-color:#fed7aa;color:#b54708}
+    .pill.bad{background:var(--danger-soft);border-color:#fecdca;color:var(--danger)}
+    .pill.blue{background:var(--blue-soft);border-color:#c7d7fe;color:var(--blue)}
+
+    .sectionTop{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:14px;
+      align-items:start;
+      margin-bottom:14px;
+    }
+
+    .contextCard{
+      background:linear-gradient(180deg,#fff,#fbfcfd);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:16px;
+      box-shadow:var(--shadow);
+    }
+
+    .contextHead{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .contextTitle{
+      margin:0;
+      font-size:22px;
+      line-height:1.15;
+      letter-spacing:-.03em;
+    }
+
+    .contextSub{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .quickStats{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px;
+    }
+
+    .statCard{
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:#fff;
+      padding:14px;
+    }
+
+    .statLabel{
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:6px;
+    }
+
+    .statValue{
+      font-size:18px;
+      font-weight:800;
+      letter-spacing:-.02em;
+    }
+
+    .statHint{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:4px;
+    }
+
+    .mainGrid{
+      display:grid;
+      grid-template-columns:minmax(0,520px) minmax(0,1fr);
+      gap:16px;
+      align-items:start;
+    }
+
+    .leftCol,.rightCol{
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+      min-width:0;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .cardHead{
+      padding:16px 16px 0;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .cardTitle{
+      margin:0;
+      font-size:16px;
+      font-weight:800;
+      letter-spacing:-.02em;
+    }
+
+    .cardSub{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .cardBody{
+      padding:16px;
+    }
+
+    .cardBody.pt0{padding-top:0}
+
+    .line{
+      height:1px;
+      background:var(--line);
+      margin:14px 0;
+    }
+
+    .grid2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    .grid3{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:12px;
+    }
+
+    label.formLabel{
+      display:block;
+      margin:0 0 6px 2px;
+      font-size:12px;
+      font-weight:700;
+      color:var(--muted);
+    }
+
+    .input,.select,.textarea{
+      width:100%;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      border-radius:14px;
+      padding:12px 13px;
+      outline:none;
+      transition:.18s ease;
+    }
+
+    .input:focus,.select:focus,.textarea:focus{
+      border-color:#f7b27a;
+      box-shadow:0 0 0 4px rgba(255,122,0,.10);
+    }
+
+    .input[disabled]{
+      background:#f8fafc;
+      color:#475467;
+    }
+
+    .textarea{
+      min-height:110px;
+      resize:vertical;
+      line-height:1.45;
+    }
+
+    .help{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .infoGrid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+    }
+
+    .infoItem{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:var(--card-soft);
+      padding:12px;
+    }
+
+    .infoLabel{
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:5px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      font-weight:700;
+    }
+
+    .infoValue{
+      font-size:14px;
+      font-weight:700;
+      line-height:1.4;
+      word-break:break-word;
+    }
+
+    .workersBox{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      max-height:340px;
+      overflow:auto;
+      padding-right:2px;
+    }
+
+    .workerItem{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      padding:12px;
+      transition:.15s ease;
+    }
+
+    .workerItem:hover{
+      border-color:#d0d5dd;
+      background:#fcfcfd;
+    }
+
+    .workerItem label{
+      margin:0;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      cursor:pointer;
+    }
+
+    .workerText{
+      min-width:0;
+    }
+
+    .workerName{
+      font-size:14px;
+      font-weight:700;
+      line-height:1.3;
+    }
+
+    .workerMeta{
+      margin-top:3px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.4;
+    }
+
+    .empty{
+      border:1px dashed #d0d5dd;
+      border-radius:16px;
+      padding:18px;
+      text-align:center;
+      color:var(--muted);
+      background:#fafafa;
+    }
+
+    .activeDayBox{
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:linear-gradient(180deg,#fff,#fcfcfd);
+      padding:14px;
+    }
+
+    .entryList{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .entry{
+      border:1px solid var(--border);
+      border-radius:18px;
+      background:#fff;
+      overflow:hidden;
+    }
+
+    .entryTop{
+      padding:14px 14px 10px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .entryMain{
+      min-width:0;
+    }
+
+    .entryTitle{
+      font-size:15px;
+      font-weight:800;
+      line-height:1.35;
+      letter-spacing:-.01em;
+    }
+
+    .entryMeta{
+      margin-top:5px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .entryBadges{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-end;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      font-weight:700;
+      color:var(--muted);
+      background:#fff;
+      white-space:nowrap;
+    }
+    .badge.ok{background:var(--ok-soft);border-color:#abefc6;color:#027a48}
+    .badge.warn{background:var(--warn-soft);border-color:#fed7aa;color:#b54708}
+    .badge.bad{background:var(--danger-soft);border-color:#fecdca;color:var(--danger)}
+    .badge.blue{background:var(--blue-soft);border-color:#c7d7fe;color:var(--blue)}
+    .badge.orange{background:var(--accent-soft);border-color:#ffd7b5;color:var(--accent2)}
+
+    .entryBody{
+      padding:0 14px 14px;
+    }
+
+    .entryText{
+      white-space:pre-wrap;
+      line-height:1.6;
+      font-size:14px;
+    }
+
+    .entryExtras{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .entryExtra{
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:var(--card-soft);
+      padding:10px 11px;
+    }
+
+    .entryExtraLabel{
+      color:var(--muted);
+      font-size:11px;
+      margin-bottom:4px;
+      font-weight:700;
+    }
+
+    .entryExtraValue{
+      font-size:13px;
+      font-weight:700;
+      word-break:break-word;
+    }
+
+    .thumbs{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+
+    .thumb{
+      width:132px;
+    }
+
+    .thumb img{
+      width:132px;
+      height:96px;
+      object-fit:cover;
+      display:block;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#fff;
+      cursor:pointer;
+    }
+
+    .thumbCap{
+      margin-top:5px;
+      color:var(--muted);
+      font-size:11px;
+      word-break:break-word;
+    }
+
+    .photoPreview{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+
+    .photoPreviewItem{
+      width:132px;
+    }
+
+    .photoPreviewItem img{
+      width:132px;
+      height:96px;
+      object-fit:cover;
+      display:block;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#fff;
+    }
+
+    .photoPreviewCap{
+      margin-top:5px;
+      font-size:11px;
+      color:var(--muted);
+      word-break:break-word;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:12px;
+    }
+
+    .toolbarLeft,.toolbarRight{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .hidden{display:none !important}
+
+    @media (max-width:1100px){
+      .mainGrid{
+        grid-template-columns:1fr;
+      }
+      .quickStats{
+        grid-template-columns:1fr 1fr;
+      }
+      .sectionTop{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width:760px){
+      .topbarInner,.subnavInner,.wrap{
+        padding-left:14px;
+        padding-right:14px;
+      }
+      .grid2,.grid3,.infoGrid,.entryExtras{
+        grid-template-columns:1fr;
+      }
+      .quickStats{
+        grid-template-columns:1fr;
+      }
+      .brandSub{
+        max-width:100%;
+        white-space:normal;
+      }
+      .topActions{
+        width:100%;
+        justify-content:flex-start;
+      }
+      .subnavInner{
+        align-items:flex-start;
+      }
+    }
+
+    @media print{
+      body{background:#fff}
+      .topbar,.subnav,.noPrint{display:none !important}
+      .wrap{max-width:none;padding:0}
+      .card,.contextCard,.entry{
+        box-shadow:none;
+        border-color:#d0d5dd;
+      }
+      .entry{
+        page-break-inside:avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar noPrint">
+    <div class="topbarInner">
+      <div class="brandWrap">
+        <div class="logo">S</div>
+        <div class="brandText">
+          <h1 class="brandTitle">STAVION – Stavební deník</h1>
+          <p class="brandSub" id="headerProjectText">Načítám kontext zakázky…</p>
+        </div>
+      </div>
+
+      <div class="topActions">
+        <span class="pill" id="statusPill">⏺️ Připravuji…</span>
+        <button class="btn btnSmall" id="btnReload">🔄 Načíst znovu</button>
+        <button class="btn btnSmall btnBlue" id="btnPrintDay">🖨️ Tisk dne</button>
+        <button class="btn btnSmall btnSoft" id="btnPrintAll">📘 Tisk celého deníku</button>
+      </div>
+    </div>
+
+    <div class="subnav">
+      <div class="subnavInner">
+        <div class="navLeft">
+          <a class="btn btnSmall" id="backToProjectLink" href="zakazka.html">← Zpět na zakázku</a>
+          <a class="tabBtn" id="tabDashboard" href="#">Přehled zakázky</a>
+          <a class="tabBtn" id="tabEconomics" href="#">Ekonomika</a>
+          <a class="tabBtn active" id="tabDiary" href="#">Deník</a>
+        </div>
+
+        <div class="navRight">
+          <span class="pill blue" id="roleTag">Role: —</span>
+          <span class="pill" id="gpsTag">GPS zakázky: —</span>
+          <span class="pill" id="activeDayTag">Aktivní den: —</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="sectionTop">
+      <div class="contextCard">
+        <div class="contextHead">
+          <div>
+            <h2 class="contextTitle" id="projectHeadline">Stavební deník zakázky</h2>
+            <div class="contextSub" id="projectSubline">Načítám projekt, roli a deníkové záznamy…</div>
+          </div>
+          <div class="toolbarRight noPrint">
+            <button class="btn btnSmall btnWarn" id="btnSetProjectGps">📍 Nastavit GPS zakázky</button>
+          </div>
+        </div>
+
+        <div class="infoGrid">
+          <div class="infoItem">
+            <div class="infoLabel">Organizace</div>
+            <div class="infoValue" id="orgInfoValue">—</div>
+          </div>
+          <div class="infoItem">
+            <div class="infoLabel">Zakázka</div>
+            <div class="infoValue" id="projectInfoValue">—</div>
+          </div>
+          <div class="infoItem">
+            <div class="infoLabel">Přihlášený uživatel</div>
+            <div class="infoValue" id="currentUserValue">—</div>
+          </div>
+        </div>
+
+        <div class="line"></div>
+
+        <div class="help">
+          Kontext se čte automaticky z URL parametrů <b>?org=...</b> a <b>&project=...</b>.
+          Modul pracuje přímo nad cestami <b>orgs/{orgId}/projects/{projectId}/site_diary</b> a <b>attendance</b>.
+        </div>
+      </div>
+
+      <div class="quickStats">
+        <div class="statCard">
+          <div class="statLabel">Celkem zápisů</div>
+          <div class="statValue" id="statEntriesTop">0</div>
+          <div class="statHint">site_diary</div>
+        </div>
+        <div class="statCard">
+          <div class="statLabel">Docházky</div>
+          <div class="statValue" id="statAttendanceTop">0</div>
+          <div class="statHint">attendance</div>
+        </div>
+        <div class="statCard">
+          <div class="statLabel">Fotografie</div>
+          <div class="statValue" id="statPhotosTop">0</div>
+          <div class="statHint">v deníku</div>
+        </div>
+        <div class="statCard">
+          <div class="statLabel">Stav dne</div>
+          <div class="statValue" id="dayStateTop">—</div>
+          <div class="statHint">daily_master</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mainGrid">
+      <div class="leftCol">
+        <section class="card">
+          <div class="cardHead">
+            <div>
+              <h3 class="cardTitle">Ovládání dne</h3>
+              <p class="cardSub">Zahájení a ukončení pracovního dne včetně attendance.</p>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="grid2">
+              <div>
+                <label class="formLabel" for="masterDate">Datum dne</label>
+                <input class="input" id="masterDate" type="date" />
+              </div>
+              <div>
+                <label class="formLabel" for="masterNotes">Poznámka k zahájení</label>
+                <input class="input" id="masterNotes" placeholder="např. zahájení dne, rozdělení prací, návoz materiálu" />
+              </div>
+            </div>
+
+            <div class="line"></div>
+
+            <div class="toolbar">
+              <div class="toolbarLeft">
+                <h4 style="margin:0;font-size:14px">Pracovníci pro spuštění dne</h4>
+              </div>
+              <div class="toolbarRight">
+                <span class="pill" id="workersCountPill">Vybráno: 0</span>
+              </div>
+            </div>
+
+            <div id="workersBox" class="workersBox"></div>
+            <div id="workersEmpty" class="empty hidden" style="margin-top:10px">
+              V organizaci zatím nejsou načtení žádní aktivní členové s rolí owner / admin / worker / accountant.
+            </div>
+
+            <div class="line"></div>
+
+            <div class="toolbar noPrint">
+              <div class="toolbarLeft">
+                <button class="btn btnPrimary" id="btnStartDay">▶️ Zahájit den</button>
+                <button class="btn btnDanger" id="btnEndDay">⏹️ Ukončit den</button>
+              </div>
+            </div>
+
+            <div class="help" id="masterHelp">
+              Zahájení dne vytvoří dokument typu <b>daily_master</b> a zároveň založí docházku do <b>attendance</b>.
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHead">
+            <div>
+              <h3 class="cardTitle">Nový zápis do stavebního deníku</h3>
+              <p class="cardSub">Interní zápis, problém, kontrola nebo předání s možností fotodokumentace.</p>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="grid2">
+              <div>
+                <label class="formLabel" for="entryTitle">Název zápisu</label>
+                <input class="input" id="entryTitle" placeholder="např. Pokládka podlahového topení v 1.NP" />
+              </div>
+              <div>
+                <label class="formLabel" for="entryType">Typ zápisu</label>
+                <select class="select" id="entryType">
+                  <option value="normal">Běžný zápis</option>
+                  <option value="issue">Problém / komplikace</option>
+                  <option value="inspection">Kontrola / inspekce</option>
+                  <option value="handover">Převzetí / předání</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid2" style="margin-top:12px">
+              <div>
+                <label class="formLabel" for="entryClientVisible">Viditelnost pro klienta</label>
+                <select class="select" id="entryClientVisible">
+                  <option value="false">Ne</option>
+                  <option value="true">Ano</option>
+                </select>
+              </div>
+              <div>
+                <label class="formLabel" for="entrySubVisible">Viditelnost pro subdodavatele</label>
+                <select class="select" id="entrySubVisible">
+                  <option value="false">Ne</option>
+                  <option value="true">Ano</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <label class="formLabel" for="entryDescription">Text zápisu</label>
+              <textarea class="textarea" id="entryDescription" placeholder="Co se dělalo, kdo byl na stavbě, jaké byly komplikace, co je dokončeno a co bude následovat..."></textarea>
+            </div>
+
+            <div class="grid2" style="margin-top:12px">
+              <div>
+                <label class="formLabel" for="entryWeather">Počasí</label>
+                <input class="input" id="entryWeather" placeholder="např. jasno / déšť / oblačno" />
+              </div>
+              <div>
+                <label class="formLabel" for="entryTemperature">Teplota (°C)</label>
+                <input class="input" id="entryTemperature" type="number" step="0.1" placeholder="např. 6.5" />
+              </div>
+            </div>
+
+            <div class="line"></div>
+
+            <div>
+              <label class="formLabel" for="entryPhotos">Fotografie k zápisu</label>
+              <div class="toolbar noPrint" style="margin-bottom:0">
+                <div class="toolbarLeft">
+                  <input id="entryPhotos" type="file" accept="image/*" multiple />
+                </div>
+                <div class="toolbarRight">
+                  <button class="btn btnSmall btnWarn" id="btnClearSelectedPhotos">🧹 Vyčistit fotky</button>
+                </div>
+              </div>
+              <div id="selectedPhotoPreview" class="photoPreview"></div>
+            </div>
+
+            <div class="line"></div>
+
+            <div class="toolbar noPrint" style="margin-bottom:0">
+              <div class="toolbarLeft">
+                <button class="btn btnPrimary" id="btnSaveEntry">💾 Uložit zápis</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="rightCol">
+        <section class="card">
+          <div class="cardHead">
+            <div>
+              <h3 class="cardTitle">Aktivní den</h3>
+              <p class="cardSub">Přehled právě běžícího daily_master záznamu.</p>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div id="activeDayBox" class="activeDayBox">
+              <div class="empty">Načítám aktivní den…</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHead">
+            <div>
+              <h3 class="cardTitle">Historie zápisů</h3>
+              <p class="cardSub">Seznam všech deníkových záznamů zakázky včetně filtrace a tisku.</p>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="grid2">
+              <div>
+                <label class="formLabel" for="searchInput">Hledat</label>
+                <input class="input" id="searchInput" placeholder="datum / název / autor / text…" />
+              </div>
+              <div>
+                <label class="formLabel" for="filterType">Filtr typu</label>
+                <select class="select" id="filterType">
+                  <option value="">Všechny typy</option>
+                  <option value="daily_master">daily_master</option>
+                  <option value="normal">Běžný zápis</option>
+                  <option value="issue">Problém / komplikace</option>
+                  <option value="inspection">Kontrola / inspekce</option>
+                  <option value="handover">Převzetí / předání</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="line"></div>
+
+            <div class="toolbar">
+              <div class="toolbarLeft">
+                <span class="badge ok" id="statEntries">Zápisy: 0</span>
+                <span class="badge warn" id="statAttendance">Docházky: 0</span>
+                <span class="badge blue" id="statPhotos">Fotky: 0</span>
+              </div>
+            </div>
+
+            <div id="entriesList" class="entryList">
+              <div class="empty">Zatím bez zápisů.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <input id="orgIdInput" class="hidden" />
+    <input id="projectIdInput" class="hidden" />
+    <input id="projectNameInput" class="hidden" disabled />
+    <input id="currentUserInput" class="hidden" disabled />
+  </main>
+</div>
+
+<script type="module">
+  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    addDoc,
+    updateDoc,
+    query,
+    where,
+    limit,
+    serverTimestamp,
+    Timestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import {
+    getStorage,
+    ref,
+    uploadBytes,
+    getDownloadURL
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  const $ = (id) => document.getElementById(id);
+
+  const els = {
+    statusPill: $("statusPill"),
+    roleTag: $("roleTag"),
+    gpsTag: $("gpsTag"),
+    activeDayTag: $("activeDayTag"),
+
+    headerProjectText: $("headerProjectText"),
+    projectHeadline: $("projectHeadline"),
+    projectSubline: $("projectSubline"),
+
+    orgInfoValue: $("orgInfoValue"),
+    projectInfoValue: $("projectInfoValue"),
+    currentUserValue: $("currentUserValue"),
+
+    statEntriesTop: $("statEntriesTop"),
+    statAttendanceTop: $("statAttendanceTop"),
+    statPhotosTop: $("statPhotosTop"),
+    dayStateTop: $("dayStateTop"),
+
+    orgIdInput: $("orgIdInput"),
+    projectIdInput: $("projectIdInput"),
+    projectNameInput: $("projectNameInput"),
+    currentUserInput: $("currentUserInput"),
+
+    backToProjectLink: $("backToProjectLink"),
+    tabDashboard: $("tabDashboard"),
+    tabEconomics: $("tabEconomics"),
+    tabDiary: $("tabDiary"),
+
+    btnReload: $("btnReload"),
+    btnSetProjectGps: $("btnSetProjectGps"),
+
+    masterDate: $("masterDate"),
+    masterNotes: $("masterNotes"),
+    workersBox: $("workersBox"),
+    workersEmpty: $("workersEmpty"),
+    workersCountPill: $("workersCountPill"),
+    btnStartDay: $("btnStartDay"),
+    btnEndDay: $("btnEndDay"),
+    masterHelp: $("masterHelp"),
+    activeDayBox: $("activeDayBox"),
+
+    entryTitle: $("entryTitle"),
+    entryType: $("entryType"),
+    entryClientVisible: $("entryClientVisible"),
+    entrySubVisible: $("entrySubVisible"),
+    entryDescription: $("entryDescription"),
+    entryWeather: $("entryWeather"),
+    entryTemperature: $("entryTemperature"),
+    entryPhotos: $("entryPhotos"),
+    btnClearSelectedPhotos: $("btnClearSelectedPhotos"),
+    selectedPhotoPreview: $("selectedPhotoPreview"),
+    btnSaveEntry: $("btnSaveEntry"),
+
+    searchInput: $("searchInput"),
+    filterType: $("filterType"),
+    entriesList: $("entriesList"),
+    statEntries: $("statEntries"),
+    statAttendance: $("statAttendance"),
+    statPhotos: $("statPhotos"),
+
+    btnPrintDay: $("btnPrintDay"),
+    btnPrintAll: $("btnPrintAll")
+  };
+
+  const state = {
+    user: null,
+    orgId: "",
+    projectId: "",
+    projectDoc: null,
+    memberDoc: null,
+    role: null,
+    members: [],
+    entries: [],
+    attendance: [],
+    photoCount: 0,
+    activeDay: null,
+    selectedFiles: []
+  };
+
+  function setStatus(text, type = ""){
+    els.statusPill.textContent = text;
+    els.statusPill.className = "pill";
+    if(type) els.statusPill.classList.add(type);
+  }
+
+  function todayISO(){
+    const d = new Date();
+    const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return z.toISOString().slice(0,10);
+  }
+
+  function esc(str){
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function toBool(val){
+    return String(val) === "true";
+  }
+
+  function timeToText(ts){
+    if(!ts) return "—";
+    if(ts?.toDate) return ts.toDate().toLocaleString("cs-CZ");
+    try { return new Date(ts).toLocaleString("cs-CZ"); } catch { return "—"; }
+  }
+
+  function dateKeyFromTimestamp(ts){
+    if(!ts) return todayISO();
+    const d = ts?.toDate ? ts.toDate() : new Date(ts);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+  }
+
+  function minutesBetweenDates(start, end){
+    if(!start || !end) return 0;
+    const a = start?.toDate ? start.toDate() : new Date(start);
+    const b = end?.toDate ? end.toDate() : new Date(end);
+    return Math.max(0, Math.round((b - a) / 60000));
+  }
+
+  function canManageProjectGps(){
+    return state.role === "owner" || state.role === "admin";
+  }
+
+  function canStartDiary(){
+    const p = state.memberDoc?.permissions || {};
+    if(state.role === "owner" || state.role === "admin") return true;
+    return !!p.canStartDiary;
+  }
+
+  function canWriteDiary(){
+    const p = state.memberDoc?.permissions || {};
+    if(state.role === "owner" || state.role === "admin") return true;
+    return !!p.canWriteDiary || !!p.canStartDiary;
+  }
+
+  function selectedWorkerUids(){
+    return Array.from(document.querySelectorAll("input[name='workerCheck']:checked")).map(i => i.value);
+  }
+
+  function selectedWorkersDetailed(){
+    const selected = selectedWorkerUids();
+    return state.members
+      .filter(m => selected.includes(m.uid))
+      .map(m => ({
+        uid: m.uid,
+        displayName: m.displayName || m.email || m.uid,
+        role: m.role || ""
+      }));
+  }
+
+  function updateSelectedWorkersCount(){
+    els.workersCountPill.textContent = `Vybráno: ${selectedWorkerUids().length}`;
+  }
+
+  function haversineMeters(lat1, lon1, lat2, lon2){
+    const R = 6371000;
+    const toRad = (deg) => deg * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+      Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  }
+
+  function getCurrentPositionAsync(){
+    return new Promise((resolve, reject) => {
+      if(!navigator.geolocation){
+        reject(new Error("Geolocation není dostupná."));
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => resolve(pos),
+        err => reject(err),
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    });
+  }
+
+  async function validateGpsForProject(){
+    const siteGps = state.projectDoc?.siteGps || null;
+
+    if(!siteGps || !siteGps.ready || !siteGps.lat || !siteGps.lng){
+      return {
+        available: false,
+        ok: canManageProjectGps(),
+        reason: canManageProjectGps()
+          ? "Zakázka nemá referenční GPS. Admin/owner může pokračovat."
+          : "Zakázka nemá referenční GPS. Worker nemůže validovat polohu.",
+        current: null,
+        distanceMeters: null
+      };
+    }
+
+    try{
+      const pos = await getCurrentPositionAsync();
+      const current = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: pos.coords.accuracy
+      };
+
+      const distanceMeters = haversineMeters(
+        siteGps.lat, siteGps.lng,
+        current.lat, current.lng
+      );
+
+      const radius = Number(siteGps.radius || 150);
+      const ok = distanceMeters <= radius;
+
+      if(ok){
+        return {
+          available: true,
+          ok: true,
+          reason: `GPS ověřena. Vzdálenost ${Math.round(distanceMeters)} m.`,
+          current,
+          distanceMeters
+        };
+      }
+
+      if(canManageProjectGps()){
+        return {
+          available: true,
+          ok: true,
+          reason: `Mimo radius (${Math.round(distanceMeters)} m), ale admin/owner může pokračovat.`,
+          current,
+          distanceMeters
+        };
+      }
+
+      return {
+        available: true,
+        ok: false,
+        reason: `Jsi mimo povolený radius zakázky (${Math.round(distanceMeters)} m / limit ${radius} m).`,
+        current,
+        distanceMeters
+      };
+    }catch(err){
+      if(canManageProjectGps()){
+        return {
+          available: false,
+          ok: true,
+          reason: "GPS nebyla načtena, ale admin/owner může pokračovat.",
+          current: null,
+          distanceMeters: null
+        };
+      }
+      return {
+        available: false,
+        ok: false,
+        reason: "Nepodařilo se načíst GPS polohu.",
+        current: null,
+        distanceMeters: null
+      };
+    }
+  }
+
+  function readQueryContext(){
+    const url = new URL(window.location.href);
+    const orgId = url.searchParams.get("org") || "";
+    const projectId = url.searchParams.get("project") || "";
+
+    els.orgIdInput.value = orgId;
+    els.projectIdInput.value = projectId;
+
+    state.orgId = orgId;
+    state.projectId = projectId;
+
+    buildNavigationLinks();
+  }
+
+  function pushQueryContext(orgId, projectId){
+    const url = new URL(window.location.href);
+    url.searchParams.set("org", orgId);
+    url.searchParams.set("project", projectId);
+    history.replaceState({}, "", url.toString());
+    buildNavigationLinks();
+  }
+
+  function navUrl(page){
+    const url = new URL(page, window.location.href);
+    if(state.orgId) url.searchParams.set("org", state.orgId);
+    if(state.projectId) url.searchParams.set("project", state.projectId);
+    return url.toString();
+  }
+
+  function buildNavigationLinks(){
+    els.backToProjectLink.href = navUrl("zakazka.html");
+    els.tabDashboard.href = navUrl("zakazka.html");
+    els.tabEconomics.href = navUrl("ekonomika.html");
+    els.tabDiary.href = navUrl("stavebni_denik.html");
+  }
+
+  function renderHeaderContext(){
+    const projectName = state.projectDoc?.title || state.projectDoc?.name || state.projectDoc?.projectNumber || state.projectId || "—";
+    els.headerProjectText.textContent = state.orgId && state.projectId
+      ? `Zakázka: ${projectName} • org: ${state.orgId} • project: ${state.projectId}`
+      : "Chybí org nebo project v URL.";
+
+    els.projectHeadline.textContent = projectName !== "—"
+      ? `Stavební deník – ${projectName}`
+      : "Stavební deník zakázky";
+
+    els.projectSubline.textContent = state.projectDoc
+      ? `Projekt načten. Modul pracuje přímo nad daty zakázky a deníkovými záznamy.`
+      : `Čekám na načtení projektu, role a deníkových dat.`;
+
+    els.orgInfoValue.textContent = state.orgId || "—";
+    els.projectInfoValue.textContent = state.projectId || "—";
+    els.currentUserValue.textContent = state.user
+      ? `${state.user.email || state.user.uid} (${state.user.uid})`
+      : "Nepřihlášen";
+  }
+
+  function updateTopStats(){
+    els.statEntries.textContent = `Zápisy: ${state.entries.length}`;
+    els.statAttendance.textContent = `Docházky: ${state.attendance.length}`;
+    els.statPhotos.textContent = `Fotky: ${state.photoCount}`;
+
+    els.statEntriesTop.textContent = String(state.entries.length);
+    els.statAttendanceTop.textContent = String(state.attendance.length);
+    els.statPhotosTop.textContent = String(state.photoCount);
+    els.dayStateTop.textContent = state.activeDay ? "Aktivní" : "Neaktivní";
+  }
+
+  function updateActionAvailability(){
+    const canStart = !!state.user && !!state.projectDoc && canStartDiary() && !state.activeDay;
+    const canEnd = !!state.user && !!state.projectDoc && !!state.activeDay;
+    const canSave = !!state.user && !!state.projectDoc && canWriteDiary();
+
+    els.btnStartDay.disabled = !canStart;
+    els.btnEndDay.disabled = !canEnd;
+    els.btnSaveEntry.disabled = !canSave;
+    els.btnSetProjectGps.disabled = !canManageProjectGps() || !state.projectDoc;
+
+    if(!state.user){
+      els.masterHelp.innerHTML = "Pro práci s deníkem musíš být přihlášen.";
+    }else if(!state.projectDoc){
+      els.masterHelp.innerHTML = "Projekt nebyl načten. Zkontroluj URL parametry <b>org</b> a <b>project</b>.";
+    }else if(!canWriteDiary()){
+      els.masterHelp.innerHTML = "Tvoje role nebo oprávnění aktuálně neumožňují zapisovat do deníku.";
+    }else if(state.activeDay){
+      els.masterHelp.innerHTML = "Aktivní den běží. Můžeš zapisovat další průběžné záznamy nebo den ukončit.";
+    }else{
+      els.masterHelp.innerHTML = "Můžeš zahájit den a založit <b>daily_master</b> včetně attendance pro vybrané pracovníky.";
+    }
+  }
+
+  async function loadProjectContext(){
+    state.orgId = els.orgIdInput.value.trim();
+    state.projectId = els.projectIdInput.value.trim();
+
+    renderHeaderContext();
+
+    if(!state.orgId || !state.projectId){
+      setStatus("⚠️ Chybí org nebo project v URL", "warn");
+      state.projectDoc = null;
+      renderHeaderContext();
+      renderEntries();
+      renderActiveDay();
+      updateTopStats();
+      updateActionAvailability();
+      return;
+    }
+
+    pushQueryContext(state.orgId, state.projectId);
+    setStatus("⏳ Načítám zakázku…", "blue");
+
+    const projectRef = doc(db, `orgs/${state.orgId}/projects/${state.projectId}`);
+    const projectSnap = await getDoc(projectRef);
+
+    if(!projectSnap.exists()){
+      state.projectDoc = null;
+      els.projectNameInput.value = "";
+      els.gpsTag.textContent = "GPS zakázky: nenalezena";
+      els.gpsTag.className = "pill bad";
+      setStatus("🔴 Zakázka nenalezena", "bad");
+      renderHeaderContext();
+      renderEntries();
+      renderActiveDay();
+      updateTopStats();
+      updateActionAvailability();
+      return;
+    }
+
+    state.projectDoc = { id: projectSnap.id, ...projectSnap.data() };
+    els.projectNameInput.value = state.projectDoc.title || state.projectDoc.name || state.projectDoc.projectNumber || state.projectId;
+
+    const projectName = state.projectDoc.title || state.projectDoc.name || state.projectDoc.projectNumber || state.projectId;
+    els.projectInfoValue.textContent = projectName;
+
+    const siteGps = state.projectDoc.siteGps || {};
+    if(siteGps.ready){
+      els.gpsTag.textContent = `GPS zakázky: připravena (${siteGps.radius || 150} m)`;
+      els.gpsTag.className = "pill ok";
+    }else{
+      els.gpsTag.textContent = "GPS zakázky: nepřipravena";
+      els.gpsTag.className = "pill warn";
+    }
+
+    await loadMemberContext();
+    await loadMembers();
+    await loadEntries();
+    await loadAttendance();
+    await loadActiveDay();
+
+    renderHeaderContext();
+    renderWorkers();
+    renderEntries();
+    renderActiveDay();
+    updateTopStats();
+    updateActionAvailability();
+
+    setStatus("✅ Zakázka načtena", "ok");
+  }
+
+  async function loadMemberContext(){
+    if(!state.user){
+      state.memberDoc = null;
+      state.role = null;
+      els.roleTag.textContent = "Role: nepřihlášen";
+      els.roleTag.className = "pill bad";
+      els.currentUserInput.value = "Nepřihlášen";
+      els.currentUserValue.textContent = "Nepřihlášen";
+      return;
+    }
+
+    els.currentUserInput.value = `${state.user.email || state.user.uid} (${state.user.uid})`;
+    els.currentUserValue.textContent = `${state.user.email || state.user.uid} (${state.user.uid})`;
+
+    const memberRef = doc(db, `orgs/${state.orgId}/members/${state.user.uid}`);
+    const memberSnap = await getDoc(memberRef);
+
+    if(!memberSnap.exists()){
+      state.memberDoc = null;
+      state.role = null;
+      els.roleTag.textContent = "Role: bez membershipu";
+      els.roleTag.className = "pill bad";
+      return;
+    }
+
+    state.memberDoc = { uid: memberSnap.id, ...memberSnap.data() };
+    state.role = state.memberDoc.role || null;
+
+    els.roleTag.textContent = `Role: ${state.role || "—"}`;
+    els.roleTag.className = "pill blue";
+  }
+
+  async function loadMembers(){
+    state.members = [];
+    if(!state.orgId) return;
+
+    const snap = await getDocs(collection(db, `orgs/${state.orgId}/members`));
+    const arr = [];
+
+    snap.forEach(d => {
+      const data = d.data() || {};
+      if(data.active === false) return;
+      const role = data.role || "";
+      if(["owner","admin","worker","accountant"].includes(role)){
+        arr.push({
+          uid: d.id,
+          displayName: data.displayName || data.name || data.email || d.id,
+          email: data.email || "",
+          role
+        });
+      }
+    });
+
+    arr.sort((a,b) => (a.displayName || "").localeCompare(b.displayName || "", "cs"));
+    state.members = arr;
+  }
+
+  async function loadEntries(){
+    state.entries = [];
+    state.photoCount = 0;
+
+    if(!state.orgId || !state.projectId) return;
+
+    const snap = await getDocs(query(
+      collection(db, `orgs/${state.orgId}/projects/${state.projectId}/site_diary`)
+    ));
+
+    const arr = [];
+    snap.forEach(d => {
+      const data = d.data() || {};
+      const photoUrls = Array.isArray(data.photoUrls) ? data.photoUrls.length : 0;
+      state.photoCount += photoUrls;
+      arr.push({ id:d.id, ...data });
+    });
+
+    arr.sort((a,b) => {
+      const ta = a.startedAt?.toMillis?.() || a.createdAt?.toMillis?.() || 0;
+      const tb = b.startedAt?.toMillis?.() || b.createdAt?.toMillis?.() || 0;
+      return tb - ta;
+    });
+
+    state.entries = arr;
+  }
+
+  async function loadAttendance(){
+    state.attendance = [];
+    if(!state.orgId || !state.projectId) return;
+
+    const snap = await getDocs(query(
+      collection(db, `orgs/${state.orgId}/projects/${state.projectId}/attendance`)
+    ));
+
+    const arr = [];
+    snap.forEach(d => arr.push({ id:d.id, ...d.data() }));
+    state.attendance = arr;
+  }
+
+  async function loadActiveDay(){
+    state.activeDay = null;
+    if(!state.orgId || !state.projectId){
+      els.activeDayTag.textContent = "Aktivní den: —";
+      els.activeDayTag.className = "pill";
+      return;
+    }
+
+    const q = query(
+      collection(db, `orgs/${state.orgId}/projects/${state.projectId}/site_diary`),
+      where("type", "==", "daily_master"),
+      where("active", "==", true),
+      limit(1)
+    );
+
+    const snap = await getDocs(q);
+    if(!snap.empty){
+      const d = snap.docs[0];
+      state.activeDay = { id:d.id, ...d.data() };
+      els.activeDayTag.textContent = "Aktivní den: ANO";
+      els.activeDayTag.className = "pill ok";
+    }else{
+      els.activeDayTag.textContent = "Aktivní den: NE";
+      els.activeDayTag.className = "pill warn";
+    }
+  }
+
+  function renderWorkers(){
+    els.workersBox.innerHTML = "";
+
+    if(!state.members.length){
+      els.workersEmpty.classList.remove("hidden");
+      updateSelectedWorkersCount();
+      return;
+    }
+
+    els.workersEmpty.classList.add("hidden");
+
+    for(const m of state.members){
+      const box = document.createElement("div");
+      box.className = "workerItem";
+      box.innerHTML = `
+        <label>
+          <input type="checkbox" name="workerCheck" value="${esc(m.uid)}">
+          <div class="workerText">
+            <div class="workerName">${esc(m.displayName)}</div>
+            <div class="workerMeta">${esc(m.role)}${m.email ? " • " + esc(m.email) : ""}</div>
+          </div>
+        </label>
+      `;
+      els.workersBox.appendChild(box);
+    }
+
+    document.querySelectorAll("input[name='workerCheck']").forEach(el => {
+      el.addEventListener("change", updateSelectedWorkersCount);
+    });
+
+    updateSelectedWorkersCount();
+  }
+
+  function renderActiveDay(){
+    if(!state.activeDay){
+      els.activeDayBox.innerHTML = `<div class="empty">Žádný aktivní den neběží.</div>`;
+      updateTopStats();
+      updateActionAvailability();
+      return;
+    }
+
+    const workers = Array.isArray(state.activeDay.workers) ? state.activeDay.workers : [];
+    const list = workers.length
+      ? workers.map(w => `<span class="badge">${esc(w.displayName || w.uid || "")}</span>`).join(" ")
+      : `<span class="help">Bez přiřazených pracovníků</span>`;
+
+    els.activeDayBox.innerHTML = `
+      <div>
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+          <div>
+            <div style="font-size:16px;font-weight:800;line-height:1.35">daily_master • ${esc(state.activeDay.date || "")}</div>
+            <div class="help" style="margin-top:6px">
+              Zahájil: <b>${esc(state.activeDay.startedByName || state.activeDay.startedByUid || "—")}</b> •
+              ${esc(timeToText(state.activeDay.startedAt))}
+            </div>
+          </div>
+          <div>
+            <span class="badge ok">AKTIVNÍ</span>
+          </div>
+        </div>
+
+        <div class="line"></div>
+
+        <div class="entryText">${esc(state.activeDay.description || state.activeDay.notes || "")}</div>
+
+        <div class="line"></div>
+
+        <div class="help" style="margin-bottom:8px">Pracovníci v běžícím dni</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${list}</div>
+      </div>
+    `;
+
+    updateTopStats();
+    updateActionAvailability();
+  }
+
+  function filteredEntries(){
+    const q = els.searchInput.value.trim().toLowerCase();
+    const ft = els.filterType.value;
+
+    return state.entries.filter(e => {
+      const blob = [
+        e.type, e.title, e.description, e.date,
+        e.createdByName, e.startedByName, e.notes
+      ].join(" ").toLowerCase();
+
+      const okQ = !q || blob.includes(q);
+      const okT = !ft || e.type === ft;
+      return okQ && okT;
+    });
+  }
+
+  function renderEntries(){
+    const arr = filteredEntries();
+    updateTopStats();
+
+    if(!arr.length){
+      els.entriesList.innerHTML = `<div class="empty">Zatím bez zápisů.</div>`;
+      return;
+    }
+
+    els.entriesList.innerHTML = arr.map(entry => {
+      const isMaster = entry.type === "daily_master";
+      const photos = Array.isArray(entry.photoUrls) ? entry.photoUrls : [];
+      const visibility = entry.visibility || {};
+      const workers = Array.isArray(entry.workers) ? entry.workers : [];
+      const workerHtml = workers.length
+        ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${workers.map(w => `<span class="badge">${esc(w.displayName || w.uid || "")}</span>`).join("")}</div>`
+        : "";
+
+      const photosHtml = photos.length
+        ? `<div class="thumbs">${photos.map((url, index) => `
+            <div class="thumb">
+              <img src="${esc(url)}" alt="foto ${index + 1}" onclick="window.open('${esc(url)}','_blank')">
+              <div class="thumbCap">Foto ${index + 1}</div>
+            </div>
+          `).join("")}</div>`
+        : "";
+
+      const weather = entry.weather ? esc(entry.weather) : "—";
+      const temp = entry.temperature === 0 || entry.temperature ? `${esc(entry.temperature)} °C` : "—";
+
+      return `
+        <article class="entry">
+          <div class="entryTop">
+            <div class="entryMain">
+              <div class="entryTitle">${isMaster ? "Hlavní denní zápis" : esc(entry.title || entry.type || "Zápis")}</div>
+              <div class="entryMeta">
+                Datum: ${esc(entry.date || dateKeyFromTimestamp(entry.createdAt || entry.startedAt))} •
+                Autor: ${esc(entry.createdByName || entry.startedByName || entry.createdByUid || entry.startedByUid || "—")} •
+                Čas: ${esc(timeToText(entry.createdAt || entry.startedAt))}
+              </div>
+            </div>
+
+            <div class="entryBadges">
+              <span class="badge ${isMaster ? "ok" : "blue"}">${esc(entry.type || "—")}</span>
+              ${visibility.clientVisible ? `<span class="badge ok">Klient</span>` : `<span class="badge">Interní</span>`}
+              ${visibility.subcontractorVisible ? `<span class="badge warn">Subdodavatel</span>` : ``}
+              ${entry.active ? `<span class="badge orange">Běží</span>` : ``}
+            </div>
+          </div>
+
+          <div class="entryBody">
+            <div class="entryText">${esc(entry.description || entry.notes || "")}</div>
+
+            <div class="entryExtras">
+              <div class="entryExtra">
+                <div class="entryExtraLabel">Počasí</div>
+                <div class="entryExtraValue">${weather}</div>
+              </div>
+              <div class="entryExtra">
+                <div class="entryExtraLabel">Teplota</div>
+                <div class="entryExtraValue">${temp}</div>
+              </div>
+              <div class="entryExtra">
+                <div class="entryExtraLabel">Fotografie</div>
+                <div class="entryExtraValue">${photos.length}</div>
+              </div>
+            </div>
+
+            ${workerHtml}
+            ${photosHtml}
+
+            <div class="line"></div>
+
+            <div class="toolbar noPrint" style="margin-bottom:0">
+              <div class="toolbarLeft">
+                <button class="btn btnSmall btnBlue" data-print-day="${esc(entry.id)}">🖨️ Tisk tohoto zápisu</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    document.querySelectorAll("[data-print-day]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-print-day");
+        printSingleEntry(id);
+      });
+    });
+  }
+
+  function selectedPhotoFilesPreview(files){
+    els.selectedPhotoPreview.innerHTML = "";
+    if(!files.length) return;
+
+    files.forEach(file => {
+      const url = URL.createObjectURL(file);
+      const box = document.createElement("div");
+      box.className = "photoPreviewItem";
+      box.innerHTML = `
+        <img src="${url}" alt="${esc(file.name)}">
+        <div class="photoPreviewCap">${esc(file.name)}</div>
+      `;
+      els.selectedPhotoPreview.appendChild(box);
+    });
+  }
+
+  async function uploadSelectedFiles(entryId){
+    const files = state.selectedFiles || [];
+    const urls = [];
+
+    for(const file of files){
+      const fileName = `${Date.now()}_${Math.random().toString(16).slice(2)}_${file.name.replace(/[^\w.\-]+/g, "_")}`;
+      const path = `orgs/${state.orgId}/projects/${state.projectId}/site_diary/${entryId}/${fileName}`;
+      const storageRef = ref(storage, path);
+
+      await uploadBytes(storageRef, file);
+      const downloadUrl = await getDownloadURL(storageRef);
+      urls.push(downloadUrl);
+
+      await addDoc(
+        collection(db, `orgs/${state.orgId}/projects/${state.projectId}/photos`),
+        {
+          active: true,
+          entryId,
+          dateKey: todayISO(),
+          name: file.name,
+          storagePath: path,
+          downloadUrl,
+          uploadedAt: serverTimestamp(),
+          uploadedByUid: state.user?.uid || null,
+          uploadedByRole: state.role || null,
+          visibility: {
+            internalOnly: !toBool(els.entryClientVisible.value) && !toBool(els.entrySubVisible.value),
+            clientVisible: toBool(els.entryClientVisible.value),
+            subcontractorVisible: toBool(els.entrySubVisible.value)
+          }
+        }
+      );
+    }
+
+    return urls;
+  }
+
+  async function startDay(){
+    if(!state.user){
+      alert("Nejsi přihlášen.");
+      return;
+    }
+    if(!state.orgId || !state.projectId){
+      alert("Chybí org nebo project v URL.");
+      return;
+    }
+    if(!canStartDiary()){
+      alert("Nemáš oprávnění zahájit denní zápis.");
+      return;
+    }
+    if(state.activeDay){
+      alert("Už existuje aktivní daily_master.");
+      return;
+    }
+
+    const selectedWorkers = selectedWorkersDetailed();
+    if(!selectedWorkers.length){
+      alert("Vyber alespoň jednoho pracovníka.");
+      return;
+    }
+
+    const gpsResult = await validateGpsForProject();
+    if(!gpsResult.ok){
+      alert(gpsResult.reason || "GPS validace neprošla.");
+      return;
+    }
+
+    setStatus("⏳ Zahajuji den…", "blue");
+
+    const dayDate = els.masterDate.value || todayISO();
+    const notes = els.masterNotes.value.trim() || "zahájení dne";
+
+    const docRef = await addDoc(
+      collection(db, `orgs/${state.orgId}/projects/${state.projectId}/site_diary`),
+      {
+        type: "daily_master",
+        title: "daily_master",
+        date: dayDate,
+        active: true,
+        startedAt: serverTimestamp(),
+        endedAt: null,
+        startedByUid: state.user.uid,
+        startedByName: state.memberDoc?.displayName || state.user.email || state.user.uid,
+        endedByUid: null,
+        endedByName: null,
+        notes,
+        description: notes,
+        workers: selectedWorkers,
+        visibility: {
+          internalOnly: true,
+          clientVisible: false,
+          subcontractorVisible: false
+        },
+        gps: {
+          lat: gpsResult.current?.lat ?? null,
+          lng: gpsResult.current?.lng ?? null,
+          accuracy: gpsResult.current?.accuracy ?? null,
+          capturedAt: serverTimestamp(),
+          validated: gpsResult.available ? gpsResult.ok : false,
+          distanceMeters: gpsResult.distanceMeters ?? null
+        },
+        createdAt: serverTimestamp(),
+        createdByUid: state.user.uid,
+        createdByName: state.memberDoc?.displayName || state.user.email || state.user.uid
+      }
+    );
+
+    for(const w of selectedWorkers){
+      await addDoc(
+        collection(db, `orgs/${state.orgId}/projects/${state.projectId}/attendance`),
+        {
+          active: true,
+          dateKey: dayDate,
+          dailyMasterId: docRef.id,
+          workerUid: w.uid,
+          workerName: w.displayName,
+          workerRole: w.role || "",
+          startTime: serverTimestamp(),
+          endTime: null,
+          breakMinutes: 0,
+          workedMinutes: 0,
+          status: "running",
+          gpsStart: {
+            lat: gpsResult.current?.lat ?? null,
+            lng: gpsResult.current?.lng ?? null,
+            accuracy: gpsResult.current?.accuracy ?? null,
+            validated: gpsResult.available ? gpsResult.ok : false,
+            distanceMeters: gpsResult.distanceMeters ?? null
+          },
+          gpsEnd: null,
+          manualOverride: false,
+          createdAt: serverTimestamp(),
+          createdByUid: state.user.uid
+        }
+      );
+    }
+
+    await addDoc(
+      collection(db, `orgs/${state.orgId}/projects/${state.projectId}/logs`),
+      {
+        type: "daily_master_started",
+        message: `Denní zápis zahájen`,
+        dailyMasterId: docRef.id,
+        createdAt: serverTimestamp(),
+        createdByUid: state.user.uid,
+        createdByName: state.memberDoc?.displayName || state.user.email || state.user.uid
+      }
+    );
+
+    els.masterNotes.value = "";
+    await loadEntries();
+    await loadAttendance();
+    await loadActiveDay();
+    renderEntries();
+    renderActiveDay();
+    updateTopStats();
+    updateActionAvailability();
+    setStatus("✅ Den zahájen", "ok");
+  }
+
+  async function endDay(){
+    if(!state.user){
+      alert("Nejsi přihlášen.");
+      return;
+    }
+    if(!state.activeDay){
+      alert("Žádný aktivní den neběží.");
+      return;
+    }
+
+    setStatus("⏳ Ukončuji den…", "blue");
+
+    const gpsResult = await validateGpsForProject();
+
+    const dayRef = doc(db, `orgs/${state.orgId}/projects/${state.projectId}/site_diary/${state.activeDay.id}`);
+    await updateDoc(dayRef, {
+      active: false,
+      endedAt: serverTimestamp(),
+      endedByUid: state.user.uid,
+      endedByName: state.memberDoc?.displayName || state.user.email || state.user.uid
+    });
+
+    const runningAttendance = state.attendance.filter(a => a.dailyMasterId === state.activeDay.id && a.active === true);
+
+    for(const att of runningAttendance){
+      const attRef = doc(db, `orgs/${state.orgId}/projects/${state.projectId}/attendance/${att.id}`);
+      await updateDoc(attRef, {
+        active: false,
+        endTime: serverTimestamp(),
+        status: "ended",
+        gpsEnd: {
+          lat: gpsResult.current?.lat ?? null,
+          lng: gpsResult.current?.lng ?? null,
+          accuracy: gpsResult.current?.accuracy ?? null,
+          validated: gpsResult.available ? gpsResult.ok : false,
+          distanceMeters: gpsResult.distanceMeters ?? null
+        },
+        updatedAt: serverTimestamp(),
+        updatedByUid: state.user.uid
+      });
+    }
+
+    await addDoc(
+      collection(db, `orgs/${state.orgId}/projects/${state.projectId}/logs`),
+      {
+        type: "daily_master_ended",
+        message: `Denní zápis ukončen`,
+        dailyMasterId: state.activeDay.id,
+        createdAt: serverTimestamp(),
+        createdByUid: state.user.uid,
+        createdByName: state.memberDoc?.displayName || state.user.email || state.user.uid
+      }
+    );
+
+    await loadEntries();
+    await loadAttendance();
+
+    const endedAttendance = state.attendance.filter(a => a.dailyMasterId === state.activeDay.id);
+    for(const att of endedAttendance){
+      if(att.startTime && att.endTime && !att.workedMinutes){
+        const workedMinutes = Math.max(0, minutesBetweenDates(att.startTime, att.endTime) - Number(att.breakMinutes || 0));
+        const attRef = doc(db, `orgs/${state.orgId}/projects/${state.projectId}/attendance/${att.id}`);
+        await updateDoc(attRef, { workedMinutes });
+      }
+    }
+
+    await loadAttendance();
+    await loadActiveDay();
+    renderEntries();
+    renderActiveDay();
+    updateTopStats();
+    updateActionAvailability();
+    setStatus("🛑 Den ukončen", "warn");
+  }
+
+  async function saveNormalEntry(){
+    if(!state.user){
+      alert("Nejsi přihlášen.");
+      return;
+    }
+    if(!state.orgId || !state.projectId){
+      alert("Chybí org nebo project v URL.");
+      return;
+    }
+    if(!canWriteDiary()){
+      alert("Nemáš oprávnění zapisovat do deníku.");
+      return;
+    }
+
+    const title = els.entryTitle.value.trim();
+    const type = els.entryType.value;
+    const description = els.entryDescription.value.trim();
+    const weather = els.entryWeather.value.trim();
+    const temperature = els.entryTemperature.value === "" ? null : Number(els.entryTemperature.value);
+
+    if(!title && !description){
+      alert("Vyplň název nebo text zápisu.");
+      return;
+    }
+
+    setStatus("⏳ Ukládám zápis…", "blue");
+
+    const baseDoc = {
+      type,
+      title: title || type,
+      date: todayISO(),
+      description,
+      weather,
+      temperature,
+      createdAt: serverTimestamp(),
+      createdByUid: state.user.uid,
+      createdByName: state.memberDoc?.displayName || state.user.email || state.user.uid,
+      visibility: {
+        internalOnly: !toBool(els.entryClientVisible.value) && !toBool(els.entrySubVisible.value),
+        clientVisible: toBool(els.entryClientVisible.value),
+        subcontractorVisible: toBool(els.entrySubVisible.value)
+      },
+      photoUrls: [],
+      active: false
+    };
+
+    const entryRef = await addDoc(
+      collection(db, `orgs/${state.orgId}/projects/${state.projectId}/site_diary`),
+      baseDoc
+    );
+
+    if(state.selectedFiles.length){
+      const photoUrls = await uploadSelectedFiles(entryRef.id);
+      await updateDoc(entryRef, { photoUrls });
+    }
+
+    await addDoc(
+      collection(db, `orgs/${state.orgId}/projects/${state.projectId}/logs`),
+      {
+        type: "site_diary_entry_created",
+        message: `Vytvořen zápis ${title || type}`,
+        entryId: entryRef.id,
+        createdAt: serverTimestamp(),
+        createdByUid: state.user.uid,
+        createdByName: state.memberDoc?.displayName || state.user.email || state.user.uid
+      }
+    );
+
+    els.entryTitle.value = "";
+    els.entryDescription.value = "";
+    els.entryWeather.value = "";
+    els.entryTemperature.value = "";
+    els.entryPhotos.value = "";
+    state.selectedFiles = [];
+    selectedPhotoFilesPreview([]);
+
+    await loadEntries();
+    renderEntries();
+    updateTopStats();
+    setStatus("✅ Zápis uložen", "ok");
+  }
+
+  async function setProjectGpsFromCurrentLocation(){
+    if(!canManageProjectGps()){
+      alert("Nastavení GPS zakázky může dělat jen owner/admin.");
+      return;
+    }
+    if(!state.orgId || !state.projectId){
+      alert("Chybí org nebo project v URL.");
+      return;
+    }
+
+    setStatus("⏳ Načítám aktuální GPS…", "blue");
+
+    try{
+      const pos = await getCurrentPositionAsync();
+
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      const accuracy = pos.coords.accuracy;
+
+      const projectRef = doc(db, `orgs/${state.orgId}/projects/${state.projectId}`);
+      await updateDoc(projectRef, {
+        siteGps: {
+          ready: true,
+          lat,
+          lng,
+          radius: 150,
+          source: "manual_admin_set",
+          capturedAt: Timestamp.fromDate(new Date()),
+          capturedBy: state.user?.uid || null,
+          accuracy
+        }
+      });
+
+      await loadProjectContext();
+      setStatus("📍 GPS zakázky nastavena", "ok");
+    }catch(err){
+      console.error(err);
+      alert("Nepodařilo se načíst GPS polohu.");
+      setStatus("🔴 GPS zakázky nenastavena", "bad");
+    }
+  }
+
+  function buildSingleEntryPrintHtml(entry){
+    const photos = Array.isArray(entry.photoUrls) ? entry.photoUrls : [];
+    const workers = Array.isArray(entry.workers) ? entry.workers : [];
+    const workerRows = workers.length
+      ? workers.map(w => `<li>${esc(w.displayName || w.uid || "")} ${w.role ? `(${esc(w.role)})` : ""}</li>`).join("")
+      : "<li>Bez pracovníků</li>";
+
+    return `
+      <!doctype html>
+      <html lang="cs">
+      <head>
+        <meta charset="utf-8">
+        <title>STAVION – Tisk zápisu</title>
+        <style>
+          body{font-family:Arial,sans-serif;padding:28px;color:#101828}
+          h1,h2,h3{margin:0 0 12px 0}
+          .head{border-bottom:3px solid #ff7a00;padding-bottom:12px;margin-bottom:18px}
+          .muted{color:#667085;font-size:12px}
+          .box{border:1px solid #d0d5dd;border-radius:14px;padding:16px;margin-bottom:16px}
+          .photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+          .photos img{width:220px;height:165px;object-fit:cover;border:1px solid #d0d5dd;border-radius:10px}
+          ul{margin:8px 0 0 18px}
+          .pre{white-space:pre-wrap;line-height:1.6}
+          .tag{display:inline-block;border:1px solid #d0d5dd;border-radius:999px;padding:5px 9px;font-size:11px;margin-right:6px}
+        </style>
+      </head>
+      <body>
+        <div class="head">
+          <h1>STAVION – Stavební deník</h1>
+          <div class="muted">Zakázka: ${esc(state.projectDoc?.title || state.projectDoc?.name || state.projectId)} • orgId: ${esc(state.orgId)} • projectId: ${esc(state.projectId)}</div>
+        </div>
+
+        <div class="box">
+          <h2>${esc(entry.type === "daily_master" ? "Hlavní denní zápis" : (entry.title || entry.type || "Zápis"))}</h2>
+          <div><b>Datum:</b> ${esc(entry.date || "")}</div>
+          <div><b>Autor:</b> ${esc(entry.createdByName || entry.startedByName || "—")}</div>
+          <div><b>Čas:</b> ${esc(timeToText(entry.createdAt || entry.startedAt))}</div>
+          <div><b>Typ:</b> ${esc(entry.type || "")}</div>
+          ${entry.startedAt ? `<div><b>Zahájeno:</b> ${esc(timeToText(entry.startedAt))}</div>` : ""}
+          ${entry.endedAt ? `<div><b>Ukončeno:</b> ${esc(timeToText(entry.endedAt))}</div>` : ""}
+        </div>
+
+        <div class="box">
+          <h3>Text zápisu</h3>
+          <div class="pre">${esc(entry.description || entry.notes || "")}</div>
+        </div>
+
+        <div class="box">
+          <h3>Pracovníci</h3>
+          <ul>${workerRows}</ul>
+        </div>
+
+        ${photos.length ? `
+          <div class="box">
+            <h3>Fotodokumentace</h3>
+            <div class="photos">
+              ${photos.map(url => `<img src="${esc(url)}" alt="foto">`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <script>window.onload = () => window.print();<\/script>
+      </body>
+      </html>
+    `;
+  }
+
+  function printSingleEntry(entryId){
+    const entry = state.entries.find(e => e.id === entryId);
+    if(!entry){
+      alert("Zápis nenalezen.");
+      return;
+    }
+
+    const win = window.open("", "_blank");
+    win.document.open();
+    win.document.write(buildSingleEntryPrintHtml(entry));
+    win.document.close();
+  }
+
+  function buildWholeDiaryPrintHtml(entries){
+    return `
+      <!doctype html>
+      <html lang="cs">
+      <head>
+        <meta charset="utf-8">
+        <title>STAVION – Celý stavební deník</title>
+        <style>
+          body{font-family:Arial,sans-serif;padding:28px;color:#101828}
+          h1,h2,h3{margin:0 0 12px 0}
+          .head{border-bottom:3px solid #ff7a00;padding-bottom:12px;margin-bottom:18px}
+          .muted{color:#667085;font-size:12px}
+          .entry{border:1px solid #d0d5dd;border-radius:14px;padding:16px;margin-bottom:18px;page-break-inside:avoid}
+          .photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+          .photos img{width:180px;height:135px;object-fit:cover;border:1px solid #d0d5dd;border-radius:8px}
+          .pre{white-space:pre-wrap;line-height:1.6}
+          .tags{margin-top:8px}
+          .tag{display:inline-block;border:1px solid #d0d5dd;border-radius:999px;padding:4px 8px;font-size:11px;margin-right:6px;margin-bottom:6px}
+        </style>
+      </head>
+      <body>
+        <div class="head">
+          <h1>STAVION – Celý stavební deník</h1>
+          <div class="muted">Zakázka: ${esc(state.projectDoc?.title || state.projectDoc?.name || state.projectId)} • orgId: ${esc(state.orgId)} • projectId: ${esc(state.projectId)}</div>
+          <div class="muted" style="margin-top:6px">Počet zápisů: ${entries.length}</div>
+        </div>
+
+        ${entries.map(entry => `
+          <div class="entry">
+            <h2>${esc(entry.type === "daily_master" ? "Hlavní denní zápis" : (entry.title || entry.type || "Zápis"))}</h2>
+            <div class="muted">
+              Datum: ${esc(entry.date || "")} •
+              Autor: ${esc(entry.createdByName || entry.startedByName || "—")} •
+              Čas: ${esc(timeToText(entry.createdAt || entry.startedAt))}
+            </div>
+
+            <div class="tags">
+              <span class="tag">${esc(entry.type || "")}</span>
+              ${entry.visibility?.clientVisible ? `<span class="tag">Klient</span>` : `<span class="tag">Interní</span>`}
+              ${entry.visibility?.subcontractorVisible ? `<span class="tag">Subdodavatel</span>` : ``}
+            </div>
+
+            <div class="pre" style="margin-top:10px">${esc(entry.description || entry.notes || "")}</div>
+
+            ${Array.isArray(entry.workers) && entry.workers.length ? `
+              <div style="margin-top:10px"><b>Pracovníci:</b> ${entry.workers.map(w => esc(w.displayName || w.uid || "")).join(", ")}</div>
+            ` : ""}
+
+            ${Array.isArray(entry.photoUrls) && entry.photoUrls.length ? `
+              <div class="photos">
+                ${entry.photoUrls.map(url => `<img src="${esc(url)}" alt="foto">`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `).join("")}
+
+        <script>window.onload = () => window.print();<\/script>
+      </body>
+      </html>
+    `;
+  }
+
+  function printWholeDiary(){
+    const win = window.open("", "_blank");
+    win.document.open();
+    win.document.write(buildWholeDiaryPrintHtml(state.entries));
+    win.document.close();
+  }
+
+  function bindEvents(){
+    els.btnReload.addEventListener("click", loadProjectContext);
+    els.btnSetProjectGps.addEventListener("click", setProjectGpsFromCurrentLocation);
+
+    els.btnStartDay.addEventListener("click", startDay);
+    els.btnEndDay.addEventListener("click", endDay);
+    els.btnSaveEntry.addEventListener("click", saveNormalEntry);
+
+    els.entryPhotos.addEventListener("change", (e) => {
+      state.selectedFiles = Array.from(e.target.files || []);
+      selectedPhotoFilesPreview(state.selectedFiles);
+    });
+
+    els.btnClearSelectedPhotos.addEventListener("click", () => {
+      state.selectedFiles = [];
+      els.entryPhotos.value = "";
+      selectedPhotoFilesPreview([]);
+    });
+
+    els.searchInput.addEventListener("input", renderEntries);
+    els.filterType.addEventListener("change", renderEntries);
+
+    els.btnPrintDay.addEventListener("click", () => {
+      if(state.activeDay){
+        printSingleEntry(state.activeDay.id);
+      }else{
+        alert("Žádný aktivní den není k dispozici pro tisk. V historii můžeš tisknout konkrétní zápis.");
+      }
+    });
+
+    els.btnPrintAll.addEventListener("click", printWholeDiary);
+  }
+
+  function initDefaults(){
+    readQueryContext();
+    els.masterDate.value = todayISO();
+    renderHeaderContext();
+    updateTopStats();
+    updateActionAvailability();
+  }
+
+  initDefaults();
+  bindEvents();
+
+  onAuthStateChanged(auth, async (user) => {
+    state.user = user || null;
+
+    if(!user){
+      els.currentUserInput.value = "Nepřihlášen";
+      els.currentUserValue.textContent = "Nepřihlášen";
+      setStatus("🔴 Nepřihlášen", "bad");
+      renderHeaderContext();
+      renderWorkers();
+      renderEntries();
+      renderActiveDay();
+      updateTopStats();
+      updateActionAvailability();
+      return;
+    }
+
+    setStatus("⏳ Přihlášen, načítám…", "blue");
+
+    if(els.orgIdInput.value.trim() && els.projectIdInput.value.trim()){
+      await loadProjectContext();
+    }else{
+      renderHeaderContext();
+      setStatus("⚠️ Chybí org nebo project v URL", "warn");
+    }
+  });
+</script>
+</body>
+</html>

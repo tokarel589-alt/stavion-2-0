@@ -1,0 +1,25 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isPlatformAdmin() {
+      return isSignedIn() && request.auth.token.stavion_admin == true;
+    }
+
+    match /orgs/{orgId}/{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if isPlatformAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

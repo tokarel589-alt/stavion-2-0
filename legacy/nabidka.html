@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Nabídky</title>
+  <meta name="theme-color" content="#ff6b00" />
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:18px;
+
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+      --chip:#f2f4f7;
+      --blue:#102a4c;
+      --blue2:#173863;
+      --greenSoft:#ecfdf3;
+      --redSoft:#fef3f2;
+      --orangeSoft:#fff7ed;
+      --graySoft:#f8fafc;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      position:sticky;
+      top:0;
+      z-index:20;
+    }
+
+    .wrap{
+      max-width:1180px;
+      margin:0 auto;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      text-decoration:none;
+      color:inherit;
+      min-width:0;
+    }
+
+    .brand img{
+      height:38px;
+      width:auto;
+      flex:0 0 auto;
+    }
+
+    .brandText{
+      min-width:0;
+    }
+
+    .brandText b{
+      display:block;
+      color:var(--blue);
+      font-size:1rem;
+    }
+
+    .tag{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:2px;
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .pill{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:8px 12px;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .mono{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+    }
+
+    .btn{
+      border:0;
+      border-radius:12px;
+      padding:10px 14px;
+      background:var(--accent);
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+
+    .btn:hover{background:var(--accent2)}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+
+    .btn.secondary{
+      background:#eef1f5;
+      color:#111;
+    }
+
+    .btn.secondary:hover{
+      background:#e4e7ec;
+    }
+
+    main{
+      max-width:1180px;
+      margin:0 auto;
+      padding:22px 18px 46px;
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size:26px;
+      color:var(--blue);
+    }
+
+    p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+
+    .filterBar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-bottom:14px;
+    }
+
+    .tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .tab{
+      border:1px solid var(--border);
+      background:#fff;
+      color:#111;
+      padding:9px 13px;
+      border-radius:999px;
+      font-weight:900;
+      font-size:12px;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+
+    .tab:hover{
+      background:#f8fafc;
+    }
+
+    .tab.active{
+      background:#111;
+      color:#fff;
+      border-color:#111;
+    }
+
+    input{
+      width:min(460px, 100%);
+      padding:11px 12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      outline:none;
+      background:#fff;
+      font:inherit;
+    }
+
+    input:focus{
+      border-color:rgba(255,122,0,.55);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+
+    .cardTop{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .titleBlock{
+      min-width:0;
+      flex:1 1 420px;
+    }
+
+    .titleLine{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .bigTitle{
+      font-size:1rem;
+      font-weight:1000;
+      color:var(--blue);
+      word-break:break-word;
+    }
+
+    .sub{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+      word-break:break-word;
+    }
+
+    .rightActions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .smallBtn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:12px;
+      padding:8px 10px;
+      cursor:pointer;
+      font-weight:900;
+      color:#111;
+      font-size:12px;
+      transition:.15s ease;
+    }
+
+    .smallBtn:hover{
+      background:#f8fafc;
+    }
+
+    .smallBtn.primary{
+      border-color:rgba(255,122,0,.35);
+      background:rgba(255,122,0,.08);
+    }
+
+    .smallBtn.primary:hover{
+      background:rgba(255,122,0,.14);
+    }
+
+    .offerBody{
+      display:grid;
+      grid-template-columns:1fr 190px;
+      gap:14px;
+      margin-top:14px;
+      align-items:start;
+    }
+
+    .metaList{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0,1fr));
+      gap:10px;
+      min-width:0;
+    }
+
+    .metaItem{
+      border:1px solid var(--border);
+      background:#fbfcfd;
+      border-radius:14px;
+      padding:11px 12px;
+      min-width:0;
+    }
+
+    .metaLabel{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+      font-weight:1000;
+      margin-bottom:4px;
+    }
+
+    .metaValue{
+      font-size:.94rem;
+      font-weight:900;
+      color:var(--text);
+      word-break:break-word;
+    }
+
+    .econMini{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:16px;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      min-height:100%;
+    }
+
+    .econMiniLabel{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+      font-weight:1000;
+      text-align:center;
+    }
+
+    .donut{
+      --size:110px;
+      --ring:12px;
+      width:var(--size);
+      height:var(--size);
+      border-radius:50%;
+      position:relative;
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+    }
+
+    .donut.ok{
+      background:conic-gradient(var(--ok) 0deg 360deg);
+      box-shadow:0 10px 24px rgba(18,183,106,.14);
+    }
+
+    .donut.warn{
+      background:conic-gradient(var(--warn) 0deg 360deg);
+      box-shadow:0 10px 24px rgba(247,144,9,.16);
+    }
+
+    .donut.gray{
+      background:conic-gradient(#98a2b3 0deg 360deg);
+      box-shadow:0 10px 24px rgba(152,162,179,.16);
+    }
+
+    .donut.danger{
+      background:conic-gradient(var(--danger) 0deg 360deg);
+      box-shadow:0 10px 24px rgba(217,45,32,.14);
+    }
+
+    .donut::before{
+      content:"";
+      position:absolute;
+      inset:var(--ring);
+      border-radius:50%;
+      background:#fff;
+      border:1px solid #eef2f6;
+    }
+
+    .donutCenter{
+      position:relative;
+      z-index:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:0 10px;
+    }
+
+    .donutValue{
+      font-size:14px;
+      font-weight:1000;
+      line-height:1.15;
+      color:var(--blue);
+      word-break:break-word;
+    }
+
+    .donutState{
+      margin-top:4px;
+      font-size:10px;
+      font-weight:1000;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+    }
+
+    .econMiniHint{
+      font-size:12px;
+      font-weight:900;
+      text-align:center;
+    }
+
+    .econMiniHint.ok{ color:#027a48; }
+    .econMiniHint.warn{ color:#9a3412; }
+    .econMiniHint.gray{ color:#475467; }
+    .econMiniHint.danger{ color:#b42318; }
+
+    .chips{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .chip{
+      background:var(--chip);
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      color:#344054;
+      font-weight:800;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+    }
+
+    .chip.ok{
+      background:rgba(18,183,106,.10);
+      border-color:rgba(18,183,106,.35);
+      color:#027a48;
+    }
+
+    .chip.warn{
+      background:rgba(247,144,9,.10);
+      border-color:rgba(247,144,9,.35);
+      color:#7a2e0e;
+    }
+
+    .chip.danger{
+      background:rgba(217,45,32,.10);
+      border-color:rgba(217,45,32,.35);
+      color:#7a271a;
+    }
+
+    .chip.gray{
+      background:#f2f4f7;
+      border-color:#d0d5dd;
+      color:#475467;
+    }
+
+    .chip.primary{
+      background:rgba(255,122,0,.10);
+      border-color:rgba(255,122,0,.35);
+      color:#7a2e0e;
+    }
+
+    .notice{
+      margin-top:14px;
+      padding:12px;
+      border-radius:12px;
+      background:#fff;
+      border:1px dashed var(--border);
+      color:var(--muted);
+      white-space:pre-wrap;
+    }
+
+    .empty{
+      padding:30px 14px;
+      text-align:center;
+      color:var(--muted);
+      border:1px dashed var(--border);
+      border-radius:16px;
+      background:#fff;
+    }
+
+    @media (max-width:920px){
+      .offerBody{
+        grid-template-columns:1fr;
+      }
+
+      .metaList{
+        grid-template-columns:repeat(2, minmax(0,1fr));
+      }
+
+      .econMini{
+        align-items:flex-start;
+      }
+
+      .econMiniLabel,
+      .econMiniHint{
+        text-align:left;
+      }
+    }
+
+    @media (max-width:760px){
+      .metaList{
+        grid-template-columns:1fr;
+      }
+
+      .rightActions{
+        justify-content:flex-start;
+      }
+
+      .actions{
+        width:100%;
+      }
+
+      .actions .btn{
+        width:100%;
+      }
+
+      .filterBar .btn,
+      .filterBar input{
+        width:100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" id="brandLink" href="#">
+      <img src="/media/stavion_logo.png" alt="STAVION" onerror="this.style.display='none'">
+      <div class="brandText">
+        <b>STAVION.cz</b>
+        <div class="tag">Cenové nabídky zakázky</div>
+      </div>
+    </a>
+
+    <div class="actions">
+      <span class="pill">Firma: <span id="orgPill" class="mono">—</span></span>
+      <span class="pill">Zakázka: <span id="projPill" class="mono">—</span></span>
+      <button class="btn secondary" id="backBtn">Zpět na zakázku</button>
+      <button class="btn secondary" id="logoutBtn">Odhlásit</button>
+      <button class="btn" id="newBtn" disabled>+ Nová nabídka</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="topbar">
+    <div>
+      <h1 id="h1">Nabídky</h1>
+      <p id="sub">Načítám…</p>
+    </div>
+    <div class="pill">Výchozí priorita: <span class="mono">Schválené nahoře</span></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="approved">Schválené</button>
+    <button class="tab" data-tab="active">Aktivní</button>
+    <button class="tab" data-tab="negotiation">V jednání</button>
+    <button class="tab" data-tab="archive">Archiv / Storno</button>
+    <button class="tab" data-tab="all">Vše</button>
+  </div>
+
+  <div class="filterBar">
+    <input id="q" placeholder="Hledat podle čísla nabídky, názvu nebo klienta..." />
+    <button class="btn secondary" id="reloadBtn">Obnovit</button>
+  </div>
+
+  <div id="list" class="grid"></div>
+  <div id="empty" class="empty" style="display:none">Žádné nabídky.</div>
+  <div id="out" class="notice">Načítám…</div>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc, getDoc, setDoc,
+    collection, getDocs, query, orderBy,
+    serverTimestamp, runTransaction
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const qs = new URLSearchParams(location.search);
+  const orgId = (qs.get("org") || "").trim();
+  const projectId = (qs.get("project") || "").trim();
+
+  const el = (id)=>document.getElementById(id);
+
+  const out = el("out");
+  const listEl = el("list");
+  const emptyEl = el("empty");
+  const newBtn = el("newBtn");
+  const qInput = el("q");
+  const reloadBtn = el("reloadBtn");
+  const brandLink = el("brandLink");
+
+  let __user = null;
+  let __role = "worker";
+  let __project = null;
+  let __org = null;
+  let __allOffers = [];
+  let __tab = "approved";
+
+  function pad3(n){
+    return String(n).padStart(3,"0");
+  }
+
+  function money(n, cur="CZK"){
+    return Number(n || 0).toLocaleString("cs-CZ") + " " + cur;
+  }
+
+  function dateFmt(ts){
+    try{
+      if(!ts) return "—";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleDateString("cs-CZ");
+    }catch{
+      return "—";
+    }
+  }
+
+  function dateTimeMs(ts){
+    try{
+      if(!ts) return 0;
+      if(typeof ts?.toMillis === "function") return ts.toMillis();
+      if(typeof ts?.seconds === "number") return ts.seconds * 1000;
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.getTime() || 0;
+    }catch{
+      return 0;
+    }
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function navUrl(url, offerId=null){
+    const u = new URL(url, location.href);
+    u.searchParams.set("org", orgId);
+    u.searchParams.set("project", projectId);
+    if(offerId) u.searchParams.set("offer", offerId);
+    return u.pathname + "?" + u.searchParams.toString();
+  }
+
+  function roleLabel(role){
+    if(role === "owner") return "Správce firmy";
+    if(role === "admin") return "Admin firmy";
+    return "Pracovník";
+  }
+
+  function statusMeta(status){
+    const s = String(status || "draft");
+
+    if(s === "approved"){
+      return {
+        text:"Schváleno",
+        cls:"ok",
+        donut:"ok",
+        hint:"Nabídka je schválená",
+        priority:1
+      };
+    }
+
+    if(s === "sent"){
+      return {
+        text:"V jednání",
+        cls:"warn",
+        donut:"warn",
+        hint:"Nabídka čeká na schválení",
+        priority:2
+      };
+    }
+
+    if(s === "draft"){
+      return {
+        text:"Vytvořeno",
+        cls:"gray",
+        donut:"gray",
+        hint:"Nabídka není dokončená",
+        priority:3
+      };
+    }
+
+    if(s === "rejected"){
+      return {
+        text:"Zamítnuto",
+        cls:"danger",
+        donut:"danger",
+        hint:"Nabídka byla zamítnuta",
+        priority:4
+      };
+    }
+
+    if(s === "storno"){
+      return {
+        text:"Storno",
+        cls:"danger",
+        donut:"danger",
+        hint:"Nabídka je ve stornu",
+        priority:6
+      };
+    }
+
+    if(s === "archived"){
+      return {
+        text:"Archiv",
+        cls:"gray",
+        donut:"gray",
+        hint:"Nabídka je archivovaná",
+        priority:7
+      };
+    }
+
+    return {
+      text:"Vytvořeno",
+      cls:"gray",
+      donut:"gray",
+      hint:"Nabídka není dokončená",
+      priority:9
+    };
+  }
+
+  function offerStateText(status){
+    const meta = statusMeta(status);
+    return meta.text;
+  }
+
+  function canAccessProject(){
+    const assigned = Array.isArray(__project?.assignedUids) ? __project.assignedUids : [];
+    if(__role === "owner" || __role === "admin") return true;
+    return assigned.includes(__user.uid);
+  }
+
+  function pickBuyerName(o){
+    return o?.buyerSnapshot?.name || o?.buyerSnapshot?.contactPerson || "—";
+  }
+
+  function approvedRatioInfo(items){
+    const total = items.length;
+    const approved = items.filter(x => x.status === "approved").length;
+    return { total, approved };
+  }
+
+  function sortOffers(list){
+    return list.slice().sort((a,b)=>{
+      const pa = statusMeta(a.status).priority;
+      const pb = statusMeta(b.status).priority;
+      if(pa !== pb) return pa - pb;
+
+      const da = dateTimeMs(a.updatedAt) || dateTimeMs(a.createdAt);
+      const db = dateTimeMs(b.updatedAt) || dateTimeMs(b.createdAt);
+      return db - da;
+    });
+  }
+
+  function applyFilter(list){
+    const q = (qInput.value || "").trim().toLowerCase();
+    let filtered = sortOffers(list);
+
+    if(__tab === "approved"){
+      filtered = filtered.filter(o => o.status === "approved");
+    }else if(__tab === "active"){
+      filtered = filtered.filter(o => ["approved","sent","draft","rejected"].includes(o.status));
+    }else if(__tab === "negotiation"){
+      filtered = filtered.filter(o => ["sent","draft"].includes(o.status));
+    }else if(__tab === "archive"){
+      filtered = filtered.filter(o => ["archived","storno"].includes(o.status));
+    }else if(__tab === "all"){
+      // vše
+    }
+
+    if(q){
+      filtered = filtered.filter(o=>{
+        const num = String(o.offerNumber || "").toLowerCase();
+        const title = String(o.title || "").toLowerCase();
+        const buyer = String(pickBuyerName(o) || "").toLowerCase();
+        return num.includes(q) || title.includes(q) || buyer.includes(q);
+      });
+    }
+
+    return filtered;
+  }
+
+  function render(list){
+    listEl.innerHTML = "";
+
+    if(!list.length){
+      emptyEl.style.display = "block";
+      out.textContent = `Načteno nabídek: 0 / ${__allOffers.length}`;
+      return;
+    }
+
+    emptyEl.style.display = "none";
+
+    listEl.innerHTML = list.map(o=>{
+      const meta = statusMeta(o.status);
+      const buyer = escapeHtml(pickBuyerName(o));
+      const created = dateFmt(o.createdAt);
+      const updated = dateFmt(o.updatedAt);
+      const total = Number(o?.totals?.incVat || 0);
+      const exVat = Number(o?.totals?.exVat || 0);
+      const vat = Number(o?.totals?.vat || 0);
+      const cur = o.currency || (__project?.currency || "CZK");
+      const issuedAt = o.issuedAt || "—";
+      const validUntil = o.validUntil || "—";
+
+      return `
+        <div class="card">
+          <div class="cardTop">
+            <div class="titleBlock">
+              <div class="titleLine">
+                <span class="bigTitle">${escapeHtml(o.offerNumber || "—")}</span>
+                <span class="chip ${meta.cls}">Stav: ${meta.text}</span>
+                ${o.status === "approved" ? `<span class="chip primary">Priorita pro fakturaci</span>` : ``}
+              </div>
+              <div class="sub">${escapeHtml(o.title || "Bez názvu nabídky")}</div>
+              <div class="sub">Klient: ${buyer}</div>
+            </div>
+
+            <div class="rightActions">
+              <button class="smallBtn primary" data-open="${o.id}">Otevřít</button>
+            </div>
+          </div>
+
+          <div class="offerBody">
+            <div>
+              <div class="metaList">
+                <div class="metaItem">
+                  <div class="metaLabel">Klient</div>
+                  <div class="metaValue">${buyer}</div>
+                </div>
+
+                <div class="metaItem">
+                  <div class="metaLabel">Stav nabídky</div>
+                  <div class="metaValue">${meta.text}</div>
+                </div>
+
+                <div class="metaItem">
+                  <div class="metaLabel">Vytvořeno</div>
+                  <div class="metaValue">${created}</div>
+                </div>
+
+                <div class="metaItem">
+                  <div class="metaLabel">Vystaveno</div>
+                  <div class="metaValue">${escapeHtml(issuedAt)}</div>
+                </div>
+
+                <div class="metaItem">
+                  <div class="metaLabel">Platnost do</div>
+                  <div class="metaValue">${escapeHtml(validUntil)}</div>
+                </div>
+
+                <div class="metaItem">
+                  <div class="metaLabel">Upraveno</div>
+                  <div class="metaValue">${updated}</div>
+                </div>
+
+                <div class="metaItem">
+                  <div class="metaLabel">Základ</div>
+                  <div class="metaValue">${money(exVat, cur)}</div>
+                </div>
+
+                <div class="metaItem">
+                  <div class="metaLabel">DPH</div>
+                  <div class="metaValue">${money(vat, cur)}</div>
+                </div>
+
+                <div class="metaItem">
+                  <div class="metaLabel">Celkem</div>
+                  <div class="metaValue">${money(total, cur)}</div>
+                </div>
+              </div>
+
+              <div class="chips">
+                <span class="chip ${meta.cls}">${meta.text}</span>
+                ${o.status === "approved" ? `<span class="chip ok">Schválená nabídka je nahoře</span>` : ``}
+                ${o.status === "sent" ? `<span class="chip warn">Čeká na rozhodnutí klienta</span>` : ``}
+                ${o.status === "draft" ? `<span class="chip gray">Rozpracovaná nabídka</span>` : ``}
+                ${o.status === "rejected" ? `<span class="chip danger">Zamítnutá nabídka</span>` : ``}
+              </div>
+            </div>
+
+            <div class="econMini">
+              <div class="econMiniLabel">Stav nabídky</div>
+
+              <div class="donut ${meta.donut}">
+                <div class="donutCenter">
+                  <div class="donutValue">${meta.text}</div>
+                  <div class="donutState">status</div>
+                </div>
+              </div>
+
+              <div class="econMiniHint ${meta.donut}">
+                ${meta.hint}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll("[data-open]").forEach(btn=>{
+      btn.onclick = ()=>{
+        const id = btn.getAttribute("data-open");
+        window.location.href = navUrl("nabidka_editor.html", id);
+      };
+    });
+
+    const ratio = approvedRatioInfo(__allOffers);
+    out.textContent = `Načteno nabídek: ${list.length} / ${__allOffers.length} • Schválené celkem: ${ratio.approved}`;
+  }
+
+  function bindTabs(){
+    const tabs = [...document.querySelectorAll("#tabs .tab")];
+    tabs.forEach(t=>{
+      t.onclick = ()=>{
+        tabs.forEach(x=>x.classList.remove("active"));
+        t.classList.add("active");
+        __tab = t.getAttribute("data-tab");
+        render(applyFilter(__allOffers));
+      };
+    });
+  }
+
+  el("backBtn").onclick = ()=>{
+    window.location.href = navUrl("zakazka.html");
+  };
+
+  el("logoutBtn").onclick = async ()=>{
+    await signOut(auth);
+    window.location.href = "login.html";
+  };
+
+  reloadBtn.onclick = ()=>{
+    loadOffers(true);
+  };
+
+  qInput.addEventListener("input", ()=>{
+    render(applyFilter(__allOffers));
+  });
+
+  async function loadMembership(){
+    const tryPaths = [
+      doc(db, "orgs", orgId, "members", __user.uid),
+      doc(db, "orgs", orgId, "users", __user.uid)
+    ];
+
+    for(const ref of tryPaths){
+      const snap = await getDoc(ref);
+      if(snap.exists()){
+        const mem = snap.data() || {};
+        if(mem.active !== true) throw new Error("Účet čeká na schválení správcem firmy.");
+        __role = mem.role || "worker";
+        return mem;
+      }
+    }
+
+    throw new Error("Nemáš přístup do této firmy.");
+  }
+
+  async function loadProject(){
+    const pRef = doc(db, "orgs", orgId, "projects", projectId);
+    const snap = await getDoc(pRef);
+    if(!snap.exists()) throw new Error("Zakázka neexistuje.");
+    __project = snap.data() || {};
+    return __project;
+  }
+
+  async function loadOrg(){
+    const oRef = doc(db, "orgs", orgId);
+    const snap = await getDoc(oRef);
+    __org = snap.exists() ? (snap.data() || {}) : {};
+    return __org;
+  }
+
+  async function ensureOfferCounter(){
+    const cRef = doc(db, "orgs", orgId, "projects", projectId, "meta", "counters");
+    const snap = await getDoc(cRef);
+    if(!snap.exists()){
+      await setDoc(cRef, { offers: 0 }, { merge:true });
+    }
+    return cRef;
+  }
+
+  async function createOffer(){
+    try{
+      newBtn.disabled = true;
+      out.textContent = "Zakládám nabídku…";
+
+      const counterRef = await ensureOfferCounter();
+      const year = Number(__project.year || new Date().getFullYear());
+      const code = String(__project.code || projectId);
+      const currency = String(__project.currency || "CZK");
+      const vatDefault = Number(__project.vatDefault || 21);
+
+      let createdId = "";
+      let offerNumber = "";
+
+      await runTransaction(db, async (tx)=>{
+        const cSnap = await tx.get(counterRef);
+        const last = cSnap.exists() ? Number(cSnap.data().offers || 0) : 0;
+        const next = last + 1;
+        tx.set(counterRef, { offers: next }, { merge:true });
+
+        offerNumber = `CN${year}-${code}-${pad3(next)}`;
+
+        const offersCol = collection(db, "orgs", orgId, "projects", projectId, "offers");
+        const newRef = doc(offersCol);
+        createdId = newRef.id;
+
+        const vatEnabled = !!String(__org?.dic || "").trim();
+
+        tx.set(newRef, {
+          offerNumber,
+          title: "Nová nabídka",
+          status: "draft",
+          currency,
+          vatEnabled,
+          vatDefault: vatEnabled ? vatDefault : 0,
+          issuedAt: "",
+          validUntil: "",
+          introText: "",
+          termsText: "",
+          buyerSnapshot: (__project.investor || {}),
+          siteSnapshot: (__project.site || {}),
+          projectSnapshot: {
+            code: __project.code || projectId,
+            year: __project.year || year,
+            title: __project.title || "",
+            place: __project.place || ""
+          },
+          items: [],
+          totals: { exVat:0, vat:0, incVat:0 },
+          createdAt: serverTimestamp(),
+          createdBy: __user.uid,
+          updatedAt: serverTimestamp(),
+          updatedBy: __user.uid
+        });
+      });
+
+      window.location.href = navUrl("nabidka_editor.html", createdId);
+
+    }catch(e){
+      console.error(e);
+      out.textContent = "Chyba: " + (e?.message || e);
+      newBtn.disabled = false;
+    }
+  }
+
+  async function loadOffers(force=false){
+    out.textContent = "Načítám nabídky…";
+
+    const offersRef = collection(db, "orgs", orgId, "projects", projectId, "offers");
+    const qy = query(offersRef, orderBy("createdAt","desc"));
+    const snap = await getDocs(qy);
+
+    __allOffers = [];
+    snap.forEach(d=>{
+      __allOffers.push({ id: d.id, ...(d.data() || {}) });
+    });
+
+    render(applyFilter(__allOffers));
+  }
+
+  bindTabs();
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      window.location.href = "login.html";
+      return;
+    }
+
+    __user = user;
+
+    try{
+      if(!orgId || !projectId) throw new Error("Chybí org nebo project v URL.");
+
+      el("orgPill").textContent = orgId;
+      el("projPill").textContent = projectId;
+      brandLink.href = navUrl("remeslnici.html");
+
+      await loadMembership();
+      await loadOrg();
+      await loadProject();
+
+      if(!canAccessProject()) throw new Error("Nemáš oprávnění k této zakázce.");
+
+      const no = (__project.number || __project.projectNo || projectId);
+      const year = (__project.year || new Date().getFullYear());
+
+      el("h1").textContent = `Nabídky – Zakázka ${no}/${year}`;
+      el("sub").textContent =
+        (__role === "owner" || __role === "admin")
+          ? `Správce firmy – vidíš nabídky přehledně jako karty. Výchozí zobrazení jsou schválené nabídky, aby byly nahoře ty důležité.`
+          : `Pracovník – vidíš nabídky přiřazené zakázky. Výchozí zobrazení jsou schválené nabídky, aby byly nahoře ty důležité.`;
+
+      newBtn.disabled = false;
+      newBtn.onclick = createOffer;
+
+      await loadOffers(true);
+
+    }catch(e){
+      console.error(e);
+      out.textContent = "Chyba: " + (e?.message || e);
+      el("sub").textContent = "Nelze načíst nabídky.";
+      newBtn.disabled = true;
+    }
+  });
+</script>
+</body>
+</html>

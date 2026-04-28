@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Dashboard (test)</title>
+</head>
+<body style="font-family:system-ui; padding:20px;">
+  <h1>Dashboard (test)</h1>
+  <p><b>orgId:</b> <span id="org"></span></p>
+  <p><b>role:</b> <span id="role"></span></p>
+
+  <script>
+    document.getElementById("org").textContent = localStorage.getItem("orgId") || "NIC";
+    document.getElementById("role").textContent = localStorage.getItem("role") || "NIC";
+  </script>
+</body>
+</html>

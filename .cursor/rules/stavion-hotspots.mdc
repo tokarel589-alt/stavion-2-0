@@ -1,0 +1,13 @@
+---
+description: Avoid parallel edits in known hotspot files
+globs: "{app/src/main.tsx,functions/src/index.ts,shared/src/index.ts}"
+alwaysApply: false
+---
+
+# Hotspot Policy
+
+- These files are hotspot files and should not absorb unrelated parallel work.
+- **`functions/src/index.ts`** is now primarily a thin export/registry. Implement callable/HTTP logic in domain modules (`*Callables.ts`, `stripeBilling.ts`, `publicLeadHttp.ts`, etc.—see `AGENTS.md`). Touch `index.ts` mainly when wiring new exports or shared params.
+- Before adding another large feature into `app/src/main.tsx`, or before inflating `shared/src/index.ts`, add or extend domain schema files under `shared/src/` (`crmSchemas.ts`, `publicLeadSchemas.ts`, …) and re-export from `index.ts`.
+- Do not run simultaneous edits across these files for different modules without coordination.
+- If a task touches multiple modules inside one hotspot, split the work into boundaries first, then continue.

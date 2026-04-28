@@ -1,0 +1,87 @@
+================================================================================
+STAVION — Meta Ads: metriky, týdenní reporting, červené vlajky (bez falešných benchmarků)
+Doplněk k: marketing/facebook/reklama-stavion-facebook.txt
+================================================================================
+
+Proč žádné univerzální „dobré CTR“
+   Čísla závisí na trhu, kreativě, placementu, sezóně a měření (iOS/ATT, Pixel kvalita).
+   Sleduj **trend své účtu** týden / týdnům a porovnávej **inzerty a sady** mezi sebou.
+
+--------------------------------------------------------------------------------
+1) Základní metriky (co znamenají)
+
+   Útrata (Amount spent)          — kolik reálně odešlo z rozpočtu
+   Zobrazení (Impressions)        — kolikrát se reklama mohla zobrazit
+   Dosah (Reach)                  — unikátní uživatelé v okně výkazu (odhad)
+   Frekvence (Frequency)        — průměr zobrazení na osobu; u úzkého publika
+                                  rychle roste — typicky hlídat u feedu
+   CTR (všechna kliknutí)       — kliky / zobrazení (široké)
+   CTR (odkaz)                  — užitečnější u Traffic kampaní — klik na odkaz
+   CPC (všechna kliknutí)       — útrata / kliki
+   CPC (odkaz)                   — útrata / link clicks — často hlavní pro web
+   CPM                           — cena za tisíc zobrazení — porovnání kreativy
+   Prokliky na cílovou stránku (Landing page views) — pokud Pixel dobře měří
+   Náklady na výsledek (Cost per result) — podle zvoleného cíle kampaně
+
+--------------------------------------------------------------------------------
+2) Čemu věřit jako „výsledku“ webu
+
+   Ads Manager ukáže kliknutí; **skutečnou akci na webu** měříš v GA4 / nástroji na
+   stavion.cz přes **stejný UTM řetězec** jako v odkazu reklamy (sekce 11 v hlavním souboru).
+   Týdně porovnej: spend → sessions s utm_source=facebook → (cílová konverze pokud máš).
+
+--------------------------------------------------------------------------------
+3) Týdenní rutina (15–20 min)
+
+   [ ] Útrata sedí s plánem / limitem (žádný neočekávaný spike)
+   [ ] U každé aktivity: která **kreativa + která kopie** vede nejlevněji ke kliknutí
+       na odkaz nebo k landing page view
+   [ ] Frequency u top sady: pokud roste týden po týdnu při stejném publiku → nová
+       grafika nebo rozšíření zájmů / lookalike (až budeš mít data)
+   [ ] Nové komentáře pod boostingem — moderace (moderace-komentaru.txt)
+
+--------------------------------------------------------------------------------
+4) Červené vlajky (kdy zasáhnout)
+
+   • CTR na odkaz dlouhodobě padá při stejné sadě → unavená kreativa nebo špatné umístění.
+   • CPC na odkaz strmě nahoru při stejném rozpočtu → konkurence / aucke / relevance.
+   • Velké zobrazení, téměř žádné landing page views → problém po kliku (rychlost webu,
+     mobil, nesoulad sdělení stránky s reklamou).
+   • Frekvence u malého retargetu > 5–7 a výkon klesá → omezit budget nebo osvěžit creative.
+
+--------------------------------------------------------------------------------
+5) Sloupce pro export z Ads Manageru (týdenní přehled)
+
+   Na úrovni **Inzerát** (Ads) stáhni výkaz a přidej si sloupce podle potřeby —
+   názvy se mohou mírně lišit podle jazyka účtu:
+
+   • Campaign name
+   • Ad set name
+   • Ad name
+   • Delivery status / Delivery
+   • Amount spent
+   • Impressions
+   • Reach
+   • Frequency
+   • Link clicks  (nebo Clicks (link))
+   • CTR (link click rate)  kde je k dispozici
+   • CPC (cost per link click)
+   • Landing page views  (pixel)
+   • Results  +  Cost per result  (podle cíle)
+
+   Pro rozpis podle místa zobrazení přepni breakdown: **Placement**.
+
+--------------------------------------------------------------------------------
+6) Jednoduchá vlastní tabulka (šablona)
+
+   Soubor tydenni-report-sablona.tsv ve stejné složce — sloupce týden / kampaň /
+   sada / inzerát / spend / impresí / link clicks / poznámka. Vyplňuješ ručně nebo
+   lepíš čísla z exportu.
+
+--------------------------------------------------------------------------------
+7) Co zapisovat do „Poznámka“
+
+   Krátké věty stačí: „vyměnit thumb na CAR-6“, „cold A1 rozšířit věk +3 roky“,
+   „duplikovat ad set s kopíí B“.
+
+================================================================================

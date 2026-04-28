@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>STAVION – Ceník</title>
+
+  <link rel="stylesheet" href="layout.css">
+  <script src="layout.js" defer></script>
+
+  <style>
+    .cenik-wrap{
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    .cenik-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+
+    .cenik-head h2{
+      margin:0 0 8px 0;
+      font-size:26px;
+      line-height:1.2;
+    }
+
+    .cenik-head p{
+      margin:0;
+      color:var(--muted);
+    }
+
+    .cenik-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .btn-secondary{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+      padding:12px 16px;
+      border-radius:12px;
+      cursor:pointer;
+    }
+
+    .groups-list{
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+
+    .group-card{
+      background:#fff;
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+      overflow:hidden;
+    }
+
+    .group-top{
+      padding:18px 18px 14px 18px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+
+    .group-title-wrap{
+      flex:1;
+      min-width:260px;
+    }
+
+    .group-title{
+      width:100%;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      outline:none;
+      font:inherit;
+      background:#fff;
+      color:var(--text);
+    }
+
+    .group-tools{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .items-wrap{
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .items-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .items-head h3{
+      margin:0;
+      font-size:18px;
+    }
+
+    .items-empty{
+      padding:14px;
+      border:1px dashed var(--border);
+      border-radius:14px;
+      color:var(--muted);
+      background:#fafafa;
+    }
+
+    .item-row{
+      display:grid;
+      grid-template-columns: minmax(220px, 1.6fr) 120px 140px auto;
+      gap:10px;
+      align-items:center;
+    }
+
+    .field{
+      width:100%;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      outline:none;
+      font:inherit;
+      background:#fff;
+      color:var(--text);
+    }
+
+    .mini-btn{
+      border:none;
+      border-radius:12px;
+      padding:12px 14px;
+      cursor:pointer;
+      font:inherit;
+      background:#fff4ec;
+      color:var(--accent2);
+      white-space:nowrap;
+    }
+
+    .danger-btn{
+      border:none;
+      border-radius:12px;
+      padding:12px 14px;
+      cursor:pointer;
+      font:inherit;
+      background:#fef3f2;
+      color:#b42318;
+      white-space:nowrap;
+    }
+
+    .summary-bar{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap:14px;
+    }
+
+    .summary-box{
+      background:#fff;
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      padding:18px;
+      border:1px solid var(--border);
+    }
+
+    .summary-label{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:8px;
+    }
+
+    .summary-value{
+      font-size:24px;
+      font-weight:700;
+      line-height:1.1;
+    }
+
+    .hint{
+      font-size:13px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    @media (max-width: 1100px){
+      .item-row{
+        grid-template-columns: 1fr 120px 140px;
+      }
+
+      .item-row .danger-btn{
+        grid-column: 1 / -1;
+      }
+
+      .summary-bar{
+        grid-template-columns: repeat(2, minmax(0,1fr));
+      }
+    }
+
+    @media (max-width: 768px){
+      .cenik-head h2{
+        font-size:22px;
+      }
+
+      .item-row{
+        grid-template-columns: 1fr;
+      }
+
+      .summary-bar{
+        grid-template-columns: 1fr;
+      }
+
+      .group-top,
+      .items-wrap{
+        padding:14px;
+      }
+    }
+  </style>
+</head>
+
+<body data-page-title="Ceník" data-page-section="cenik">
+  <div id="app-shell"></div>
+
+  <script>
+    let groupIdCounter = 1;
+    let itemIdCounter = 1;
+
+    const cenikState = {
+      groups: []
+    };
+
+    function waitForPageContent(callback){
+      const tryFind = () => {
+        const target = document.getElementById("page-content");
+        if(target){
+          callback(target);
+          return;
+        }
+        requestAnimationFrame(tryFind);
+      };
+      tryFind();
+    }
+
+    function createGroupData(){
+      return {
+        id: "group_" + groupIdCounter++,
+        name: "",
+        items: []
+      };
+    }
+
+    function createItemData(){
+      return {
+        id: "item_" + itemIdCounter++,
+        name: "",
+        unit: "ks",
+        price: ""
+      };
+    }
+
+    function formatCurrency(value){
+      const num = Number(value || 0);
+      return new Intl.NumberFormat("cs-CZ").format(num) + " Kč";
+    }
+
+    function getSummary(){
+      let groups = cenikState.groups.length;
+      let items = 0;
+      let filledPrices = 0;
+      let total = 0;
+
+      cenikState.groups.forEach(group => {
+        group.items.forEach(item => {
+          items++;
+          if(item.price !== "" && !isNaN(Number(item.price))){
+            filledPrices++;
+            total += Number(item.price);
+          }
+        });
+      });
+
+      return { groups, items, filledPrices, total };
+    }
+
+    function renderCenik(){
+      const pageContent = document.getElementById("page-content");
+      if(!pageContent) return;
+
+      const summary = getSummary();
+
+      pageContent.innerHTML = `
+        <div class="cenik-wrap">
+
+          <div class="summary-bar">
+            <div class="summary-box">
+              <div class="summary-label">Podskupiny</div>
+              <div class="summary-value">${summary.groups}</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">Položky</div>
+              <div class="summary-value">${summary.items}</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">Naceněné položky</div>
+              <div class="summary-value">${summary.filledPrices}</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">Součet zadaných cen</div>
+              <div class="summary-value">${formatCurrency(summary.total)}</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cenik-head">
+              <div>
+                <h2>Ceník řemesel</h2>
+                <p>Tady si vytváříš podskupiny a do nich jednotlivé položky ceníku. Každou položku můžeš pojmenovat, zvolit MJ a zadat cenu.</p>
+              </div>
+
+              <div class="cenik-actions">
+                <button class="btn" type="button" onclick="addGroup()">+ Přidat podskupinu</button>
+                <button class="btn-secondary" type="button" onclick="addDemoGroup()">+ Vložit ukázkovou podskupinu</button>
+              </div>
+            </div>
+
+            <div class="hint">Toto je základní pracovní verze. Layout už jede centrálně přes <strong>layout.css</strong> a <strong>layout.js</strong>.</div>
+          </div>
+
+          <div class="groups-list">
+            ${cenikState.groups.length ? cenikState.groups.map(renderGroupHtml).join("") : `
+              <div class="card">
+                <div class="items-empty">
+                  Zatím tu není žádná podskupina. Klikni na <strong>+ Přidat podskupinu</strong>.
+                </div>
+              </div>
+            `}
+          </div>
+
+        </div>
+      `;
+    }
+
+    function renderGroupHtml(group){
+      return `
+        <div class="group-card">
+          <div class="group-top">
+            <div class="group-title-wrap">
+              <input
+                class="group-title"
+                type="text"
+                placeholder="Název podskupiny (např. Podlahové topení)"
+                value="${escapeHtml(group.name)}"
+                oninput="updateGroupName('${group.id}', this.value)"
+              >
+            </div>
+
+            <div class="group-tools">
+              <button class="mini-btn" type="button" onclick="addItem('${group.id}')">+ Přidat položku</button>
+              <button class="danger-btn" type="button" onclick="removeGroup('${group.id}')">Smazat podskupinu</button>
+            </div>
+          </div>
+
+          <div class="items-wrap">
+            <div class="items-head">
+              <h3>Položky</h3>
+            </div>
+
+            ${
+              group.items.length
+                ? group.items.map(item => renderItemHtml(group.id, item)).join("")
+                : `<div class="items-empty">V této podskupině zatím není žádná položka.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderItemHtml(groupId, item){
+      return `
+        <div class="item-row">
+          <input
+            class="field"
+            type="text"
+            placeholder="Název položky (např. Trubka PEX 16x2)"
+            value="${escapeHtml(item.name)}"
+            oninput="updateItemField('${groupId}', '${item.id}', 'name', this.value)"
+          >
+
+          <select
+            class="field"
+            onchange="updateItemField('${groupId}', '${item.id}', 'unit', this.value)"
+          >
+            ${["ks","m2","m3","bm","hod","soubor"].map(unit => `
+              <option value="${unit}" ${item.unit === unit ? "selected" : ""}>${unit}</option>
+            `).join("")}
+          </select>
+
+          <input
+            class="field"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Cena"
+            value="${escapeHtml(item.price)}"
+            oninput="updateItemField('${groupId}', '${item.id}', 'price', this.value)"
+          >
+
+          <button class="danger-btn" type="button" onclick="removeItem('${groupId}', '${item.id}')">Smazat položku</button>
+        </div>
+      `;
+    }
+
+    function addGroup(){
+      cenikState.groups.push(createGroupData());
+      renderCenik();
+    }
+
+    function addDemoGroup(){
+      const group = createGroupData();
+      group.name = "Podlahové topení";
+      group.items = [
+        { id: "item_" + itemIdCounter++, name: "Trubka PEX 16x2", unit: "bm", price: "35" },
+        { id: "item_" + itemIdCounter++, name: "Rozdělovač 6 okruhů", unit: "ks", price: "4200" },
+        { id: "item_" + itemIdCounter++, name: "Skříň rozdělovače", unit: "ks", price: "2900" }
+      ];
+      cenikState.groups.push(group);
+      renderCenik();
+    }
+
+    function removeGroup(groupId){
+      cenikState.groups = cenikState.groups.filter(group => group.id !== groupId);
+      renderCenik();
+    }
+
+    function updateGroupName(groupId, value){
+      const group = cenikState.groups.find(group => group.id === groupId);
+      if(!group) return;
+      group.name = value;
+    }
+
+    function addItem(groupId){
+      const group = cenikState.groups.find(group => group.id === groupId);
+      if(!group) return;
+      group.items.push(createItemData());
+      renderCenik();
+    }
+
+    function removeItem(groupId, itemId){
+      const group = cenikState.groups.find(group => group.id === groupId);
+      if(!group) return;
+      group.items = group.items.filter(item => item.id !== itemId);
+      renderCenik();
+    }
+
+    function updateItemField(groupId, itemId, field, value){
+      const group = cenikState.groups.find(group => group.id === groupId);
+      if(!group) return;
+
+      const item = group.items.find(item => item.id === itemId);
+      if(!item) return;
+
+      item[field] = value;
+      renderSummaryOnly();
+    }
+
+    function renderSummaryOnly(){
+      const pageContent = document.getElementById("page-content");
+      if(!pageContent) return;
+
+      const summary = getSummary();
+      const boxes = pageContent.querySelectorAll(".summary-value");
+      if(boxes.length < 4) return;
+
+      boxes[0].textContent = summary.groups;
+      boxes[1].textContent = summary.items;
+      boxes[2].textContent = summary.filledPrices;
+      boxes[3].textContent = formatCurrency(summary.total);
+    }
+
+    function escapeHtml(value){
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    waitForPageContent(() => {
+      renderCenik();
+    });
+  </script>
+</body>
+</html>

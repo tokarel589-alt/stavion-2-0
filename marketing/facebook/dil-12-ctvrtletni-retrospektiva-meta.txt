@@ -1,0 +1,51 @@
+================================================================================
+STAVION — čtvrtletní retrospektiva Meta reklam (rozhodnutí: škálovat / držet / ukončit)
+Doplněk k: marketing/facebook/reklama-stavion-facebook.txt • metriky viz dil-4
+
+Účel: jednou za 1–3 měsíce (u menších rozpočtů stačí čtvrtletně) vzít věcné rozhodnutí,
+zda investice do Meta dává smysl vůči **cíli firmy** — ne jen pohled na jednotlivé CTR.
+================================================================================
+
+1) Vstupy před schůzkou (shrň do jedné složky období)
+
+   • Export z Ads Manageru — **poslední kvartál** podle **kampaní / sad / inzerátů**
+     (sloupce jako v dil-4).
+   • Souhrn **`tydenni-report-sablona.tsv`** — pokud ho vyplňujete manuálně.
+   • GA4 nebo jiná analytika: návštěvy s `utm_source=facebook` + (pokud měříte) mikrocíle na webu.
+   • Krátký list **obchodních skutečných výsledků** mimo Meta (lead zavolaný, demo, podpis)
+     — jen pokud tak interně vedete; jinak alespoň kvalitativní pocit z týmu sales.
+
+2) Otázky k zodpovězení na schůzce
+
+   A) Sedí skutečná utrata s plánovaným rozpočtem? Kde byl přetok nebo nedočerpání?
+   B) Které **2–3 kombinace kreativa + text** měly nejnižší náklad na relevantní výsledek
+      (klik na odkaz / lead / klíčová akce na webu)?
+   C) U kterých sad stoupla **frekvence** a poklesl výkon — potřeba nové grafiky nebo jiné publikum?
+   D) Byl web / landing stabilní? (Výpadky snižují důvěru v celou investici.)
+   E) Znění reklam je stále v souladu s **dil-9** (žádná zavádějící ani neověřená tvrzení)?
+
+3) Matice rozhodnutí (zapiš ke každé hlavní skupině kampaní)
+
+   SCALE (navýšit budget)     — jasně nejlepší poměr výsledek / útrata + kapacita přijmout poptávku
+   MAINTAIN (nechat běžet)     — výkon OK, žádný signál k risku
+   PAUSE (snížit nebo vypnout) — pod cílovým výkonem několik týdnů a úprava kopie/cílení nepomohla
+   TEST (nový experiment)    — nová kreativa nebo nová sada publika s **odděleným rozpočtem**,
+                                aby se nerozbíjel výsledek fungující skupiny
+
+4) Output po retro (písemně 5 řádků)
+
+   • Co příští kvartál **zopakujeme**.
+   • Co **ukončíme** nebo omezíme.
+   • Jaké **jedno až dvě nové testy** spustíme (definice úspěchu + deadline).
+
+5) Kdy retro dělat častěji než čtvrtletně
+
+   • Prudká změna produktu / pricing na webu — reklamy musí ladit s realitou (jinak dil-7 a dil-9).
+   • Skok v útratě oproti plánu (> 20 % bez domluvy) — okamžité meziretro.
+
+6) Šablona tabulky
+
+   Soubor **ctvrtletni-retro-sablona.tsv** — jeden řádek na kampaň / souhrn; doplň výslednou
+   volbu SCALE / MAINTAIN / PAUSE / TEST.
+
+================================================================================

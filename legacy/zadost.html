@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Žádost o zajištěný úvěr – předběžné posouzení</title>
+  <meta name="description" content="Předběžné posouzení žádosti o zajištěný úvěr. Vyhodnocení vhodnosti a bezpečné odeslání žádosti ke zpracování." />
+
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --text:#0b1220;
+      --muted:#5b677a;
+      --border:#e6ebf2;
+      --shadow:0 18px 55px rgba(14,24,40,.10);
+      --radius:18px;
+
+      --accent:#16a34a;
+      --accent2:#22c55e;
+      --accentSoft:rgba(34,197,94,.14);
+
+      --ok:#16a34a;
+      --bad:#dc2626;
+      --warn:#f59e0b;
+    }
+
+    *{ box-sizing:border-box }
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(900px 520px at 80% -10%, rgba(34,197,94,.12), transparent 60%),
+        radial-gradient(900px 520px at 10% 10%, rgba(22,163,74,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg), var(--bg));
+      line-height:1.5;
+    }
+
+    a{ color:inherit; text-decoration:none }
+    .wrap{ max-width:1100px; margin:0 auto; padding:18px 16px 80px; }
+
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      background:rgba(246,248,251,.86);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--border);
+    }
+    .topbar .inner{
+      max-width:1100px; margin:0 auto;
+      padding:12px 16px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .leftbar{ display:flex; align-items:center; gap:12px; min-width:0; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:900; white-space:nowrap; }
+    .logo{
+      width:36px; height:36px; border-radius:12px;
+      background:linear-gradient(135deg, var(--accent2), var(--accent));
+      box-shadow:0 14px 30px rgba(34,197,94,.18);
+      position:relative;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:10px;
+      border-radius:10px;
+      border:2px solid rgba(255,255,255,.6);
+      transform:rotate(10deg);
+    }
+    .brandMeta{ display:flex; flex-direction:column; min-width:0; }
+    .brandMeta .t1{ font-size:13px; font-weight:900; letter-spacing:.2px; }
+    .brandMeta .t2{ font-size:11px; color:var(--muted); font-weight:700; margin-top:1px; }
+
+    .rightbar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      box-shadow:0 10px 24px rgba(14,24,40,.06);
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .dot{ width:10px; height:10px; border-radius:999px; background:var(--warn); }
+    .dot.ok{ background:var(--ok); }
+    .dot.bad{ background:var(--bad); }
+
+    .btnTop{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      font-weight:900;
+      font-size:12px;
+      box-shadow:0 10px 24px rgba(14,24,40,.06);
+    }
+    .btnTop:hover{ border-color:rgba(22,163,74,.35); box-shadow:0 0 0 4px var(--accentSoft); }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:16px;
+      margin-top:16px;
+      align-items:start;
+    }
+    @media (max-width: 980px){ .grid{ grid-template-columns:1fr; } }
+
+    .hero{
+      background:rgba(255,255,255,.95);
+      border:1px solid var(--border);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      padding:22px;
+    }
+    .hero h1{ margin:0; font-size:26px; line-height:1.15; letter-spacing:-.2px; }
+    .hero p{ margin:10px 0 0; color:var(--muted); font-size:14px; max-width:72ch; }
+
+    .bullets{
+      display:grid; gap:10px;
+      grid-template-columns:1fr 1fr;
+      margin-top:14px;
+    }
+    @media (max-width: 620px){ .bullets{ grid-template-columns:1fr; } }
+    .bullet{
+      display:flex; gap:10px; align-items:flex-start;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:#fff;
+      padding:12px;
+    }
+    .bIcon{
+      width:28px; height:28px; border-radius:12px;
+      background:var(--accentSoft);
+      color:var(--accent);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:900;
+      flex:0 0 auto;
+    }
+    .bullet b{ display:block; font-size:13px; }
+    .bullet span{ display:block; font-size:12px; color:var(--muted); margin-top:2px; line-height:1.35; }
+
+    .card{
+      border:1px solid var(--border);
+      border-radius:24px;
+      background:#fff;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .cardHead{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      background:linear-gradient(180deg, rgba(22,163,74,.06), rgba(255,255,255,0));
+    }
+    .cardHead h2{ margin:0; font-size:14px; letter-spacing:.25px; }
+
+    .steps{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+      font-size:12px; color:var(--muted);
+    }
+    .stepPill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      font-weight:800;
+    }
+    .stepNum{
+      width:18px; height:18px; border-radius:999px;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(14,24,40,.08);
+      font-size:12px;
+    }
+    .stepPill.active{
+      border-color:rgba(22,163,74,.35);
+      box-shadow:0 0 0 4px var(--accentSoft);
+    }
+    .stepPill.active .stepNum{
+      background:linear-gradient(135deg, var(--accent2), var(--accent));
+      color:#052e12;
+    }
+
+    .cardBody{ padding:16px; }
+
+    form{ margin:0; }
+    .row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width: 640px){ .row{ grid-template-columns:1fr; } }
+
+    label{ display:block; font-size:12px; color:var(--muted); margin:0 0 6px; font-weight:800; }
+    input, select, textarea{
+      width:100%;
+      padding:12px 12px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      color:var(--text);
+      outline:none;
+    }
+    textarea{ min-height:88px; resize:vertical; }
+
+    input:focus, select:focus, textarea:focus{
+      border-color:rgba(22,163,74,.45);
+      box-shadow:0 0 0 4px var(--accentSoft);
+    }
+    .hint{ font-size:12px; color:var(--muted); margin-top:6px; line-height:1.35; }
+    .section{ margin-top:14px; padding-top:14px; border-top:1px dashed rgba(230,235,242,.9); }
+
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    button{
+      border:0; cursor:pointer;
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:900;
+      font-size:13px;
+      letter-spacing:.2px;
+    }
+    .btn-ghost{
+      background:#fff;
+      border:1px solid var(--border);
+      color:var(--text);
+    }
+    .btn-ghost:hover{ border-color:rgba(22,163,74,.35); box-shadow:0 0 0 4px var(--accentSoft); }
+    .btn-primary{
+      background:linear-gradient(135deg, var(--accent2), var(--accent));
+      color:#052e12;
+      box-shadow:0 18px 44px rgba(34,197,94,.18);
+    }
+    .btn-primary:disabled, .btn-ghost:disabled{ opacity:.65; cursor:not-allowed; }
+
+    .tabs{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .tab{
+      border:1px solid var(--border);
+      background:#fff;
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:12px;
+    }
+    .tab.active{
+      border-color:rgba(22,163,74,.35);
+      box-shadow:0 0 0 4px var(--accentSoft);
+    }
+
+    .checks{ display:grid; gap:10px; margin-top:12px; }
+    .check{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:12px 12px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:#fff;
+    }
+    .check input{ width:18px; height:18px; margin-top:2px; }
+    .small{ font-size:11px; color:var(--muted); line-height:1.45; }
+
+    .divider{ height:1px; background:rgba(230,235,242,.9); margin:14px 0; }
+    .statusRow{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; flex-wrap:wrap;
+    }
+    .result{
+      display:inline-flex; gap:10px; align-items:center;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      font-weight:900;
+      font-size:12px;
+    }
+    .rDot{ width:10px; height:10px; border-radius:999px; background:var(--warn); }
+
+    .metaLine{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; color:var(--muted); font-size:12px; }
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 10px; border-radius:999px;
+      border:1px solid var(--border); background:#fff;
+      font-weight:900; font-size:12px; color:var(--muted);
+    }
+    .reasons{ margin:10px 0 0; padding-left:18px; color:var(--muted); font-size:12px; line-height:1.5; }
+
+    .pane{ display:none; }
+    .pane.active{ display:block; }
+    .hidden{ display:none !important; }
+
+    .side{ display:grid; gap:16px; }
+    .box{
+      border:1px solid var(--border);
+      border-radius:24px;
+      background:#fff;
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .box h3{ margin:0; font-size:13px; }
+    .box p{ margin:8px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+
+    .loader{
+      width:16px; height:16px; border-radius:999px;
+      border:2px solid rgba(5,46,18,.18);
+      border-top-color: rgba(5,46,18,.65);
+      animation:spin 1s linear infinite;
+      display:inline-block; vertical-align:middle;
+    }
+    @keyframes spin{ to{ transform:rotate(360deg) } }
+
+    /* Debug box */
+    .debug{
+      margin-top:12px;
+      border:1px dashed rgba(22,163,74,.35);
+      background:rgba(34,197,94,.06);
+      border-radius:16px;
+      padding:12px;
+      font-size:12px;
+      color:#0b1220;
+      overflow:auto;
+      max-height:220px;
+      white-space:pre-wrap;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="inner">
+      <div class="leftbar">
+        <a class="btnTop" href="index_babic.html" aria-label="Zpět na úvodní stránku">← Zpět</a>
+
+        <div class="brand" aria-label="Žádost">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="brandMeta">
+            <div class="t1">Žádost o úvěr</div>
+            <div class="t2">Předběžné posouzení vhodnosti</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rightbar">
+        <span class="chip">
+          <span class="dot" id="hdrDot"></span>
+          <span id="hdrText">Čekám na vyplnění</span>
+        </span>
+        <span class="chip" title="Doporučení: volejte, pokud potřebujete konzultaci">
+          <b style="color:#0b1220">Telefon:</b>&nbsp;<span>+420 XXX XXX XXX</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="grid">
+      <div class="hero">
+        <h1>Zajištěné financování – rychlé předběžné posouzení</h1>
+        <p>
+          Vyplníte základní údaje. Systém žádost vyhodnotí a pokud projde filtrem, odešle se interně ke zpracování.
+          Nejde o automatické schválení úvěru.
+        </p>
+
+        <div class="bullets">
+          <div class="bullet"><div class="bIcon">1</div><div><b>Jednoduše</b><span>Jen nezbytné údaje pro první třídění.</span></div></div>
+          <div class="bullet"><div class="bIcon">2</div><div><b>Okamžité vyhodnocení</b><span>Hned vidíte, zda žádost dává smysl.</span></div></div>
+          <div class="bullet"><div class="bIcon">3</div><div><b>Odeslání serverem</b><span>Bez otevírání e-mailového klienta.</span></div></div>
+          <div class="bullet"><div class="bIcon">4</div><div><b>Transparentní souhlasy</b><span>GDPR + dobrovolné poskytnutí údajů.</span></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead">
+          <h2>Vyplnit žádost</h2>
+          <div class="steps" id="stepsBar">
+            <span class="stepPill active" data-step="1"><span class="stepNum">1</span> Poptávka</span>
+            <span class="stepPill" data-step="2"><span class="stepNum">2</span> Zajištění</span>
+            <span class="stepPill" data-step="3"><span class="stepNum">3</span> OP + souhlasy</span>
+          </div>
+        </div>
+
+        <div class="cardBody">
+          <form id="leadForm" novalidate>
+            <input class="hidden" type="text" name="website" id="website" tabindex="-1" autocomplete="off" />
+
+            <div class="pane active" id="pane1">
+              <div class="row">
+                <div>
+                  <label for="jmeno">Jméno a příjmení</label>
+                  <input id="jmeno" name="jmeno" type="text" placeholder="Např. Jan Novák" required />
+                </div>
+                <div>
+                  <label for="telefon">Telefon</label>
+                  <input id="telefon" name="telefon" type="tel" placeholder="+420 777 123 456" required />
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:12px">
+                <div>
+                  <label for="email">E-mail</label>
+                  <input id="email" name="email" type="email" placeholder="např. jan.novak@email.cz" required />
+                </div>
+                <div>
+                  <label for="datumNarozeni">Datum narození (kvůli věku 18+)</label>
+                  <input id="datumNarozeni" name="datumNarozeni" type="date" required />
+                  <div class="hint">Žádost je dostupná pouze pro osoby starší 18 let.</div>
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:12px">
+                <div>
+                  <label for="castka">Požadovaná částka (Kč)</label>
+                  <input id="castka" name="castka" type="text" inputmode="numeric" placeholder="Např. 1 200 000" required />
+                  <div class="hint">Zadávej bez desetinných míst. Mezery jsou povolené.</div>
+                </div>
+                <div>
+                  <label for="ucel">Účel úvěru</label>
+                  <select id="ucel" name="ucel" required>
+                    <option value="">Vyber…</option>
+                    <option>Rekonstrukce / bydlení</option>
+                    <option>Konsolidace</option>
+                    <option>Podnikání</option>
+                    <option>Koupě nemovitosti</option>
+                    <option>Jiné</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:12px">
+                <div>
+                  <label for="splatnost">Preferovaná splatnost</label>
+                  <select id="splatnost" name="splatnost" required>
+                    <option value="">Vyber…</option>
+                    <option value="1-3">1–3 roky</option>
+                    <option value="3-5">3–5 let</option>
+                    <option value="5-10">5–10 let</option>
+                    <option value="10+">10+ let</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="poznamka">Poznámka (volitelné)</label>
+                  <input id="poznamka" name="poznamka" type="text" placeholder="Doplňující informace…" />
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="button" class="btn-ghost" id="toStep2">Pokračovat</button>
+                <button type="button" class="btn-ghost" id="btnCheck1">Vyhodnotit teď</button>
+              </div>
+            </div>
+
+            <div class="pane" id="pane2">
+              <div>
+                <label for="jisteni">Máte čím zajistit?</label>
+                <select id="jisteni" name="jisteni" required>
+                  <option value="">Vyber…</option>
+                  <option value="ne">Ne</option>
+                  <option value="nemovitost">Ano – nemovitostí</option>
+                  <option value="jine">Ano – jinak (ručitel / zástava / kombinace)</option>
+                </select>
+                <div class="hint">U vyšších částek je zajištění typicky nutné.</div>
+              </div>
+
+              <div id="nemovitostBox" class="section hidden">
+                <div class="row">
+                  <div>
+                    <label for="adresaNem">Adresa nemovitosti</label>
+                    <input id="adresaNem" name="adresaNem" type="text" placeholder="Ulice, č.p., obec" />
+                  </div>
+                  <div>
+                    <label for="lv">Číslo LV</label>
+                    <input id="lv" name="lv" type="text" placeholder="Např. 1234" />
+                  </div>
+                </div>
+              </div>
+
+              <div id="jineJisteniBox" class="section hidden">
+                <label for="popisJisteni">Popis zajištění</label>
+                <input id="popisJisteni" name="popisJisteni" type="text" placeholder="Např. ručitel + zástava…" />
+              </div>
+
+              <div class="actions">
+                <button type="button" class="btn-ghost" id="back1">Zpět</button>
+                <button type="button" class="btn-ghost" id="toStep3">Pokračovat</button>
+                <button type="button" class="btn-ghost" id="btnCheck2">Vyhodnotit teď</button>
+              </div>
+            </div>
+
+            <div class="pane" id="pane3">
+              <div class="hint" style="margin-top:0">
+                OP / identifikace je volitelné. Pokud nechceš posílat doklad přes web, klidně to nech prázdné.
+              </div>
+
+              <div class="tabs" role="tablist" aria-label="OP způsob">
+                <button type="button" class="tab active" id="tabUpload" aria-selected="true">Nahrát OP</button>
+                <button type="button" class="tab" id="tabManual" aria-selected="false">Vyplnit ručně</button>
+              </div>
+
+              <div id="opUploadBox" class="section">
+                <label for="opUpload">Nahrát OP (soubor)</label>
+                <input id="opUpload" name="opUpload" type="file" accept="image/*,.pdf" />
+                <div class="hint">Povolené: JPG/PNG/PDF. Doporučeno max. 5 MB.</div>
+              </div>
+
+              <div id="opManualBox" class="section hidden">
+                <div class="row">
+                  <div>
+                    <label for="opCislo">Číslo dokladu</label>
+                    <input id="opCislo" name="opCislo" type="text" />
+                  </div>
+                  <div>
+                    <label for="opVydal">Vydal</label>
+                    <input id="opVydal" name="opVydal" type="text" />
+                  </div>
+                </div>
+
+                <div class="row" style="margin-top:12px">
+                  <div>
+                    <label for="opVydan">Datum vydání</label>
+                    <input id="opVydan" name="opVydan" type="date" />
+                  </div>
+                  <div>
+                    <label for="opPlatnost">Platnost do</label>
+                    <input id="opPlatnost" name="opPlatnost" type="date" />
+                  </div>
+                </div>
+
+                <div class="row" style="margin-top:12px">
+                  <div>
+                    <label for="opObcanstvi">Státní občanství</label>
+                    <input id="opObcanstvi" name="opObcanstvi" type="text" placeholder="Např. CZ" />
+                  </div>
+                  <div>
+                    <label for="opAdresa">Trvalý pobyt (adresa)</label>
+                    <input id="opAdresa" name="opAdresa" type="text" placeholder="Ulice, č.p., PSČ, obec" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <h3 style="margin:0 0 8px; font-size:13px; letter-spacing:.2px">Souhlasy</h3>
+
+                <div class="checks">
+                  <div class="check">
+                    <input type="checkbox" id="gdpr" name="gdpr" required />
+                    <div>
+                      <div><b>Souhlasím se zpracováním osobních údajů (GDPR)</b></div>
+                      <div class="small">Údaje poskytuji dobrovolně za účelem posouzení a případného zprostředkování zajištěného úvěru.</div>
+                    </div>
+                  </div>
+
+                  <div class="check">
+                    <input type="checkbox" id="uchovani" name="uchovani" required />
+                    <div>
+                      <div><b>Souhlasím s uchováním údajů</b></div>
+                      <div class="small">Souhlasím s uchováním údajů po dobu nezbytně nutnou pro vyřízení žádosti a navazující komunikaci.</div>
+                    </div>
+                  </div>
+
+                  <div class="check">
+                    <input type="checkbox" id="pravdivost" name="pravdivost" required />
+                    <div>
+                      <div><b>Potvrzuji, že údaje jsou pravdivé a jsou moje</b></div>
+                      <div class="small">Potvrzuji, že uvádím své vlastní údaje a jsem si vědom, že uvedení nepravdivých údajů může mít právní následky.</div>
+                    </div>
+                  </div>
+
+                  <div class="check">
+                    <input type="checkbox" id="opMojeUdaje" name="opMojeUdaje" />
+                    <div>
+                      <div><b>Pokud posílám OP / údaje z OP, jsou moje vlastní</b></div>
+                      <div class="small">Toto potvrzení je nutné, pokud nahraju OP nebo vyplním údaje z dokladu.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="button" class="btn-ghost" id="back2">Zpět</button>
+                <button type="button" class="btn-ghost" id="btnCheck3">Vyhodnotit vhodnost</button>
+                <button type="submit" class="btn-primary" id="btnSend">Odeslat žádost (pokud projde)</button>
+              </div>
+
+              <div class="hint" style="margin-top:10px">
+                Odeslání proběhne pouze pokud žádost projde filtrem a jsou zaškrtnuté povinné souhlasy.
+              </div>
+            </div>
+          </form>
+
+          <div class="divider"></div>
+
+          <div class="statusRow">
+            <div class="result" id="resultPill">
+              <span class="rDot" id="rDot"></span>
+              <span id="resultText">Zatím nevyhodnoceno</span>
+            </div>
+            <div class="metaLine">
+              <span class="pill">Skóre:</span> <b id="scoreVal">—</b>
+              <span class="pill">Verdikt:</span> <b id="verdictVal">—</b>
+            </div>
+          </div>
+
+          <ul class="reasons" id="reasonsList">
+            <li>Vyplň údaje a klikni na „Vyhodnotit vhodnost“.</li>
+          </ul>
+
+          <div class="small" style="margin-top:10px; color:var(--muted); font-size:11px">
+            Odesílá se serverově přes <code>send_lead.php</code>.
+          </div>
+
+          <div class="debug" id="debugBox" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:16px"></div>
+
+    <div class="side">
+      <div class="box">
+        <h3>Jak to funguje</h3>
+        <p><b>1)</b> Vyplníš formulář. <b>2)</b> Systém vyhodnotí vhodnost. <b>3)</b> Pokud žádost projde, odešle se interně a ozveme se.</p>
+      </div>
+
+      <div class="box">
+        <h3>Aktuální logika vyhodnocení</h3>
+        <p>
+          Částka: <b>200 000 – 10 000 000 Kč</b>.<br>
+          Pokud částka &gt; <b>500 000 Kč</b>, vyžadujeme <b>nějaké zajištění</b>.<br>
+          Pokud zajištění <b>nemovitostí</b>, je povinné <b>adresa + LV</b>.<br>
+          Věk: <b>18+</b>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ====== KONFIG ======
+  const ENDPOINT_URL = 'send_lead.php';
+  const DEBUG = true; // když řešíš odesílání, nech true
+
+  const form = document.getElementById('leadForm');
+
+  const hdrDot = document.getElementById('hdrDot');
+  const hdrText = document.getElementById('hdrText');
+
+  const stepsBar = document.getElementById('stepsBar');
+  const stepPills = Array.from(stepsBar.querySelectorAll('.stepPill'));
+  const pane1 = document.getElementById('pane1');
+  const pane2 = document.getElementById('pane2');
+  const pane3 = document.getElementById('pane3');
+
+  const toStep2 = document.getElementById('toStep2');
+  const toStep3 = document.getElementById('toStep3');
+  const back1 = document.getElementById('back1');
+  const back2 = document.getElementById('back2');
+
+  const btnCheck1 = document.getElementById('btnCheck1');
+  const btnCheck2 = document.getElementById('btnCheck2');
+  const btnCheck3 = document.getElementById('btnCheck3');
+  const btnSend = document.getElementById('btnSend');
+
+  const castkaEl = document.getElementById('castka');
+  const datumNarozeniEl = document.getElementById('datumNarozeni');
+
+  const jisteniEl = document.getElementById('jisteni');
+  const nemBox = document.getElementById('nemovitostBox');
+  const jineBox = document.getElementById('jineJisteniBox');
+  const adresaNem = document.getElementById('adresaNem');
+  const lv = document.getElementById('lv');
+  const popisJisteni = document.getElementById('popisJisteni');
+
+  const tabUpload = document.getElementById('tabUpload');
+  const tabManual = document.getElementById('tabManual');
+  const opUploadBox = document.getElementById('opUploadBox');
+  const opManualBox = document.getElementById('opManualBox');
+  const opUpload = document.getElementById('opUpload');
+
+  const opCislo = document.getElementById('opCislo');
+  const opVydal = document.getElementById('opVydal');
+  const opVydan = document.getElementById('opVydan');
+  const opPlatnost = document.getElementById('opPlatnost');
+  const opObcanstvi = document.getElementById('opObcanstvi');
+  const opAdresa = document.getElementById('opAdresa');
+  const opMojeUdaje = document.getElementById('opMojeUdaje');
+
+  const resultPill = document.getElementById('resultPill');
+  const rDot = document.getElementById('rDot');
+  const resultText = document.getElementById('resultText');
+  const reasonsList = document.getElementById('reasonsList');
+  const scoreVal = document.getElementById('scoreVal');
+  const verdictVal = document.getElementById('verdictVal');
+
+  const debugBox = document.getElementById('debugBox');
+
+  let lastEval = { ok:false, score:0, verdict:'—', reasons:[] };
+
+  function dbg(msg){
+    if (!DEBUG) return;
+    debugBox.style.display = 'block';
+    debugBox.textContent = msg;
+  }
+
+  function headerState(text, state){
+    hdrText.textContent = text;
+    hdrDot.classList.remove('ok','bad');
+    if (state === 'ok') hdrDot.classList.add('ok');
+    else if (state === 'bad') hdrDot.classList.add('bad');
+  }
+
+  function onlyDigits(s){ return (s || '').toString().replace(/[^\d]/g,''); }
+  function parseCzk(input){
+    const d = onlyDigits(input);
+    return d ? parseInt(d, 10) : 0;
+  }
+  function formatCzk(n){
+    if (!n) return '';
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+  function calcAge(dateStr){
+    if (!dateStr) return 0;
+    const d = new Date(dateStr + 'T00:00:00');
+    if (isNaN(d.getTime())) return 0;
+    const now = new Date();
+    let age = now.getFullYear() - d.getFullYear();
+    const m = now.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+    return age;
+  }
+
+  function setStep(step){
+    pane1.classList.toggle('active', step === 1);
+    pane2.classList.toggle('active', step === 2);
+    pane3.classList.toggle('active', step === 3);
+    stepPills.forEach(p => p.classList.toggle('active', Number(p.dataset.step) === step));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function basicPaneValid(step){
+    const jmeno = document.getElementById('jmeno').value.trim();
+    const tel = document.getElementById('telefon').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const ucel = document.getElementById('ucel').value;
+    const spl = document.getElementById('splatnost').value;
+    const amount = parseCzk(castkaEl.value);
+    const age = calcAge(datumNarozeniEl.value);
+
+    if (step === 1) {
+      return (jmeno.length >= 3)
+        && (tel.replace(/\s/g,'').length >= 9)
+        && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        && !!ucel && !!spl
+        && amount > 0
+        && age >= 18;
+    }
+    if (step === 2) {
+      const jist = jisteniEl.value;
+      if (!jist) return false;
+      if (jist === 'nemovitost') return adresaNem.value.trim().length > 0 && lv.value.trim().length > 0;
+      if (jist === 'jine') return popisJisteni.value.trim().length > 0;
+      return true;
+    }
+    return true;
+  }
+
+  function setTab(mode){
+    const isUpload = (mode === 'upload');
+    tabUpload.classList.toggle('active', isUpload);
+    tabManual.classList.toggle('active', !isUpload);
+    tabUpload.setAttribute('aria-selected', isUpload ? 'true' : 'false');
+    tabManual.setAttribute('aria-selected', !isUpload ? 'true' : 'false');
+
+    opUploadBox.classList.toggle('hidden', !isUpload);
+    opManualBox.classList.toggle('hidden', isUpload);
+
+    if (isUpload) {
+      opCislo.value = opVydal.value = opObcanstvi.value = opAdresa.value = '';
+      opVydan.value = opPlatnost.value = '';
+    } else {
+      opUpload.value = '';
+    }
+    softEval();
+  }
+
+  function evaluate(){
+    const reasons = [];
+    let score = 0;
+
+    const jmeno = document.getElementById('jmeno').value.trim();
+    const tel = document.getElementById('telefon').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const ucel = document.getElementById('ucel').value;
+    const spl = document.getElementById('splatnost').value;
+    const jist = jisteniEl.value;
+
+    const amount = parseCzk(castkaEl.value);
+    const age = calcAge(datumNarozeniEl.value);
+
+    if (!datumNarozeniEl.value) reasons.push('Chybí datum narození.');
+    else if (age < 18) reasons.push('Žadatel musí být starší 18 let.');
+    else score += 15;
+
+    if (jmeno.length < 3) reasons.push('Chybí jméno/příjmení nebo je příliš krátké.');
+    else score += 10;
+
+    if (tel.replace(/\s/g,'').length < 9) reasons.push('Telefon vypadá neúplně.');
+    else score += 10;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) reasons.push('E-mail nevypadá validně.');
+    else score += 10;
+
+    if (!ucel) reasons.push('Není vyplněn účel úvěru.');
+    else score += 8;
+
+    if (!spl) reasons.push('Není vybrána preferovaná splatnost.');
+    else score += 6;
+
+    const MIN = 200000;
+    const MAX = 10000000;
+    const NEED_COLLATERAL_OVER = 500000;
+
+    if (!amount) reasons.push('Není vyplněna částka.');
+    else {
+      score += 10;
+      if (amount < MIN) reasons.push(`Částka je pod minimem (${formatCzk(MIN)} Kč).`);
+      if (amount > MAX) reasons.push(`Částka je nad maximem (${formatCzk(MAX)} Kč).`);
+      if (amount >= MIN && amount <= MAX) score += 12;
+    }
+
+    if (!jist) {
+      reasons.push('Není vybráno, zda máte čím zajistit.');
+    } else {
+      score += 8;
+
+      if (amount > NEED_COLLATERAL_OVER && jist === 'ne') {
+        reasons.push(`U částek nad ${formatCzk(NEED_COLLATERAL_OVER)} Kč typicky vyžadujeme zajištění.`);
+      } else if (jist !== 'ne') {
+        score += 15;
+      }
+
+      if (jist === 'nemovitost') {
+        const a = adresaNem.value.trim();
+        const l = lv.value.trim();
+        if (!a) reasons.push('U zajištění nemovitostí chybí adresa nemovitosti.');
+        if (!l) reasons.push('U zajištění nemovitostí chybí číslo LV.');
+        if (a && l) score += 20;
+      }
+
+      if (jist === 'jine') {
+        const p = popisJisteni.value.trim();
+        if (!p) reasons.push('U jiného zajištění chybí popis zajištění.');
+        else score += 12;
+      }
+    }
+
+    const gdpr = document.getElementById('gdpr').checked;
+    const uch = document.getElementById('uchovani').checked;
+    const prav = document.getElementById('pravdivost').checked;
+
+    if (!gdpr) reasons.push('Chybí souhlas se zpracováním osobních údajů (GDPR).');
+    if (!uch) reasons.push('Chybí souhlas s uchováním údajů.');
+    if (!prav) reasons.push('Chybí potvrzení pravdivosti a vlastnictví údajů.');
+
+    const hasOpUpload = (opUpload.files && opUpload.files.length > 0);
+    const hasOpManual = [opCislo.value, opVydal.value, opVydan.value, opPlatnost.value, opObcanstvi.value, opAdresa.value]
+      .some(v => (v || '').toString().trim() !== '');
+
+    if ((hasOpUpload || hasOpManual) && !opMojeUdaje.checked) {
+      reasons.push('Pokud posíláte OP / údaje z OP, je nutné potvrdit, že jde o vaše vlastní údaje.');
+    } else if (hasOpUpload || hasOpManual) {
+      score += 6;
+    }
+
+    const hardFail =
+      reasons.some(r => r.includes('nad maximem')) ||
+      reasons.some(r => r.includes('pod minimem')) ||
+      reasons.some(r => r.includes('typicky vyžadujeme zajištění')) ||
+      reasons.some(r => r.includes('Chybí souhlas')) ||
+      reasons.some(r => r.includes('Žadatel musí být')) ||
+      reasons.some(r => r.includes('Chybí datum narození')) ||
+      reasons.some(r => r.includes('Chybí jméno')) ||
+      reasons.some(r => r.includes('Telefon')) ||
+      reasons.some(r => r.includes('E-mail')) ||
+      reasons.some(r => r.includes('Není vyplněna částka')) ||
+      reasons.some(r => r.includes('Není vybráno')) ||
+      reasons.some(r => r.includes('chybí adresa')) ||
+      reasons.some(r => r.includes('chybí číslo LV')) ||
+      reasons.some(r => r.includes('chybí popis zajištění')) ||
+      reasons.some(r => r.includes('nutné potvrdit, že jde o vaše'));
+
+    let verdict = 'Nezávazné posouzení';
+    let ok = false;
+
+    if (hardFail) {
+      verdict = 'Není vhodné (v této podobě)';
+      ok = false;
+    } else {
+      if (score >= 65) { verdict = 'Vhodné k dalšímu řešení'; ok = true; }
+      else { verdict = 'Spíše nevhodné (nedostatek informací)'; ok = false; reasons.push('Doporučení: doplň klíčové informace pro posouzení (zajištění, účel, kontakt).'); }
+    }
+
+    return { ok, score, verdict, reasons, amount };
+  }
+
+  function renderEval(res){
+    resultPill.classList.remove('ok','bad');
+    resultPill.classList.add(res.ok ? 'ok' : 'bad');
+
+    rDot.style.background = res.ok ? 'var(--ok)' : 'var(--bad)';
+    resultText.textContent = res.ok ? 'Vhodné – lze odeslat' : 'Nevhodné – neodesílám';
+    scoreVal.textContent = String(res.score);
+    verdictVal.textContent = res.verdict;
+
+    headerState(res.ok ? 'Žádost vypadá vhodně' : 'Žádost je nevhodná', res.ok ? 'ok' : 'bad');
+
+    reasonsList.innerHTML = '';
+    if (!res.reasons.length) {
+      const li = document.createElement('li');
+      li.textContent = 'Bez připomínek. Žádost prošla filtrem.';
+      reasonsList.appendChild(li);
+    } else {
+      res.reasons.forEach(r => {
+        const li = document.createElement('li');
+        li.textContent = r;
+        reasonsList.appendChild(li);
+      });
+    }
+  }
+
+  function softEval(){
+    if (lastEval.verdict !== '—') {
+      lastEval = evaluate();
+      renderEval(lastEval);
+    }
+  }
+
+  // ====== LISTENERY ======
+  castkaEl.addEventListener('input', () => {
+    const v = parseCzk(castkaEl.value);
+    castkaEl.value = v ? formatCzk(v) : '';
+    softEval();
+  });
+  datumNarozeniEl.addEventListener('change', softEval);
+
+  jisteniEl.addEventListener('change', () => {
+    const v = jisteniEl.value;
+    nemBox.classList.toggle('hidden', v !== 'nemovitost');
+    jineBox.classList.toggle('hidden', v !== 'jine');
+
+    adresaNem.required = (v === 'nemovitost');
+    lv.required = (v === 'nemovitost');
+    popisJisteni.required = (v === 'jine');
+
+    softEval();
+  });
+
+  tabUpload.addEventListener('click', () => setTab('upload'));
+  tabManual.addEventListener('click', () => setTab('manual'));
+
+  opUpload.addEventListener('change', () => {
+    if (opUpload.files && opUpload.files.length) opMojeUdaje.checked = true;
+  });
+
+  toStep2.addEventListener('click', () => {
+    if (!basicPaneValid(1)) { alert('Doplň prosím základní údaje včetně data narození (18+).'); return; }
+    setStep(2);
+  });
+  toStep3.addEventListener('click', () => {
+    if (!basicPaneValid(2)) { alert('Doplň prosím zajištění (a případně adresu + LV / popis).'); return; }
+    setStep(3);
+  });
+  back1.addEventListener('click', () => setStep(1));
+  back2.addEventListener('click', () => setStep(2));
+
+  btnCheck1.addEventListener('click', () => { lastEval = evaluate(); renderEval(lastEval); });
+  btnCheck2.addEventListener('click', () => { lastEval = evaluate(); renderEval(lastEval); });
+  btnCheck3.addEventListener('click', () => { lastEval = evaluate(); renderEval(lastEval); });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (document.getElementById('website').value.trim() !== '') return;
+
+    lastEval = evaluate();
+    renderEval(lastEval);
+
+    if (!lastEval.ok) {
+      alert('Žádost neprošla prvotním tříděním. Uprav údaje dle důvodů a zkus znovu.');
+      return;
+    }
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    btnSend.disabled = true;
+    const original = btnSend.textContent;
+    btnSend.textContent = 'Odesílám… ';
+    const spinner = document.createElement('span');
+    spinner.className = 'loader';
+    btnSend.appendChild(spinner);
+
+    try {
+      const fd = new FormData(form);
+      fd.append('eval_ok', '1');
+      fd.append('eval_score', String(lastEval.score));
+      fd.append('eval_verdict', lastEval.verdict);
+      fd.append('castka_raw', String(lastEval.amount));
+
+      const resp = await fetch(ENDPOINT_URL, { method:'POST', body: fd });
+
+      const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+      const bodyText = await resp.text();
+
+      // Debug: ukaž přesně odpověď serveru
+      dbg(
+        `ENDPOINT: ${ENDPOINT_URL}\n` +
+        `HTTP: ${resp.status} ${resp.statusText}\n` +
+        `Content-Type: ${contentType || '(není)'}\n\n` +
+        `BODY:\n${bodyText}`
+      );
+
+      let data = null;
+      if (contentType.includes('application/json')) {
+        try { data = JSON.parse(bodyText); } catch {}
+      } else {
+        // i když server posílá JSON bez headeru
+        try { data = JSON.parse(bodyText); } catch {}
+      }
+
+      if (!resp.ok) {
+        throw new Error((data && data.error) ? data.error : bodyText || 'Server vrátil chybu.');
+      }
+
+      if (!data || data.ok !== true) {
+        throw new Error((data && data.error) ? data.error : 'send_lead.php nevrátil { ok:true }.');
+      }
+
+      alert('Žádost byla úspěšně odeslána. Budeme vás kontaktovat.');
+
+      form.reset();
+      nemBox.classList.add('hidden');
+      jineBox.classList.add('hidden');
+      adresaNem.required = false;
+      lv.required = false;
+      popisJisteni.required = false;
+
+      setTab('upload');
+
+      lastEval = { ok:false, score:0, verdict:'—', reasons:[] };
+      resultPill.classList.remove('ok','bad');
+      rDot.style.background = 'var(--warn)';
+      resultText.textContent = 'Zatím nevyhodnoceno';
+      reasonsList.innerHTML = '<li>Vyplň údaje a klikni na „Vyhodnotit vhodnost“.</li>';
+      scoreVal.textContent = '—';
+      verdictVal.textContent = '—';
+      headerState('Čekám na vyplnění', 'warn');
+
+      setStep(1);
+
+    } catch (err) {
+      console.error(err);
+      alert('Nepodařilo se odeslat žádost.\n\nDetail: ' + (err?.message || err));
+    } finally {
+      btnSend.disabled = false;
+      btnSend.textContent = original;
+    }
+  });
+
+  // init
+  headerState('Čekám na vyplnění', 'warn');
+  setTab('upload');
+  setStep(1);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="cs">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>STAVION – Vystavit fakturu</title>
+
+<script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js"></script>
+
+<style>
+
+:root{
+--bg:#f6f7f9;
+--card:#ffffff;
+--border:#e4e7ec;
+--text:#101828;
+--muted:#667085;
+--accent:#ff7a00;
+--accent2:#e36400;
+--radius:16px;
+--shadow:0 10px 30px rgba(16,24,40,.08);
+}
+
+body{
+margin:0;
+font-family:system-ui;
+background:var(--bg);
+color:var(--text);
+}
+
+header{
+background:white;
+border-bottom:1px solid var(--border);
+}
+
+.wrap{
+max-width:1100px;
+margin:auto;
+padding:14px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+main{
+max-width:1100px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:var(--card);
+border:1px solid var(--border);
+border-radius:var(--radius);
+padding:16px;
+box-shadow:var(--shadow);
+margin-bottom:20px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+border:1px solid var(--border);
+border-radius:10px;
+margin-top:4px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+border-bottom:1px solid var(--border);
+padding:10px;
+}
+
+button{
+background:var(--accent);
+border:0;
+color:white;
+padding:10px 14px;
+border-radius:10px;
+cursor:pointer;
+font-weight:700;
+}
+
+button:hover{
+background:var(--accent2);
+}
+
+.qr{
+width:120px;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="wrap">
+<b>Vystavit fakturu</b>
+<button onclick="location.href='faktury.html'">Zpět</button>
+</div>
+</header>
+
+<main>
+
+<div class="card">
+
+<label>Zakázka</label>
+<select id="project"></select>
+
+<label>Odběratel</label>
+<input id="customer">
+
+<label>Číslo faktury</label>
+<input id="number">
+
+<label>Datum vystavení</label>
+<input type="date" id="issueDate">
+
+<label>Datum splatnosti</label>
+<input type="date" id="dueDate">
+
+</div>
+
+<div class="card">
+
+<b>Položky faktury</b>
+
+<table id="items">
+
+<thead>
+<tr>
+<th>Položka</th>
+<th>Množství</th>
+<th>Cena</th>
+<th>Celkem</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+<button onclick="addItem()">+ přidat položku</button>
+
+</div>
+
+<div class="card">
+
+<b>Celkem</b>
+
+<div id="total">0 Kč</div>
+
+<img id="qr" class="qr">
+
+</div>
+
+<div class="card">
+
+<button onclick="saveInvoice()">Uložit fakturu</button>
+<button onclick="exportPDF()">Export PDF</button>
+
+</div>
+
+</main>
+
+<script>
+
+const firebaseConfig={
+apiKey:"AIzaSy",
+authDomain:"stavion.firebaseapp.com",
+projectId:"stavion"
+}
+
+firebase.initializeApp(firebaseConfig)
+
+const db=firebase.firestore()
+
+async function loadProjects(){
+
+const snap=await db.collection("projects").get()
+
+const select=document.getElementById("project")
+
+snap.forEach(doc=>{
+
+const d=doc.data()
+
+const opt=document.createElement("option")
+
+opt.value=doc.id
+opt.textContent=d.title
+
+select.appendChild(opt)
+
+})
+
+}
+
+async function generateNumber(){
+
+const year=new Date().getFullYear()
+
+const snap=await db.collection("invoicesIssued").get()
+
+const num=String(snap.size+1).padStart(4,"0")
+
+document.getElementById("number").value=year+num
+
+}
+
+function addItem(){
+
+const tbody=document.querySelector("#items tbody")
+
+const tr=document.createElement("tr")
+
+tr.innerHTML=`
+
+<td><input></td>
+<td><input type="number" value="1"></td>
+<td><input type="number" value="0"></td>
+<td class="sum">0</td>
+
+`
+
+tbody.appendChild(tr)
+
+tr.querySelectorAll("input").forEach(i=>{
+
+i.addEventListener("input",calc)
+
+})
+
+}
+
+function calc(){
+
+let total=0
+
+document.querySelectorAll("#items tbody tr").forEach(tr=>{
+
+const qty=Number(tr.children[1].querySelector("input").value)
+
+const price=Number(tr.children[2].querySelector("input").value)
+
+const sum=qty*price
+
+tr.children[3].textContent=sum+" Kč"
+
+total+=sum
+
+})
+
+document.getElementById("total").textContent=total+" Kč"
+
+generateQR(total)
+
+}
+
+function generateQR(amount){
+
+const iban="CZ6508000000192000145399"
+
+const qrData=`SPD*1.0*ACC:${iban}*AM:${amount}*CC:CZK`
+
+document.getElementById("qr").src=
+"https://api.qrserver.com/v1/create-qr-code/?size=150x150&data="+encodeURIComponent(qrData)
+
+}
+
+async function saveInvoice(){
+
+let items=[]
+
+document.querySelectorAll("#items tbody tr").forEach(tr=>{
+
+items.push({
+
+name:tr.children[0].querySelector("input").value,
+qty:Number(tr.children[1].querySelector("input").value),
+price:Number(tr.children[2].querySelector("input").value)
+
+})
+
+})
+
+const total=parseInt(document.getElementById("total").textContent)
+
+await db.collection("invoicesIssued").add({
+
+number:document.getElementById("number").value,
+customer:document.getElementById("customer").value,
+project:document.getElementById("project").value,
+issueDate:document.getElementById("issueDate").value,
+dueDate:document.getElementById("dueDate").value,
+items:items,
+total:total,
+paid:false
+
+})
+
+alert("Faktura uložena")
+
+}
+
+function exportPDF(){
+
+const total=document.getElementById("total").textContent
+
+const doc={
+
+content:[
+
+{text:"FAKTURA",style:"header"},
+
+{text:"Číslo: "+document.getElementById("number").value},
+
+{text:"Odběratel: "+document.getElementById("customer").value},
+
+{text:"Celkem: "+total},
+
+]
+
+}
+
+pdfMake.createPdf(doc).download("faktura.pdf")
+
+}
+
+loadProjects()
+generateNumber()
+addItem()
+
+</script>
+
+</body>
+</html>

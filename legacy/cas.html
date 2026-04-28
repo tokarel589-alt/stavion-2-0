@@ -1,0 +1,1625 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>STAVION – Evidence času</title>
+  <meta name="theme-color" content="#ff7a00">
+
+  <style>
+    :root{
+      --orange:#ff7a00;
+      --orange2:#e56600;
+      --dark:#0f172a;
+      --dark2:#111827;
+      --white:#ffffff;
+      --text:#f8fafc;
+      --muted:rgba(255,255,255,.78);
+      --muted2:rgba(255,255,255,.58);
+      --line:rgba(255,255,255,.14);
+      --glass:rgba(7,12,20,.42);
+      --glass-strong:rgba(7,12,20,.62);
+      --ok:#12b76a;
+      --danger:#ef4444;
+      --warn:#f59e0b;
+      --info:#60a5fa;
+      --shadow:0 18px 50px rgba(0,0,0,.35);
+      --radius:24px;
+      --radius-sm:16px;
+    }
+
+    *{box-sizing:border-box}
+
+    html,body{
+      margin:0;
+      padding:0;
+      width:100%;
+      height:100%;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    body{
+      background:
+        linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.48)),
+        url("media/cas.png") center center / cover no-repeat fixed;
+    }
+
+    .page{
+      position:relative;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+    }
+
+    .center-visual-space{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+    }
+
+    .hero-overlay{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(circle at 50% 58%, rgba(255,122,0,.18), transparent 28%),
+        radial-gradient(circle at 50% 35%, rgba(255,255,255,.07), transparent 22%);
+      mix-blend-mode:screen;
+      opacity:.95;
+    }
+
+    .top-clock{
+      position:absolute;
+      top:22px;
+      left:22px;
+      width:min(760px, calc(100vw - 520px));
+      padding:24px 28px;
+      border-radius:28px;
+      background:linear-gradient(135deg, rgba(10,16,28,.62), rgba(10,16,28,.30));
+      border:1px solid rgba(255,255,255,.14);
+      backdrop-filter:blur(12px);
+      box-shadow:var(--shadow);
+      z-index:2;
+    }
+
+    .hero-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:9px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      margin-bottom:14px;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.09em;
+      text-transform:uppercase;
+      color:#ffdcbf;
+    }
+
+    .hero-badge::before{
+      content:"";
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:linear-gradient(135deg,var(--orange),#ffb066);
+      box-shadow:0 0 0 6px rgba(255,122,0,.15);
+      flex:0 0 auto;
+    }
+
+    .top-clock .time{
+      font-size:88px;
+      font-weight:900;
+      line-height:.95;
+      letter-spacing:4px;
+      text-shadow:0 10px 30px rgba(0,0,0,.45);
+      margin:0 0 12px;
+    }
+
+    .top-clock .date{
+      font-size:22px;
+      font-weight:800;
+      color:var(--muted);
+      line-height:1.45;
+      margin:0;
+      text-shadow:0 8px 24px rgba(0,0,0,.34);
+    }
+
+    .left-tasks{
+      position:absolute;
+      top:242px;
+      left:22px;
+      width:min(760px, calc(100vw - 520px));
+      max-height:calc(100vh - 264px);
+      padding:18px;
+      border-radius:30px;
+      background:linear-gradient(180deg, rgba(8,13,22,.56), rgba(8,13,22,.82));
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter:blur(14px);
+      box-shadow:var(--shadow);
+      z-index:2;
+      overflow:auto;
+    }
+
+    .left-tasks::-webkit-scrollbar,
+    .sidebar-inner::-webkit-scrollbar{
+      width:10px;
+    }
+
+    .left-tasks::-webkit-scrollbar-thumb,
+    .sidebar-inner::-webkit-scrollbar-thumb{
+      background:rgba(255,255,255,.12);
+      border-radius:999px;
+    }
+
+    .sidebar{
+      position:absolute;
+      top:18px;
+      right:18px;
+      bottom:18px;
+      width:410px;
+      max-width:calc(100vw - 24px);
+      background:linear-gradient(180deg, rgba(8,13,22,.56), rgba(8,13,22,.82));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:30px;
+      backdrop-filter:blur(14px);
+      box-shadow:var(--shadow);
+      z-index:3;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+
+    .sidebar-inner{
+      padding:18px;
+      overflow:auto;
+      height:100%;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .brand-logo{
+      width:58px;
+      height:58px;
+      border-radius:16px;
+      background:rgba(255,255,255,.97);
+      padding:8px;
+      box-shadow:0 12px 24px rgba(0,0,0,.22);
+      flex:0 0 auto;
+    }
+
+    .brand-logo img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      display:block;
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:22px;
+      line-height:1.02;
+      font-weight:900;
+      letter-spacing:-.02em;
+    }
+
+    .brand p{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+
+    .panel{
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:16px;
+      margin-bottom:14px;
+    }
+
+    .panel-title{
+      margin:0 0 12px;
+      font-size:16px;
+      font-weight:900;
+      letter-spacing:-.01em;
+    }
+
+    .panel-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .panel-head .panel-title{
+      margin:0;
+    }
+
+    .panel-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:34px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.08);
+      font-size:12px;
+      font-weight:900;
+      color:#fff;
+    }
+
+    .mega-panel{
+      padding:18px;
+      background:
+        linear-gradient(160deg, rgba(255,122,0,.14), rgba(255,255,255,.04)),
+        rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .mega-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:14px;
+    }
+
+    .mega-label{
+      font-size:13px;
+      font-weight:900;
+      color:#ffd6b8;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      margin-bottom:8px;
+    }
+
+    .mega-total{
+      font-size:42px;
+      font-weight:900;
+      line-height:1.05;
+      letter-spacing:-.03em;
+      margin:0;
+      text-shadow:0 10px 24px rgba(0,0,0,.28);
+    }
+
+    .mega-sub{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    .shield-badge{
+      flex:0 0 auto;
+      min-width:90px;
+      padding:12px 12px 10px;
+      border-radius:18px;
+      background:rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.10);
+      text-align:center;
+    }
+
+    .shield-badge .s-title{
+      font-size:11px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      font-weight:900;
+      margin-bottom:6px;
+    }
+
+    .shield-badge .s-value{
+      font-size:26px;
+      font-weight:900;
+      line-height:1;
+      color:#fff;
+    }
+
+    .live-box{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:6px;
+      padding:15px 14px;
+      border-radius:20px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+    }
+
+    .live-label{
+      font-size:13px;
+      color:var(--muted);
+      font-weight:900;
+      margin-bottom:6px;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+    }
+
+    .live-value{
+      font-size:34px;
+      line-height:1;
+      font-weight:900;
+      letter-spacing:1px;
+    }
+
+    .run-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:11px 13px;
+      border-radius:999px;
+      background:rgba(255,255,255,.10);
+      border:1px solid var(--line);
+      font-size:13px;
+      font-weight:900;
+      white-space:nowrap;
+    }
+
+    .dot{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:#a5b4c7;
+      box-shadow:0 0 0 5px rgba(165,180,199,.16);
+    }
+
+    .dot.running{
+      background:var(--ok);
+      box-shadow:0 0 0 5px rgba(18,183,106,.16);
+    }
+
+    .countdown-panel{
+      background:
+        linear-gradient(160deg, rgba(245,158,11,.14), rgba(255,255,255,.04)),
+        rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .countdown-status{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:#ffe2b3;
+      margin-bottom:12px;
+    }
+
+    .countdown-status.overdue{
+      color:#ffd0d0;
+      background:rgba(239,68,68,.12);
+      border-color:rgba(239,68,68,.24);
+    }
+
+    .countdown-title{
+      font-size:14px;
+      color:var(--muted);
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.07em;
+      margin-bottom:8px;
+    }
+
+    .countdown-value{
+      font-size:30px;
+      font-weight:900;
+      line-height:1.18;
+      letter-spacing:-.02em;
+      margin:0 0 10px;
+      word-break:break-word;
+    }
+
+    .countdown-meta{
+      font-size:13px;
+      line-height:1.55;
+      color:var(--muted);
+    }
+
+    .field{
+      margin-bottom:12px;
+    }
+
+    .field label{
+      display:block;
+      margin-bottom:7px;
+      font-size:13px;
+      font-weight:900;
+      color:var(--muted);
+    }
+
+    input,
+    textarea,
+    select{
+      width:100%;
+      min-height:48px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.16);
+      background:rgba(255,255,255,.08);
+      color:#fff;
+      padding:12px 14px;
+      font:inherit;
+      outline:none;
+    }
+
+    textarea{
+      min-height:90px;
+      resize:vertical;
+    }
+
+    input::placeholder,
+    textarea::placeholder{
+      color:rgba(255,255,255,.48);
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus{
+      border-color:rgba(255,122,0,.8);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12);
+    }
+
+    .btn-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .triple-row{
+      display:grid;
+      grid-template-columns:1fr 1fr auto;
+      gap:10px;
+      align-items:end;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      border-radius:14px;
+      min-height:48px;
+      padding:12px 16px;
+      cursor:pointer;
+      font-size:15px;
+      font-weight:900;
+      transition:.18s ease;
+    }
+
+    button:hover{transform:translateY(-1px)}
+    button:active{transform:translateY(0)}
+
+    .btn-start{
+      background:linear-gradient(135deg,var(--orange),var(--orange2));
+      color:#fff;
+      box-shadow:0 14px 26px rgba(255,122,0,.24);
+    }
+
+    .btn-stop{
+      background:#111827;
+      color:#fff;
+      border:1px solid rgba(255,255,255,.10);
+    }
+
+    .btn-clear{
+      width:100%;
+      margin-top:10px;
+      background:rgba(239,68,68,.12);
+      color:#ffd5d5;
+      border:1px solid rgba(239,68,68,.28);
+    }
+
+    .btn-task-add{
+      background:linear-gradient(135deg,var(--orange),var(--orange2));
+      color:#fff;
+      box-shadow:0 14px 26px rgba(255,122,0,.18);
+    }
+
+    .btn-ghost{
+      background:rgba(255,255,255,.08);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.12);
+    }
+
+    .btn-ok{
+      background:rgba(18,183,106,.12);
+      color:#d1fae5;
+      border:1px solid rgba(18,183,106,.24);
+    }
+
+    .btn-danger{
+      background:rgba(239,68,68,.12);
+      color:#ffd5d5;
+      border:1px solid rgba(239,68,68,.28);
+    }
+
+    .stats{
+      display:grid;
+      gap:10px;
+    }
+
+    .stat{
+      border-radius:18px;
+      padding:14px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+    }
+
+    .stat-label{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:900;
+      margin-bottom:7px;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+    }
+
+    .stat-value{
+      font-size:20px;
+      line-height:1.35;
+      font-weight:900;
+      word-break:break-word;
+    }
+
+    .history{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .session{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+    }
+
+    .session-note{
+      font-size:15px;
+      font-weight:900;
+      margin-bottom:6px;
+      line-height:1.35;
+      word-break:break-word;
+    }
+
+    .session-meta{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.55;
+      margin-bottom:7px;
+      word-break:break-word;
+    }
+
+    .session-dur{
+      font-size:15px;
+      font-weight:900;
+      color:#fff;
+      line-height:1.35;
+    }
+
+    .empty{
+      padding:16px;
+      border-radius:18px;
+      border:1px dashed rgba(255,255,255,.16);
+      color:var(--muted);
+      background:rgba(255,255,255,.04);
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    .pin-note{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+    }
+
+    .left-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+
+    .left-title{
+      margin:0;
+      font-size:22px;
+      font-weight:900;
+      letter-spacing:-.02em;
+    }
+
+    .left-sub{
+      margin:4px 0 0;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .calendar-bar{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:end;
+      margin-bottom:14px;
+    }
+
+    .task-summary-row{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+      margin-bottom:14px;
+    }
+
+    .task-mini{
+      border-radius:18px;
+      padding:14px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+    }
+
+    .task-mini-label{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      font-weight:900;
+      color:var(--muted);
+      margin-bottom:7px;
+    }
+
+    .task-mini-value{
+      font-size:24px;
+      font-weight:900;
+      line-height:1;
+    }
+
+    .task-form{
+      display:none;
+      margin-bottom:14px;
+    }
+
+    .task-form.show{
+      display:block;
+    }
+
+    .task-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .task-list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .task-item{
+      padding:16px;
+      border-radius:20px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+    }
+
+    .task-item.done{
+      opacity:.7;
+      background:rgba(18,183,106,.08);
+      border-color:rgba(18,183,106,.24);
+    }
+
+    .task-item.overdue{
+      background:rgba(239,68,68,.08);
+      border-color:rgba(239,68,68,.28);
+    }
+
+    .task-title-row{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:8px;
+    }
+
+    .task-title{
+      font-size:17px;
+      font-weight:900;
+      line-height:1.35;
+      word-break:break-word;
+    }
+
+    .task-badges{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .task-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.08);
+      white-space:nowrap;
+    }
+
+    .task-badge.active{
+      color:#dbeafe;
+      background:rgba(96,165,250,.12);
+      border-color:rgba(96,165,250,.24);
+    }
+
+    .task-badge.doneb{
+      color:#d1fae5;
+      background:rgba(18,183,106,.12);
+      border-color:rgba(18,183,106,.24);
+    }
+
+    .task-badge.overdueb{
+      color:#ffd5d5;
+      background:rgba(239,68,68,.12);
+      border-color:rgba(239,68,68,.24);
+    }
+
+    .task-meta{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:8px 14px;
+      margin-bottom:10px;
+      font-size:13px;
+      line-height:1.45;
+      color:var(--muted);
+    }
+
+    .task-note{
+      font-size:14px;
+      line-height:1.55;
+      color:#fff;
+      margin:0 0 12px;
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+
+    .task-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .task-actions button{
+      min-height:42px;
+      padding:10px 12px;
+      font-size:13px;
+      border-radius:12px;
+    }
+
+    .task-range-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:9px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      font-size:12px;
+      font-weight:900;
+      color:#fff;
+    }
+
+    .muted-help{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+      margin-top:10px;
+    }
+
+    @media (max-width: 1280px){
+      .top-clock,
+      .left-tasks{
+        width:min(640px, calc(100vw - 500px));
+      }
+
+      .top-clock .time{
+        font-size:72px;
+      }
+    }
+
+    @media (max-width: 1080px){
+      body{
+        overflow:auto;
+        height:auto;
+        min-height:100vh;
+      }
+
+      .page{
+        min-height:100vh;
+        height:auto;
+        padding:14px;
+      }
+
+      .top-clock,
+      .left-tasks,
+      .sidebar{
+        position:relative;
+        top:auto;
+        left:auto;
+        right:auto;
+        bottom:auto;
+        width:100%;
+        max-width:none;
+        margin-bottom:14px;
+      }
+
+      .left-tasks{
+        max-height:none;
+      }
+
+      .top-clock .time{
+        font-size:60px;
+      }
+    }
+
+    @media (max-width: 760px){
+      .task-grid,
+      .task-summary-row,
+      .task-meta,
+      .triple-row,
+      .calendar-bar{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 560px){
+      .top-clock{
+        padding:18px;
+      }
+
+      .top-clock .time{
+        font-size:46px;
+        letter-spacing:2px;
+      }
+
+      .top-clock .date{
+        font-size:16px;
+      }
+
+      .mega-total{
+        font-size:28px;
+      }
+
+      .live-value{
+        font-size:26px;
+      }
+
+      .countdown-value{
+        font-size:22px;
+      }
+
+      .btn-row{
+        grid-template-columns:1fr;
+      }
+
+      .mega-top{
+        flex-direction:column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <div class="center-visual-space"></div>
+    <div class="hero-overlay"></div>
+
+    <div class="top-clock">
+      <div class="hero-badge">STAVIONMAN MODE</div>
+      <div class="time" id="heroClock">00:00:00</div>
+      <p class="date" id="heroDate">—</p>
+    </div>
+
+    <section class="left-tasks">
+      <div class="left-header">
+        <div>
+          <h2 class="left-title">Úkoly podle dne</h2>
+          <p class="left-sub">Vybereš den a hned vidíš, co v ten den spadá do intervalu od–do. Úkoly jde označit jako hotové i smazat.</p>
+        </div>
+        <div class="panel-badge" id="visibleTasksBadge">0</div>
+      </div>
+
+      <div class="calendar-bar">
+        <div class="field" style="margin:0;">
+          <label for="taskViewDate">Vybraný den</label>
+          <input id="taskViewDate" type="date">
+        </div>
+        <button class="btn-task-add" id="toggleTaskFormBtn" type="button">Přidat úkol</button>
+      </div>
+
+      <div class="task-summary-row">
+        <div class="task-mini">
+          <div class="task-mini-label">Všechny úkoly</div>
+          <div class="task-mini-value" id="taskAllCount">0</div>
+        </div>
+        <div class="task-mini">
+          <div class="task-mini-label">Pro vybraný den</div>
+          <div class="task-mini-value" id="taskVisibleCount">0</div>
+        </div>
+        <div class="task-mini">
+          <div class="task-mini-label">Aktivní</div>
+          <div class="task-mini-value" id="taskActiveCount">0</div>
+        </div>
+        <div class="task-mini">
+          <div class="task-mini-label">Hotové</div>
+          <div class="task-mini-value" id="taskDoneCount">0</div>
+        </div>
+      </div>
+
+      <div class="panel task-form" id="taskFormWrap">
+        <h3 class="panel-title">Nový úkol</h3>
+
+        <div class="field">
+          <label for="taskTitle">Název úkolu</label>
+          <input id="taskTitle" type="text" placeholder="Např. dodělat fakturaci, zavolat klientovi, upravit zakázku...">
+        </div>
+
+        <div class="task-grid">
+          <div class="field">
+            <label for="taskDateFrom">Datum od</label>
+            <input id="taskDateFrom" type="date">
+          </div>
+
+          <div class="field">
+            <label for="taskDateTo">Datum do</label>
+            <input id="taskDateTo" type="date">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="taskNote">Poznámka</label>
+          <textarea id="taskNote" placeholder="Co je potřeba udělat, co hlídat, co navazuje..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-task-add" type="button" id="saveTaskBtn">Uložit úkol</button>
+          <button class="btn-ghost" type="button" id="cancelTaskBtn">Zavřít</button>
+        </div>
+
+        <div class="muted-help">
+          Úkol se bude zobrazovat ve všech dnech mezi datem od a do včetně.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">Přehled pro zvolený den</h3>
+          <div class="task-range-chip" id="selectedDateLabel">—</div>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+
+        <div class="brand">
+          <div class="brand-logo">
+            <img src="media/stavion_logo.png" alt="STAVION logo">
+          </div>
+          <div>
+            <h1>STAVION – Čas</h1>
+            <p>Evidence času, odpočet, souhrny a historie práce.</p>
+          </div>
+        </div>
+
+        <section class="panel mega-panel">
+          <h2 class="panel-title">Velín času</h2>
+
+          <div class="mega-top">
+            <div>
+              <div class="mega-label">Celkový čas</div>
+              <div class="mega-total" id="totalTime">0 hodin 0 minut 0 vteřin</div>
+              <div class="mega-sub">Součet všech uložených relací včetně právě běžící práce.</div>
+            </div>
+
+            <div class="shield-badge">
+              <div class="s-title">Relací</div>
+              <div class="s-value" id="sessionCountMega">0</div>
+            </div>
+          </div>
+
+          <div class="live-box">
+            <div>
+              <div class="live-label">Aktuální relace</div>
+              <div class="live-value" id="liveTime">00:00:00</div>
+            </div>
+
+            <div class="run-pill">
+              <span class="dot" id="runDot"></span>
+              <span id="runLabel">Neběží</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel countdown-panel">
+          <h2 class="panel-title">Odpočet</h2>
+
+          <div class="countdown-status" id="countdownStatus">Odpočet běží</div>
+
+          <div class="countdown-title" id="countdownTitle">Do cíle zbývá</div>
+          <div class="countdown-value" id="countdownValue">0 dnů 0 hodin 0 minut 0 vteřin</div>
+          <div class="countdown-meta" id="countdownMeta">Cíl je pevně nastaven na 31. 3. 2026 23:59:59.</div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Ovládání</h2>
+
+          <div class="field">
+            <label for="note">Poznámka k relaci</label>
+            <input id="note" type="text" placeholder="Např. klientská zóna, faktury, zakázka...">
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-start" onclick="startWork()">START</button>
+            <button class="btn-stop" onclick="stopWork()">STOP</button>
+          </div>
+
+          <button class="btn-clear" onclick="clearHistory()">Smazat historii</button>
+
+          <div class="pin-note">
+            Při stisku START i STOP bude vyžádán PIN.
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Souhrn</h2>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-label">Celkový čas</div>
+              <div class="stat-value" id="totalTimeSummary">0 hodin 0 minut 0 vteřin</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Dnes</div>
+              <div class="stat-value" id="todayTime">0 hodin 0 minut 0 vteřin</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Tento týden</div>
+              <div class="stat-value" id="weekTime">0 hodin 0 minut 0 vteřin</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Počet relací</div>
+              <div class="stat-value" id="sessionCount">0</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Historie práce</h2>
+          <div class="history" id="sessions"></div>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const KEY = "stavion_time";
+    const ACTION_PIN = "2148";
+    const TASK_KEY = "stavion_calendar_tasks";
+    const FIXED_COUNTDOWN_TARGET = new Date("2026-03-31T23:59:59").getTime();
+
+    let state = {
+      running: false,
+      start: null,
+      sessions: []
+    };
+
+    let tasks = [];
+
+    const namedays = {
+      "1-1":"Nový rok","2-1":"Karina","3-1":"Radmila","4-1":"Diana","5-1":"Dalimil","6-1":"Tři králové","7-1":"Vilma","8-1":"Čestmír","9-1":"Vladan","10-1":"Břetislav","11-1":"Bohdana","12-1":"Pravoslav","13-1":"Edita","14-1":"Radovan","15-1":"Alice","16-1":"Ctirad","17-1":"Drahoslav","18-1":"Vladislav","19-1":"Doubravka","20-1":"Ilona","21-1":"Běla","22-1":"Slavomír","23-1":"Zdeněk","24-1":"Milena","25-1":"Miloš","26-1":"Zora","27-1":"Ingrid","28-1":"Otýlie","29-1":"Zdislava","30-1":"Robin","31-1":"Marika",
+      "1-2":"Hynek","2-2":"Nela","3-2":"Blažej","4-2":"Jarmila","5-2":"Dobromila","6-2":"Vanda","7-2":"Veronika","8-2":"Milada","9-2":"Apolena","10-2":"Mojmír","11-2":"Božena","12-2":"Slavěna","13-2":"Věnceslav","14-2":"Valentýn","15-2":"Jiřina","16-2":"Ljuba","17-2":"Miloslava","18-2":"Gizela","19-2":"Patrik","20-2":"Oldřich","21-2":"Lenka","22-2":"Petr","23-2":"Svatopluk","24-2":"Matěj","25-2":"Liliana","26-2":"Dorota","27-2":"Alexandr","28-2":"Lumír","29-2":"Horymír",
+      "1-3":"Bedřich","2-3":"Anežka","3-3":"Kamil","4-3":"Stela","5-3":"Kazimír","6-3":"Miroslav","7-3":"Tomáš","8-3":"Gabriela","9-3":"Františka","10-3":"Viktorie","11-3":"Anděla","12-3":"Řehoř","13-3":"Růžena","14-3":"Rút / Matylda","15-3":"Ida","16-3":"Elena / Herbert","17-3":"Vlastimil","18-3":"Eduard","19-3":"Josef","20-3":"Světlana","21-3":"Radek","22-3":"Leona","23-3":"Ivona","24-3":"Gabriel","25-3":"Marián","26-3":"Emanuel","27-3":"Dita","28-3":"Soňa","29-3":"Taťána","30-3":"Arnošt","31-3":"Kvido",
+      "1-4":"Hugo","2-4":"Erika","3-4":"Richard","4-4":"Ivana","5-4":"Miroslava","6-4":"Vendula","7-4":"Heřman / Hermína","8-4":"Ema","9-4":"Dušan","10-4":"Darja","11-4":"Izabela","12-4":"Julius","13-4":"Aleš","14-4":"Vincenc","15-4":"Anastázie","16-4":"Irena","17-4":"Rudolf","18-4":"Valérie","19-4":"Rostislav","20-4":"Marcela","21-4":"Alexandra","22-4":"Evženie","23-4":"Vojtěch","24-4":"Jiří","25-4":"Marek","26-4":"Oto","27-4":"Jaroslav","28-4":"Vlastislav","29-4":"Robert","30-4":"Blahoslav",
+      "1-5":"Svátek práce","2-5":"Zikmund","3-5":"Alexej","4-5":"Květoslav","5-5":"Klaudie","6-5":"Radoslav","7-5":"Stanislav","8-5":"Den vítězství","9-5":"Ctibor","10-5":"Blažena","11-5":"Svatava","12-5":"Pankrác","13-5":"Servác","14-5":"Bonifác","15-5":"Žofie","16-5":"Přemysl","17-5":"Aneta","18-5":"Nataša","19-5":"Ivo","20-5":"Zbyšek","21-5":"Monika","22-5":"Emil","23-5":"Vladimír","24-5":"Jana","25-5":"Viola","26-5":"Filip","27-5":"Valdemar","28-5":"Vilém","29-5":"Maxmilián","30-5":"Ferdinand","31-5":"Kamila",
+      "1-6":"Laura","2-6":"Jarmil","3-6":"Tamara","4-6":"Dalibor","5-6":"Dobroslav","6-6":"Norbert","7-6":"Iveta / Slavoj","8-6":"Medard","9-6":"Stanislava","10-6":"Gita","11-6":"Bruno","12-6":"Antonie","13-6":"Antonín","14-6":"Roland","15-6":"Vít","16-6":"Zbyněk","17-6":"Adolf","18-6":"Milan","19-6":"Leoš","20-6":"Květa","21-6":"Alois","22-6":"Pavla","23-6":"Zdeňka","24-6":"Jan","25-6":"Ivan","26-6":"Adriana","27-6":"Ladislav","28-6":"Lubomír","29-6":"Petr a Pavel","30-6":"Šárka",
+      "1-7":"Jaroslava","2-7":"Patricie","3-7":"Radomír","4-7":"Prokop","5-7":"Cyril a Metoděj","6-7":"Jan Hus","7-7":"Bohuslava","8-7":"Nora","9-7":"Drahoslava","10-7":"Libuše / Amálie","11-7":"Olga","12-7":"Bořek","13-7":"Markéta","14-7":"Karolína","15-7":"Jindřich","16-7":"Luboš","17-7":"Martina","18-7":"Drahomíra","19-7":"Čeněk","20-7":"Ilja","21-7":"Vítězslav","22-7":"Magdalena","23-7":"Libor","24-7":"Kristýna","25-7":"Jakub","26-7":"Anna","27-7":"Věroslav","28-7":"Viktor","29-7":"Marta","30-7":"Bořivoj","31-7":"Ignác",
+      "1-8":"Oskar","2-8":"Gustav","3-8":"Miluše","4-8":"Dominik","5-8":"Kristián","6-8":"Oldřiška","7-8":"Lada","8-8":"Soběslav","9-8":"Roman","10-8":"Vavřinec","11-8":"Zuzana","12-8":"Klára","13-8":"Alena","14-8":"Alan","15-8":"Hana","16-8":"Jáchym","17-8":"Petra","18-8":"Helena","19-8":"Ludvík","20-8":"Bernard","21-8":"Johana","22-8":"Bohuslav","23-8":"Sandra","24-8":"Bartoloměj","25-8":"Radim","26-8":"Luděk","27-8":"Otakar","28-8":"Augustýn","29-8":"Evelína","30-8":"Vladěna","31-8":"Pavlína",
+      "1-9":"Linda / Samuel","2-9":"Adéla","3-9":"Bronislav","4-9":"Jindřiška","5-9":"Boris","6-9":"Boleslav","7-9":"Regína","8-9":"Mariana","9-9":"Daniela","10-9":"Irma","11-9":"Denisa","12-9":"Marie","13-9":"Lubor","14-9":"Radka","15-9":"Jolana","16-9":"Ludmila","17-9":"Naděžda","18-9":"Kryštof","19-9":"Zita","20-9":"Oleg","21-9":"Matouš","22-9":"Darina","23-9":"Berta","24-9":"Jaromír","25-9":"Zlata","26-9":"Andrea","27-9":"Jonáš","28-9":"Václav","29-9":"Michal","30-9":"Jeroným",
+      "1-10":"Igor","2-10":"Olívie / Oliver","3-10":"Bohumil","4-10":"František","5-10":"Eliška","6-10":"Hanuš","7-10":"Justýna","8-10":"Věra","9-10":"Štefan / Sára","10-10":"Marina","11-10":"Andrej","12-10":"Marcel","13-10":"Renáta","14-10":"Agáta","15-10":"Tereza","16-10":"Havel","17-10":"Hedvika","18-10":"Lukáš","19-10":"Michaela","20-10":"Vendelín","21-10":"Brigita","22-10":"Sabina","23-10":"Teodor","24-10":"Nina","25-10":"Beáta","26-10":"Erik","27-10":"Šarlota / Zoe","28-10":"Vznik Československa","29-10":"Silvie","30-10":"Tadeáš","31-10":"Štěpánka",
+      "1-11":"Felix","2-11":"Památka zesnulých","3-11":"Hubert","4-11":"Karel","5-11":"Miriam","6-11":"Liběna","7-11":"Saskie","8-11":"Bohumír","9-11":"Bohdan","10-11":"Evžen","11-11":"Martin","12-11":"Benedikt","13-11":"Tibor","14-11":"Sáva","15-11":"Leopold","16-11":"Otmar","17-11":"Den boje za svobodu","18-11":"Romana","19-11":"Alžběta","20-11":"Nikola","21-11":"Albert","22-11":"Cecílie","23-11":"Klement","24-11":"Emílie","25-11":"Kateřina","26-11":"Artur","27-11":"Xenie","28-11":"René","29-11":"Zina","30-11":"Ondřej",
+      "1-12":"Iva","2-12":"Blanka","3-12":"Svatoslav","4-12":"Barbora","5-12":"Jitka","6-12":"Mikuláš","7-12":"Ambrož","8-12":"Květoslava","9-12":"Vratislav","10-12":"Julie","11-12":"Dana","12-12":"Simona","13-12":"Lucie","14-12":"Lýdie","15-12":"Radana","16-12":"Albína","17-12":"Daniel","18-12":"Miloslav","19-12":"Ester","20-12":"Dagmar","21-12":"Natálie","22-12":"Šimon","23-12":"Vlasta","24-12":"Adam a Eva","25-12":"1. svátek vánoční","26-12":"Štěpán","27-12":"Žaneta","28-12":"Bohumila","29-12":"Judita","30-12":"David","31-12":"Silvestr"
+    };
+
+    function load(){
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      try{
+        const parsed = JSON.parse(raw);
+        state.running = !!parsed.running;
+        state.start = typeof parsed.start === "number" ? parsed.start : null;
+        state.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+      }catch(e){
+        state = { running:false, start:null, sessions:[] };
+      }
+    }
+
+    function save(){
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+
+    function loadTasks(){
+      const raw = localStorage.getItem(TASK_KEY);
+      if(!raw){
+        tasks = [];
+        return;
+      }
+      try{
+        const parsed = JSON.parse(raw);
+        tasks = Array.isArray(parsed) ? parsed : [];
+      }catch(e){
+        tasks = [];
+      }
+    }
+
+    function saveTasks(){
+      localStorage.setItem(TASK_KEY, JSON.stringify(tasks));
+    }
+
+    function askPin(){
+      const pin = prompt("Zadej PIN:");
+      if(pin === null) return false;
+      if(pin !== ACTION_PIN){
+        alert("Špatný PIN.");
+        return false;
+      }
+      return true;
+    }
+
+    function formatClock(ms){
+      const totalSec = Math.floor(ms / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    }
+
+    function formatFull(ms){
+      const totalSec = Math.floor(ms / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${h} hodin ${m} minut ${s} vteřin`;
+    }
+
+    function formatCountdown(ms){
+      const totalSec = Math.floor(Math.abs(ms) / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const minutes = Math.floor((totalSec % 3600) / 60);
+      const seconds = totalSec % 60;
+      return `${days} dnů ${hours} hodin ${minutes} minut ${seconds} vteřin`;
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function getNameday(date){
+      const key = `${date.getDate()}-${date.getMonth()+1}`;
+      return namedays[key] || "—";
+    }
+
+    function capitalize(str){
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function getWeekStart(date){
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = day === 0 ? 6 : day - 1;
+      d.setHours(0,0,0,0);
+      d.setDate(d.getDate() - diff);
+      return d;
+    }
+
+    function toDateInputValue(date){
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2,"0");
+      const d = String(date.getDate()).padStart(2,"0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateCZ(iso){
+      if(!iso) return "—";
+      const d = new Date(iso + "T00:00:00");
+      return d.toLocaleDateString("cs-CZ");
+    }
+
+    function startWork(){
+      if(state.running){
+        alert("Čas už běží.");
+        return;
+      }
+
+      if(!askPin()) return;
+
+      state.running = true;
+      state.start = Date.now();
+      save();
+      renderRunState();
+      renderTimeStats();
+    }
+
+    function stopWork(){
+      if(!state.running || !state.start){
+        alert("Momentálně nic neběží.");
+        return;
+      }
+
+      if(!askPin()) return;
+
+      const end = Date.now();
+      const dur = end - state.start;
+
+      state.sessions.push({
+        start: state.start,
+        end,
+        dur,
+        note: document.getElementById("note").value.trim() || "Práce na STAVIONU"
+      });
+
+      state.running = false;
+      state.start = null;
+      document.getElementById("note").value = "";
+
+      save();
+      renderRunState();
+      renderTimeStats();
+    }
+
+    function clearHistory(){
+      const ok = confirm("Opravdu chceš smazat celou historii?");
+      if(!ok) return;
+
+      state.running = false;
+      state.start = null;
+      state.sessions = [];
+      document.getElementById("note").value = "";
+      save();
+      renderRunState();
+      renderTimeStats();
+    }
+
+    function renderRunState(){
+      const dot = document.getElementById("runDot");
+      const label = document.getElementById("runLabel");
+      const live = document.getElementById("liveTime");
+
+      if(state.running && state.start){
+        dot.classList.add("running");
+        label.textContent = "Běží";
+      }else{
+        dot.classList.remove("running");
+        label.textContent = "Neběží";
+        live.textContent = "00:00:00";
+      }
+    }
+
+    function renderCountdown(){
+      const target = FIXED_COUNTDOWN_TARGET;
+      const now = Date.now();
+      const diff = target - now;
+
+      const statusEl = document.getElementById("countdownStatus");
+      const titleEl = document.getElementById("countdownTitle");
+      const valueEl = document.getElementById("countdownValue");
+      const metaEl = document.getElementById("countdownMeta");
+
+      if(diff >= 0){
+        statusEl.textContent = "Odpočet běží";
+        statusEl.classList.remove("overdue");
+        titleEl.textContent = "Do cíle zbývá";
+        valueEl.textContent = formatCountdown(diff);
+        metaEl.textContent = `Cíl: ${new Date(target).toLocaleString("cs-CZ")} • pevně nastavený termín.`;
+      }else{
+        statusEl.textContent = "Přes termín";
+        statusEl.classList.add("overdue");
+        titleEl.textContent = "Přesah po termínu";
+        valueEl.textContent = formatCountdown(diff);
+        metaEl.textContent = `Původní cíl byl ${new Date(target).toLocaleString("cs-CZ")} • čas běží dál bez zastavení.`;
+      }
+    }
+
+    function renderTimeStats(){
+      const list = document.getElementById("sessions");
+      const now = new Date();
+      const weekStart = getWeekStart(now);
+
+      let total = 0;
+      let today = 0;
+      let week = 0;
+
+      list.innerHTML = "";
+
+      const sessionsSorted = [...state.sessions].sort((a,b) => b.start - a.start);
+
+      sessionsSorted.forEach(s => {
+        total += s.dur;
+
+        const dStart = new Date(s.start);
+        const dEnd = new Date(s.end);
+
+        if(dStart.toDateString() === now.toDateString()){
+          today += s.dur;
+        }
+
+        if(dStart >= weekStart){
+          week += s.dur;
+        }
+
+        const item = document.createElement("div");
+        item.className = "session";
+        item.innerHTML = `
+          <div class="session-note">${escapeHtml(s.note)}</div>
+          <div class="session-meta">
+            Start: ${dStart.toLocaleString("cs-CZ")}<br>
+            Stop: ${dEnd.toLocaleString("cs-CZ")}
+          </div>
+          <div class="session-dur">${formatFull(s.dur)}</div>
+        `;
+        list.appendChild(item);
+      });
+
+      if(state.running && state.start){
+        const runningMs = Date.now() - state.start;
+        total += runningMs;
+
+        const rs = new Date(state.start);
+        if(rs.toDateString() === now.toDateString()) today += runningMs;
+        if(rs >= weekStart) week += runningMs;
+      }
+
+      if(!sessionsSorted.length){
+        list.innerHTML = `<div class="empty">Zatím tu není žádná uložená relace.</div>`;
+      }
+
+      document.getElementById("totalTime").textContent = formatFull(total);
+      document.getElementById("totalTimeSummary").textContent = formatFull(total);
+      document.getElementById("todayTime").textContent = formatFull(today);
+      document.getElementById("weekTime").textContent = formatFull(week);
+      document.getElementById("sessionCount").textContent = String(state.sessions.length);
+      document.getElementById("sessionCountMega").textContent = String(state.sessions.length);
+    }
+
+    function renderClock(){
+      const now = new Date();
+      const time = now.toLocaleTimeString("cs-CZ", { hour:"2-digit", minute:"2-digit", second:"2-digit" });
+      const weekday = capitalize(now.toLocaleDateString("cs-CZ", { weekday:"long" }));
+      const fullDate = now.toLocaleDateString("cs-CZ", { day:"numeric", month:"long", year:"numeric" });
+      const nameday = getNameday(now);
+
+      document.getElementById("heroClock").textContent = time;
+      document.getElementById("heroDate").textContent = `${weekday} • ${fullDate} • svátek má ${nameday}`;
+    }
+
+    function openTaskForm(){
+      document.getElementById("taskFormWrap").classList.add("show");
+      document.getElementById("toggleTaskFormBtn").textContent = "Formulář otevřen";
+    }
+
+    function closeTaskForm(){
+      document.getElementById("taskFormWrap").classList.remove("show");
+      document.getElementById("toggleTaskFormBtn").textContent = "Přidat úkol";
+    }
+
+    function clearTaskInputs(){
+      const today = toDateInputValue(new Date());
+      document.getElementById("taskTitle").value = "";
+      document.getElementById("taskDateFrom").value = today;
+      document.getElementById("taskDateTo").value = today;
+      document.getElementById("taskNote").value = "";
+    }
+
+    function addTask(){
+      const title = document.getElementById("taskTitle").value.trim();
+      const from = document.getElementById("taskDateFrom").value;
+      const to = document.getElementById("taskDateTo").value;
+      const note = document.getElementById("taskNote").value.trim();
+
+      if(!title){
+        alert("Zadej název úkolu.");
+        return;
+      }
+
+      if(!from || !to){
+        alert("Zadej datum od i datum do.");
+        return;
+      }
+
+      if(to < from){
+        alert("Datum do nesmí být menší než datum od.");
+        return;
+      }
+
+      tasks.push({
+        id: Date.now(),
+        title,
+        from,
+        to,
+        note,
+        done: false,
+        createdAt: Date.now()
+      });
+
+      saveTasks();
+      clearTaskInputs();
+      closeTaskForm();
+      renderTasks();
+    }
+
+    function dateIsInTaskRange(task, dateIso){
+      return dateIso >= task.from && dateIso <= task.to;
+    }
+
+    function isTaskOverdue(task, selectedDate){
+      return !task.done && task.to < selectedDate;
+    }
+
+    function toggleTaskDone(id){
+      tasks = tasks.map(task => task.id === id ? { ...task, done: !task.done } : task);
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(id){
+      const ok = confirm("Opravdu chceš tento úkol smazat?");
+      if(!ok) return;
+      tasks = tasks.filter(task => task.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+
+    function renderTasks(){
+      const selectedDate = document.getElementById("taskViewDate").value || toDateInputValue(new Date());
+      const list = document.getElementById("taskList");
+
+      const visibleTasks = tasks
+        .filter(task => dateIsInTaskRange(task, selectedDate))
+        .sort((a,b) => {
+          if(a.done !== b.done) return a.done - b.done;
+          if(a.from !== b.from) return a.from.localeCompare(b.from);
+          return b.createdAt - a.createdAt;
+        });
+
+      const allCount = tasks.length;
+      const activeCount = tasks.filter(task => !task.done).length;
+      const doneCount = tasks.filter(task => task.done).length;
+
+      document.getElementById("taskAllCount").textContent = String(allCount);
+      document.getElementById("taskVisibleCount").textContent = String(visibleTasks.length);
+      document.getElementById("taskActiveCount").textContent = String(activeCount);
+      document.getElementById("taskDoneCount").textContent = String(doneCount);
+      document.getElementById("visibleTasksBadge").textContent = String(visibleTasks.length);
+      document.getElementById("selectedDateLabel").textContent = formatDateCZ(selectedDate);
+
+      if(!visibleTasks.length){
+        list.innerHTML = `<div class="empty">Pro vybraný den tu zatím není žádný úkol.</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+
+      visibleTasks.forEach(task => {
+        const overdue = isTaskOverdue(task, selectedDate);
+
+        const item = document.createElement("div");
+        item.className = `task-item ${task.done ? "done" : ""} ${overdue ? "overdue" : ""}`;
+
+        item.innerHTML = `
+          <div class="task-title-row">
+            <div class="task-title">${escapeHtml(task.title)}</div>
+            <div class="task-badges">
+              <span class="task-badge ${task.done ? "doneb" : overdue ? "overdueb" : "active"}">
+                ${task.done ? "hotovo" : overdue ? "po termínu" : "aktivní"}
+              </span>
+            </div>
+          </div>
+
+          <div class="task-meta">
+            <div><strong>Datum od:</strong> ${escapeHtml(formatDateCZ(task.from))}</div>
+            <div><strong>Datum do:</strong> ${escapeHtml(formatDateCZ(task.to))}</div>
+            <div><strong>Vybraný den:</strong> ${escapeHtml(formatDateCZ(selectedDate))}</div>
+            <div><strong>Vytvořeno:</strong> ${escapeHtml(new Date(task.createdAt).toLocaleString("cs-CZ"))}</div>
+          </div>
+
+          ${task.note ? `<p class="task-note">${escapeHtml(task.note)}</p>` : ""}
+
+          <div class="task-actions">
+            <button class="btn-ok" type="button" onclick="toggleTaskDone(${task.id})">${task.done ? "Vrátit mezi aktivní" : "Označit jako hotové"}</button>
+            <button class="btn-danger" type="button" onclick="deleteTask(${task.id})">Smazat úkol</button>
+          </div>
+        `;
+
+        list.appendChild(item);
+      });
+    }
+
+    function tick(){
+      renderClock();
+      renderCountdown();
+
+      if(state.running && state.start){
+        const elapsed = Date.now() - state.start;
+        document.getElementById("liveTime").textContent = formatClock(elapsed);
+      }
+
+      renderTimeStats();
+      renderTasks();
+    }
+
+    function initTaskDates(){
+      const today = toDateInputValue(new Date());
+      document.getElementById("taskViewDate").value = today;
+      document.getElementById("taskDateFrom").value = today;
+      document.getElementById("taskDateTo").value = today;
+    }
+
+    load();
+    loadTasks();
+    initTaskDates();
+    renderRunState();
+    renderTimeStats();
+    renderTasks();
+    renderClock();
+    renderCountdown();
+
+    document.getElementById("taskViewDate").addEventListener("change", renderTasks);
+    document.getElementById("toggleTaskFormBtn").addEventListener("click", () => {
+      const wrap = document.getElementById("taskFormWrap");
+      if(wrap.classList.contains("show")){
+        closeTaskForm();
+      }else{
+        openTaskForm();
+      }
+    });
+    document.getElementById("saveTaskBtn").addEventListener("click", addTask);
+    document.getElementById("cancelTaskBtn").addEventListener("click", closeTaskForm);
+
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

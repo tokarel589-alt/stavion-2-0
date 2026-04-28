@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <title>Test – Export HTML do PDF</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    #content-to-export {
+      padding: 20px;
+      border: 1px solid #ccc;
+      max-width: 600px;
+      background: #f9f9f9;
+    }
+    .button-container { margin-top: 15px; }
+  </style>
+</head>
+<body>
+
+  <h1>Generování PDF z HTML (test)</h1>
+
+  <div id="content-to-export">
+    <h2>Obsah, který se stane PDF</h2>
+    <p>Toto je odstavec textu, který bude zahrnut do generovaného PDF dokumentu.</p>
+    <ul>
+      <li>Položka 1</li>
+      <li>Položka 2</li>
+      <li>Položka 3</li>
+    </ul>
+  </div>
+
+  <div class="button-container">
+    <button id="btnPdf">Stáhnout PDF</button>
+  </div>
+
+  <!-- 1) NAČTENÍ KNIHOVEN – TADY MUSÍ BÝT SKUTEČNÉ CDN ODKAZY -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    // jsPDF UMD – zpřístupníme ho přes window.jsPDF
+    window.jsPDF = window.jspdf.jsPDF;
+
+    document.getElementById('btnPdf').addEventListener('click', generatePdf);
+
+    function generatePdf() {
+      const elementToExport = document.getElementById('content-to-export');
+
+      html2canvas(elementToExport, {
+        scale: 2    // lepší kvalita
+      }).then(canvas => {
+        const pdf = new jsPDF('p', 'mm', 'a4');
+
+        const imgData = canvas.toDataURL('image/png');
+
+        const pageWidth  = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        const imgWidth  = pageWidth;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        // první stránka
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        // pokud je obsah delší než 1 stránka
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        pdf.save('test-dokument.pdf');
+      }).catch(err => {
+        console.error(err);
+        alert('Chyba při generování PDF – zkontroluj konzoli.');
+      });
+    }
+  </script>
+</body>
+</html>

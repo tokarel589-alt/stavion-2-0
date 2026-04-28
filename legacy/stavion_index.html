@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stavion.cz – Specialisté na podlahy a stavební kontroly</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+      background: #f5f5f5;
+      color: #222;
+    }
+    header {
+      background: #222;
+      color: #fff;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2.2em;
+    }
+    header p {
+      margin: 10px 0 0;
+      font-size: 1.1em;
+      color: #ddd;
+    }
+    nav {
+      background: #444;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 10px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    /* CTA pod hlavičkou */
+    .cta {
+      background: #fff;
+      border-top: 1px solid #e6e6e6;
+      border-bottom: 1px solid #e6e6e6;
+    }
+    .cta .cta-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-shop {
+      background: #0b6c3e;
+      color: #fff;
+    }
+    .btn-shop:hover { filter: brightness(0.95); }
+    .btn-calc {
+      background: #c3002f;
+      color: #fff;
+    }
+    .btn-calc:hover { filter: brightness(0.95); }
+
+    /* NOVÉ: Admin tlačítko */
+    .btn-admin {
+      background: #2d2f39;
+      color: #fff;
+      border: 1px solid #444;
+    }
+    .btn-admin:hover { filter: brightness(0.95); }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px;
+    }
+    section {
+      background: #fff;
+      margin: 20px 0;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 6px rgba(0,0,0,0.1);
+    }
+    section h2 {
+      margin-top: 0;
+      color: #111;
+    }
+    .services {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .service {
+      background: #fafafa;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 15px;
+      text-align: center;
+    }
+    .service h3 {
+      margin-top: 0;
+      color: #333;
+    }
+    footer {
+      background: #222;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      margin-top: 40px;
+    }
+    footer a {
+      color: #fff;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Stavion.cz</h1>
+    <p>Specialisté na podlahy a stavební kontroly</p>
+  </header>
+
+  <!-- NAVIGACE + nové odkazy -->
+  <nav>
+    <a href="#o-nas">O nás</a>
+    <a href="#sluzby">Služby</a>
+    <a href="#reference">Reference</a>
+    <a href="#kontakt">Kontakt</a>
+    <!-- Nové položky -->
+    <a href="eshop.html">E-shop</a>
+    <a href="kalkulacka.html">Online kalkulačka</a>
+  </nav>
+
+  <!-- Výrazná CTA lišta pod hlavičkou -->
+  <div class="cta">
+    <div class="cta-inner">
+      <a class="btn btn-shop" href="eshop.html">Přejít do E-shopu</a>
+      <a class="btn btn-calc" href="kalkulacka.html">Spustit online kalkulačku</a>
+      <!-- NOVÉ: tlačítko Admin -->
+      <a class="btn btn-admin" href="stavion_databaze.html">Admin (jednotkové ceny)</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <section id="o-nas">
+      <h2>O nás</h2>
+      <p>Jsme moderní stavební tým zaměřený na <strong>podlahy</strong> a <strong>kontroly staveb</strong>. 
+      Nabízíme levnější variantu <em>neautorizované kontroly</em> – ideální pro běžné stavebníky, kteří chtějí dohled a férovou cenu. 
+      Pokud je potřeba oficiální posudek, zajistíme také <em>autorizovanou kontrolu</em> od odborníka.</p>
+    </section>
+
+    <section id="sluzby">
+      <h2>Naše služby</h2>
+      <div class="services">
+        <div class="service">
+          <h3>Kontrola staveb</h3>
+          <p>Neautorizovaná kontrola – levnější varianta stavebního dozoru.  
+          Autorizovaná kontrola – oficiální zpráva s razítkem.</p>
+        </div>
+        <div class="service">
+          <h3>Podlahy na klíč</h3>
+          <p>Litý anhydrit / cementový potěr, podlahové topení, izolace a kompletní skladba podlah.</p>
+        </div>
+        <div class="service">
+          <h3>Partnerské práce</h3>
+          <p>Zajistíme ověřené firmy s referencemi nebo provedeme práce přímo my – levněji, ale férově.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reference">
+      <h2>Reference</h2>
+      <p>Na této stránce brzy najdete ukázky naší práce i možnost přidat vlastní hodnocení.</p>
+    </section>
+
+    <section id="kontakt">
+      <h2>Kontaktujte nás</h2>
+      <p>Máte zájem o kalkulaci nebo konzultaci? Ozvěte se nám:</p>
+      <p><strong>E-mail:</strong> info@stavion.cz</p>
+      <p><strong>Telefon:</strong> +420 123 456 789</p>
+    </section>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Stavion.cz – Specialisté na podlahy a stavební kontroly | 
+    <a href="mailto:info@stavion.cz">info@stavion.cz</a></p>
+  </footer>
+
+</body>
+</html>

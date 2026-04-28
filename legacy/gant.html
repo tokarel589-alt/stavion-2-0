@@ -1,0 +1,2177 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – HMG + Finanční HMG (návaznost na Gantt)</title>
+
+  <!-- PDF knihovny -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Datepicker (Flatpickr) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/cs.js"></script>
+
+  <style>
+    :root{
+      /* STAVION orange / gray / black */
+      --bg:#07090c;
+      --panel:#0d1016;
+      --panel2:#0a0d12;
+      --card:#0f131a;
+      --text:#f1f5f9;
+      --muted:#9aa4b2;
+      --muted2:#6b7280;
+      --border:#222833;
+
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+
+      --shadow:0 18px 44px rgba(0,0,0,.65);
+      --radius:16px;
+
+      --field:#0b0f15;
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      padding:18px;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(900px 520px at 20% -10%, rgba(255,122,0,.18), transparent 55%),
+        radial-gradient(900px 520px at 90% 10%, rgba(255,122,0,.10), transparent 55%),
+        radial-gradient(circle at top, #141a22 0, #07090c 55%, #05060a 100%);
+      color:var(--text);
+    }
+
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding:18px 18px 22px;
+      border-radius:var(--radius);
+      border:1px solid rgba(255,255,255,.06);
+      background:
+        radial-gradient(800px 420px at 15% 0%, rgba(255,122,0,.10), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.03), transparent 30%),
+        var(--panel);
+      box-shadow:var(--shadow);
+    }
+
+    .topbar{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+
+    .brand{ display:flex; gap:12px; align-items:center; }
+    .brand-badge{
+      width:42px;height:42px;border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),#ffb347);
+      box-shadow:0 12px 26px rgba(255,122,0,.20);
+      display:flex;align-items:center;justify-content:center;
+      color:#140a00;font-weight:900;
+      letter-spacing:.03em;
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:var(--accent);
+    }
+    .brand .sub{
+      margin-top:3px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    h2{
+      margin:18px 0 8px;
+      font-size:14px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color:var(--accent);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    h2::before{
+      content:"";
+      width:4px;height:14px;border-radius:999px;background:var(--accent);
+    }
+
+    .helper{
+      margin:0 0 10px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap:12px 18px;
+    }
+
+    @media (max-width:980px){
+      .grid{grid-template-columns:1fr;}
+      body{padding:12px;}
+      .container{padding:14px;}
+    }
+
+    .row{margin-bottom:10px;}
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:5px;
+    }
+
+    input,select,textarea{
+      width:100%;
+      border:1px solid var(--border);
+      background:var(--field);
+      color:var(--text);
+      padding:9px 10px;
+      border-radius:10px;
+      font-size:13px;
+      outline:none;
+    }
+    textarea{min-height:74px;resize:vertical;}
+    input::placeholder,textarea::placeholder{color:#5b6472;}
+    input[type="number"]{text-align:right;-moz-appearance:textfield;}
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+
+    /* aby bylo vidět, co píšeš (jeden řádek, žádné lámání) */
+    .one-line{
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .one-line:focus{
+      overflow:visible;
+      text-overflow:clip;
+    }
+
+    .locked{
+      opacity:.95;
+      background:rgba(11,15,21,.35) !important;
+      border-style:dashed;
+      cursor:not-allowed;
+    }
+
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(11,15,21,.7);
+      font-size:12px;color:var(--text);
+      white-space:nowrap;
+    }
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--warn);}
+    .dot.done{background:var(--ok);}
+    .dot.arch{background:#94a3b8;}
+
+    .btn-row{
+      display:flex; gap:10px; flex-wrap:wrap;
+      align-items:center;
+    }
+    button{
+      border:none;
+      border-radius:999px;
+      padding:9px 14px;
+      cursor:pointer;
+      font-weight:800;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+      font-size:12px;
+      user-select:none;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,var(--accent),#ffb347);
+      color:#140a00;
+      box-shadow:0 10px 24px rgba(255,122,0,.18);
+    }
+    .btn-secondary{
+      background:rgba(11,15,21,.75);
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+    .btn-ok{
+      background:rgba(34,197,94,.12);
+      color:#bbf7d0;
+      border:1px solid rgba(34,197,94,.35);
+    }
+    .btn-danger{
+      background:rgba(239,68,68,.12);
+      color:#fecaca;
+      border:1px solid rgba(239,68,68,.35);
+    }
+    .btn-mini{
+      padding:7px 11px;
+      font-size:12px;
+      text-transform:none;
+      letter-spacing:0;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,122,0,.07);
+      color:var(--text);
+      font-weight:800;
+    }
+
+    .divider{
+      height:1px;
+      background:rgba(34,40,51,.9);
+      margin:14px 0;
+    }
+
+    .card{
+      border:1px solid rgba(255,255,255,.06);
+      background:linear-gradient(180deg, rgba(255,255,255,.02), transparent 30%), var(--card);
+      border-radius:14px;
+      padding:12px;
+    }
+
+    /* Table */
+    table.form-table{
+      width:max-content;
+      min-width:100%;
+      border-collapse:collapse;
+      margin-top:8px;
+      font-size:12px;
+      background:rgba(8,10,14,.55);
+      border-radius:12px;
+      overflow:hidden;
+      table-layout:auto;
+    }
+    table.form-table th, table.form-table td{
+      border:1px solid var(--border);
+      padding:6px 8px;
+      vertical-align:top;
+      white-space:nowrap;
+    }
+    table.form-table th{
+      background:rgba(255,122,0,.10);
+      color:#ffd7b3;
+      text-align:left;
+      font-weight:900;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      font-size:11px;
+    }
+    table.form-table input, table.form-table select{
+      font-size:12px;
+      padding:7px 8px;
+      border-radius:10px;
+    }
+
+    th.col-id, td.col-id{min-width:70px;}
+    th.col-name, td.col-name{min-width:360px;}
+    th.col-start, td.col-start{min-width:140px;}
+    th.col-end, td.col-end{min-width:140px;}
+    th.col-dur, td.col-dur{min-width:120px;}
+    th.col-deps, td.col-deps{min-width:170px;}
+    th.col-owner, td.col-owner{min-width:180px;}
+    th.col-status, td.col-status{min-width:120px;}
+    th.col-prog, td.col-prog{min-width:110px;}
+    th.col-type, td.col-type{min-width:120px;}
+    th.col-budget, td.col-budget{min-width:150px;}
+    th.col-inv, td.col-inv{min-width:160px;}
+    th.col-act, td.col-act{min-width:120px;}
+
+    .nowrap{white-space:nowrap;}
+
+    .kpi-grid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+    @media (max-width:980px){ .kpi-grid{grid-template-columns:1fr 1fr;} }
+    @media (max-width:520px){ .kpi-grid{grid-template-columns:1fr;} }
+
+    .kpi{
+      border-radius:14px;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.06);
+      background:linear-gradient(180deg, rgba(255,122,0,.08), transparent 55%), rgba(10,12,16,.55);
+    }
+    .kpi .t{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+    .kpi .v{margin-top:6px;font-size:18px;font-weight:900;color:var(--text);}
+    .kpi .s{margin-top:2px;font-size:12px;color:var(--muted);}
+
+    /* Gantt */
+    .gantt-wrap{
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:14px;
+      background:rgba(9,11,15,.55);
+      overflow:hidden;
+    }
+    .gantt-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:10px 12px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      background:rgba(255,122,0,.06);
+    }
+    .gantt-title{
+      font-weight:900;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      font-size:12px;
+      color:#ffd7b3;
+    }
+    .gantt-controls{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    }
+    .gantt-body{ padding:10px 12px 12px; }
+    .gantt-axis{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:10px;
+      flex-wrap:wrap;
+    }
+    .gantt-legend{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .legend-item{display:inline-flex;align-items:center;gap:6px;}
+    .legend-swatch{width:16px;height:8px;border-radius:999px;background:var(--accent);}
+    .legend-swatch.ok{background:var(--ok);}
+    .legend-swatch.bad{background:var(--bad);}
+
+    .gantt-list{ display:flex; flex-direction:column; gap:8px; }
+    .gantt-row{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:10px;
+      align-items:center;
+    }
+    @media (max-width:980px){ .gantt-row{grid-template-columns:1fr;} }
+    .gantt-left{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      padding:8px 10px;
+      border-radius:12px;
+      background:rgba(11,15,21,.65);
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .gantt-left .name{ font-weight:900; color:var(--text); font-size:13px; }
+    .gantt-left .meta{
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .gantt-track{
+      height:34px;
+      border-radius:12px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 40px 100%,
+        rgba(11,15,21,.55);
+      border:1px solid rgba(255,255,255,.06);
+      position:relative;
+      overflow:hidden;
+    }
+    .gantt-bar{
+      position:absolute;
+      top:6px;
+      height:22px;
+      border-radius:999px;
+      background:linear-gradient(135deg,var(--accent),#ffb347);
+      box-shadow:0 10px 18px rgba(255,122,0,.12);
+      min-width:6px;
+    }
+    .gantt-bar.done{
+      background:linear-gradient(135deg, var(--ok), #86efac);
+      box-shadow:0 10px 18px rgba(34,197,94,.12);
+    }
+    .gantt-bar.overdue{
+      background:linear-gradient(135deg, var(--bad), #fb7185);
+      box-shadow:0 10px 18px rgba(239,68,68,.12);
+    }
+    .gantt-progress{
+      position:absolute;
+      top:6px;
+      height:22px;
+      border-radius:999px;
+      background:rgba(0,0,0,.25);
+      mix-blend-mode:multiply;
+      pointer-events:none;
+    }
+    .gantt-now{
+      position:absolute;
+      top:0; bottom:0;
+      width:2px;
+      background:rgba(255,255,255,.55);
+      box-shadow:0 0 0 2px rgba(255,122,0,.12);
+    }
+
+    /* Zhotovitel logo preview */
+    .logo-row{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      flex-wrap:wrap;
+    }
+    .logo-preview{
+      width:120px;
+      height:120px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.12);
+      background:rgba(11,15,21,.55);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      position:relative;
+    }
+    .logo-preview img{
+      max-width:100%;
+      max-height:100%;
+      display:block;
+    }
+    .logo-preview .ph{
+      color:var(--muted);
+      font-size:12px;
+      text-align:center;
+      padding:10px;
+      line-height:1.2;
+    }
+
+    /* Flatpickr – aby šel číst i na tmavém pozadí */
+    .flatpickr-calendar{
+      box-shadow: 0 18px 44px rgba(0,0,0,.65);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    /* PDF (hidden A4) */
+    #pdfContent{
+      width:210mm;
+      position:absolute;
+      left:-9999px;
+      top:0;
+      background:#ffffff;
+      color:#111;
+      font-family:"Segoe UI", Arial, sans-serif;
+      font-size:11px;
+    }
+    .pdf-page{
+      width:210mm;
+      min-height:297mm;
+      padding:16mm 14mm;
+      box-sizing:border-box;
+      position:relative;
+      overflow:hidden;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .pdf-watermark{
+      position:absolute;
+      top:50%; left:50%;
+      transform:translate(-50%,-50%);
+      width:150mm;
+      opacity:.06;
+      pointer-events:none;
+    }
+    .pdf-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10mm;
+      margin-bottom:6mm;
+      position:relative;
+      z-index:5;
+    }
+    .pdf-title{
+      font-size:16px;
+      font-weight:900;
+      margin:0 0 2mm;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+    }
+    .pdf-sub{
+      font-size:10px;
+      color:#333;
+      line-height:1.35;
+    }
+    .pdf-contractor-logo{
+      width:34mm;
+      height:20mm;
+      border:1px solid #e5e7eb;
+      border-radius:4px;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#fff;
+    }
+    .pdf-contractor-logo img{
+      max-width:100%;
+      max-height:100%;
+      display:block;
+    }
+    .pdf-section-title{
+      margin-top:4mm;
+      margin-bottom:1.5mm;
+      font-weight:900;
+      font-size:12px;
+      border-bottom:1px solid #e5e7eb;
+      padding-bottom:1mm;
+      position:relative;
+      z-index:5;
+    }
+    .pdf-table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:2mm;
+      margin-bottom:3mm;
+      position:relative;
+      z-index:5;
+      table-layout:fixed;
+    }
+    .pdf-table th, .pdf-table td{
+      border:1px solid #d1d5db;
+      padding:3px 4px;
+      vertical-align:top;
+      font-size:9px;
+      line-height:1.15;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .pdf-table th{
+      background:#f3f4f6;
+      font-weight:900;
+      font-size:9px;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+    }
+    .pdf-kpi{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap:2mm;
+      margin-top:2mm;
+      margin-bottom:3mm;
+      position:relative;
+      z-index:5;
+    }
+    .pdf-kpi .box{
+      border:1px solid #e5e7eb;
+      border-radius:6px;
+      padding:2.5mm 3mm;
+      background:#fff;
+    }
+    .pdf-kpi .t{font-size:9px;color:#555;text-transform:uppercase;letter-spacing:.04em;}
+    .pdf-kpi .v{margin-top:1mm;font-size:13px;font-weight:900;}
+    .pdf-note{
+      font-size:10px;
+      color:#333;
+      margin-top:2mm;
+      position:relative;
+      z-index:5;
+      white-space:normal;
+    }
+    .pdf-footer{
+      position:absolute;
+      left:0; right:0;
+      bottom:8mm;
+      text-align:center;
+      font-size:9px;
+      color:#666;
+      z-index:5;
+    }
+    .pdf-fullnames{
+      font-size:10px;
+      margin-top:2mm;
+      white-space:normal;
+    }
+    .pdf-fullnames table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:2mm;
+    }
+    .pdf-fullnames td{
+      border:1px solid #e5e7eb;
+      padding:4px 6px;
+      vertical-align:top;
+      white-space:normal;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">S</div>
+        <div>
+          <h1>HMG + Finanční HMG</h1>
+          <div class="sub">Harmonogram (HMG) navázaný na jednoduchý Gantt + rozpočet a cashflow. Ukládání do localStorage, zálohy JSON, export do PDF.</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+        <div class="pill" id="statusPill">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Rozpracovaný</span>
+        </div>
+        <div class="pill" id="autosaveInfo">Autosave: připraven</div>
+      </div>
+    </div>
+
+    <h2>Projekt / Zakázka</h2>
+    <p class="helper">
+      Doporučení: pro každý projekt založ samostatný záznam. Údaje „Zhotovitel“ se propíší do PDF exportu.
+      Kalendář u datumů je řešen přes Flatpickr – do systému se ukládá vždy ISO (YYYY-MM-DD), uživatel vidí CZ formát (DD.MM.YYYY).
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="row">
+          <label for="docName">Název záznamu (projekt / zakázka) *</label>
+          <input id="docName" type="text" placeholder="např. RD Novák – HMG + Finance / 01-2026" />
+        </div>
+
+        <div class="grid" style="grid-template-columns:1fr 1fr; gap:10px 14px;">
+          <div class="row">
+            <label for="projectName">Název projektu *</label>
+            <input id="projectName" type="text" placeholder="např. Rodinný dům – Novák" />
+          </div>
+          <div class="row">
+            <label for="projectCode">Číslo zakázky (volitelné)</label>
+            <input id="projectCode" type="text" placeholder="např. ZAK-2026-014" />
+          </div>
+          <div class="row">
+            <label for="siteAddress">Místo stavby / adresa *</label>
+            <input id="siteAddress" type="text" placeholder="např. Praha – Horní Počernice, ..." />
+          </div>
+          <div class="row">
+            <label for="clientName">Objednatel / investor *</label>
+            <input id="clientName" type="text" placeholder="např. Jan Novák" />
+          </div>
+          <div class="row">
+            <label for="createdBy">Kdo zadával (jméno + role) *</label>
+            <input id="createdBy" type="text" placeholder="např. Tomáš Karel – stavbyvedoucí" />
+          </div>
+          <div class="row">
+            <label for="createdByContact">Kontakt zadavatele (volitelné)</label>
+            <input id="createdByContact" type="text" placeholder="telefon / e-mail" />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h2 style="margin-top:0;">Zhotovitel (firma) + logo</h2>
+        <p class="helper">Logo se uloží do záznamu (data URL) a vloží se do PDF v hlavičce.</p>
+
+        <div class="logo-row">
+          <div style="flex:1; min-width:280px;">
+            <div class="grid" style="grid-template-columns:1fr 1fr; gap:10px 14px;">
+              <div class="row">
+                <label for="contractorName">Zhotovitel – název firmy *</label>
+                <input id="contractorName" type="text" placeholder="např. STAVION s.r.o." />
+              </div>
+              <div class="row">
+                <label for="contractorIco">IČO (volitelné)</label>
+                <input id="contractorIco" type="text" placeholder="např. 12345678" />
+              </div>
+              <div class="row">
+                <label for="contractorAddress">Sídlo / adresa (volitelné)</label>
+                <input id="contractorAddress" type="text" placeholder="ulice, město" />
+              </div>
+              <div class="row">
+                <label for="contractorContact">Kontakt (volitelné)</label>
+                <input id="contractorContact" type="text" placeholder="telefon / e-mail / web" />
+              </div>
+            </div>
+
+            <div class="row">
+              <label for="contractorNote">Poznámka zhotovitele (volitelné)</label>
+              <input id="contractorNote" type="text" placeholder="např. odpovědná osoba, interní poznámka..." />
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn-secondary" onclick="document.getElementById('contractorLogoInput').click()">Nahrát logo</button>
+              <button type="button" class="btn-danger" onclick="clearContractorLogo()">Smazat logo</button>
+              <input id="contractorLogoInput" type="file" accept="image/*" style="display:none" />
+            </div>
+          </div>
+
+          <div>
+            <div class="logo-preview" id="contractorLogoPreview">
+              <div class="ph">Logo<br>zhotovitele</div>
+            </div>
+            <div class="helper" style="margin-top:8px; max-width:140px;">
+              Doporučení: PNG/JPG, ideálně na šířku.
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <label for="projectNote">Poznámka k projektu (volitelné)</label>
+          <textarea id="projectNote" placeholder="specifika, omezení, návaznosti, subdodavatelé..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" onclick="saveDraft()">Uložit rozpracovaný</button>
+          <button type="button" class="btn-ok" onclick="markCompleted()">Označit jako dokončený</button>
+          <button type="button" class="btn-secondary" onclick="newDoc()">Nový záznam</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <label for="docSelect">Uložené záznamy</label>
+          <select id="docSelect"></select>
+        </div>
+
+        <div class="row" style="margin-top:8px;">
+          <label style="display:flex; gap:10px; align-items:center;">
+            <input type="checkbox" id="showArchived" style="width:auto;" />
+            Zobrazit archivované
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" onclick="loadSelected()">Načíst vybraný</button>
+          <button type="button" class="btn-secondary" onclick="duplicateSelected()">Duplikovat</button>
+          <button type="button" class="btn-danger" onclick="archiveSelected()">Archivovat</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" onclick="exportBackup()">Export zálohy (JSON)</button>
+          <button type="button" class="btn-secondary" onclick="document.getElementById('importBackupInput').click()">Import zálohy</button>
+          <input id="importBackupInput" type="file" accept="application/json" style="display:none" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <label>Rychlé akce</label>
+          <div class="btn-row">
+            <button type="button" class="btn-mini" onclick="addTask()">+ Přidat úkol</button>
+            <button type="button" class="btn-mini" onclick="recalcAll(true)">Přepočítat (včetně závislostí)</button>
+            <button type="button" class="btn-primary" onclick="generatePdf()">Vytvořit PDF (HMG + Finance)</button>
+          </div>
+          <p class="helper" style="margin-top:8px;">
+            Závislosti: do pole „Závisí na“ piš ID úkolu (např. 1, 2). Odděluj čárkou.
+            Automatika posouvá START úkolu na <b>den po</b> nejpozdějším konci jeho závislostí.
+            KONEC je vždy dopočítán automaticky jako START + Počet dní.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h2>HMG – úkoly a návaznosti</h2>
+    <p class="helper">
+      Vyplňuj v pořadí: <b>Závisí na</b> → <b>Start</b> → <b>Počet dní</b>.
+      Pole <b>Konec</b> je zamčené a dopočítává se automaticky.
+      Pro finance je klíčové: Rozpočet (Kč), Typ (Náklad/Příjem), Fakturace (datum).
+    </p>
+
+    <div class="card">
+      <div style="overflow:auto;">
+        <table class="form-table" id="tasksTable">
+          <thead>
+            <tr>
+              <th class="nowrap col-id">ID</th>
+              <th class="col-name">Název úkolu</th>
+              <th class="nowrap col-start">Start</th>
+              <th class="nowrap col-end">Konec (auto)</th>
+              <th class="nowrap col-dur">Počet dní</th>
+              <th class="nowrap col-deps">Závisí na (ID)</th>
+              <th class="nowrap col-owner">Odpovědný</th>
+              <th class="nowrap col-status">Stav</th>
+              <th class="nowrap col-prog">% hotovo</th>
+              <th class="nowrap col-type">Typ</th>
+              <th class="nowrap col-budget">Rozpočet (Kč)</th>
+              <th class="nowrap col-inv">Fakturace (datum)</th>
+              <th class="nowrap col-act">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="tasksBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2>Gantt (z úkolů)</h2>
+    <div class="gantt-wrap">
+      <div class="gantt-header">
+        <div class="gantt-title">Gantt náhled</div>
+        <div class="gantt-controls">
+          <label class="pill" style="gap:10px;">
+            <span style="color:var(--muted);font-size:12px;">Měřítko</span>
+            <select id="ganttScale" style="width:140px; padding:7px 9px; border-radius:999px;">
+              <option value="day">Dny</option>
+              <option value="week" selected>Týdny</option>
+            </select>
+          </label>
+          <button type="button" class="btn-secondary" onclick="scrollGanttToToday()">Dnes</button>
+        </div>
+      </div>
+      <div class="gantt-body">
+        <div class="gantt-axis" id="ganttAxis"></div>
+        <div class="gantt-legend">
+          <span class="legend-item"><span class="legend-swatch"></span> plán</span>
+          <span class="legend-item"><span class="legend-swatch ok"></span> dokončeno</span>
+          <span class="legend-item"><span class="legend-swatch bad"></span> po termínu (neukončeno)</span>
+        </div>
+        <div class="divider" style="margin:12px 0;"></div>
+        <div class="gantt-list" id="ganttList"></div>
+      </div>
+    </div>
+
+    <h2>Finanční HMG – souhrny</h2>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="t">Celkové příjmy</div>
+        <div class="v" id="kpiIncome">0 Kč</div>
+        <div class="s">z úkolů typu „Příjem“</div>
+      </div>
+      <div class="kpi">
+        <div class="t">Celkové náklady</div>
+        <div class="v" id="kpiCost">0 Kč</div>
+        <div class="s">z úkolů typu „Náklad“</div>
+      </div>
+      <div class="kpi">
+        <div class="t">Marže (plán)</div>
+        <div class="v" id="kpiMargin">0 Kč</div>
+        <div class="s">Příjmy − Náklady</div>
+      </div>
+      <div class="kpi">
+        <div class="t">Plnění (váženě)</div>
+        <div class="v" id="kpiProgress">0 %</div>
+        <div class="s">váha = rozpočet, fallback = rovnoměrně</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Cashflow podle měsíců (fakturace)</h2>
+      <p class="helper">Cashflow se počítá z pole „Fakturace (datum)“ a „Typ + Rozpočet“. Pokud fakturaci nevyplníš, položka se do cashflow nezapočítá.</p>
+      <div style="overflow:auto;">
+        <table class="form-table" id="cashTable">
+          <thead>
+            <tr>
+              <th>Měsíc</th>
+              <th class="nowrap">Příjmy (Kč)</th>
+              <th class="nowrap">Náklady (Kč)</th>
+              <th class="nowrap">Saldo (Kč)</th>
+              <th class="nowrap">Kumulativně (Kč)</th>
+            </tr>
+          </thead>
+          <tbody id="cashBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden PDF container -->
+  <div id="pdfContent"></div>
+
+  <script>
+    window.jsPDF = window.jspdf.jsPDF;
+
+    /* =========
+       localStorage (místo IndexedDB)
+    ========= */
+    const LS_DOCS_KEY = 'stavion_hmg_docs_v1';      // list dokumentů
+    const LS_LAST_ID  = 'stavion_hmg_last_id_v1';   // naposledy otevřený
+
+    function lsLoadDocs(){
+      try{
+        const raw = localStorage.getItem(LS_DOCS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      }catch(_){
+        return [];
+      }
+    }
+    function lsSaveDocs(docs){
+      localStorage.setItem(LS_DOCS_KEY, JSON.stringify(docs || []));
+    }
+    function lsGet(id){
+      const docs = lsLoadDocs();
+      return docs.find(x => x && x.id === id) || null;
+    }
+    function lsPut(obj){
+      const docs = lsLoadDocs();
+      const idx = docs.findIndex(x => x && x.id === obj.id);
+      if(idx >= 0) docs[idx] = obj;
+      else docs.push(obj);
+      lsSaveDocs(docs);
+      return true;
+    }
+    function lsAll(){
+      return lsLoadDocs();
+    }
+
+    /* =========
+       State
+    ========= */
+    let currentId = null;
+
+    // Autosave: debounce (hlavní oprava problému "nejde psát")
+    let autosaveDirty = false;
+    let autosaveDebounceTimer = null;
+
+    // Datepickers
+    let fpInstances = [];
+
+    let tasks = []; // {id, name, start, end, duration, deps, owner, status, progress, finType, budget, invoiceDate}
+
+    /* =========
+       Helpers
+    ========= */
+    function uid(){ return 'h_' + Math.random().toString(16).slice(2) + '_' + Date.now().toString(16); }
+    function escapeHtml(str){
+      if(!str && str !== 0) return '';
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+    function pad2(n){ return String(n).padStart(2,'0'); }
+    function formatDateCz(d){
+      return pad2(d.getDate()) + '.' + pad2(d.getMonth()+1) + '.' + d.getFullYear();
+    }
+    function formatDateTimeCz(d){
+      return formatDateCz(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    function parseISODate(value){
+      // očekává "YYYY-MM-DD"
+      if(!value) return null;
+      const d = new Date(value + 'T00:00:00');
+      return isNaN(d) ? null : d;
+    }
+    function daysBetween(start, end){
+      const ms = end - start;
+      const days = Math.round(ms / 86400000);
+      return Math.max(0, days);
+    }
+    function toISODate(d){
+      return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+    }
+    function addDays(d, days){
+      const x = new Date(d.getTime());
+      x.setDate(x.getDate() + days);
+      return x;
+    }
+    function num(val){
+      if(val === null || val === undefined || val === '') return 0;
+      const x = Number(String(val).replace(/\s/g,'').replace(',','.'));
+      return isNaN(x) ? 0 : x;
+    }
+    function moneyCz(x){
+      const n = Math.round(x);
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ' Kč';
+    }
+    function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+    function setStatus(status){
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      dot.classList.remove('done','arch');
+      if(status === 'done'){ dot.classList.add('done'); txt.textContent='Dokončený'; }
+      else if(status === 'archived'){ dot.classList.add('arch'); txt.textContent='Archivovaný'; }
+      else { txt.textContent='Rozpracovaný'; }
+    }
+
+    /* =========
+       Autosave (debounce)
+    ========= */
+    function markDirty(){
+      autosaveDirty = true;
+      document.getElementById('autosaveInfo').textContent = 'Autosave: změny čekají…';
+
+      if(autosaveDebounceTimer) clearTimeout(autosaveDebounceTimer);
+      autosaveDebounceTimer = setTimeout(() => {
+        if(!currentId || !autosaveDirty) return;
+        internalSave(currentId, 'draft', false, true); // allowIncomplete=true
+        autosaveDirty = false;
+        document.getElementById('autosaveInfo').textContent = 'Autosave: uloženo ' + formatDateTimeCz(new Date());
+      }, 1200);
+    }
+
+    /* =========
+       Collect / apply state
+    ========= */
+    function collectState(){
+      return {
+        fields:{
+          docName: document.getElementById('docName').value.trim(),
+          projectName: document.getElementById('projectName').value.trim(),
+          projectCode: document.getElementById('projectCode').value.trim(),
+          siteAddress: document.getElementById('siteAddress').value.trim(),
+          clientName: document.getElementById('clientName').value.trim(),
+          createdBy: document.getElementById('createdBy').value.trim(),
+          createdByContact: document.getElementById('createdByContact').value.trim(),
+          projectNote: document.getElementById('projectNote').value.trim(),
+          ganttScale: document.getElementById('ganttScale').value || 'week',
+
+          contractorName: document.getElementById('contractorName').value.trim(),
+          contractorIco: document.getElementById('contractorIco').value.trim(),
+          contractorAddress: document.getElementById('contractorAddress').value.trim(),
+          contractorContact: document.getElementById('contractorContact').value.trim(),
+          contractorNote: document.getElementById('contractorNote').value.trim(),
+          contractorLogo: contractorLogoDataUrl || ''
+        },
+        tasks: tasks.slice()
+      };
+    }
+
+    function applyState(state){
+      if(!state) return;
+      const f = state.fields || {};
+
+      document.getElementById('docName').value = f.docName || '';
+      document.getElementById('projectName').value = f.projectName || '';
+      document.getElementById('projectCode').value = f.projectCode || '';
+      document.getElementById('siteAddress').value = f.siteAddress || '';
+      document.getElementById('clientName').value = f.clientName || '';
+      document.getElementById('createdBy').value = f.createdBy || '';
+      document.getElementById('createdByContact').value = f.createdByContact || '';
+      document.getElementById('projectNote').value = f.projectNote || '';
+      document.getElementById('ganttScale').value = f.ganttScale || 'week';
+
+      document.getElementById('contractorName').value = f.contractorName || '';
+      document.getElementById('contractorIco').value = f.contractorIco || '';
+      document.getElementById('contractorAddress').value = f.contractorAddress || '';
+      document.getElementById('contractorContact').value = f.contractorContact || '';
+      document.getElementById('contractorNote').value = f.contractorNote || '';
+      contractorLogoDataUrl = f.contractorLogo || '';
+      renderContractorLogoPreview();
+
+      tasks = Array.isArray(state.tasks) ? state.tasks : [];
+      tasks.forEach((t,i) => { if(!t.id) t.id = i+1; });
+
+      renderTasksTable();
+      recalcAll(false);
+    }
+
+    /* =========
+       Save / load docs
+    ========= */
+    function refreshSelect(selectedId){
+      const sel = document.getElementById('docSelect');
+      const showArchived = document.getElementById('showArchived').checked;
+
+      const all = lsAll();
+      const entries = all
+        .filter(x => showArchived ? true : (x.status !== 'archived'))
+        .sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+
+      sel.innerHTML = '';
+      if(entries.length === 0){
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '— žádné uložené záznamy —';
+        sel.appendChild(opt);
+        return;
+      }
+
+      for(const e of entries){
+        const opt = document.createElement('option');
+        opt.value = e.id;
+        const d = e.updatedAt ? new Date(e.updatedAt) : null;
+        const suffix = d && !isNaN(d) ? (' • ' + formatDateTimeCz(d)) : '';
+        const st = (e.status === 'done') ? ' (Dokončený)' : (e.status === 'archived' ? ' (Archiv)' : ' (Rozprac.)');
+        opt.textContent = (e.name || e.id) + st + suffix;
+        sel.appendChild(opt);
+      }
+
+      if(selectedId) sel.value = selectedId;
+      else sel.selectedIndex = 0;
+    }
+
+    function internalSave(id, status, alertAfter, allowIncomplete){
+      const state = collectState();
+      const f = state.fields;
+
+      const name = (f.docName || '').trim();
+      if(!allowIncomplete){
+        if(!name){
+          if(alertAfter) alert('Vyplň prosím Název záznamu (projekt / zakázka).');
+          return false;
+        }
+        if(!f.projectName || !f.siteAddress || !f.clientName || !f.createdBy){
+          if(alertAfter) alert('Vyplň prosím povinné údaje: Název projektu, Adresa stavby, Objednatel, Kdo zadával.');
+          return false;
+        }
+        if(!f.contractorName){
+          if(alertAfter) alert('Vyplň prosím povinný údaj: Zhotovitel – název firmy.');
+          return false;
+        }
+      }
+
+      const obj = lsGet(id);
+      const saved = {
+        id,
+        name: name || '(Rozpracováno)',
+        status: (status === 'done') ? 'done' : 'draft',
+        updatedAt: Date.now(),
+        data: state
+      };
+      if(obj && obj.status === 'archived') saved.status = 'archived';
+
+      lsPut(saved);
+      localStorage.setItem(LS_LAST_ID, id);
+
+      setStatus(saved.status);
+      refreshSelect(id);
+
+      if(alertAfter) alert('Uloženo.');
+      return true;
+    }
+
+    function saveDraft(){
+      if(!currentId) currentId = uid();
+      const ok = internalSave(currentId, 'draft', true, false);
+      if(ok){
+        autosaveDirty = false;
+        document.getElementById('autosaveInfo').textContent = 'Autosave: uloženo ' + formatDateTimeCz(new Date());
+      }
+    }
+
+    function markCompleted(){
+      if(!currentId){ alert('Nejdřív ulož rozpracovaný záznam (vytvoří se ID).'); return; }
+      const ok = internalSave(currentId, 'done', true, false);
+      if(ok) setStatus('done');
+    }
+
+    function loadSelected(){
+      const id = document.getElementById('docSelect').value;
+      if(!id){ alert('Nejprve vyber uložený záznam.'); return; }
+      const obj = lsGet(id);
+      if(!obj || !obj.data){ alert('Záznam nebyl nalezen.'); return; }
+
+      currentId = obj.id;
+      applyState(obj.data);
+      setStatus(obj.status || 'draft');
+
+      document.getElementById('autosaveInfo').textContent = 'Autosave: načteno';
+      autosaveDirty = false;
+
+      refreshSelect(id);
+      localStorage.setItem(LS_LAST_ID, id);
+      alert('Načteno.');
+    }
+
+    function duplicateSelected(){
+      const id = document.getElementById('docSelect').value;
+      if(!id){ alert('Nejprve vyber záznam.'); return; }
+      const obj = lsGet(id);
+      if(!obj || !obj.data){ alert('Záznam nebyl nalezen.'); return; }
+
+      const newId = uid();
+      const newName = (obj.name || 'Záznam') + ' (kopie)';
+      const copy = {
+        id: newId,
+        name: newName,
+        status: 'draft',
+        updatedAt: Date.now(),
+        data: obj.data
+      };
+      try{ copy.data.fields.docName = newName; }catch(_){}
+
+      lsPut(copy);
+
+      currentId = newId;
+      applyState(copy.data);
+      setStatus('draft');
+      autosaveDirty = false;
+
+      refreshSelect(newId);
+      localStorage.setItem(LS_LAST_ID, newId);
+      alert('Duplikováno.');
+    }
+
+    function archiveSelected(){
+      const id = document.getElementById('docSelect').value;
+      if(!id){ alert('Nejprve vyber záznam.'); return; }
+      if(!confirm('Opravdu archivovat vybraný záznam? (Nesmaže se, jen se skryje.)')) return;
+
+      const obj = lsGet(id);
+      if(!obj){ alert('Záznam nebyl nalezen.'); return; }
+      obj.status = 'archived';
+      obj.updatedAt = Date.now();
+      lsPut(obj);
+
+      if(currentId === id) setStatus('archived');
+      refreshSelect();
+      alert('Archivováno.');
+    }
+
+    function newDoc(){
+      if(!confirm('Vytvořit nový záznam? Neuložené změny se ztratí.')) return;
+
+      currentId = uid();
+      autosaveDirty = false;
+      setStatus('draft');
+      document.getElementById('autosaveInfo').textContent = 'Autosave: připraven';
+
+      document.getElementById('docName').value = '';
+      document.getElementById('projectName').value = '';
+      document.getElementById('projectCode').value = '';
+      document.getElementById('siteAddress').value = '';
+      document.getElementById('clientName').value = '';
+      document.getElementById('createdBy').value = '';
+      document.getElementById('createdByContact').value = '';
+      document.getElementById('projectNote').value = '';
+      document.getElementById('ganttScale').value = 'week';
+
+      document.getElementById('contractorName').value = '';
+      document.getElementById('contractorIco').value = '';
+      document.getElementById('contractorAddress').value = '';
+      document.getElementById('contractorContact').value = '';
+      document.getElementById('contractorNote').value = '';
+      contractorLogoDataUrl = '';
+      renderContractorLogoPreview();
+
+      tasks = [];
+      renderTasksTable();
+      recalcAll(false);
+
+      refreshSelect();
+      localStorage.setItem(LS_LAST_ID, currentId);
+    }
+
+    /* =========
+       Backup export/import
+    ========= */
+    function exportBackup(){
+      const all = lsAll();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        store: LS_DOCS_KEY,
+        items: all
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'stavion_hmg_zaloha_' + (new Date().toISOString().slice(0,10)) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    }
+
+    document.getElementById('importBackupInput').addEventListener('change', async function(){
+      const file = this.files && this.files[0];
+      if(!file) return;
+      try{
+        const text = await file.text();
+        const payload = JSON.parse(text);
+        if(!payload || !Array.isArray(payload.items)) throw new Error('Neplatný formát zálohy.');
+        if(!confirm('Importovat zálohu? Existující záznamy se ponechají (přepíšou se jen stejná ID).')) return;
+
+        for(const it of payload.items){
+          if(it && it.id) lsPut(it);
+        }
+        refreshSelect();
+        alert('Import dokončen.');
+      }catch(e){
+        alert('Import selhal: ' + (e.message || e));
+      }finally{
+        this.value = '';
+      }
+    });
+
+    /* =========
+       Datepickers (kalendář)
+       - input value = ISO (Y-m-d)
+       - uživatel vidí altInput (d.m.Y)
+    ========= */
+    function destroyDatepickers(){
+      fpInstances.forEach(fp => { try{ fp.destroy(); }catch(_){ } });
+      fpInstances = [];
+    }
+
+    function initDatepickers(){
+      destroyDatepickers();
+
+      document.querySelectorAll('input.datepick').forEach(el=>{
+        const fp = flatpickr(el, {
+          locale: flatpickr.l10ns.cs,
+          dateFormat: "Y-m-d",     // do inputu ISO
+          altInput: true,
+          altFormat: "d.m.Y",      // uživatel vidí CZ
+          allowInput: false,
+          disableMobile: true
+        });
+        fpInstances.push(fp);
+
+        // Pokud už je v inputu ISO, zarovnej interní stav flatpickr (po renderu/načtení)
+        if(el.value){
+          fp.setDate(el.value, false, "Y-m-d");
+        }
+      });
+    }
+
+    function setDatepickerValue(inputEl, isoValue){
+      if(!inputEl) return;
+      inputEl.value = isoValue || '';
+      if(inputEl._flatpickr){
+        if(isoValue) inputEl._flatpickr.setDate(isoValue, false, "Y-m-d");
+        else inputEl._flatpickr.clear(false);
+      }
+    }
+
+    /* =========
+       Zhotovitel logo
+    ========= */
+    let contractorLogoDataUrl = '';
+
+    function renderContractorLogoPreview(){
+      const wrap = document.getElementById('contractorLogoPreview');
+      if(!contractorLogoDataUrl){
+        wrap.innerHTML = '<div class="ph">Logo<br>zhotovitele</div>';
+        return;
+      }
+      wrap.innerHTML = '<img alt="Logo zhotovitele" src="' + contractorLogoDataUrl + '">';
+    }
+
+    function clearContractorLogo(){
+      contractorLogoDataUrl = '';
+      document.getElementById('contractorLogoInput').value = '';
+      renderContractorLogoPreview();
+      markDirty();
+    }
+
+    document.getElementById('contractorLogoInput').addEventListener('change', async function(){
+      const file = this.files && this.files[0];
+      if(!file) return;
+      if(file.size > 2.5 * 1024 * 1024){
+        alert('Logo je příliš velké. Doporučuji do ~2.5 MB.');
+        this.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        contractorLogoDataUrl = String(reader.result || '');
+        renderContractorLogoPreview();
+        markDirty();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    /* =========
+       Tasks UI
+    ========= */
+    function ensureTaskIds(){
+      tasks = (tasks || []).map((t,i)=>({ ...t, id: (t.id ? Number(t.id) : (i+1)) }));
+      const used = new Set();
+      tasks.forEach((t)=>{
+        if(used.has(t.id)){
+          let n = 1;
+          while(used.has(n)) n++;
+          t.id = n;
+        }
+        used.add(t.id);
+      });
+      tasks.sort((a,b)=>a.id-b.id);
+    }
+
+    function addTask(){
+      ensureTaskIds();
+      const nextId = tasks.length ? Math.max(...tasks.map(t=>t.id)) + 1 : 1;
+
+      const today = new Date();
+      const start = toISODate(today);
+      const duration = 1;
+      const end = toISODate(addDays(today, duration));
+
+      tasks.push({
+        id: nextId,
+        name: '',
+        start,
+        end,
+        duration,
+        deps: '',
+        owner: '',
+        status: 'plan',
+        progress: 0,
+        finType: 'cost',
+        budget: 0,
+        invoiceDate: ''
+      });
+
+      renderTasksTable();
+      recalcAll(false);
+      markDirty();
+    }
+
+    function deleteTask(id){
+      if(!confirm('Smazat úkol #' + id + '?')) return;
+      tasks = tasks.filter(t => Number(t.id) !== Number(id));
+      ensureTaskIds();
+      renderTasksTable();
+      recalcAll(false);
+      markDirty();
+    }
+
+    function renderTasksTable(){
+      ensureTaskIds();
+      const body = document.getElementById('tasksBody');
+
+      if(tasks.length === 0){
+        body.innerHTML = `<tr><td colspan="13" style="color:#9aa4b2;">Zatím nejsou žádné úkoly. Klikni „+ Přidat úkol“.</td></tr>`;
+        document.getElementById('ganttList').innerHTML = '';
+        document.getElementById('ganttAxis').innerHTML = '';
+        document.getElementById('cashBody').innerHTML = '';
+        updateKPIs();
+        return;
+      }
+
+      let html = '';
+      for(const t of tasks){
+        html += `
+          <tr>
+            <td class="nowrap col-id">
+              <input class="one-line" type="number" min="1" value="${escapeHtml(t.id)}" data-field="id" data-id="${t.id}" style="width:80px;">
+            </td>
+
+            <td class="col-name">
+              <input class="one-line" type="text" value="${escapeHtml(t.name)}" data-field="name" data-id="${t.id}" placeholder="např. Hrubá stavba" title="${escapeHtml(t.name||'')}">
+            </td>
+
+            <td class="nowrap col-start">
+              <input class="one-line datepick" type="text" inputmode="none"
+                     value="${escapeHtml(t.start||'')}" data-field="start" data-id="${t.id}" style="width:150px;"
+                     placeholder="DD.MM.RRRR">
+            </td>
+
+            <td class="nowrap col-end">
+              <input class="one-line locked" type="text"
+                     value="${escapeHtml(t.end||'')}" data-field="end" data-id="${t.id}" style="width:150px;" readonly tabindex="-1"
+                     placeholder="auto">
+            </td>
+
+            <td class="nowrap col-dur">
+              <input class="one-line" type="number" min="0" step="1" value="${escapeHtml(t.duration ?? '')}" data-field="duration" data-id="${t.id}" style="width:120px;">
+            </td>
+
+            <td class="nowrap col-deps">
+              <input class="one-line" type="text" value="${escapeHtml(t.deps||'')}" data-field="deps" data-id="${t.id}" placeholder="např. 1,2" style="width:160px;">
+            </td>
+
+            <td class="nowrap col-owner">
+              <input class="one-line" type="text" value="${escapeHtml(t.owner||'')}" data-field="owner" data-id="${t.id}" placeholder="osoba / firma" style="width:180px;">
+            </td>
+
+            <td class="nowrap col-status">
+              <select data-field="status" data-id="${t.id}" style="width:120px;">
+                <option value="plan" ${t.status==='plan'?'selected':''}>Plán</option>
+                <option value="done" ${t.status==='done'?'selected':''}>Dokončeno</option>
+              </select>
+            </td>
+
+            <td class="nowrap col-prog">
+              <input class="one-line" type="number" min="0" max="100" step="1" value="${escapeHtml(t.progress ?? 0)}" data-field="progress" data-id="${t.id}" style="width:110px;">
+            </td>
+
+            <td class="nowrap col-type">
+              <select data-field="finType" data-id="${t.id}" style="width:120px;">
+                <option value="cost" ${t.finType==='cost'?'selected':''}>Náklad</option>
+                <option value="income" ${t.finType==='income'?'selected':''}>Příjem</option>
+              </select>
+            </td>
+
+            <td class="nowrap col-budget">
+              <input class="one-line" type="number" min="0" step="1" value="${escapeHtml(t.budget ?? 0)}" data-field="budget" data-id="${t.id}" style="width:150px;">
+            </td>
+
+            <td class="nowrap col-inv">
+              <input class="one-line datepick" type="text" inputmode="none"
+                     value="${escapeHtml(t.invoiceDate||'')}" data-field="invoiceDate" data-id="${t.id}" style="width:160px;"
+                     placeholder="DD.MM.RRRR">
+            </td>
+
+            <td class="nowrap col-act">
+              <button type="button" class="btn-mini" onclick="deleteTask(${t.id})">Smazat</button>
+            </td>
+          </tr>
+        `;
+      }
+      body.innerHTML = html;
+
+      // bind changes
+      body.querySelectorAll('input,select').forEach(el=>{
+        el.addEventListener('input', onTaskFieldChange);
+        el.addEventListener('change', onTaskFieldChange);
+      });
+
+      // datepickery po renderu tabulky
+      initDatepickers();
+    }
+
+    // debounce refresh (Gantt/KPIs/Cashflow)
+    let refreshTimer = null;
+    function scheduleRefresh(){
+      if(refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        updateKPIs();
+        renderCashflow();
+        renderGantt();
+      }, 120);
+    }
+
+    function onTaskFieldChange(e){
+      const el = e.target;
+      const id = Number(el.getAttribute('data-id'));
+      const field = el.getAttribute('data-field');
+      if(!id || !field) return;
+
+      if(field === 'id'){
+        const newId = Number(el.value);
+        if(!newId || newId < 1){
+          el.value = id;
+          return;
+        }
+        if(tasks.some(t => Number(t.id) === newId && Number(t.id) !== id)){
+          alert('ID úkolu už existuje. Zvol jiné.');
+          el.value = id;
+          return;
+        }
+        tasks.forEach(t=>{
+          if(Number(t.id) === id) t.id = newId;
+        });
+        tasks.forEach(t=>{
+          if(t.deps){
+            const arr = t.deps.split(',').map(x=>x.trim()).filter(Boolean);
+            const mapped = arr.map(x => (Number(x)===id ? String(newId) : x));
+            t.deps = mapped.join(',');
+          }
+        });
+        ensureTaskIds();
+        renderTasksTable();
+        recalcAll(false);
+        markDirty();
+        return;
+      }
+
+      const t = tasks.find(x => Number(x.id) === id);
+      if(!t) return;
+
+      if(field === 'name') t.name = el.value;
+      if(field === 'start') t.start = el.value;                 // ISO od flatpickr
+      if(field === 'duration') t.duration = Math.max(0, Number(el.value || 0));
+      if(field === 'deps') t.deps = el.value;
+      if(field === 'owner') t.owner = el.value;
+      if(field === 'status') t.status = el.value;
+      if(field === 'progress') t.progress = clamp(Number(el.value || 0), 0, 100);
+      if(field === 'finType') t.finType = el.value;
+      if(field === 'budget') t.budget = Number(el.value || 0);
+      if(field === 'invoiceDate') t.invoiceDate = el.value;     // ISO od flatpickr
+
+      if(field === 'start' || field === 'duration' || field === 'deps'){
+        recomputeSchedule();
+        syncComputedFieldsToUI();
+      }
+
+      scheduleRefresh();
+      markDirty();
+    }
+
+    /* =========
+       Recalc: deps + end (bez rerenderu tabulky)
+    ========= */
+    function parseDeps(depsStr){
+      if(!depsStr) return [];
+      return depsStr.split(',')
+        .map(x=>x.trim())
+        .filter(Boolean)
+        .map(x=>Number(x))
+        .filter(n=>Number.isFinite(n) && n>0);
+    }
+
+    function recomputeSchedule(){
+      ensureTaskIds();
+
+      for(let pass=0; pass<8; pass++){
+        let passChanged = false;
+
+        for(const t of tasks){
+          const deps = parseDeps(t.deps);
+          if(!deps.length) continue;
+
+          const depEnds = [];
+          deps.forEach(did=>{
+            const dep = tasks.find(x=>Number(x.id)===Number(did));
+            if(dep && dep.end){
+              const de = parseISODate(dep.end);
+              if(de) depEnds.push(de);
+            }
+          });
+          if(!depEnds.length) continue;
+
+          const maxEnd = new Date(Math.max(...depEnds.map(d=>d.getTime())));
+          const desiredStart = toISODate(addDays(maxEnd, 1));
+
+          const curStart = parseISODate(t.start);
+          const curStartISO = curStart ? toISODate(curStart) : '';
+
+          if(!curStart || curStartISO < desiredStart){
+            t.start = desiredStart;
+            passChanged = true;
+          }
+        }
+
+        if(!passChanged) break;
+      }
+
+      for(const t of tasks){
+        const s = parseISODate(t.start);
+        const dur = Math.max(0, Number(t.duration || 0));
+        if(s) t.end = toISODate(addDays(s, dur));
+        else t.end = '';
+      }
+    }
+
+    function syncComputedFieldsToUI(){
+      tasks.forEach(t=>{
+        const endEl = document.querySelector(`input[data-field="end"][data-id="${t.id}"]`);
+        if(endEl && endEl.value !== (t.end || '')) endEl.value = (t.end || '');
+
+        const startEl = document.querySelector(`input[data-field="start"][data-id="${t.id}"]`);
+        if(startEl && (startEl.value !== (t.start || ''))){
+          setDatepickerValue(startEl, t.start || '');
+        }
+      });
+    }
+
+    function recalcAll(withAlert){
+      recomputeSchedule();
+      syncComputedFieldsToUI();
+      scheduleRefresh();
+      if(withAlert) alert('Přepočítáno.');
+    }
+
+    function updateKPIs(){
+      let income = 0;
+      let cost = 0;
+
+      let wSum = 0;
+      let wProg = 0;
+      let equalProgSum = 0;
+
+      tasks.forEach(t=>{
+        const b = num(t.budget);
+        if(t.finType === 'income') income += b;
+        else cost += b;
+
+        const p = clamp(num(t.progress),0,100);
+        const w = b > 0 ? b : 0;
+        if(w > 0){
+          wSum += w;
+          wProg += w * p;
+        }
+        equalProgSum += p;
+      });
+
+      const margin = income - cost;
+      const progress = tasks.length
+        ? (wSum > 0 ? (wProg / wSum) : (equalProgSum / tasks.length))
+        : 0;
+
+      document.getElementById('kpiIncome').textContent = moneyCz(income);
+      document.getElementById('kpiCost').textContent = moneyCz(cost);
+      document.getElementById('kpiMargin').textContent = moneyCz(margin);
+      document.getElementById('kpiProgress').textContent = Math.round(progress) + ' %';
+    }
+
+    function renderCashflow(){
+      const body = document.getElementById('cashBody');
+      const map = new Map(); // ym -> {income,cost}
+
+      tasks.forEach(t=>{
+        if(!t.invoiceDate) return;
+        const d = parseISODate(t.invoiceDate);
+        if(!d) return;
+        const ym = d.getFullYear() + '-' + pad2(d.getMonth()+1);
+        if(!map.has(ym)) map.set(ym, {income:0, cost:0});
+        const rec = map.get(ym);
+        const b = num(t.budget);
+        if(t.finType === 'income') rec.income += b;
+        else rec.cost += b;
+      });
+
+      const keys = Array.from(map.keys()).sort();
+      if(keys.length === 0){
+        body.innerHTML = `<tr><td colspan="5" style="color:#9aa4b2;">Cashflow zatím nelze spočítat – vyplň u úkolů „Fakturace (datum)“.</td></tr>`;
+        return;
+      }
+
+      let cum = 0;
+      let html = '';
+      keys.forEach(k=>{
+        const rec = map.get(k);
+        const saldo = rec.income - rec.cost;
+        cum += saldo;
+        html += `
+          <tr>
+            <td>${escapeHtml(k)}</td>
+            <td class="nowrap">${moneyCz(rec.income)}</td>
+            <td class="nowrap">${moneyCz(rec.cost)}</td>
+            <td class="nowrap">${moneyCz(saldo)}</td>
+            <td class="nowrap">${moneyCz(cum)}</td>
+          </tr>
+        `;
+      });
+      body.innerHTML = html;
+    }
+
+    /* =========
+       Gantt rendering
+    ========= */
+    function projectRange(){
+      let minS = null, maxE = null;
+      tasks.forEach(t=>{
+        const s = parseISODate(t.start);
+        const e = parseISODate(t.end);
+        if(s && (!minS || s < minS)) minS = s;
+        if(e && (!maxE || e > maxE)) maxE = e;
+      });
+      if(!minS || !maxE){
+        const now = new Date();
+        return {minS: now, maxE: addDays(now, 14)};
+      }
+      minS = addDays(minS, -2);
+      maxE = addDays(maxE,  2);
+      return {minS, maxE};
+    }
+
+    function renderGantt(){
+      const axis = document.getElementById('ganttAxis');
+      const list = document.getElementById('ganttList');
+
+      if(!tasks.length){
+        axis.innerHTML = '';
+        list.innerHTML = '';
+        return;
+      }
+
+      const scale = document.getElementById('ganttScale').value || 'week';
+      const {minS, maxE} = projectRange();
+      const totalDays = Math.max(1, daysBetween(minS, maxE));
+
+      let axisHtml = '';
+      if(scale === 'day'){
+        axisHtml += `<span class="pill">Rozsah: ${formatDateCz(minS)} – ${formatDateCz(maxE)} (${totalDays} dní)</span>`;
+        axisHtml += `<span class="pill">1 dílek = 1 den</span>`;
+      } else {
+        const weeks = Math.ceil(totalDays / 7);
+        axisHtml += `<span class="pill">Rozsah: ${formatDateCz(minS)} – ${formatDateCz(maxE)} (~${weeks} týdnů)</span>`;
+        axisHtml += `<span class="pill">1 dílek = 1 týden</span>`;
+      }
+      axis.innerHTML = axisHtml;
+
+      const now = new Date();
+      const nowPos = clamp((daysBetween(minS, now) / totalDays) * 100, 0, 100);
+
+      let html = '';
+      tasks.slice().sort((a,b)=>Number(a.id)-Number(b.id)).forEach(t=>{
+        const s = parseISODate(t.start);
+        const e = parseISODate(t.end);
+        const name = t.name || ('Úkol #' + t.id);
+
+        let leftPct = 0;
+        let widthPct = 0;
+
+        if(s && e){
+          const from = daysBetween(minS, s);
+          const dur = Math.max(1, daysBetween(s, e));
+          leftPct = clamp((from / totalDays) * 100, 0, 100);
+          widthPct = clamp((dur / totalDays) * 100, 0.5, 100);
+        } else {
+          leftPct = 0;
+          widthPct = 2;
+        }
+
+        const p = clamp(num(t.progress),0,100);
+        const barClass =
+          (t.status === 'done') ? 'done' :
+          (e && now > e && t.status !== 'done') ? 'overdue' : '';
+
+        const progressWidth = widthPct * (p/100);
+
+        const metaBits = [];
+        if(t.owner) metaBits.push('Odp.: ' + t.owner);
+        if(t.start && t.end) metaBits.push(formatDateCz(parseISODate(t.start)) + ' → ' + formatDateCz(parseISODate(t.end)));
+        if(t.deps) metaBits.push('Deps: ' + t.deps);
+        if(t.budget) metaBits.push((t.finType==='income'?'Příjem ':'Náklad ') + moneyCz(num(t.budget)));
+        metaBits.push(p + '%');
+
+        html += `
+          <div class="gantt-row">
+            <div class="gantt-left">
+              <div class="name">#${t.id} ${escapeHtml(name)}</div>
+              <div class="meta">${escapeHtml(metaBits.join(' • '))}</div>
+            </div>
+            <div class="gantt-track">
+              <div class="gantt-now" style="left:${nowPos}%;"></div>
+              <div class="gantt-bar ${barClass}" style="left:${leftPct}%; width:${widthPct}%;"></div>
+              <div class="gantt-progress" style="left:${leftPct}%; width:${progressWidth}%;"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      list.innerHTML = html;
+    }
+
+    function scrollGanttToToday(){
+      const list = document.getElementById('ganttList');
+      if(!list) return;
+      const nowLine = list.querySelector('.gantt-now');
+      if(!nowLine) return;
+      nowLine.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+
+    document.getElementById('ganttScale').addEventListener('change', ()=>{
+      markDirty();
+      renderGantt();
+    });
+
+    /* =========
+       PDF Export
+    ========= */
+    function validateBeforePdf(){
+      const f = collectState().fields;
+      if(!f.docName || !f.projectName || !f.siteAddress || !f.clientName || !f.createdBy){
+        alert('Pro PDF vyplň: Název záznamu, Název projektu, Adresa stavby, Objednatel, Kdo zadával.');
+        return false;
+      }
+      if(!f.contractorName){
+        alert('Pro PDF vyplň: Zhotovitel – název firmy.');
+        return false;
+      }
+      if(!tasks.length){
+        alert('Pro PDF přidej alespoň jeden úkol.');
+        return false;
+      }
+      for(const t of tasks){
+        if(!t.name || !t.start || !t.end){
+          alert('U úkolu #' + t.id + ' vyplň Název, Start (a Počet dní). Konec je auto.');
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function generatePdf(){
+      if(!validateBeforePdf()) return;
+
+      recomputeSchedule();
+
+      const f = collectState().fields;
+      const now = new Date();
+
+      let income = 0, cost = 0;
+      tasks.forEach(t=>{
+        const b = num(t.budget);
+        if(t.finType === 'income') income += b;
+        else cost += b;
+      });
+      const margin = income - cost;
+
+      const map = new Map();
+      tasks.forEach(t=>{
+        if(!t.invoiceDate) return;
+        const d = parseISODate(t.invoiceDate);
+        if(!d) return;
+        const ym = d.getFullYear() + '-' + pad2(d.getMonth()+1);
+        if(!map.has(ym)) map.set(ym, {income:0, cost:0});
+        const rec = map.get(ym);
+        const b = num(t.budget);
+        if(t.finType === 'income') rec.income += b;
+        else rec.cost += b;
+      });
+      const cashKeys = Array.from(map.keys()).sort();
+      let cashHtml = '';
+      if(cashKeys.length){
+        let cum = 0;
+        cashKeys.forEach(k=>{
+          const rec = map.get(k);
+          const saldo = rec.income - rec.cost;
+          cum += saldo;
+          cashHtml += `
+            <tr>
+              <td>${escapeHtml(k)}</td>
+              <td>${moneyCz(rec.income)}</td>
+              <td>${moneyCz(rec.cost)}</td>
+              <td>${moneyCz(saldo)}</td>
+              <td>${moneyCz(cum)}</td>
+            </tr>
+          `;
+        });
+      } else {
+        cashHtml = `<tr><td colspan="5">Cashflow: bez dat fakturace.</td></tr>`;
+      }
+
+      const taskRows = tasks.slice().sort((a,b)=>Number(a.id)-Number(b.id)).map(t=>{
+        const s = parseISODate(t.start);
+        const e = parseISODate(t.end);
+        return `
+          <tr>
+            <td>${escapeHtml(t.id)}</td>
+            <td title="${escapeHtml(t.name || '')}">${escapeHtml(t.name || '')}</td>
+            <td>${s ? formatDateCz(s) : ''}</td>
+            <td>${e ? formatDateCz(e) : ''}</td>
+            <td>${escapeHtml(t.duration ?? '')}</td>
+            <td>${escapeHtml(t.deps || '')}</td>
+            <td>${escapeHtml(t.owner || '')}</td>
+            <td>${t.status==='done'?'Dokončeno':'Plán'}</td>
+            <td>${clamp(num(t.progress),0,100)}%</td>
+            <td>${t.finType==='income'?'Příjem':'Náklad'}</td>
+            <td>${moneyCz(num(t.budget))}</td>
+            <td>${t.invoiceDate ? formatDateCz(parseISODate(t.invoiceDate)) : ''}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const fullNameRows = tasks.slice().sort((a,b)=>Number(a.id)-Number(b.id)).map(t=>{
+        return `<tr><td style="width:18mm;"><b>#${escapeHtml(t.id)}</b></td><td>${escapeHtml(t.name||'')}</td></tr>`;
+      }).join('');
+
+      const contractorLines = [
+        f.contractorIco ? ('IČO: ' + escapeHtml(f.contractorIco)) : '',
+        f.contractorAddress ? escapeHtml(f.contractorAddress) : '',
+        f.contractorContact ? escapeHtml(f.contractorContact) : '',
+        f.contractorNote ? ('Pozn.: ' + escapeHtml(f.contractorNote)) : ''
+      ].filter(Boolean).join('<br>');
+
+      const pdfWrap = document.getElementById('pdfContent');
+      pdfWrap.innerHTML = `
+        <div class="pdf-page" id="pdfPage">
+          <img class="pdf-watermark" src="media/stavion_logo.png" alt="STAVION">
+
+          <div class="pdf-header">
+            <div>
+              <div class="pdf-title">HMG + FINANČNÍ HMG (STAVION)</div>
+              <div class="pdf-sub">
+                Vyhotoveno: ${escapeHtml(formatDateTimeCz(now))}<br>
+                Název záznamu: <b>${escapeHtml(f.docName)}</b>
+              </div>
+
+              <div class="pdf-sub" style="margin-top:2mm;">
+                Zhotovitel: <b>${escapeHtml(f.contractorName || '—')}</b><br>
+                ${contractorLines || '—'}
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+              <div class="pdf-contractor-logo">
+                ${f.contractorLogo ? `<img alt="Logo zhotovitele" src="${escapeHtml(f.contractorLogo)}">` : `<div style="font-size:9px;color:#666;">Bez loga</div>`}
+              </div>
+
+              <div class="pdf-sub" style="text-align:right;">
+                Projekt: <b>${escapeHtml(f.projectName)}</b>${f.projectCode ? `<br>Zakázka: <b>${escapeHtml(f.projectCode)}</b>` : ''}<br>
+                Místo: ${escapeHtml(f.siteAddress)}<br>
+                Objednatel: ${escapeHtml(f.clientName)}<br>
+                Zadal: <b>${escapeHtml(f.createdBy)}</b>${f.createdByContact ? `<br>Kontakt: ${escapeHtml(f.createdByContact)}` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="pdf-section-title">1. Projektová poznámka</div>
+          <div class="pdf-note">${f.projectNote ? escapeHtml(f.projectNote) : '—'}</div>
+
+          <div class="pdf-section-title">2. Souhrny (Finance)</div>
+          <div class="pdf-kpi">
+            <div class="box"><div class="t">Celkové příjmy</div><div class="v">${escapeHtml(moneyCz(income))}</div></div>
+            <div class="box"><div class="t">Celkové náklady</div><div class="v">${escapeHtml(moneyCz(cost))}</div></div>
+            <div class="box"><div class="t">Marže (plán)</div><div class="v">${escapeHtml(moneyCz(margin))}</div></div>
+            <div class="box"><div class="t">Počet úkolů</div><div class="v">${tasks.length}</div></div>
+          </div>
+
+          <div class="pdf-section-title">3. Harmonogram (HMG) – seznam úkolů</div>
+          <table class="pdf-table">
+            <thead>
+              <tr>
+                <th style="width:7mm;">ID</th>
+                <th style="width:46mm;">Název (1 řádek)</th>
+                <th style="width:16mm;">Start</th>
+                <th style="width:16mm;">Konec</th>
+                <th style="width:12mm;">Dny</th>
+                <th style="width:16mm;">Deps</th>
+                <th style="width:18mm;">Odp.</th>
+                <th style="width:13mm;">Stav</th>
+                <th style="width:10mm;">%</th>
+                <th style="width:14mm;">Typ</th>
+                <th style="width:18mm;">Rozpočet</th>
+                <th style="width:18mm;">Fakturace</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${taskRows}
+            </tbody>
+          </table>
+
+          <div class="pdf-note">
+            Pozn.: Tabulka drží názvy v 1 řádku. Pro plné názvy bez ořezu viz seznam níže.
+          </div>
+
+          <div class="pdf-fullnames">
+            <b>Seznam plných názvů úkolů:</b>
+            <table>
+              <tbody>
+                ${fullNameRows}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pdf-section-title">4. Finanční HMG – cashflow (dle fakturace)</div>
+          <table class="pdf-table">
+            <thead>
+              <tr>
+                <th style="width:22mm;">Měsíc</th>
+                <th style="width:26mm;">Příjmy</th>
+                <th style="width:26mm;">Náklady</th>
+                <th style="width:26mm;">Saldo</th>
+                <th style="width:28mm;">Kumulativně</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${cashHtml}
+            </tbody>
+          </table>
+
+          <div class="pdf-note">
+            Logika harmonogramu: START se (při závislostech) posouvá na <b>den po</b> nejpozdějším konci závislostí.
+            KONEC se vždy počítá jako START + Počet dní.
+          </div>
+
+          <div class="pdf-footer">
+            Tento dokument byl vytvořen v systému STAVION.cz
+          </div>
+        </div>
+      `;
+
+      const pdfPage = document.getElementById('pdfPage');
+      const dpr = window.devicePixelRatio || 1;
+      const renderScale = Math.min(4.0, Math.max(3.0, dpr * 2.0));
+
+      html2canvas(pdfPage, {
+        scale: renderScale,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false
+      }).then(canvas => {
+        const pdf = new jsPDF({orientation:'p', unit:'mm', format:'a4', compressPdf:true});
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgData = canvas.toDataURL('image/jpeg', 0.98);
+
+        let imgWidth = pageWidth;
+        let imgHeight = canvas.height * imgWidth / canvas.width;
+
+        let x = 0, y = 0;
+        if(imgHeight > pageHeight){
+          const sc = pageHeight / imgHeight;
+          imgWidth = imgWidth * sc;
+          imgHeight = imgHeight * sc;
+          x = (pageWidth - imgWidth) / 2;
+          y = (pageHeight - imgHeight) / 2;
+        }
+
+        pdf.addImage(imgData, 'JPEG', x, y, imgWidth, imgHeight, undefined, 'FAST');
+        pdf.setFontSize(9);
+        pdf.setTextColor(80,80,80);
+        pdf.text('Stránka 1/1', pageWidth - 30, pageHeight - 5);
+
+        const safe = (f.projectName || 'projekt')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+          .replace(/[^a-zA-Z0-9-_ ]/g,'')
+          .replace(/\s+/g,'_');
+
+        pdf.save('stavion_hmg_finance_' + safe + '.pdf');
+      }).catch(err => {
+        console.error(err);
+        alert('Chyba při generování PDF – zkontroluj konzoli.');
+      });
+    }
+
+    /* =========
+       Bind general dirty
+    ========= */
+    function bindDirtyInputs(){
+      const all = document.querySelectorAll(
+        '#docName,#projectName,#projectCode,#siteAddress,#clientName,#createdBy,#createdByContact,#projectNote,'+
+        '#contractorName,#contractorIco,#contractorAddress,#contractorContact,#contractorNote'
+      );
+      all.forEach(el=>{
+        el.addEventListener('input', markDirty);
+        el.addEventListener('change', markDirty);
+      });
+      document.getElementById('showArchived').addEventListener('change', ()=>refreshSelect());
+    }
+
+    /* =========
+       Init (načti poslední dokument, pokud existuje)
+    ========= */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindDirtyInputs();
+      renderContractorLogoPreview();
+
+      refreshSelect();
+
+      const lastId = localStorage.getItem(LS_LAST_ID);
+      if(lastId && lsGet(lastId)){
+        currentId = lastId;
+        const obj = lsGet(lastId);
+        applyState(obj.data);
+        setStatus(obj.status || 'draft');
+        document.getElementById('autosaveInfo').textContent = 'Autosave: načten poslední';
+        refreshSelect(lastId);
+      } else {
+        currentId = uid();
+        setStatus('draft');
+        document.getElementById('autosaveInfo').textContent = 'Autosave: připraven';
+        renderTasksTable();
+        recalcAll(false);
+        localStorage.setItem(LS_LAST_ID, currentId);
+      }
+    });
+
+    // expose
+    window.addTask = addTask;
+    window.deleteTask = deleteTask;
+    window.saveDraft = saveDraft;
+    window.markCompleted = markCompleted;
+    window.newDoc = newDoc;
+    window.loadSelected = loadSelected;
+    window.duplicateSelected = duplicateSelected;
+    window.archiveSelected = archiveSelected;
+    window.exportBackup = exportBackup;
+    window.recalcAll = recalcAll;
+    window.generatePdf = generatePdf;
+    window.scrollGanttToToday = scrollGanttToToday;
+    window.clearContractorLogo = clearContractorLogo;
+  </script>
+</body>
+</html>

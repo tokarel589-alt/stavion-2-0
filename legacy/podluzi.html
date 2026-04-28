@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FK Dolní Podluží | Oficiální web</title>
+
+  <style>
+    :root{
+      --bg:#e9f2df;
+      --wrap:#f3f7ec;
+
+      /* klubové barvy */
+      --green1:#4f8a10;
+      --green2:#2f6b0e;
+      --green3:#1f4f0a;
+
+      --yellow:#f6d000;
+      --red:#c4161c;
+
+      --text:#0f172a;
+      --muted:#475569;
+
+      --line:#cfe2bf;
+      --card:#ffffff;
+
+      --shadow:0 10px 28px rgba(15,23,42,.12);
+      --radius:12px;
+
+      --max:1100px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      color:var(--text);
+      background: linear-gradient(180deg, #dfead2, var(--bg));
+    }
+
+    a{color:#0b57d0; text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* ===== WRAPPER ===== */
+    .page{
+      max-width:var(--max);
+      margin:18px auto 32px;
+      background:var(--wrap);
+      border:1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    /* ===== TOP STRIP (podobné banda) ===== */
+    .topbar{
+      padding:8px 14px;
+      font-size:13px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      background: linear-gradient(180deg, #f4f8ee, #eaf4dd);
+      border-bottom:1px solid var(--line);
+    }
+    .topbar .left{color:#1f2937}
+    .topbar .right{color:#1f2937}
+    .topbar a{font-weight:700}
+
+    /* ===== HEADER s trávou ===== */
+    header{
+      position:relative;
+      padding:18px 18px 14px;
+      border-bottom:1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0)),
+        linear-gradient(180deg, var(--green1), var(--green2));
+      overflow:hidden;
+    }
+
+    /* “tráva” – jednoduchý pattern */
+    header::after{
+      content:"";
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height:44px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,.12) 0 10px,
+          rgba(0,0,0,0) 10px 22px
+        ),
+        linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.18));
+      clip-path: polygon(
+        0 40%, 4% 55%, 8% 40%, 12% 58%, 16% 44%, 20% 60%,
+        24% 42%, 28% 64%, 32% 46%, 36% 62%, 40% 44%, 44% 62%,
+        48% 45%, 52% 64%, 56% 44%, 60% 60%, 64% 42%, 68% 62%,
+        72% 44%, 76% 60%, 80% 42%, 84% 62%, 88% 44%, 92% 58%,
+        96% 44%, 100% 56%,
+        100% 100%, 0 100%
+      );
+      opacity:.85;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      position:relative;
+      z-index:2;
+    }
+    .brand img{
+      width:86px;
+      height:auto;
+      background:#fff;
+      padding:8px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.55);
+      box-shadow:0 10px 22px rgba(0,0,0,.18);
+    }
+    .brand h1{
+      margin:0;
+      color:#fff;
+      font-size:44px;
+      letter-spacing:.5px;
+      text-shadow:0 2px 0 rgba(0,0,0,.2);
+      font-weight:900;
+    }
+
+    /* ===== ANIMACE REÁLNÉHO MÍČE (SVG) ===== */
+    .ball-lane{
+      position:absolute;
+      right:-140px;
+      top:12px;
+      width:520px;
+      height:120px;
+      z-index:1;
+      pointer-events:none;
+    }
+    .ball{
+      position:absolute;
+      width:90px;
+      height:90px;
+      right:-110px;
+      top:10px;
+      border-radius:50%;
+      background-size:cover;
+      background-repeat:no-repeat;
+      background-position:center;
+      filter: drop-shadow(0 14px 18px rgba(0,0,0,.28));
+      animation: ballMove 5.2s linear infinite;
+    }
+    .shadow{
+      position:absolute;
+      width:90px;
+      height:18px;
+      right:-110px;
+      top:92px;
+      border-radius:50%;
+      background: rgba(0,0,0,.28);
+      filter: blur(8px);
+      animation: shadowMove 5.2s linear infinite;
+    }
+
+    /* inline SVG (vypadá jako fotbalový míč) */
+    .ball{
+      background-image: url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'>\
+<defs>\
+<radialGradient id='g' cx='35%25' cy='30%25' r='70%25'>\
+<stop offset='0%25' stop-color='%23ffffff'/>\
+<stop offset='70%25' stop-color='%23f1f1f1'/>\
+<stop offset='100%25' stop-color='%23cfcfcf'/>\
+</radialGradient>\
+</defs>\
+<circle cx='100' cy='100' r='92' fill='url(%23g)' stroke='%23ffffff' stroke-width='6'/>\
+<polygon points='100,52 76,70 84,98 116,98 124,70' fill='%23111111'/>\
+<polygon points='76,70 52,88 66,112 84,98' fill='%23111111'/>\
+<polygon points='124,70 116,98 134,112 148,88' fill='%23111111'/>\
+<polygon points='84,98 66,112 78,138 100,126 122,138 134,112 116,98' fill='%23111111'/>\
+<path d='M100 52 L76 70 M100 52 L124 70' stroke='%23000000' stroke-width='3' opacity='.35'/>\
+<path d='M52 88 L76 70 L84 98 L66 112 Z' fill='none' stroke='%23000000' stroke-width='3' opacity='.35'/>\
+<path d='M148 88 L124 70 L116 98 L134 112 Z' fill='none' stroke='%23000000' stroke-width='3' opacity='.35'/>\
+<path d='M66 112 L78 138 L100 126 L122 138 L134 112' fill='none' stroke='%23000000' stroke-width='3' opacity='.35'/>\
+</svg>");
+    }
+
+    @keyframes ballMove{
+      0%   { transform: translateX(0) translateY(0) rotate(0deg); opacity:0; }
+      5%   { opacity:1; }
+      55%  { transform: translateX(-360px) translateY(6px) rotate(720deg); }
+      100% { transform: translateX(-760px) translateY(0) rotate(1440deg); opacity:0; }
+    }
+    @keyframes shadowMove{
+      0%   { transform: translateX(0) scale(1); opacity:0; }
+      5%   { opacity:.28; }
+      55%  { transform: translateX(-360px) scale(.86); opacity:.20; }
+      100% { transform: translateX(-760px) scale(1); opacity:0; }
+    }
+
+    /* ===== CONTENT GRID (levé menu / obsah / pravý sloupec) ===== */
+    .grid{
+      display:grid;
+      grid-template-columns: 230px 1fr 260px;
+      gap:16px;
+      padding:16px;
+      align-items:start;
+    }
+
+    .panel{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      overflow:hidden;
+    }
+
+    .panel .hd{
+      padding:10px 12px;
+      font-weight:900;
+      background: linear-gradient(180deg, #f3f8ec, #eaf4dd);
+      border-bottom:1px solid var(--line);
+      color:#1f2937;
+    }
+
+    /* LEFT MENU (podobné banda) */
+    .menu{
+      padding:10px 0;
+    }
+    .menu a{
+      display:block;
+      padding:8px 12px;
+      color:#111827;
+      font-weight:700;
+      border-left:4px solid transparent;
+    }
+    .menu a:hover{
+      background:#f0f7e6;
+      border-left-color: var(--green2);
+      text-decoration:none;
+    }
+    .menu .sub{
+      padding-left:18px;
+      font-weight:600;
+      color:#334155;
+    }
+    .menu .sep{
+      margin:8px 12px;
+      height:1px;
+      background:var(--line);
+    }
+
+    /* CENTER CONTENT */
+    .content{
+      padding:14px;
+    }
+
+    .hero-img{
+      width:100%;
+      height:260px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(246,208,0,.28), rgba(196,22,28,.20), rgba(36,161,72,.20)),
+        linear-gradient(180deg, #ffffff, #f4f7ef);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      color:#1f2937;
+      text-align:center;
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero-img::after{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(420px 240px at 30% 30%, rgba(255,255,255,.70), transparent 60%),
+        radial-gradient(520px 280px at 70% 60%, rgba(255,255,255,.35), transparent 65%);
+      pointer-events:none;
+    }
+    .hero-img span{position:relative; z-index:2}
+
+    h2{
+      margin:14px 0 8px;
+      font-size:20px;
+      color:#1f2937;
+    }
+    .lead{
+      color:#334155;
+      line-height:1.55;
+      margin:8px 0 12px;
+    }
+
+    /* články */
+    .post{
+      padding:12px 0;
+      border-top:1px solid var(--line);
+    }
+    .post:first-of-type{border-top:none}
+    .post h3{
+      margin:0 0 6px;
+      font-size:16px;
+      color:#1f2937;
+    }
+    .post p{
+      margin:0;
+      color:#475569;
+      line-height:1.5;
+    }
+
+    /* RIGHT SIDEBAR */
+    .side{
+      padding:12px;
+    }
+    .side h3{
+      margin:0 0 8px;
+      font-size:18px;
+      color:#1f2937;
+    }
+
+    .box{
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:10px;
+      background:#fbfdf8;
+      margin-bottom:12px;
+    }
+    .box .title{
+      font-weight:900;
+      margin:0 0 8px;
+      color:#1f2937;
+    }
+    .box p{margin:0;color:#475569; line-height:1.45}
+
+    /* jednoduchý kalendář vzhledově podobný */
+    .cal{
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:10px;
+      overflow:hidden;
+    }
+    .cal th{
+      background: linear-gradient(180deg, #f3f8ec, #eaf4dd);
+      border-bottom:1px solid var(--line);
+      padding:8px;
+      text-align:center;
+      font-weight:900;
+      color:#1f2937;
+    }
+    .cal td{
+      border-top:1px solid #edf3e6;
+      padding:7px;
+      text-align:center;
+      color:#334155;
+    }
+    .cal td.today{
+      background: rgba(246,208,0,.25);
+      font-weight:900;
+      border:1px solid rgba(246,208,0,.55);
+    }
+
+    /* footer */
+    footer{
+      padding:14px 16px;
+      border-top:1px solid var(--line);
+      background: linear-gradient(180deg, #f4f8ee, #eaf4dd);
+      color:#334155;
+      font-size:13px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    /* responsive */
+    @media (max-width: 1050px){
+      .grid{grid-template-columns: 220px 1fr}
+      .rightCol{grid-column: 1 / -1}
+    }
+    @media (max-width: 760px){
+      .grid{grid-template-columns: 1fr}
+      .brand h1{font-size:34px}
+      .ball-lane{display:none}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="left">Uživatel: <a href="#prihlaseni">přihlásit</a> | <a href="#registrace">registrovat</a></div>
+      <div class="right">Poslední aktualizace: <strong>doplnit</strong></div>
+    </div>
+
+    <header>
+      <div class="brand">
+        <img src="media/dolni_podluzi.png" alt="FK Dolní Podluží" />
+        <h1>FK Dolní Podluží</h1>
+      </div>
+
+      <!-- míč, který je fakt míč -->
+      <div class="ball-lane" aria-hidden="true">
+        <div class="shadow"></div>
+        <div class="ball"></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT MENU -->
+      <aside class="panel">
+        <div class="hd">Menu</div>
+        <nav class="menu">
+          <a href="#uvod">» Úvod</a>
+          <div class="sep"></div>
+          <a href="#aktualne">» Aktuálně</a>
+          <a class="sub" href="#novinky">› Novinky</a>
+          <a class="sub" href="#rozhovory">› Rozhovory</a>
+
+          <div class="sep"></div>
+          <a href="#muzstvo">» Mužstvo</a>
+          <a class="sub" href="#soupiska">› Soupiska</a>
+          <a class="sub" href="#rozpis">› Rozpis mistrovských utkání</a>
+          <a class="sub" href="#tabulka">› Tabulka</a>
+          <a class="sub" href="#pratelske">› Přátelské zápasy</a>
+
+          <div class="sep"></div>
+          <a href="#kontakt">» Kontakty</a>
+          <a href="#sponzori">» Sponzoři a partneři</a>
+          <a href="#fanshop">» Fanshop</a>
+          <a href="#video">» Videotéka</a>
+          <a href="#social">» Sociální sítě</a>
+          <a href="#diskuze">» Diskuze</a>
+        </nav>
+      </aside>
+
+      <!-- CENTER CONTENT -->
+      <main class="panel">
+        <div class="hd" id="uvod">Úvod</div>
+        <div class="content">
+          <div class="hero-img">
+            <span>
+              Tady může být hlavní klubová fotka / banner<br>
+              (např. tým, stadion, vítězství)<br><br>
+              Barevně laděno dle loga
+            </span>
+          </div>
+
+          <p class="lead">
+            Fotbalový klub <strong>FK Dolní Podluží</strong> působí v okresní soutěži a hraje domácí utkání
+            ve sportovním areálu v Dolním Podluží. Cílem klubu je rozvoj fotbalu v obci, práce s mládeží a
+            budování zdravé sportovní komunity.
+          </p>
+
+          <h2 id="aktualne">Aktuálně</h2>
+
+          <div class="post" id="novinky">
+            <h3>Aktualita: Výhra v domácím zápase</h3>
+            <p>Krátký text k zápasu, výsledek, poděkování fanouškům a další informace.</p>
+          </div>
+
+          <div class="post" id="rozhovory">
+            <h3>Rozhovor: Kapitán po utkání</h3>
+            <p>„Makali jsme jako tým. Doma chceme být silní.“ — připravená sekce pro rozhovory.</p>
+          </div>
+
+          <h2 id="muzstvo">Mužstvo</h2>
+          <div class="post" id="soupiska">
+            <h3>Soupiska A-týmu</h3>
+            <p>Sem dej soupisku – jméno, pozice, číslo dresu. (Můžu ti to udělat i jako tabulku se styly.)</p>
+          </div>
+
+          <div class="post" id="rozpis">
+            <h3>Rozpis mistrovských utkání</h3>
+            <p>Sem vložíš rozpis. Můžeme to udělat i tak, že se to bude plnit z jednoho seznamu (JSON) a automaticky vykreslí.</p>
+          </div>
+
+          <div class="post" id="tabulka">
+            <h3>Tabulka soutěže</h3>
+            <p>Odkaz na tabulku nebo vlastní tabulka na webu.</p>
+          </div>
+
+          <div class="post" id="pratelske">
+            <h3>Přátelské zápasy</h3>
+            <p>Seznam přátelských utkání a výsledků.</p>
+          </div>
+
+          <h2 id="kontakt">Kontakty</h2>
+          <div class="post">
+            <h3>Kontakt na klub</h3>
+            <p>
+              Email: <strong>doplnit</strong><br>
+              Telefon: <strong>doplnit</strong><br>
+              Adresa: <strong>doplnit</strong>
+            </p>
+          </div>
+
+          <h2 id="sponzori">Sponzoři a partneři</h2>
+          <div class="post">
+            <p>Sem dáme loga sponzorů. Pokud mi pošleš loga, udělám ti to jako pěknou mřížku + hover efekty.</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside class="panel rightCol">
+        <div class="hd">Aktualita</div>
+        <div class="side">
+          <div class="box">
+            <div class="title">Aktuální tabulka (odkaz)</div>
+            <p><a href="#" onclick="return false;">Aktuální tabulka Okresní soutěže 2025/2026</a><br>
+            Odkaz pod tabulkou na podrobnější informace.</p>
+          </div>
+
+          <div class="box">
+            <div class="title">Kalendář akcí</div>
+
+            <table class="cal" aria-label="Kalendář">
+              <tr><th colspan="7">01 / 2026</th></tr>
+              <tr>
+                <td>Po</td><td>Út</td><td>St</td><td>Čt</td><td>Pá</td><td>So</td><td>Ne</td>
+              </tr>
+              <tr><td></td><td></td><td></td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+              <tr><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td class="today">10</td><td>11</td></tr>
+              <tr><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td></tr>
+              <tr><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td></tr>
+              <tr><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td>31</td><td></td></tr>
+            </table>
+
+            <p style="margin:10px 0 0;color:#475569;font-size:13px;">
+              <a href="#" onclick="return false;"><strong>Nejbližší akce</strong></a>
+            </p>
+          </div>
+
+          <div class="box">
+            <div class="title">Prostor pro banner</div>
+            <p>Sem můžeš dát reklamu / partnera / pozvánku na zápas.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <div>© <span id="year"></span> <strong>FK Dolní Podluží, z. s.</strong></div>
+      <div>Web: struktura ve stylu Banda, barvy dle loga • Kontakt: doplnit</div>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

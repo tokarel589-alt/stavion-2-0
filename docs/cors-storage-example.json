@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["https://app.stavion.cz", "http://localhost:5173"],
+    "method": ["GET", "HEAD", "PUT", "POST", "DELETE"],
+    "responseHeader": ["Content-Type", "x-goog-*"],
+    "maxAgeSeconds": 3600
+  }
+]

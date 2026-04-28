@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Přehled pro správce</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+      --soft:#fafbfc;
+      --soft2:#f1f5f9;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      position:sticky;
+      top:0;
+      z-index:50;
+    }
+    .wrap{
+      max-width:1180px;
+      margin:0 auto;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .brand img{height:34px;width:auto}
+    .brand-title{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .brand-title b{font-size:16px}
+    .brand-title span{font-size:12px;color:var(--muted)}
+
+    .top-actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .badge{
+      font-size:12px;
+      color:var(--muted);
+      padding:8px 10px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:#fff;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      white-space:nowrap;
+    }
+    .badge strong{color:#344054}
+
+    button{
+      border:0;
+      border-radius:12px;
+      padding:9px 13px;
+      background:var(--accent);
+      color:#fff;
+      font-weight:700;
+      font-size:13px;
+      cursor:pointer;
+      transition:.12s ease;
+    }
+    button:hover{background:var(--accent2)}
+    button.secondary{
+      background:#eef1f5;
+      color:#111;
+    }
+    button.secondary:hover{background:#e4e7ec}
+    button:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+
+    main{
+      max-width:1180px;
+      margin:0 auto;
+      padding:18px 18px 40px;
+    }
+
+    h1{margin:0 0 4px;font-size:20px}
+    h2{margin:0 0 4px;font-size:16px}
+    p{margin:0 0 6px;color:var(--muted);font-size:13px}
+
+    .grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:16px;
+      align-items:start;
+    }
+    @media (max-width:980px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .cardHeader{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width:980px){
+      .stats{grid-template-columns:1fr 1fr}
+    }
+    .stat{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      padding:12px 12px 10px;
+      min-height:70px;
+    }
+    .stat-label{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      color:var(--muted);
+      margin-bottom:4px;
+    }
+    .stat-value{
+      font-size:20px;
+      font-weight:700;
+      margin-bottom:2px;
+    }
+    .stat-note{
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    .block{
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:#fff;
+      padding:14px;
+      margin-top:12px;
+    }
+    .blockHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:8px;
+    }
+    .blockHeader b{font-size:14px}
+
+    .small{font-size:12px;color:var(--muted)}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+
+    .table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      margin-top:8px;
+      border-radius:12px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      background:#fff;
+      font-size:13px;
+    }
+    .table th,
+    .table td{
+      padding:8px 10px;
+      text-align:left;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    .table th{
+      background:var(--soft2);
+      font-size:11px;
+      color:#344054;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+    .table tr:last-child td{border-bottom:0}
+
+    .pill{
+      display:inline-flex;
+      padding:3px 7px;
+      border-radius:999px;
+      font-size:11px;
+      border:1px solid var(--border);
+      background:var(--soft);
+      color:#344054;
+      white-space:nowrap;
+    }
+    .pill.ok{
+      border-color:rgba(18,183,106,.4);
+      background:rgba(18,183,106,.1);
+      color:#027a48;
+    }
+    .pill.warn{
+      border-color:rgba(247,144,9,.4);
+      background:rgba(247,144,9,.1);
+      color:#7a2e0e;
+    }
+    .pill.bad{
+      border-color:rgba(217,45,32,.4);
+      background:rgba(217,45,32,.1);
+      color:#7a271a;
+    }
+
+    .log{
+      font-size:12px;
+      background:var(--soft);
+      border-radius:12px;
+      border:1px dashed var(--border);
+      padding:10px;
+      margin-top:8px;
+      max-height:200px;
+      overflow:auto;
+      white-space:pre-wrap;
+    }
+
+    footer{
+      max-width:1180px;
+      margin:0 auto;
+      padding:10px 18px 20px;
+      font-size:11px;
+      color:var(--muted);
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <img src="/media/stavion_logo.png" alt="STAVION"
+           onerror="this.style.display='none';">
+      <div class="brand-title">
+        <b>STAVION – Přehled</b>
+        <span>Interní statistiky a schvalování firem</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="badge">Přihlášen: <strong id="userEmail">—</strong></span>
+      <span class="badge">Role: <strong>STAVION admin</strong></span>
+      <button class="secondary" id="toClientZoneBtn">Klientská zóna</button>
+      <button class="secondary" id="toAdminBtn">STAVION admin</button>
+      <button class="secondary" id="logoutBtn">Odhlásit</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="cardHeader">
+      <div>
+        <h1>Souhrn systému STAVION</h1>
+        <p>Zobrazuje reálná data z Firestore. Tato čísla můžeš zveřejnit na index.html.</p>
+      </div>
+      <div class="small">
+        Poslední načtení: <span id="lastRefresh">—</span><br>
+        <button id="refreshBtn" style="margin-top:6px;">Obnovit statistiky</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Firmy</div>
+        <div class="stat-value" id="statOrgsTotal">—</div>
+        <div class="stat-note">
+          Aktivní: <span id="statOrgsActive">—</span>,
+          čeká na schválení: <span id="statOrgsPending">—</span>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Zakázky / projekty</div>
+        <div class="stat-value" id="statProjectsTotal">—</div>
+        <div class="stat-note">
+          Nabídky vystavené: <span id="statOffersIssued">—</span>,
+          schválené: <span id="statOffersApproved">—</span>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Protokoly</div>
+        <div class="stat-value" id="statProtocolsTotal">—</div>
+        <div class="stat-note">
+          Tlakové: <span id="statTlak">—</span>,
+          Zaměření: <span id="statZam">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="blockHeader">
+        <b>Veřejné statistiky pro index.html</b>
+        <button id="savePublicStatsBtn" class="secondary" disabled>🔄 Zapsat do veřejných statistik</button>
+      </div>
+      <div class="small">
+        Tlačítko uloží aktuální čísla do dokumentu
+        <span class="mono">meta/stats_global</span>.<br>
+        Na <span class="mono">index.html</span> pak jen přečteš tento dokument a ukážeš reálná čísla.
+      </div>
+      <div class="log" id="saveLog">Připraveno…</div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:16px;">
+    <section class="card">
+      <div class="cardHeader">
+        <div>
+          <h2>Nové registrace firem</h2>
+          <p>Firmy se statusem <span class="mono">pending</span> – čekají na tvoje schválení / nastavení platby.</p>
+        </div>
+      </div>
+
+      <table class="table" id="pendingTable">
+        <thead>
+        <tr>
+          <th>Firma</th>
+          <th>Plan</th>
+          <th>Vytvořeno</th>
+          <th>Stav</th>
+          <th>Akce</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr><td colspan="5">Načítám…</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <aside class="card">
+      <div class="cardHeader">
+        <div>
+          <h2>Rychlý přehled</h2>
+          <p>Krátké poznámky a log.</p>
+        </div>
+      </div>
+      <div class="block">
+        <div class="blockHeader">
+          <b>Log načítání</b>
+        </div>
+        <div class="log" id="logBox">Čekám na načtení…</div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  Interní stránka STAVION – viditelná pouze pro administrátora.<br>
+  Přepočítáním a uložením statistik řídíš čísla zobrazená veřejně na index.html.
+</footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    getDocs,
+    doc,
+    setDoc,
+    updateDoc,
+    serverTimestamp,
+    collectionGroup
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // UI refs
+  const userEmailEl = document.getElementById("userEmail");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const toClientZoneBtn = document.getElementById("toClientZoneBtn");
+  const toAdminBtn = document.getElementById("toAdminBtn");
+
+  const lastRefreshEl = document.getElementById("lastRefresh");
+  const refreshBtn = document.getElementById("refreshBtn");
+
+  const statOrgsTotal = document.getElementById("statOrgsTotal");
+  const statOrgsActive = document.getElementById("statOrgsActive");
+  const statOrgsPending = document.getElementById("statOrgsPending");
+
+  const statProjectsTotal = document.getElementById("statProjectsTotal");
+  const statOffersIssued = document.getElementById("statOffersIssued");
+  const statOffersApproved = document.getElementById("statOffersApproved");
+
+  const statProtocolsTotal = document.getElementById("statProtocolsTotal");
+  const statTlak = document.getElementById("statTlak");
+  const statZam = document.getElementById("statZam");
+
+  const logBox = document.getElementById("logBox");
+  const pendingTableBody = document.getElementById("pendingTable").querySelector("tbody");
+
+  const savePublicStatsBtn = document.getElementById("savePublicStatsBtn");
+  const saveLog = document.getElementById("saveLog");
+
+  function log(msg){
+    const t = new Date().toLocaleTimeString("cs-CZ");
+    logBox.textContent = `[${t}] ${msg}\n` + (logBox.textContent || "").slice(0,4000);
+  }
+
+  function fmtDate(ts){
+    if(!ts) return "—";
+    try{
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleDateString("cs-CZ", { day:"2-digit", month:"2-digit", year:"numeric" });
+    }catch(_){
+      return "—";
+    }
+  }
+
+  function nowStr(){
+    return new Date().toLocaleString("cs-CZ");
+  }
+
+  // NAV
+  logoutBtn.onclick = async () => {
+    await signOut(auth);
+    window.location.href = "login.html";
+  };
+  // klientská zóna – tvoje firma
+  toClientZoneBtn.onclick = () => {
+    window.location.href = "remeslnici.html?org=stavion_tomas_karel";
+  };
+  // zpět do adminu (certifikace firem)
+  toAdminBtn.onclick = () => {
+    window.location.href = "stavion_admin.html";
+  };
+
+  let lastStats = null;
+
+  async function loadStats(){
+    log("Načítám statistiky…");
+    savePublicStatsBtn.disabled = true;
+
+    // ORGS
+    const orgsCol = collection(db, "orgs");
+    const orgSnap = await getDocs(orgsCol);
+
+    let orgsTotal = 0;
+    let orgsActive = 0;
+    let orgsPending = 0;
+
+    const pendingOrgs = [];
+
+    orgSnap.forEach(d=>{
+      orgsTotal++;
+      const v = d.data() || {};
+      const status = (v.status || "active").toLowerCase();
+      if(status === "active") orgsActive++;
+      else if(status === "pending") orgsPending++;
+
+      if(status === "pending"){
+        pendingOrgs.push({
+          id: d.id,
+          name: v.name || d.id,
+          plan: v.plan || "—",
+          createdAt: v.createdAt || null,
+          status
+        });
+      }
+    });
+
+    statOrgsTotal.textContent = String(orgsTotal);
+    statOrgsActive.textContent = String(orgsActive);
+    statOrgsPending.textContent = String(orgsPending);
+
+    // pending table render
+    if(pendingOrgs.length === 0){
+      pendingTableBody.innerHTML = `<tr><td colspan="5" class="small">Žádné čekající registrace.</td></tr>`;
+    }else{
+      pendingOrgs.sort((a,b)=>{
+        const ad = a.createdAt?.toMillis?.() || 0;
+        const bd = b.createdAt?.toMillis?.() || 0;
+        return bd - ad;
+      });
+      pendingTableBody.innerHTML = "";
+      for(const o of pendingOrgs){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <strong>${o.name}</strong><br>
+            <span class="small mono">${o.id}</span>
+          </td>
+          <td>${o.plan}</td>
+          <td>${fmtDate(o.createdAt)}</td>
+          <td><span class="pill warn">pending</span></td>
+          <td>
+            <button class="secondary" data-approve="${o.id}">Schválit (active)</button>
+          </td>
+        `;
+        pendingTableBody.appendChild(tr);
+      }
+
+      pendingTableBody.querySelectorAll("[data-approve]").forEach(btn=>{
+        btn.onclick = async ()=>{
+          const orgId = btn.getAttribute("data-approve");
+          try{
+            log(`Schvaluji firmu ${orgId}…`);
+            await updateDoc(doc(db,"orgs",orgId), {
+              status:"active",
+              approvedAt: serverTimestamp()
+            });
+            log(`Firma ${orgId} nastavena na active.`);
+            await loadStats();
+          }catch(err){
+            console.error(err);
+            log("Chyba při schvalování firmy: " + (err.message || err));
+          }
+        };
+      });
+    }
+
+    // PROJECTS (collectionGroup)
+    let projectsTotal = 0;
+    let offersIssued = 0;
+    let offersApproved = 0;
+    let tlak = 0;
+    let zam = 0;
+
+    try{
+      const projGroup = collectionGroup(db, "projects");
+      const projSnap = await getDocs(projGroup);
+      projSnap.forEach(d=>{
+        projectsTotal++;
+        const v = d.data() || {};
+        const os = (v.offerStatus || "none");
+        if(os === "issued") offersIssued++;
+        if(os === "approved") offersApproved++;
+        if(v.protokolTlak === true) tlak++;
+        if(v.protokolZam === true) zam++;
+      });
+    }catch(err){
+      console.error(err);
+      log("Chyba při načítání projektů (collectionGroup projects). Zkontroluj indexy.");
+    }
+
+    statProjectsTotal.textContent = String(projectsTotal);
+    statOffersIssued.textContent = String(offersIssued);
+    statOffersApproved.textContent = String(offersApproved);
+
+    const protTotal = tlak + zam;
+    statProtocolsTotal.textContent = String(protTotal);
+    statTlak.textContent = String(tlak);
+    statZam.textContent = String(zam);
+
+    lastStats = {
+      orgsTotal,
+      orgsActive,
+      orgsPending,
+      projectsTotal,
+      offersIssued,
+      offersApproved,
+      protTotal,
+      tlak,
+      zam
+    };
+
+    lastRefreshEl.textContent = nowStr();
+    log("Statistiky načteny.");
+    savePublicStatsBtn.disabled = false;
+  }
+
+  async function savePublicStats(){
+    if(!lastStats){
+      saveLog.textContent = "Nejsou načtené statistiky. Nejprve klikni na Obnovit.";
+      return;
+    }
+    savePublicStatsBtn.disabled = true;
+    saveLog.textContent = "Ukládám veřejné statistiky…";
+
+    try{
+      const ref = doc(db,"meta","stats_global");
+      await setDoc(ref, {
+        ...lastStats,
+        updatedAt: serverTimestamp()
+      }, { merge:true });
+      saveLog.textContent = "Veřejné statistiky byly uloženy do meta/stats_global.";
+    }catch(err){
+      console.error(err);
+      saveLog.textContent = "Chyba při ukládání: " + (err.message || err);
+    }finally{
+      savePublicStatsBtn.disabled = false;
+    }
+  }
+
+  savePublicStatsBtn.onclick = savePublicStats;
+  refreshBtn.onclick = ()=>{ loadStats().catch(err=>{console.error(err);log("Chyba při načítání: "+(err.message||err));}); };
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      window.location.href = "login.html";
+      return;
+    }
+
+    userEmailEl.textContent = user.email || user.uid;
+
+    const allowedUid = "al0eJe3C3AdheHVfDaK9YbOcIID3";
+
+    if (user.uid !== allowedUid) {
+      console.warn("User is not allowed STAVION admin.", user.uid);
+      document.body.innerHTML = `
+        <main style="max-width:600px;margin:40px auto;font-family:system-ui;">
+          <h1>Přístup zamítnut</h1>
+          <p>Tato stránka je určena pouze pro administrátora STAVION.</p>
+          <p>Pokud si myslíš, že bys sem měl mít přístup, kontaktuj prosím správce systému.</p>
+        </main>
+      `;
+      return;
+    }
+
+    try{
+      await loadStats();
+    }catch(err){
+      console.error(err);
+      log("Chyba při úvodním načtení: " + (err.message || err));
+    }
+  });
+</script>
+</body>
+</html>

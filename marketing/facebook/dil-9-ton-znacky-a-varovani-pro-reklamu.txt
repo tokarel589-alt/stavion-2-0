@@ -1,0 +1,41 @@
+================================================================================
+STAVION — tón značky v placených reklamách + čemu se vyhnout (ochrana účtu)
+Doplněk k: marketing/facebook/reklama-stavion-facebook.txt
+
+Cíl: konzistentní STAVION komunikace a nižší riziko zamítnutí nebo reputační škody.
+================================================================================
+
+Tón (řemeslo / stavba / B2B)
+   • Věcný, klidný, upřímný — „řád u zakázky“, ne „šokové sliby“.
+   • Respekt k lidem v terénu: nezlehčovat profesi ani „návodně“ útočit na řemeslníky jako skupinu.
+   • Vyhýbat se slangové vulgaritě — drží se to i u organiky (viz dil-8).
+
+Co komunikovat (příklady směru)
+   • Jedna zakázka jako hlavní místo pravdy.
+   • Dokumentace a předání bez zbytečného chaosu.
+   • Tým a role — přehled pro vedení bez paternalistického tónu.
+
+Čemu se vyhnout — texty
+   • Jmenování **konkurence** nebo srovnání „my vs oni podle značky“ (zbytečné riziko i žalob).
+   • **Neověřitelné superlativy** („nejlepší v republice“, „jediný systém“), pokud nemáte
+     podklad v datech nebo veřejně obhajitelné ocenění.
+   • Sliby **konkrétního výdělku** nebo zaručeného nárůstu tržeb (finanční produkty i u B2B často citlivé).
+   • **Osobní útoky** v komentářích — držte moderaci (moderace-komentaru.txt).
+
+Čemu se vyhnout — vizuály
+   • Šokující snímky úrazů / krve kvůli „clickbaitu“ — u stavebního segmentu zbytečné a může
+     porušit zásady obsahu.
+   • Cizí loga a ochranné známky bez licence.
+   • Stock fotky: v ideálním případě licence pro reklamu (podle poskytovatele fotobanky).
+
+Reference a citace
+   • Zákazník jménem nebo firma ve spotu jen se **souhlasem** a fakticky pravdivým zněním.
+   • Interní čísla (počet uživatelů) uváděj jen pokud jsou aktuální a schválená komunikace.
+
+Konzistence s webem
+   • Sdělení v reklamě musí sedět s **landing stránkou** — jinak horší kvalita účtu i horší konverze.
+
+Kontrolní otázka před schválením kreativy
+   „Mohu tohle říct nahlas před zákazníkem z oboru, bez studu a bez nutnosti důkazů, které nemám?“
+
+================================================================================

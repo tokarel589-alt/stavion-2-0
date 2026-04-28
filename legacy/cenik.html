@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION.cz — Ceník licencí</title>
+  <meta name="description" content="Oficiální ceník licencí systému STAVION. Founder, Pre-order, Basic a Full v jednotném stylu STAVIONu, podle aktuálních cen ve Stripe." />
+  <meta name="theme-color" content="#ff6b00" />
+
+  <style>
+    :root{
+      --orange:#ff6b00;
+      --orange2:#e25e00;
+      --dark:#0f0f11;
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+
+      --chip:#f2f4f7;
+      --soft:#fafbfc;
+      --soft2:#f1f5f9;
+
+      --mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    .container{width:min(1160px,92%);margin:0 auto}
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:rgba(255,255,255,.94);
+      border-bottom:1px solid var(--border);
+      backdrop-filter:saturate(140%) blur(10px);
+    }
+    nav{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:10px 0;
+    }
+    .nav-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:max-content;
+    }
+    .logo{
+      width:46px;
+      height:46px;
+      border-radius:12px;
+      background:linear-gradient(135deg, rgba(255,107,0,.14), rgba(255,107,0,.05));
+      border:1px solid rgba(255,107,0,.25);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      flex:0 0 auto;
+    }
+    .logo img{
+      width:34px;
+      height:34px;
+      object-fit:contain;
+    }
+    .brand{
+      font-weight:900;
+      letter-spacing:.02em;
+      font-size:1rem;
+      display:flex;
+      flex-direction:column;
+      line-height:1.1;
+    }
+    .brand small{
+      font-weight:700;
+      color:var(--muted);
+      font-size:.78rem;
+      letter-spacing:.01em;
+      margin-top:2px;
+    }
+
+    .hamburger{
+      display:none;
+      margin-left:auto;
+      background:none;
+      border:0;
+      cursor:pointer;
+      padding:10px;
+      border-radius:12px;
+    }
+    .hamburger:focus-visible{
+      outline:3px solid rgba(255,107,0,.35);
+      outline-offset:2px;
+    }
+    .hamburger span{
+      display:block;
+      width:26px;
+      height:3px;
+      background:var(--text);
+      margin:5px 0;
+      border-radius:3px;
+      transition:.25s ease;
+    }
+
+    .nav-right{
+      margin-left:auto;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .nav-links{
+      list-style:none;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .nav-links a{
+      font-weight:700;
+      font-size:.92rem;
+      color:var(--text);
+      padding:6px 2px;
+      border-bottom:2px solid transparent;
+    }
+    .nav-links a:hover,
+    .nav-links a.active{
+      color:var(--orange);
+      border-bottom-color:rgba(255,107,0,.55);
+    }
+
+    .nav-cta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:.55rem;
+      padding:.72rem 1.08rem;
+      border-radius:999px;
+      border:1px solid transparent;
+      background:var(--orange);
+      color:#fff;
+      font-weight:900;
+      font-size:.92rem;
+      cursor:pointer;
+      box-shadow:0 10px 24px rgba(255,107,0,.22);
+      transition:transform .15s ease, background .15s ease, box-shadow .15s ease, border-color .15s ease;
+      white-space:nowrap;
+    }
+    .btn:hover{
+      background:var(--orange2);
+      transform:translateY(-1px);
+    }
+    .btn:active{transform:translateY(0)}
+    .btn.secondary{
+      background:#111827;
+      box-shadow:none;
+    }
+    .btn.secondary:hover{background:#0b1220}
+    .btn.ghost{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+      box-shadow:none;
+    }
+    .btn.ghost:hover{
+      border-color:rgba(255,107,0,.35);
+      color:var(--orange2);
+      transform:translateY(-1px);
+      background:#fff;
+    }
+
+    .hero{
+      background:
+        radial-gradient(900px 480px at 10% 0%, rgba(255,107,0,.14), transparent 60%),
+        radial-gradient(700px 420px at 92% 10%, rgba(0,0,0,.06), transparent 55%),
+        linear-gradient(135deg,#fff,#fbfbfd);
+      border-bottom:1px solid var(--border);
+      padding:54px 0 44px 0;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:22px;
+      align-items:flex-start;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.55rem;
+      padding:.35rem .8rem;
+      border-radius:999px;
+      background:#fff7f0;
+      border:1px solid rgba(255,107,0,.25);
+      color:#7a4a1a;
+      font-weight:900;
+      font-size:.86rem;
+      width:max-content;
+    }
+    .badge .dot{
+      width:9px;
+      height:9px;
+      border-radius:50%;
+      background:var(--orange);
+      box-shadow:0 0 0 4px rgba(255,107,0,.16);
+    }
+    .hero h1{
+      margin-top:.8rem;
+      font-size:2.55rem;
+      line-height:1.07;
+      letter-spacing:-.02em;
+      color:var(--text);
+    }
+    .hero h1 b{color:var(--orange)}
+    .hero p{
+      margin-top:.7rem;
+      color:var(--muted);
+      font-size:1.02rem;
+      max-width:760px;
+    }
+    .hero-chips{
+      margin-top:1.1rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.5rem;
+      padding:.42rem .72rem;
+      border-radius:999px;
+      background:var(--chip);
+      border:1px solid var(--border);
+      color:#344054;
+      font-weight:800;
+      font-size:.86rem;
+    }
+    .hero-actions{
+      margin-top:1.2rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .hero-card{
+      background:#0b1220;
+      color:#fff;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow:0 18px 60px rgba(16,24,40,.16);
+      overflow:hidden;
+    }
+    .hero-card-inner{
+      padding:18px 18px 16px 18px;
+      background:
+        radial-gradient(560px 220px at 0% 0%, rgba(255,107,0,.22), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0));
+    }
+    .hero-card-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      font-weight:900;
+      letter-spacing:.01em;
+      font-size:1.02rem;
+    }
+    .hero-card-title small{
+      font-weight:800;
+      opacity:.78;
+      font-size:.82rem;
+    }
+    .hero-card-price{
+      margin-top:.55rem;
+      font-size:1.55rem;
+      font-weight:1000;
+      letter-spacing:-.01em;
+    }
+    .hero-card-price span{
+      display:block;
+      font-size:2rem;
+      color:#fff;
+    }
+    .hero-card-price small{
+      display:block;
+      margin-top:4px;
+      color:#cbd5e1;
+      font-weight:800;
+      font-size:.95rem;
+    }
+    .hero-card-list{
+      margin-top:.9rem;
+      list-style:none;
+      display:grid;
+      gap:.52rem;
+    }
+    .hero-card-list li{
+      padding-left:1.65rem;
+      position:relative;
+      font-size:.95rem;
+      opacity:.94;
+    }
+    .hero-card-list li::before{
+      content:"✓";
+      position:absolute;
+      left:0;
+      top:0;
+      color:var(--orange);
+      font-weight:1000;
+    }
+    .hero-card-foot{
+      margin-top:1rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .hero-card-foot .btn{
+      box-shadow:none;
+    }
+    .hero-card-foot .btn.ghost{
+      background:rgba(255,255,255,.10);
+      border-color:rgba(255,255,255,.14);
+      color:#fff;
+    }
+    .hero-card-foot .btn.ghost:hover{
+      background:rgba(255,255,255,.14);
+      border-color:rgba(255,255,255,.18);
+      color:#fff;
+    }
+
+    .section{padding:56px 0}
+    .section-head{margin-bottom:18px}
+    .section h2{
+      font-size:1.9rem;
+      letter-spacing:-.01em;
+      color:var(--text);
+    }
+    .section p.lead{
+      margin-top:.55rem;
+      color:var(--muted);
+      max-width:920px;
+      font-size:1.02rem;
+    }
+
+    .pricing-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:18px;
+      margin-top:18px;
+    }
+
+    .pricing-card{
+      position:relative;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:22px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height:100%;
+    }
+    .pricing-card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:radial-gradient(620px 220px at 0% 0%, rgba(255,107,0,.10), transparent 58%);
+      pointer-events:none;
+    }
+    .pricing-card.highlight{
+      border-color:rgba(255,107,0,.35);
+      box-shadow:0 14px 40px rgba(255,107,0,.12);
+    }
+
+    .plan-top,
+    .plan-price,
+    .plan-desc,
+    .plan-features,
+    .limit-box,
+    .card-actions,
+    .price-switch,
+    .plan-note{
+      position:relative;
+      z-index:1;
+    }
+
+    .plan-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:12px;
+      flex-wrap:wrap;
+    }
+    .plan-title{
+      font-size:1.15rem;
+      font-weight:1000;
+      letter-spacing:-.01em;
+    }
+    .plan-sub{
+      color:var(--muted);
+      font-size:.92rem;
+      margin-top:4px;
+    }
+    .plan-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:.34rem .7rem;
+      border-radius:999px;
+      background:#fff7f0;
+      border:1px solid rgba(255,107,0,.25);
+      color:#7a4a1a;
+      font-weight:900;
+      font-size:.78rem;
+      white-space:nowrap;
+    }
+    .plan-badge.dark{
+      background:#111827;
+      border-color:#111827;
+      color:#fff;
+    }
+
+    .plan-price{
+      margin-top:6px;
+      font-size:2rem;
+      font-weight:1000;
+      letter-spacing:-.02em;
+      color:var(--orange);
+      line-height:1.15;
+    }
+    .plan-price small{
+      display:block;
+      font-size:.98rem;
+      color:var(--muted);
+      font-weight:900;
+      margin-top:4px;
+    }
+
+    .plan-desc{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:.96rem;
+    }
+
+    .price-switch{
+      margin-top:16px;
+      padding:14px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:var(--soft);
+    }
+    .price-switch label{
+      display:block;
+      font-size:.88rem;
+      font-weight:900;
+      color:var(--text);
+      margin-bottom:8px;
+    }
+    .price-switch select{
+      width:100%;
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      font-weight:700;
+      font-size:.95rem;
+      outline:none;
+    }
+    .price-switch select:focus{
+      border-color:rgba(255,107,0,.42);
+      box-shadow:0 0 0 4px rgba(255,107,0,.10);
+    }
+
+    .plan-result{
+      margin-top:10px;
+      font-size:.94rem;
+      font-weight:900;
+      color:var(--text);
+    }
+    .plan-result span{
+      color:var(--orange2);
+    }
+
+    .plan-features{
+      margin-top:16px;
+      list-style:none;
+      display:grid;
+      gap:.55rem;
+    }
+    .plan-features li{
+      padding-left:1.65rem;
+      position:relative;
+      color:#475467;
+      font-weight:650;
+      font-size:.95rem;
+    }
+    .plan-features li::before{
+      content:"•";
+      position:absolute;
+      left:0;
+      top:0;
+      color:var(--orange);
+      font-weight:1000;
+    }
+
+    .limit-box{
+      margin-top:16px;
+      padding:12px 14px;
+      background:#fff3ea;
+      border:1px solid #ffd4b8;
+      border-radius:14px;
+      font-size:.88rem;
+      color:#7a4a1a;
+      font-weight:800;
+    }
+    .limit-box.info{
+      background:#f8fafc;
+      border-color:#dbe5ee;
+      color:#344054;
+    }
+
+    .plan-note{
+      margin-top:14px;
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    .card-actions{
+      margin-top:auto;
+      padding-top:18px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .card-actions .btn{
+      flex:1;
+      min-width:190px;
+    }
+
+    .compare-wrap{
+      margin-top:18px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      overflow:auto;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:860px;
+    }
+    thead{
+      background:#fafafa;
+    }
+    th,td{
+      padding:13px 14px;
+      border-bottom:1px solid #eef2f6;
+      text-align:left;
+      vertical-align:top;
+      font-size:.94rem;
+    }
+    th{
+      font-size:.78rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:#667085;
+      font-weight:1000;
+    }
+    tbody tr:nth-child(even) td{
+      background:#fcfcfd;
+    }
+    .yes{
+      color:#0b6b3a;
+      font-weight:1000;
+    }
+    .maybe{
+      color:#8a5b00;
+      font-weight:1000;
+    }
+    .no{
+      color:#8a1f17;
+      font-weight:1000;
+    }
+
+    .note-box{
+      margin-top:16px;
+      padding:16px 18px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      color:var(--muted);
+      font-size:.95rem;
+    }
+
+    footer{
+      margin-top:10px;
+      padding:34px 0;
+      background:var(--dark);
+      color:#cbd5e1;
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:18px;
+      align-items:start;
+    }
+    .footer-brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .footer-brand .logo{
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.10);
+    }
+    .footer-brand .brand{color:#fff}
+    .footer-brand .brand small{color:rgba(255,255,255,.65)}
+    .footer-links{
+      list-style:none;
+      display:grid;
+      gap:8px;
+      justify-items:start;
+    }
+    footer a{color:#fff}
+    footer a:hover{color:var(--orange)}
+    .copyright{
+      margin-top:14px;
+      color:rgba(255,255,255,.65);
+      font-size:.9rem;
+    }
+
+    @media (max-width: 980px){
+      .hamburger{display:block}
+      nav{flex-wrap:wrap}
+      .nav-right{
+        display:none;
+        width:100%;
+        margin-left:0;
+        flex-direction:column;
+        align-items:flex-start;
+        gap:14px;
+        padding:10px 0 14px 0;
+        border-top:1px solid var(--border);
+      }
+      .nav-right.open{display:flex}
+      .nav-links{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:8px;
+        width:100%;
+      }
+      .nav-links a{
+        padding:8px 4px;
+        border-bottom:0;
+      }
+      .nav-cta{width:100%}
+      .nav-cta .btn{width:100%}
+
+      .hero-grid,
+      .pricing-grid,
+      .footer-grid{
+        grid-template-columns:1fr;
+      }
+
+      .hero h1{font-size:2.12rem}
+      .hero-card-foot .btn{width:100%}
+    }
+
+    @media (max-width: 640px){
+      .container{width:min(94%,1160px)}
+      .section{padding:44px 0}
+      .hero{padding:44px 0 34px 0}
+      .hero h1{font-size:1.95rem}
+      .plan-price{font-size:1.7rem}
+      th,td{padding:11px 12px}
+      .card-actions .btn{
+        width:100%;
+        min-width:unset;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <nav aria-label="Hlavní navigace">
+        <div class="nav-left">
+          <a href="index.html" class="logo" aria-label="STAVION domů">
+            <img src="media/stavion_logo.png" alt="STAVION logo">
+          </a>
+          <a href="index.html" class="brand">
+            STAVION.cz
+            <small>Ekosystém pro řízení zakázek</small>
+          </a>
+        </div>
+
+        <button class="hamburger" type="button" aria-label="Otevřít menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+
+        <div class="nav-right" id="mainNav">
+          <ul class="nav-links">
+            <li><a href="index.html#pocitadlo">Počítadlo</a></li>
+            <li><a href="index.html#proc">Proč STAVION</a></li>
+            <li><a href="index.html#srovnani">Srovnání</a></li>
+            <li><a href="index.html#tabulka">Tabulka</a></li>
+            <li><a href="index.html#svepomoc">Svépomocníci</a></li>
+            <li><a href="index.html#partneri">Partneři</a></li>
+            <li><a href="cenik.html" class="active">Ceník licencí</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+          </ul>
+
+          <div class="nav-cta">
+            <a class="btn ghost" href="registrovane_firmy.html">Registrované firmy</a>
+            <a class="btn ghost" href="shanim-remeslnika.html">Poptávky</a>
+            <a class="btn ghost" href="shanim-praci.html">Sháním práci</a>
+            <a class="btn ghost" href="ome.html">O mně</a>
+            <a class="btn secondary" href="remeslnici.html">Klientská zóna</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="badge"><span class="dot"></span> Oficiální ceník licencí STAVION</span>
+
+          <h1>
+            Vyber si licenci podle <b>rozsahu firmy</b>, <b>potřebných funkcí</b> a <b>způsobu růstu</b>.
+          </h1>
+
+          <p>
+            Founder a Pre-order mají funkčně plný rozsah STAVIONu. Basic je omezenější provozní tarif a Full je kompletní verze bez omezení funkcí.
+            Ceny níže odpovídají aktuálním produktům nastaveným ve Stripe.
+          </p>
+
+          <div class="hero-chips" aria-label="Hlavní výhody">
+            <span class="chip">Founder = vše jako Full, ale jen 1 rok</span>
+            <span class="chip">Pre-order = vše jako Full se zachováním ceny</span>
+            <span class="chip">Basic = omezený režim</span>
+            <span class="chip">Full = kompletní systém</span>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn secondary" href="#limitovane">Zobrazit licence</a>
+            <a class="btn ghost" href="register_firma.html">Registrovat firmu</a>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Doporučený tarif">
+          <div class="hero-card-inner">
+            <div class="hero-card-title">
+              <span>Doporučená volba</span>
+              <small>nejlepší dlouhodobá logika</small>
+            </div>
+
+            <div class="hero-card-price">
+              <span>Pre-order</span>
+              <small>14 520 Kč / rok</small>
+            </div>
+
+            <ul class="hero-card-list">
+              <li><strong>Funkčně totožné s Full</strong> bez osekaných modulů</li>
+              <li><strong>Zachování ceny</strong>, pokud bude licence řádně a včas placená</li>
+              <li><strong>Neomezený počet pracovníků</strong> a plný rozsah systému</li>
+              <li><strong>Silná vstupní volba</strong> pro firmy, které to myslí vážně dlouhodobě</li>
+            </ul>
+
+            <div class="hero-card-foot">
+              <a class="btn" href="register_firma.html?plan=preorder">Zvolit Pre-order</a>
+              <a class="btn ghost" href="#porovnani">Porovnat plány</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="limitovane">
+    <div class="container">
+      <div class="section-head">
+        <h2>Limitované a zaváděcí licence</h2>
+        <p class="lead">
+          Founder i Pre-order mají funkčně stejný rozsah jako Full. Rozdíl je v časové a obchodní logice licence.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="pricing-card">
+          <div class="plan-top">
+            <div>
+              <div class="plan-title">Founder</div>
+              <div class="plan-sub">Zaváděcí vstup do systému</div>
+            </div>
+            <span class="plan-badge">Founder</span>
+          </div>
+
+          <div class="plan-price">
+            6 050 Kč / rok
+            <small> • dle Stripe</small>
+          </div>
+
+          <div class="plan-desc">
+            Founder má <strong>úplně všechny funkce jako Full</strong>, ale je určený pouze na <strong>1 rok</strong>.
+            Po skončení Founder licence musí firma přejít buď na <strong>Basic</strong>, nebo na <strong>Full</strong>.
+          </div>
+
+          <ul class="plan-features">
+            <li>Plný rozsah systému stejně jako Full</li>
+            <li>Stavební deník, výkaz práce, sklad i materiály aktivní</li>
+            <li>Neomezený počet pracovníků</li>
+            <li>Vhodné jako silný vstup do ekosystému</li>
+            <li>Po 1 roce povinný přechod na Basic nebo Full</li>
+          </ul>
+
+          <div class="limit-box">
+            Founder je obchodně omezený režim. Funkčně není ořezaný, ale časově je nastaven pouze na 1 rok.
+          </div>
+
+          <div class="plan-note">
+            Tato licence není dlouhodobý tarif. Je to plná verze STAVIONu na zaváděcí období jednoho roku.
+          </div>
+
+          <div class="card-actions">
+            <a class="btn" href="register_firma.html?plan=founder">Založit Founder licenci</a>
+          </div>
+        </article>
+
+        <article class="pricing-card highlight">
+          <div class="plan-top">
+            <div>
+              <div class="plan-title">Pre-order</div>
+              <div class="plan-sub">Plný systém se zachováním ceny</div>
+            </div>
+            <span class="plan-badge dark">Doporučeno</span>
+          </div>
+
+          <div class="plan-price">
+            14 520 Kč / rok
+            <small> • dle Stripe</small>
+          </div>
+
+          <div class="plan-desc">
+            Pre-order má <strong>úplně všechny funkce jako Full</strong> a při řádném placení se uživateli <strong>drží tato cena i do budoucna</strong>.
+            Je to nejvýhodnější dlouhodobá cesta pro firmu, která chce jet STAVION naplno.
+          </div>
+
+          <ul class="plan-features">
+            <li>Funkčně stejné jako Full</li>
+            <li>Stavební deník, výkaz práce, sklad i neomezené materiály</li>
+            <li>Neomezený počet pracovníků</li>
+            <li>Zachování ceny při včasné a řádné úhradě</li>
+            <li>Dlouhodobě nejsilnější vstupní varianta</li>
+          </ul>
+
+          <div class="limit-box">
+            Pokud bude licence hrazená v pořádku, cena Pre-order zůstává držena podle tohoto režimu.
+          </div>
+
+          <div class="plan-note">
+            Pre-order je ideální pro firmy, které chtějí kompletní systém bez osekaných funkcí a zároveň chtějí výhodnější dlouhodobou cenu než standardní Full.
+          </div>
+
+          <div class="card-actions">
+            <a class="btn" href="register_firma.html?plan=preorder">Založit Pre-order licenci</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="standardni" style="border-top:1px solid var(--border); background:linear-gradient(180deg,#fff,#fbfbfd);">
+    <div class="container">
+      <div class="section-head">
+        <h2>Standardní tarify</h2>
+        <p class="lead">
+          Basic je omezenější provozní režim. Full je kompletní verze STAVIONu bez funkčních omezení.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="pricing-card">
+          <div class="plan-top">
+            <div>
+              <div class="plan-title">Basic</div>
+              <div class="plan-sub">Omezenější provozní tarif</div>
+            </div>
+            <span class="plan-badge">Basic</span>
+          </div>
+
+          <div class="plan-price" id="basicPrice">
+            2 420 Kč / měsíc
+            <small>24 200 Kč / rok</small>
+          </div>
+
+          <div class="price-switch">
+            <label for="basicBilling">Způsob fakturace</label>
+            <select id="basicBilling" onchange="changeBasicPlan()">
+              <option value="monthly">Měsíčně – 2 420 Kč / měsíc</option>
+              <option value="yearly">Ročně – 24 200 Kč / rok</option>
+            </select>
+            <div class="plan-result" id="basicResult">Vybraný režim: <span>měsíční Basic</span></div>
+          </div>
+
+          <div class="plan-desc">
+            Basic je určený pro firmy, které nepotřebují plný rozsah systému. Oproti Full je zde několik klíčových omezení.
+          </div>
+
+          <ul class="plan-features">
+            <li>Evidence zakázek</li>
+            <li>Fakturace</li>
+            <li>Omezený počet materiálů</li>
+            <li><strong>Bez výkazu práce</strong></li>
+            <li><strong>Bez stavebního deníku</strong></li>
+            <li><strong>Bez skladu</strong></li>
+            <li>Vhodné pro jednodušší provoz</li>
+          </ul>
+
+          <div class="limit-box info">
+            Basic je záměrně omezený tarif. Nemá výkaz práce, stavební deník ani sklad.
+          </div>
+
+          <div class="plan-note">
+            Pokud chce firma používat STAVION naplno, je vhodnější tarif Full nebo Pre-order.
+          </div>
+
+          <div class="card-actions">
+            <a class="btn" id="basicBtn" href="register_firma.html?plan=basic-monthly">Zvolit Basic</a>
+          </div>
+        </article>
+
+        <article class="pricing-card">
+          <div class="plan-top">
+            <div>
+              <div class="plan-title">Full</div>
+              <div class="plan-sub">Kompletní verze systému</div>
+            </div>
+            <span class="plan-badge">Full</span>
+          </div>
+
+          <div class="plan-price" id="fullPrice">
+            3 812 Kč / měsíc
+            <small>38 115 Kč / rok</small>
+          </div>
+
+          <div class="price-switch">
+            <label for="fullBilling">Způsob fakturace</label>
+            <select id="fullBilling" onchange="changeFullPlan()">
+              <option value="monthly">Měsíčně – 3 812 Kč / měsíc</option>
+              <option value="yearly">Ročně – 38 115 Kč / rok</option>
+            </select>
+            <div class="plan-result" id="fullResult">Vybraný režim: <span>měsíční Full</span></div>
+          </div>
+
+          <div class="plan-desc">
+            Full je plná verze STAVIONu bez funkčních omezení. Obsahuje kompletní provozní, evidenční i skladové moduly.
+          </div>
+
+          <ul class="plan-features">
+            <li>Úplně všechny funkce systému</li>
+            <li>Výkaz práce</li>
+            <li>Stavební deník</li>
+            <li>Sklad</li>
+            <li>Neomezený počet materiálů</li>
+            <li>Plný provoz pro firmu bez omezení</li>
+            <li>Určeno pro firmy, které chtějí jet STAVION naplno</li>
+          </ul>
+
+          <div class="limit-box info">
+            Full je referenční plný tarif. Founder i Pre-order mají funkčně stejný rozsah.
+          </div>
+
+          <div class="plan-note">
+            Pokud nechceš žádné omezení ve funkcích, Full je standardní plná licence STAVIONu.
+          </div>
+
+          <div class="card-actions">
+            <a class="btn" id="fullBtn" href="register_firma.html?plan=full-monthly">Zvolit Full</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="porovnani">
+    <div class="container">
+      <div class="section-head">
+        <h2>Porovnání funkcí</h2>
+        <p class="lead">
+          Tady je přesně vidět rozdíl mezi tarify. Founder a Pre-order jsou funkčně stejné jako Full. Basic je omezený.
+        </p>
+      </div>
+
+      <div class="compare-wrap" role="region" aria-label="Porovnání funkcí" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Funkce</th>
+              <th>Founder</th>
+              <th>Pre-order</th>
+              <th>Basic</th>
+              <th>Full</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Rozsah funkcí</b></td>
+              <td class="yes">Jako Full</td>
+              <td class="yes">Jako Full</td>
+              <td class="no">Omezený</td>
+              <td class="yes">Kompletní</td>
+            </tr>
+            <tr>
+              <td><b>Výkaz práce</b></td>
+              <td class="yes">Ano</td>
+              <td class="yes">Ano</td>
+              <td class="no">Ne</td>
+              <td class="yes">Ano</td>
+            </tr>
+            <tr>
+              <td><b>Stavební deník</b></td>
+              <td class="yes">Ano</td>
+              <td class="yes">Ano</td>
+              <td class="no">Ne</td>
+              <td class="yes">Ano</td>
+            </tr>
+            <tr>
+              <td><b>Sklad</b></td>
+              <td class="yes">Ano</td>
+              <td class="yes">Ano</td>
+              <td class="no">Ne</td>
+              <td class="yes">Ano</td>
+            </tr>
+            <tr>
+              <td><b>Počet materiálů</b></td>
+              <td class="yes">Neomezeně</td>
+              <td class="yes">Neomezeně</td>
+              <td class="maybe">Omezeně</td>
+              <td class="yes">Neomezeně</td>
+            </tr>
+            <tr>
+              <td><b>Počet pracovníků</b></td>
+              <td class="yes">Neomezeně</td>
+              <td class="yes">Neomezeně</td>
+              <td class="maybe">Dle nastavení tarifu</td>
+              <td class="yes">Neomezeně</td>
+            </tr>
+            <tr>
+              <td><b>Dlouhodobý režim</b></td>
+              <td class="no">Jen 1 rok</td>
+              <td class="yes">Ano</td>
+              <td class="yes">Ano</td>
+              <td class="yes">Ano</td>
+            </tr>
+            <tr>
+              <td><b>Cenová logika</b></td>
+              <td class="maybe">Zaváděcí vstup</td>
+              <td class="yes">Držení ceny při řádné platbě</td>
+              <td class="maybe">Standardní tarif</td>
+              <td class="maybe">Standardní plný tarif</td>
+            </tr>
+            <tr>
+              <td><b>Cena dle Stripe</b></td>
+              <td>6 050 Kč / rok</td>
+              <td>14 520 Kč / rok</td>
+              <td>2 420 Kč / měsíc<br>24 200 Kč / rok</td>
+              <td>3 812 Kč / měsíc<br>38 115 Kč / rok</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        Veškeré uvedené ceny jsou konečné. U měsíčních licencí dochází k pravidelné obnově podle zvoleného režimu. U ročních licencí je nutné včasné prodloužení. Founder je vždy pouze roční licence. Pre-order drží cenu při řádném placení. Basic je omezený tarif. Full je plná verze systému.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <div class="logo" aria-hidden="true">
+              <img src="media/stavion_logo.png" alt="">
+            </div>
+            <div class="brand">
+              STAVION.cz
+              <small>Ekosystém pro zakázky, dokumenty a řízení firmy</small>
+            </div>
+          </div>
+
+          <div style="color:rgba(255,255,255,.70); max-width:720px;">
+            STAVION sjednocuje zakázky, dokumentaci, evidenci práce a firemní procesy do jednoho systému. Tento ceník odpovídá aktuální logice licencí a cenám nastaveným ve Stripe.
+          </div>
+
+          <div class="copyright">© <span id="y"></span> STAVION.cz</div>
+        </div>
+
+        <div>
+          <ul class="footer-links" aria-label="Odkazy">
+            <li><a href="index.html">Hlavní stránka</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="register_firma.html">Registrace firmy</a></li>
+            <li><a href="remeslnici.html">Klientská zóna</a></li>
+            <li><a href="registrovane_firmy.html">Registrované firmy</a></li>
+            <li><a href="shanim-remeslnika.html">Poptávky</a></li>
+            <li><a href="shanim-praci.html">Sháním práci</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    const burger = document.querySelector('.hamburger');
+    const navRight = document.querySelector('.nav-right');
+
+    burger.addEventListener('click', () => {
+      const opened = navRight.classList.toggle('open');
+      burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
+    });
+
+    navRight.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.matchMedia('(max-width: 980px)').matches) {
+          navRight.classList.remove('open');
+          burger.setAttribute('aria-expanded','false');
+        }
+      });
+    });
+
+    function changeBasicPlan(){
+      const billing = document.getElementById('basicBilling').value;
+      const btn = document.getElementById('basicBtn');
+      const result = document.getElementById('basicResult');
+      const price = document.getElementById('basicPrice');
+
+      if (billing === 'yearly'){
+        price.innerHTML = '24 200 Kč / rok<small>2 420 Kč / měsíc při ročním režimu neplatí • dle Stripe roční produkt</small>';
+        result.innerHTML = 'Vybraný režim: <span>roční Basic</span>';
+        btn.href = 'register_firma.html?plan=basic-yearly';
+      } else {
+        price.innerHTML = '2 420 Kč / měsíc<small>24 200 Kč / rok</small>';
+        result.innerHTML = 'Vybraný režim: <span>měsíční Basic</span>';
+        btn.href = 'register_firma.html?plan=basic-monthly';
+      }
+    }
+
+    function changeFullPlan(){
+      const billing = document.getElementById('fullBilling').value;
+      const btn = document.getElementById('fullBtn');
+      const result = document.getElementById('fullResult');
+      const price = document.getElementById('fullPrice');
+
+      if (billing === 'yearly'){
+        price.innerHTML = '38 115 Kč / rok<small>3 812 Kč / měsíc při ročním režimu neplatí • dle Stripe roční produkt</small>';
+        result.innerHTML = 'Vybraný režim: <span>roční Full</span>';
+        btn.href = 'register_firma.html?plan=full-yearly';
+      } else {
+        price.innerHTML = '3 812 Kč / měsíc<small>38 115 Kč / rok</small>';
+        result.innerHTML = 'Vybraný režim: <span>měsíční Full</span>';
+        btn.href = 'register_firma.html?plan=full-monthly';
+      }
+    }
+
+    changeBasicPlan();
+    changeFullPlan();
+  </script>
+</body>
+</html>

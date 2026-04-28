@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION.cz — Ekosystém pro zakázky, dokumenty a řízení firmy</title>
+  <meta name="description" content="STAVION je jednotný ekosystém pro řízení zakázek, dokumentů, práce a procesů. Founder, Pre-order, Basic a Full podle aktuální cenové logiky." />
+  <meta name="theme-color" content="#ff6b00" />
+
+  <style>
+    :root{
+      --orange:#ff6b00;
+      --orange2:#e25e00;
+      --dark:#0f0f11;
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+
+      --chip:#f2f4f7;
+      --soft:#fafbfc;
+      --soft2:#f1f5f9;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{color:inherit}
+    img{max-width:100%;display:block}
+
+    .container{
+      width:min(1680px,96%);
+      margin:0 auto;
+    }
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:50;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      backdrop-filter:saturate(140%) blur(6px);
+    }
+    nav{
+      display:flex; align-items:center; gap:14px;
+      padding:10px 0;
+    }
+    .nav-left{
+      display:flex; align-items:center; gap:10px;
+      min-width:max-content;
+    }
+    .logo{
+      width:46px; height:46px; border-radius:12px;
+      background:linear-gradient(135deg, rgba(255,107,0,.14), rgba(255,107,0,.05));
+      border:1px solid rgba(255,107,0,.25);
+      display:grid; place-items:center;
+      overflow:hidden;
+    }
+    .logo img{width:34px;height:34px;object-fit:contain}
+    .brand{
+      text-decoration:none;
+      font-weight:900;
+      letter-spacing:.02em;
+      font-size:1rem;
+      display:flex; flex-direction:column;
+      line-height:1.1;
+    }
+    .brand small{
+      font-weight:700;
+      color:var(--muted);
+      font-size:.78rem;
+      letter-spacing:.01em;
+      margin-top:2px;
+    }
+
+    .hamburger{
+      display:none;
+      margin-left:auto;
+      background:none;
+      border:0;
+      cursor:pointer;
+      padding:10px;
+      border-radius:12px;
+    }
+    .hamburger:focus-visible{
+      outline:3px solid rgba(255,107,0,.35);
+      outline-offset:2px;
+    }
+    .hamburger span{
+      display:block;
+      width:26px; height:3px;
+      background:var(--text);
+      margin:5px 0;
+      border-radius:3px;
+      transition:.25s ease;
+    }
+
+    .nav-right{
+      margin-left:auto;
+      display:flex; align-items:center; gap:14px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .nav-links{
+      list-style:none;
+      display:flex; align-items:center; gap:14px;
+      flex-wrap:wrap;
+    }
+    .nav-links a{
+      text-decoration:none;
+      font-weight:700;
+      font-size:.92rem;
+      color:var(--text);
+      padding:6px 2px;
+      border-bottom:2px solid transparent;
+    }
+    .nav-links a:hover{
+      color:var(--orange);
+      border-bottom-color:rgba(255,107,0,.55);
+    }
+
+    .nav-cta{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:.55rem;
+      padding:.62rem 1.05rem;
+      border-radius:999px;
+      border:1px solid transparent;
+      background:var(--orange);
+      color:#fff;
+      text-decoration:none;
+      font-weight:900;
+      font-size:.92rem;
+      cursor:pointer;
+      box-shadow:0 10px 24px rgba(255,107,0,.22);
+      transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+      white-space:nowrap;
+    }
+    .btn:hover{background:var(--orange2); transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn.secondary{
+      background:#111827;
+      box-shadow:none;
+    }
+    .btn.secondary:hover{background:#0b1220}
+    .btn.ghost{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+      box-shadow:none;
+    }
+    .btn.ghost:hover{
+      border-color:rgba(255,107,0,.35);
+      color:var(--orange2);
+      transform:translateY(-1px);
+    }
+
+    /* Hero */
+    .hero{
+      background:
+        radial-gradient(900px 480px at 10% 0%, rgba(255,107,0,.14), transparent 60%),
+        radial-gradient(700px 420px at 92% 10%, rgba(0,0,0,.06), transparent 55%),
+        linear-gradient(135deg,#fff, #fbfbfd);
+      border-bottom:1px solid var(--border);
+      padding:54px 0 44px 0;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.25fr 1fr;
+      gap:22px;
+      align-items:flex-start;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.55rem;
+      padding:.35rem .8rem;
+      border-radius:999px;
+      background:#fff7f0;
+      border:1px solid rgba(255,107,0,.25);
+      color:#7a4a1a;
+      font-weight:900;
+      font-size:.86rem;
+      width:max-content;
+    }
+    .badge .dot{
+      width:9px;height:9px;border-radius:50%;
+      background:var(--orange);
+      box-shadow:0 0 0 4px rgba(255,107,0,.16);
+    }
+    .hero h1{
+      margin-top:.8rem;
+      font-size:2.55rem;
+      line-height:1.07;
+      letter-spacing:-.02em;
+      color:var(--text);
+    }
+    .hero h1 b{color:var(--orange)}
+    .hero p{
+      margin-top:.65rem;
+      color:var(--muted);
+      font-size:1.02rem;
+      max-width:760px;
+    }
+    .hero-chips{
+      margin-top:1.1rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.42rem .72rem;
+      border-radius:999px;
+      background:var(--chip);
+      border:1px solid var(--border);
+      color:#344054;
+      font-weight:800;
+      font-size:.86rem;
+    }
+    .chip svg{width:16px;height:16px;opacity:.85}
+
+    .hero-actions{
+      margin-top:1.2rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .hero-card{
+      background:#0b1220;
+      color:#fff;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow:0 18px 60px rgba(16,24,40,.16);
+      overflow:hidden;
+    }
+    .hero-card-inner{
+      padding:18px 18px 14px 18px;
+      background:
+        radial-gradient(560px 220px at 0% 0%, rgba(255,107,0,.22), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0));
+    }
+    .hero-card-title{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      font-weight:900;
+      letter-spacing:.01em;
+      font-size:1.02rem;
+    }
+    .hero-card-title small{
+      font-weight:800;
+      opacity:.78;
+      font-size:.82rem;
+    }
+    .hero-card-price{
+      margin-top:.45rem;
+      font-size:1.5rem;
+      font-weight:1000;
+      letter-spacing:-.01em;
+    }
+    .hero-card-price span{
+      font-family:var(--mono);
+      font-weight:1000;
+    }
+    .hero-card-list{
+      margin-top:.7rem;
+      list-style:none;
+      padding-left:0;
+      display:grid;
+      gap:.45rem;
+    }
+    .hero-card-list li{
+      padding-left:1.65rem;
+      position:relative;
+      font-size:.95rem;
+      opacity:.92;
+    }
+    .hero-card-list li::before{
+      content:"✓";
+      position:absolute;
+      left:0;
+      top:0;
+      color:var(--orange);
+      font-weight:1000;
+    }
+    .hero-card-foot{
+      margin-top:.95rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .hero-card-foot .btn{
+      box-shadow:none;
+    }
+    .hero-card-foot .btn.ghost{
+      background:rgba(255,255,255,.10);
+      border-color:rgba(255,255,255,.14);
+      color:#fff;
+    }
+    .hero-card-foot .btn.ghost:hover{
+      background:rgba(255,255,255,.14);
+      border-color:rgba(255,255,255,.18);
+      color:#fff;
+    }
+
+    /* Sections */
+    .section{padding:56px 0}
+    .section-head{margin-bottom:16px}
+    .section h2{
+      font-size:1.9rem;
+      letter-spacing:-.01em;
+      color:var(--text);
+    }
+    .section p.lead{
+      margin-top:.55rem;
+      color:var(--muted);
+      max-width:920px;
+      font-size:1.02rem;
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    .grid-3{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .card h3{
+      font-size:1.05rem;
+      color:var(--text);
+      letter-spacing:-.01em;
+      margin-bottom:6px;
+    }
+    .muted{color:var(--muted)}
+    .mono{font-family:var(--mono)}
+    .kpi{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:14px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .kpi .value{
+      font-size:1.75rem;
+      font-weight:1000;
+      letter-spacing:-.02em;
+      color:var(--text);
+    }
+    .kpi .value b{color:var(--orange)}
+    .kpi .sub{
+      color:var(--muted);
+      font-size:.9rem;
+      margin-top:2px;
+    }
+
+    .progress{
+      margin-top:12px;
+      width:100%;
+      height:10px;
+      border-radius:999px;
+      background:var(--soft2);
+      border:1px solid var(--border);
+      overflow:hidden;
+    }
+    .progress > div{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background:linear-gradient(90deg, rgba(255,191,105,.95), var(--orange));
+      transition:width .45s ease-out;
+    }
+
+    .pill{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:.3rem .6rem;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--soft);
+      font-weight:900;
+      font-size:.82rem;
+      color:#344054;
+      gap:.45rem;
+      width:max-content;
+    }
+    .pill .dot{
+      width:8px;height:8px;border-radius:50%;
+      background:#98a2b3;
+    }
+    .pill.ok .dot{background:var(--ok)}
+    .pill.warn .dot{background:var(--warn)}
+    .pill.danger .dot{background:var(--danger)}
+
+    /* Why cards */
+    .why-grid{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:16px;
+    }
+    .why{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+    .why::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:radial-gradient(620px 240px at 0% 0%, rgba(255,107,0,.10), transparent 58%);
+      pointer-events:none;
+    }
+    .why h3{position:relative}
+    .why p{position:relative; color:var(--muted); margin-top:8px}
+    .why strong{color:var(--text)}
+
+    /* Cost comparison */
+    .compare{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+      margin-top:18px;
+    }
+    .compare .card{
+      padding:20px;
+    }
+    .compare .tag{
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.35rem .7rem;
+      border-radius:999px;
+      font-weight:900;
+      font-size:.84rem;
+      border:1px solid var(--border);
+      background:var(--soft);
+      color:#344054;
+      width:max-content;
+    }
+    .compare .tag.orange{
+      background:#fff7f0;
+      border-color:rgba(255,107,0,.25);
+      color:#7a4a1a;
+    }
+    .compare .price{
+      margin-top:10px;
+      font-size:2rem;
+      font-weight:1000;
+      letter-spacing:-.02em;
+    }
+    .compare .price small{
+      font-size:1rem;
+      font-weight:900;
+      color:var(--muted);
+    }
+    .compare ul{
+      margin-top:12px;
+      list-style:none;
+      display:grid;
+      gap:.55rem;
+      padding-left:0;
+    }
+    .compare li{
+      padding-left:1.65rem;
+      position:relative;
+      color:#475467;
+      font-weight:650;
+      font-size:.95rem;
+    }
+    .compare li::before{
+      content:"•";
+      position:absolute;
+      left:0;
+      top:0;
+      color:var(--orange);
+      font-weight:1000;
+    }
+
+    /* Table */
+    .table-wrap{
+      margin-top:18px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    table{width:100%; border-collapse:collapse}
+    thead{background:#fafafa}
+    th, td{
+      padding:12px 14px;
+      border-bottom:1px solid #eef2f6;
+      text-align:left;
+      vertical-align:top;
+      font-size:.95rem;
+    }
+    th{
+      font-size:.78rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:#667085;
+      font-weight:1000;
+    }
+    tbody tr:nth-child(even) td{background:#fcfcfd}
+    .yes{
+      font-weight:1000;
+      color:#0b6b3a;
+    }
+    .maybe{
+      font-weight:1000;
+      color:#8a5b00;
+    }
+    .no{
+      font-weight:1000;
+      color:#8a1f17;
+    }
+    .note{color:var(--muted); font-size:.88rem}
+
+    /* Self-builders */
+    .steps{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+    }
+    .step{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+    .step .num{
+      width:38px; height:38px;
+      border-radius:12px;
+      display:grid; place-items:center;
+      background:#111827;
+      color:#fff;
+      font-weight:1000;
+      box-shadow:0 16px 40px rgba(16,24,40,.16);
+      margin-bottom:10px;
+    }
+    .step h3{margin-bottom:6px}
+    .step p{color:var(--muted)}
+
+    /* Partners */
+    .partners-section{
+      border-top:1px solid var(--border);
+      background:
+        radial-gradient(900px 400px at 0% 0%, rgba(255,107,0,.08), transparent 55%),
+        linear-gradient(180deg,#ffffff,#fbfbfd);
+    }
+    .partners-layout{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:18px;
+      align-items:start;
+      margin-top:18px;
+    }
+    .partners-card,
+    .certificate-card{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .partners-card-inner,
+    .certificate-card-inner{
+      padding:20px;
+    }
+    .partners-top-label{
+      display:inline-flex;
+      align-items:center;
+      gap:.5rem;
+      padding:.36rem .78rem;
+      border-radius:999px;
+      background:#fff7f0;
+      border:1px solid rgba(255,107,0,.25);
+      color:#7a4a1a;
+      font-weight:900;
+      font-size:.84rem;
+      margin-bottom:14px;
+    }
+    .main-partner-wrap{
+      display:flex;
+      justify-content:center;
+      margin-bottom:18px;
+    }
+    .main-partner{
+      width:min(100%, 560px);
+      text-decoration:none;
+      display:block;
+      background:linear-gradient(135deg,#111827,#1f2937);
+      border:1px solid rgba(255,107,0,.22);
+      border-radius:20px;
+      padding:22px;
+      box-shadow:0 20px 50px rgba(16,24,40,.18);
+      transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      color:#fff;
+      position:relative;
+      overflow:hidden;
+    }
+    .main-partner::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:radial-gradient(500px 180px at 0% 0%, rgba(255,107,0,.22), transparent 60%);
+      pointer-events:none;
+    }
+    .main-partner:hover{
+      transform:translateY(-2px);
+      box-shadow:0 24px 56px rgba(16,24,40,.22);
+      border-color:rgba(255,107,0,.36);
+    }
+    .main-partner-badge{
+      position:relative;
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      padding:.38rem .74rem;
+      border-radius:999px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.12);
+      color:#fff;
+      font-size:.82rem;
+      font-weight:900;
+      margin-bottom:14px;
+    }
+    .main-partner-logo{
+      position:relative;
+      height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:10px;
+    }
+    .main-partner-logo img{
+      max-height:100%;
+      width:auto;
+      object-fit:contain;
+      filter:drop-shadow(0 10px 24px rgba(0,0,0,.16));
+    }
+    .main-partner-text{
+      position:relative;
+      text-align:center;
+      margin-top:8px;
+    }
+    .main-partner-text h3{
+      margin:0;
+      font-size:1.35rem;
+      letter-spacing:-.01em;
+      color:#fff;
+    }
+    .main-partner-text p{
+      margin-top:6px;
+      color:rgba(255,255,255,.82);
+      font-size:.95rem;
+    }
+    .main-partner-link{
+      position:relative;
+      margin-top:14px;
+      display:flex;
+      justify-content:center;
+    }
+    .main-partner-link span{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:.6rem 1rem;
+      border-radius:999px;
+      background:var(--orange);
+      color:#fff;
+      font-weight:900;
+      font-size:.92rem;
+      box-shadow:0 10px 24px rgba(255,107,0,.28);
+    }
+
+    .partner-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+    }
+    .partner-item{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:16px;
+      min-height:128px;
+      padding:14px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .partner-item:hover{
+      transform:translateY(-2px);
+      border-color:rgba(255,107,0,.28);
+      box-shadow:0 14px 28px rgba(16,24,40,.08);
+    }
+    .partner-item img{
+      max-height:52px;
+      width:auto;
+      object-fit:contain;
+      margin-bottom:10px;
+    }
+    .partner-item-name{
+      font-weight:900;
+      font-size:.9rem;
+      color:var(--text);
+      line-height:1.25;
+    }
+    .partner-item-note{
+      margin-top:4px;
+      font-size:.78rem;
+      color:var(--muted);
+    }
+
+    .certificate-card{
+      height:100%;
+    }
+    .certificate-card-inner{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      height:100%;
+    }
+    .certificate-top{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .certificate-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      width:max-content;
+      padding:.35rem .72rem;
+      border-radius:999px;
+      background:var(--chip);
+      border:1px solid var(--border);
+      color:#344054;
+      font-weight:900;
+      font-size:.82rem;
+    }
+    .certificate-box{
+      flex:1;
+      background:linear-gradient(180deg,#fff,#fafbfd);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:360px;
+      overflow:hidden;
+    }
+    .certificate-box img{
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      border-radius:12px;
+    }
+    .certificate-text p{
+      color:var(--muted);
+      font-size:.95rem;
+    }
+
+    /* Footer */
+    footer{
+      margin-top:10px;
+      padding:34px 0;
+      background:var(--dark);
+      color:#cbd5e1;
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:18px;
+      align-items:start;
+    }
+    .footer-brand{
+      display:flex; align-items:center; gap:12px;
+      margin-bottom:10px;
+    }
+    .footer-brand .logo{
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.10);
+    }
+    .footer-brand .brand{color:#fff}
+    .footer-brand .brand small{color:rgba(255,255,255,.65)}
+    .footer-links{
+      list-style:none;
+      display:grid;
+      gap:8px;
+      justify-items:start;
+    }
+    footer a{color:#fff; text-decoration:none}
+    footer a:hover{color:var(--orange)}
+    .copyright{
+      margin-top:14px;
+      color:rgba(255,255,255,.65);
+      font-size:.9rem;
+    }
+
+    /* Mobile */
+    @media (max-width: 980px){
+      .hamburger{display:block}
+      nav{flex-wrap:wrap}
+      .nav-right{
+        display:none;
+        width:100%;
+        margin-left:0;
+        flex-direction:column;
+        align-items:flex-start;
+        gap:14px;
+        padding:10px 0 14px 0;
+        border-top:1px solid var(--border);
+      }
+      .nav-right.open{display:flex}
+      .nav-links{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:8px;
+        width:100%;
+      }
+      .nav-links a{padding:8px 4px; border-bottom:0}
+      .nav-cta{width:100%}
+      .nav-cta .btn{width:100%}
+
+      .hero-grid{grid-template-columns:1fr}
+      .hero h1{font-size:2.15rem}
+      .grid-2, .grid-3, .compare, .why-grid, .steps, .partners-layout{grid-template-columns:1fr}
+      .partner-grid{grid-template-columns:1fr 1fr}
+      th,td{padding:11px 12px}
+
+      .main-partner-logo{height:92px}
+      .certificate-box{min-height:260px}
+    }
+
+    @media (max-width: 640px){
+      .container{
+        width:min(100%, 100%);
+        padding-left:14px;
+        padding-right:14px;
+      }
+      .partner-grid{grid-template-columns:1fr}
+      .main-partner{
+        padding:18px;
+      }
+      .main-partner-text h3{
+        font-size:1.14rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <nav aria-label="Hlavní navigace">
+        <div class="nav-left">
+          <a href="#top" class="logo" aria-label="STAVION domů">
+            <img src="media/stavion_logo.png" alt="STAVION logo">
+          </a>
+          <a href="#top" class="brand">
+            STAVION.cz
+            <small>Ekosystém pro řízení zakázek</small>
+          </a>
+        </div>
+
+        <button class="hamburger" type="button" aria-label="Otevřít menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+
+        <div class="nav-right" id="mainNav">
+          <ul class="nav-links">
+            <li><a href="#pocitadlo">Počítadlo</a></li>
+            <li><a href="#proc">Proč STAVION</a></li>
+            <li><a href="#srovnani">Srovnání</a></li>
+            <li><a href="#tabulka">Tabulka</a></li>
+            <li><a href="#svepomoc">Svépomocníci</a></li>
+            <li><a href="#partneri">Partneři</a></li>
+            <li><a href="cenik.html">Ceník licencí</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+          </ul>
+
+          <div class="nav-cta">
+            <a class="btn ghost" href="registrovane_firmy.html">Registrované firmy</a>
+            <a class="btn ghost" href="shanim-remeslnika.html">Poptávky</a>
+            <a class="btn ghost" href="shanim-praci.html">Sháním práci</a>
+            <a class="btn ghost" href="ome.html">O mně</a>
+            <a class="btn secondary" href="remeslnici.html">Klientská zóna</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <a id="top"></a>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="badge"><span class="dot"></span> Jen ekosystém STAVION • aktuální cenová logika licencí</span>
+
+          <h1>
+            Jeden systém pro <b>zakázky</b>, <b>dokumenty</b> a <b>řízení firmy</b>.
+          </h1>
+
+          <p>
+            STAVION sjednocuje práci, data i dokumentaci do jednoho místa. Místo roztříštěných aplikací a dohadů máš jasný řád:
+            u každé zakázky víš, co se udělalo, kdo to udělal, co chybí a co se předává.
+          </p>
+
+          <div class="hero-chips" aria-label="Klíčové přínosy">
+            <span class="chip">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7L10 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Méně chaosu v nástrojích
+            </span>
+            <span class="chip">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Dokumenty a protokoly pod kontrolou
+            </span>
+            <span class="chip">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20V10M18 20V4M6 20v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Přehled o práci a nákladech
+            </span>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn secondary" href="remeslnici.html">Začít / Přihlásit se</a>
+            <a class="btn ghost" href="#proc">Proč využít STAVION</a>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Karta Pre-order">
+          <div class="hero-card-inner">
+            <div class="hero-card-title">
+              <span>STAVION Pre-order</span>
+              <small>dlouhodobý režim</small>
+            </div>
+
+            <div class="hero-card-price">
+              <span>14 520 Kč</span> <small>/ rok</small>
+            </div>
+
+            <ul class="hero-card-list">
+              <li><strong>Vše jako Full</strong> bez osekaných funkcí</li>
+              <li><strong>Neomezený počet pracovníků</strong> v rámci IČO</li>
+              <li><strong>Zachování ceny</strong> při řádném a včasném placení</li>
+              <li><strong>Dlouhodobě nejsilnější volba</strong> pro firmy, které chtějí celý ekosystém</li>
+            </ul>
+
+            <div class="hero-card-foot">
+              <a class="btn" href="#pocitadlo">Ukázat kapacity</a>
+              <a class="btn ghost" href="faq.html">Časté otázky</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Veřejné počítadlo -->
+  <section class="section" id="pocitadlo">
+    <div class="container">
+      <div class="grid-2">
+        <div class="card" aria-label="Founder počítadlo">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h3>Founder (limit 500)</h3>
+              <div class="muted" style="margin-top:4px;">6 050 Kč / rok • vše jako Full, ale jen 1 rok</div>
+            </div>
+            <span class="pill" id="founderStatus"><span class="dot"></span><span id="founderStatusText">Načítám…</span></span>
+          </div>
+
+          <div class="kpi">
+            <div>
+              <div class="value"><b id="founderUsed">—</b> / <span class="mono">500</span></div>
+              <div class="sub">Zbývá: <b id="founderRemaining">—</b> míst</div>
+            </div>
+            <div class="muted" style="text-align:right">
+              <div class="mono" style="font-weight:900" id="founderPct">—%</div>
+              <div class="sub">obsazenost</div>
+            </div>
+          </div>
+
+          <div class="progress" aria-label="Founder progress">
+            <div id="founderBar"></div>
+          </div>
+
+          <div class="note" style="margin-top:10px;">
+            Founder má úplně všechny funkce jako Full, ale po roce musí firma přejít buď na Basic, nebo na Full.
+          </div>
+        </div>
+
+        <div class="card" aria-label="Pre-order počítadlo">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h3>Pre-order (limit 2000)</h3>
+              <div class="muted" style="margin-top:4px;">14 520 Kč / rok • vše jako Full se zachováním ceny</div>
+            </div>
+            <span class="pill" id="preorderStatus"><span class="dot"></span><span id="preorderStatusText">Načítám…</span></span>
+          </div>
+
+          <div class="kpi">
+            <div>
+              <div class="value"><b id="preorderUsed">—</b> / <span class="mono">2000</span></div>
+              <div class="sub">Zbývá: <b id="preorderRemaining">—</b> míst</div>
+            </div>
+            <div class="muted" style="text-align:right">
+              <div class="mono" style="font-weight:900" id="preorderPct">—%</div>
+              <div class="sub">obsazenost</div>
+            </div>
+          </div>
+
+          <div class="progress" aria-label="Pre-order progress">
+            <div id="preorderBar"></div>
+          </div>
+
+          <div class="note" style="margin-top:10px;">
+            Pre-order má vše jako Full a při řádném placení se drží tato cena i do budoucna.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proč využít STAVION -->
+  <section class="section" id="proc">
+    <div class="container">
+      <div class="section-head">
+        <h2>Proč využít STAVION</h2>
+        <p class="lead">
+          STAVION je navržený tak, aby firma řídila realitu – ne domněnky. Data, dokumenty a práce jsou dohledatelné u zakázky a procesy dávají řád.
+        </p>
+      </div>
+
+      <div class="why-grid">
+        <div class="why">
+          <h3>Jedna zakázka = jedno místo pravdy</h3>
+          <p>
+            Vše, co k zakázce patří, je na jednom místě. Méně hledání, méně výmluv, více jistoty. <strong>Každý ví, co má dělat.</strong>
+          </p>
+        </div>
+
+        <div class="why">
+          <h3>Dokumenty a protokoly bez chaosu</h3>
+          <p>
+            Protokoly, fotky a dokumenty nejsou „někde“. Jsou u zakázky. <strong>Rychlejší předání</strong> a méně sporů.
+          </p>
+        </div>
+
+        <div class="why">
+          <h3>Evidence práce, která má smysl</h3>
+          <p>
+            Když se eviduje správně, přestaneš řešit dohady. Máš přehled o práci a výstupech. <strong>Kontrola bez mikromanagementu.</strong>
+          </p>
+        </div>
+
+        <div class="why">
+          <h3>Procesy, které drží firmu pohromadě</h3>
+          <p>
+            Jasná pravidla: co se ukládá, co se předává, co je hotové. <strong>Firma se opírá o systém, ne o paměť.</strong>
+          </p>
+        </div>
+
+        <div class="why">
+          <h3>Růst bez rozpadání organizace</h3>
+          <p>
+            Jakmile přibydou lidi a zakázky, roste i chaos. STAVION je postavený tak, aby to ustál. <strong>Data zůstávají ve firmě.</strong>
+          </p>
+        </div>
+
+        <div class="why">
+          <h3>Ekosystém, který se rozšiřuje</h3>
+          <p>
+            Moduly na sebe navazují – nelepíš je dohromady. Dává to méně chyb a lepší dohledatelnost. <strong>Jeden login, jeden řád.</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Srovnání nákladů -->
+  <section class="section" id="srovnani" style="border-top:1px solid var(--border); background:linear-gradient(180deg,#fff,#fbfbfd);">
+    <div class="container">
+      <div class="section-head">
+        <h2>Konzervativní srovnání nákladů</h2>
+        <p class="lead">
+          V praxi firmy často skládají více nástrojů dohromady. Tady je konzervativní, ale realistické srovnání ročních nákladů.
+        </p>
+      </div>
+
+      <div class="compare">
+        <div class="card">
+          <div class="tag">Skládané řešení</div>
+          <div class="price">30 000–80 000 Kč <small>/ rok</small></div>
+          <ul>
+            <li>projektový nástroj, sdílení, úložiště</li>
+            <li>docházka / evidence práce</li>
+            <li>fakturace a návaznosti</li>
+            <li>„elektronický šanon“ a dokumentace</li>
+            <li>poptávky a obchodní kanály</li>
+          </ul>
+          <div class="note" style="margin-top:10px;">
+            Rozmezí se liší podle velikosti týmu a toho, kolik nástrojů skutečně používáš.
+          </div>
+        </div>
+
+        <div class="card" style="border-color:rgba(255,107,0,.25);">
+          <div class="tag orange">STAVION Pre-order</div>
+          <div class="price"><span style="color:var(--orange);font-weight:1000;">14 520 Kč</span> <small>/ rok</small></div>
+          <ul>
+            <li>vše jako Full v jednom systému</li>
+            <li>neomezený počet pracovníků</li>
+            <li>moduly navazují, nelepí se dohromady</li>
+            <li>zachování ceny při řádném placení</li>
+            <li>dlouhodobý plný režim bez osekaných funkcí</li>
+          </ul>
+          <div class="note" style="margin-top:10px;">
+            Pre-order je plná verze systému se silnou dlouhodobou cenovou logikou.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabulka -->
+  <section class="section" id="tabulka">
+    <div class="container">
+      <div class="section-head">
+        <h2>Srovnávací tabulka modulů</h2>
+        <p class="lead">
+          Přehledně: co typicky řeší „skládané“ řešení a co máš v STAVIONu jako ekosystém.
+        </p>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="Srovnávací tabulka" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Oblast</th>
+              <th>Skládané řešení</th>
+              <th>STAVION</th>
+              <th>Poznámka</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Projektový nástroj</b></td>
+              <td class="maybe">Ano (jiná služba)</td>
+              <td class="yes">Ano</td>
+              <td class="note">Provázané se zakázkou, dokumenty a týmem.</td>
+            </tr>
+            <tr>
+              <td><b>Cloud úložiště</b></td>
+              <td class="maybe">Ano (disk zvlášť)</td>
+              <td class="yes">Ano</td>
+              <td class="note">Dokumenty a fotky u zakázky, ne v chaosu složek.</td>
+            </tr>
+            <tr>
+              <td><b>Docházka</b></td>
+              <td class="maybe">Často zvlášť</td>
+              <td class="yes">Ano</td>
+              <td class="note">V praxi navázané na práci a výstupy.</td>
+            </tr>
+            <tr>
+              <td><b>Fakturace</b></td>
+              <td class="maybe">Zvlášť / účetní systém</td>
+              <td class="maybe">Podle modulu</td>
+              <td class="note">Ekosystémově navázané na zakázky a dokumentaci.</td>
+            </tr>
+            <tr>
+              <td><b>Elektronický šanon</b></td>
+              <td class="maybe">Složky / e-maily</td>
+              <td class="yes">Ano</td>
+              <td class="note">Smlouvy, protokoly, fotky, výstupy – vše u zakázky.</td>
+            </tr>
+            <tr>
+              <td><b>Evidence práce</b></td>
+              <td class="maybe">Tabulky / appka</td>
+              <td class="yes">Ano</td>
+              <td class="note">Když se eviduje správně, končí dohady.</td>
+            </tr>
+            <tr>
+              <td><b>Poptávkový systém</b></td>
+              <td class="maybe">Portály / reklama</td>
+              <td class="yes">Ano</td>
+              <td class="note">Poptávky jako součást ekosystému.</td>
+            </tr>
+            <tr>
+              <td><b>Dokumentace a protokoly</b></td>
+              <td class="maybe">Ruční / různé šablony</td>
+              <td class="yes">Ano</td>
+              <td class="note">Předání díla jedním tlačítkem: elektronicky / tisk.</td>
+            </tr>
+            <tr>
+              <td><b>Celkové roční náklady</b></td>
+              <td><b>30 000–80 000 Kč</b></td>
+              <td><b>14 520 Kč (Pre-order)</b></td>
+              <td class="note">Konzervativní srovnání, reálně záleží na firmě.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note" style="margin-top:10px;">
+        Pozn.: Tabulka je koncepční. Reálné nastavení modulů a rozsah funkcí se řídí licencí.
+      </div>
+    </div>
+  </section>
+
+  <!-- Svépomocníci -->
+  <section class="section" id="svepomoc" style="border-top:1px solid var(--border);">
+    <div class="container">
+      <div class="section-head">
+        <h2>Modul pro svépomocníky</h2>
+        <p class="lead">
+          Samostatná část ekosystému pro lidi, kteří staví nebo rekonstruují svépomocí – aby měli přehled, postup a jistotu, kdy je nutný odborník.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Co svépomocník dostane</h3>
+          <p class="muted" style="margin-top:6px;">
+            Připravený základní soupis toho, na co si dát pozor, co zvládne sám a jak postupovat. A hlavně: co už je potřeba řešit s odborníkem.
+          </p>
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <span class="pill ok"><span class="dot"></span>Check-listy a postup</span>
+            <span class="pill ok"><span class="dot"></span>Dokumentace na jednom místě</span>
+            <span class="pill ok"><span class="dot"></span>Předávací body</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Jak se hledá odborník</h3>
+          <p class="muted" style="margin-top:6px;">
+            Když je potřeba odborník, STAVION pomůže s dohledáním – nebo si ho svépomocník vybere přes poptávkový formulář.
+          </p>
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <span class="pill warn"><span class="dot"></span>Kdy už je to na profíka</span>
+            <span class="pill warn"><span class="dot"></span>Poptávka v systému</span>
+            <span class="pill warn"><span class="dot"></span>Doklady a protokoly</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>Začni přehledem</h3>
+          <p>Co se bude dělat, v jakém pořadí, a co bude potřeba doložit.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>Vše ukládej k zakázce</h3>
+          <p>Fotky, dokumenty, protokoly – aby to šlo kdykoliv dohledat.</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>Přizvi odborníka ve správný čas</h3>
+          <p>STAVION pomůže vyhodnotit, kdy už je nutný profík a jak ho najít.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partneři -->
+  <section class="section partners-section" id="partneri">
+    <div class="container">
+      <div class="section-head">
+        <h2>Partneři projektu STAVION.cz</h2>
+        <p class="lead">
+          STAVION stojí na spolupráci s partnery, kteří pomáhají budovat reálný a funkční ekosystém pro stavebnictví, řemesla a řízení zakázek.
+        </p>
+      </div>
+
+      <div class="partners-layout">
+        <div class="partners-card">
+          <div class="partners-card-inner">
+            <div class="partners-top-label">Partneři projektu</div>
+
+            <div class="main-partner-wrap">
+              <a class="main-partner" href="https://KTVservice.cz" target="_blank" rel="noopener noreferrer" aria-label="Hlavní partner KTV servis">
+                <div class="main-partner-badge">Hlavní partner projektu</div>
+
+                <div class="main-partner-logo">
+                  <img src="media/KTVServis.png" alt="KTV servis">
+                </div>
+
+                <div class="main-partner-text">
+                  <h3>KTV servis</h3>
+                  <p>Hlavní partner projektu STAVION.cz</p>
+                </div>
+
+                <div class="main-partner-link">
+                  <span>Přejít na KTVservice.cz</span>
+                </div>
+              </a>
+            </div>
+
+            <div class="partner-grid" aria-label="Další partneři projektu">
+              <div class="partner-item">
+                <img src="media/anhycem_logo.png" alt="Anhycem">
+                <div class="partner-item-name">Anhycem</div>
+                <div class="partner-item-note">Partner projektu</div>
+              </div>
+
+              <div class="partner-item">
+                <img src="media/kd_logo.png" alt="Kučera development">
+                <div class="partner-item-name">Kučera development</div>
+                <div class="partner-item-note">Partner projektu</div>
+              </div>
+              <div class="partner-item">
+                <img src="media/ivar.png" alt="IVAR.CS">
+                <div class="partner-item-name">IVAR.CZ</div>
+                <div class="partner-item-note">Partner projektu</div>
+              </div>
+
+              <div class="partner-item">
+                <img src="media/gienger.png" alt="Gienger">
+                <div class="partner-item-name">Gienger</div>
+                <div class="partner-item-note">Partner projektu</div>
+              </div>
+
+              <div class="partner-item">
+                <img src="media/elegroup.png" alt="EleGroup">
+                <div class="partner-item-name">EleGroup</div>
+                <div class="partner-item-note">Partner projektu</div>
+              </div>
+
+              <div class="partner-item">
+                <img src="media/warmio_logo.png" alt="Warmio">
+                <div class="partner-item-name">Warmio</div>
+                <div class="partner-item-note">Partner projektu</div>
+              </div>
+
+              <div class="partner-item">
+                <img src="media/logo-biodry.png" alt="Biodry">
+                <div class="partner-item-name">Biodry</div>
+                <div class="partner-item-note">Partner projektu</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="certificate-card" aria-label="Certifikát projektu">
+          <div class="certificate-card-inner">
+            <div class="certificate-top">
+              <span class="certificate-badge">Certifikát projektu</span>
+              <h3>STAVION certifikát</h3>
+            </div>
+
+            <div class="certificate-box">
+              <img src="media/certifikat.png" alt="Certifikát projektu STAVION">
+            </div>
+
+            <div class="certificate-text">
+              <p>
+                Certifikát je součástí konceptu důvěry, kvality a návaznosti v ekosystému STAVION. Jeho význam může být dále rozšířen podle vývoje projektu.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <div class="logo" aria-hidden="true">
+              <img src="media/stavion_logo.png" alt="">
+            </div>
+            <div class="brand">
+              STAVION.cz
+              <small>Ekosystém pro zakázky, dokumenty a řízení firmy</small>
+            </div>
+          </div>
+          <div class="muted" style="color:rgba(255,255,255,.70); max-width:720px;">
+            STAVION je navržený tak, aby firma měla pořádek v zakázkách a dokumentaci. Jeden systém, jedno místo pravdy.
+          </div>
+          <div class="copyright">© <span id="y"></span> STAVION.cz</div>
+        </div>
+
+        <div>
+          <ul class="footer-links" aria-label="Odkazy">
+            <li><a href="ome.html">O mně</a></li>
+            <li><a href="remeslnici.html">Klientská zóna</a></li>
+            <li><a href="#pocitadlo">Počítadlo</a></li>
+            <li><a href="#partneri">Partneři</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="registrovane_firmy.html">Registrované firmy</a></li>
+            <li><a href="shanim-remeslnika.html">Poptávky</a></li>
+            <li><a href="shanim-praci.html">Sháním práci</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    const burger = document.querySelector('.hamburger');
+    const navRight = document.querySelector('.nav-right');
+
+    burger.addEventListener('click', () => {
+      const opened = navRight.classList.toggle('open');
+      burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
+    });
+
+    navRight.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.matchMedia('(max-width: 980px)').matches) {
+          navRight.classList.remove('open');
+          burger.setAttribute('aria-expanded','false');
+        }
+      });
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+      authDomain: "stavion.firebaseapp.com",
+      projectId: "stavion",
+      storageBucket: "stavion.firebasestorage.app",
+      messagingSenderId: "216853535480",
+      appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app);
+
+    const LIMIT_FOUNDER  = 500;
+    const LIMIT_PREORDER = 2000;
+
+    const el = (id) => document.getElementById(id);
+
+    function normPlan(p){
+      const v = String(p || "").trim().toLowerCase();
+      if (v === "founder" || v === "preorder") return v;
+      return "";
+    }
+
+    function clamp(n, min, max){
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function setStatus(which, used, limit){
+      const status = used >= limit ? "danger" : (used >= (limit * 0.85) ? "warn" : "ok");
+      const text = used >= limit ? "Vyprodáno" : (status === "warn" ? "Rychle mizí" : "Dostupné");
+
+      const pill = el(which + "Status");
+      const pillText = el(which + "StatusText");
+
+      pill.classList.remove("ok","warn","danger");
+      pill.classList.add(status);
+      pillText.textContent = text;
+    }
+
+    function renderCounter(which, used, limit){
+      const remaining = Math.max(0, limit - used);
+      const pct = clamp((used / limit) * 100, 0, 100);
+
+      el(which + "Used").textContent = String(used);
+      el(which + "Remaining").textContent = String(remaining);
+      el(which + "Pct").textContent = pct.toFixed(1) + "%";
+      el(which + "Bar").style.width = pct + "%";
+
+      setStatus(which, used, limit);
+    }
+
+    async function loadPublicCounters(){
+      try{
+        const snap = await getDocs(collection(db, "orgs"));
+
+        let founderUsed = 0;
+        let preorderUsed = 0;
+
+        snap.forEach(docSnap => {
+          const d = docSnap.data() || {};
+          const plan = normPlan(d?.license?.plan);
+
+          if (plan === "founder") founderUsed++;
+          if (plan === "preorder") preorderUsed++;
+        });
+
+        renderCounter("founder", founderUsed, LIMIT_FOUNDER);
+        renderCounter("preorder", preorderUsed, LIMIT_PREORDER);
+
+      }catch(err){
+        console.error("Chyba při načítání počítadel z orgs:", err);
+
+        el("founderStatusText").textContent = "Chyba načtení";
+        el("preorderStatusText").textContent = "Chyba načtení";
+        el("founderStatus").classList.add("danger");
+        el("preorderStatus").classList.add("danger");
+      }
+    }
+
+    renderCounter("founder", 0, LIMIT_FOUNDER);
+    renderCounter("preorder", 0, LIMIT_PREORDER);
+    el("founderUsed").textContent = "—";
+    el("preorderUsed").textContent = "—";
+    el("founderRemaining").textContent = "—";
+    el("preorderRemaining").textContent = "—";
+    el("founderPct").textContent = "—%";
+    el("preorderPct").textContent = "—%";
+    el("founderBar").style.width = "0%";
+    el("preorderBar").style.width = "0%";
+
+    await loadPublicCounters();
+  </script>
+</body>
+</html>

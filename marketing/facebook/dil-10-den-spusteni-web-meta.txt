@@ -1,0 +1,55 @@
+================================================================================
+STAVION — den spuštění: web (go-live) + první placená reklama na Meta (checklist)
+Doplněk k: marketing/facebook/reklama-stavion-facebook.txt
+
+Technický produkční start je v repu popsán v: docs/GO-LIVE-CS.md
+Tento list spojuje „web musí žít“ s „kampaně můžou startovat bez paniky“.
+================================================================================
+
+ČÁST A — Nepřeskakovat: nejdřív go-live webu a aplikace
+
+   Bez funkčního `stavion.cz`, aplikace, formuláře leadů a měření na webu dává placená
+   reklama špatný signál Meta i návštěvníkovi. Dokonči podle checklistu:
+
+   → docs/GO-LIVE-CS.md (bod „Definice spuštěno“ musí platit)
+
+   Pro marketing konkrétně ověř před kampaní:
+   [ ] HTTPS, mobilní landing bez rozbitého layoutu
+   [ ] Odkaz v reklamě vede přesně na stránku slíbenou v textu (UTM viz hlavní dokument)
+   [ ] Pokud používáš podporovaný `utm_campaign` (cz_firmy_2026 …), načti URL v mobilu:
+         zobrazí se horní uvítací pruh (mapování v public/src/utmCampaignWelcome.ts) —
+         viz podsekce „Verejny web — UTM“ v docs/GO-LIVE-CS.md
+         volitelně po deployi: npm run smoke:go-live:utm (nebo go-live-smoke.ps1 -UtmCampaignSmoke)
+   [ ] Pixel / události v Events Manageru fungují, pokud spouštíš retargeting nebo konverze
+   [ ] Zásady ochrany osobních údajů dostupné při lead formuláři (viz dil-6)
+
+--------------------------------------------------------------------------------
+ČÁST B — Ráno v den „ZAP“ kampaně (Ads Manager)
+
+   [ ] Účet BM a Ad account aktivní; platební metoda funkční (limity / měna).
+   [ ] Rozpočet kampaně nebo sad — nedávkování nekonzistence měnou EUR/CZK.
+   [ ] Jeden aktivní inzerát na začatek lépe kontrovatelný — zkontroluj název podle dil-3.
+   [ ] Cílová URL kopírovaná z prohlížeče mobil/tablet — bez rozšíření blokujícího měření jen náhodně.
+   [ ] Časy začátku: někdy Meta začíná doručovat až po review — měj klidný rezerva blok několik hodin.
+
+--------------------------------------------------------------------------------
+ČÁST C — Prvních 6–24 hodin sledovat
+
+   [ ] Stav doručování inzerátů Active vs Pending review vs Restricted (Ads úroveň).
+   [ ] Útrata se pohne rozumným způsobem (drobná hodina bez výdeje neznamená vždy chybu při učení).
+   [ ] Zamítnutí — postup dle dil-7 (edit / appeal).
+   [ ] V GA4 / analytice: session s `utm_source=facebook` nebo vaší UTM politikou (sekce 11 hlavního souboru).
+
+--------------------------------------------------------------------------------
+ČÁST D — Další den a dál
+
+   • Týdenní reporting podle dil-4 + šablona `tydenni-report-sablona.tsv`.
+   • Organický obsah nerušit úplným ticho — dil-8 jako dlouhodobý rytmus.
+
+--------------------------------------------------------------------------------
+Kdy STOP nebo pauza
+
+   • Opakované zamítnutí bez jasné opravy kopie — zastavit burn, přepracovat dil-9.
+   • Landing výrazně nedostupný — pozastavit kampaň v Ads Manageru, řešit hosting/DNS podle GO-LIVE.
+
+================================================================================

@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Admin / certifikace firem</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+      --soft:#fafbfc;
+      --soft2:#f1f5f9;
+      --ok:#12b76a;
+      --danger:#d92d20;
+      --warn:#f79009;
+      --blue:#102a4c;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      position:sticky;
+      top:0;
+      z-index:50;
+    }
+    .wrap{
+      max-width:1320px;
+      margin:0 auto;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .brand img{height:34px;width:auto}
+    .brand-title{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .brand-title b{font-size:16px}
+    .brand-title span{font-size:12px;color:var(--muted)}
+
+    .top-actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .badge{
+      font-size:12px;
+      color:var(--muted);
+      padding:8px 10px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:#fff;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      white-space:nowrap;
+    }
+    .badge strong{color:#344054}
+
+    button{
+      border:0;
+      border-radius:12px;
+      padding:9px 13px;
+      background:var(--accent);
+      color:#fff;
+      font-weight:700;
+      font-size:13px;
+      cursor:pointer;
+      transition:.12s ease;
+    }
+    button:hover{background:var(--accent2)}
+    button.secondary{
+      background:#eef1f5;
+      color:#111;
+    }
+    button.secondary:hover{background:#e4e7ec}
+    button.ok{
+      background:var(--ok);
+      color:#fff;
+    }
+    button.ok:hover{filter:brightness(.95)}
+    button.danger{
+      background:var(--danger);
+      color:#fff;
+    }
+    button.danger:hover{filter:brightness(.95)}
+    button.warn{
+      background:var(--warn);
+      color:#fff;
+    }
+    button.warn:hover{filter:brightness(.95)}
+    button.blue{
+      background:var(--blue);
+      color:#fff;
+    }
+    button.blue:hover{filter:brightness(.95)}
+    button:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+    .btn-small{
+      padding:5px 8px;
+      font-size:11px;
+      border-radius:999px;
+    }
+
+    main{
+      max-width:1320px;
+      margin:0 auto;
+      padding:18px 18px 40px;
+    }
+
+    h1{margin:0 0 4px;font-size:20px}
+    p{margin:0 0 6px;color:var(--muted);font-size:13px}
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+      margin-bottom:16px;
+    }
+    .cardHeader{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width:1200px){
+      .stats{grid-template-columns:repeat(3,1fr)}
+    }
+    @media (max-width:820px){
+      .stats{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:580px){
+      .stats{grid-template-columns:1fr}
+    }
+    .stat{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      padding:12px 12px 10px;
+      min-height:70px;
+    }
+    .stat-label{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      color:var(--muted);
+      margin-bottom:4px;
+    }
+    .stat-value{
+      font-size:20px;
+      font-weight:700;
+      margin-bottom:2px;
+    }
+    .stat-note{
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    .filterRow{
+      margin-top:12px;
+      margin-bottom:4px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+    }
+    .filterRow input[type="text"],
+    .filterRow select{
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:7px 10px;
+      font-size:12px;
+      background:#fff;
+      width:auto;
+    }
+
+    .tableWrap{
+      overflow:auto;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fff;
+      margin-top:8px;
+    }
+    .table{
+      width:100%;
+      min-width:1220px;
+      border-collapse:separate;
+      border-spacing:0;
+      background:#fff;
+      font-size:13px;
+    }
+    .table th,
+    .table td{
+      padding:8px 10px;
+      text-align:left;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    .table th{
+      background:var(--soft2);
+      font-size:11px;
+      color:#344054;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+    .table tr:last-child td{border-bottom:0}
+
+    .pill{
+      display:inline-flex;
+      padding:3px 7px;
+      border-radius:999px;
+      font-size:11px;
+      border:1px solid var(--border);
+      background:var(--soft);
+      color:#344054;
+      white-space:nowrap;
+    }
+    .pill.ok{
+      border-color:rgba(18,183,106,.4);
+      background:rgba(18,183,106,.1);
+      color:#027a48;
+    }
+    .pill.bad{
+      border-color:rgba(217,45,32,.4);
+      background:rgba(217,45,32,.1);
+      color:#7a271a;
+    }
+    .pill.warn{
+      border-color:rgba(247,144,9,.4);
+      background:rgba(247,144,9,.1);
+      color:#7a2e0e;
+    }
+    .pill.blue{
+      border-color:rgba(16,42,76,.25);
+      background:rgba(16,42,76,.08);
+      color:#173863;
+    }
+
+    .small{font-size:12px;color:var(--muted)}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .inlineActions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:4px;
+    }
+    .linkBtn{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      color:var(--blue);
+      text-decoration:none;
+      font-size:12px;
+      font-weight:700;
+    }
+    .linkBtn:hover{text-decoration:underline}
+
+    .log{
+      font-size:12px;
+      background:var(--soft);
+      border-radius:12px;
+      border:1px dashed var(--border);
+      padding:10px;
+      margin-top:8px;
+      max-height:260px;
+      overflow:auto;
+      white-space:pre-wrap;
+    }
+
+    footer{
+      max-width:1320px;
+      margin:0 auto;
+      padding:10px 18px 20px;
+      font-size:11px;
+      color:var(--muted);
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <img src="/media/stavion_logo.png" alt="STAVION" onerror="this.style.display='none';">
+      <div class="brand-title">
+        <b>STAVION – Admin</b>
+        <span>Certifikace firem a přehled</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="badge">Přihlášen: <strong id="userEmail">—</strong></span>
+      <span class="badge">Role: <strong>STAVION admin</strong></span>
+      <button class="secondary" id="toOverviewBtn">STAVION přehled</button>
+      <button class="secondary" id="logoutBtn">Odhlásit</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="cardHeader">
+      <div>
+        <h1>Přehled firem</h1>
+        <p>Odsud ověřuješ nové firmy, uděluješ a odebíráš certifikaci, otevíráš klientskou zónu firmy a spouštíš generování certifikátu přes certifikat.html.</p>
+      </div>
+      <div class="small">
+        Poslední načtení: <span id="lastRefresh">—</span><br>
+        <button id="refreshBtn" style="margin-top:6px;">Obnovit seznam</button><br>
+        <button id="publishAllBtn" class="ok" style="margin-top:6px;">Zobrazit všechny firmy na webu</button><br>
+        <button id="hideAllBtn" class="danger" style="margin-top:6px;">Skrýt všechny firmy z webu</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Firmy celkem</div>
+        <div class="stat-value" id="statOrgsTotal">—</div>
+        <div class="stat-note">
+          Ověřené: <span id="statOrgsVerified">—</span> · Certifikované: <span id="statOrgsCertified">—</span>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Certifikáty</div>
+        <div class="stat-value" id="statCertsTotal">—</div>
+        <div class="stat-note">
+          Poslední změna: <span id="statLastCertChange">—</span>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">PDF certifikátu</div>
+        <div class="stat-value" id="statCertFilesTotal">—</div>
+        <div class="stat-note">
+          Firem s <span class="mono">certificateFileUrl</span>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Bez aktivního certifikátu</div>
+        <div class="stat-value" id="statNoCertTotal">—</div>
+        <div class="stat-note">
+          Včetně odebraných a vypršelých
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Pro veřejný web</div>
+        <div class="stat-value" id="statPublicCount">—</div>
+        <div class="stat-note">
+          Jen certifikované s <span class="mono">publicListing = true</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="filterRow">
+      <input type="text" id="searchInput" placeholder="Hledat firmu nebo ID…">
+      <select id="verifiedFilter">
+        <option value="all">Všechny firmy</option>
+        <option value="unverified">Pouze neověřené</option>
+        <option value="nocert">Bez aktivního certifikátu</option>
+      </select>
+    </div>
+
+    <div class="tableWrap">
+      <table class="table" id="orgsTable">
+        <thead>
+          <tr>
+            <th>Firma</th>
+            <th>ID</th>
+            <th>Ověření</th>
+            <th>Certifikace</th>
+            <th>PDF certifikátu</th>
+            <th>Pojištění</th>
+            <th>Veřejně</th>
+            <th>Odkazy</th>
+            <th>Akce</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="9">Načítám…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="log" id="logBox">Čekám na načtení…</div>
+  </section>
+</main>
+
+<footer>
+  Interní stránka STAVION – z tohoto místa ovládáš ověřování, certifikaci firem, generování certifikátu a jejich pojištění.
+</footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    getDocs,
+    doc,
+    updateDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const userEmailEl = document.getElementById("userEmail");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const toOverviewBtn = document.getElementById("toOverviewBtn");
+
+  const lastRefreshEl = document.getElementById("lastRefresh");
+  const refreshBtn = document.getElementById("refreshBtn");
+
+  const publishAllBtn = document.getElementById("publishAllBtn");
+  const hideAllBtn = document.getElementById("hideAllBtn");
+
+  const statOrgsTotal = document.getElementById("statOrgsTotal");
+  const statOrgsVerified = document.getElementById("statOrgsVerified");
+  const statOrgsCertified = document.getElementById("statOrgsCertified");
+  const statCertsTotal = document.getElementById("statCertsTotal");
+  const statCertFilesTotal = document.getElementById("statCertFilesTotal");
+  const statNoCertTotal = document.getElementById("statNoCertTotal");
+  const statLastCertChange = document.getElementById("statLastCertChange");
+  const statPublicCount = document.getElementById("statPublicCount");
+
+  const orgsTableBody = document.getElementById("orgsTable").querySelector("tbody");
+  const logBox = document.getElementById("logBox");
+
+  const searchInput = document.getElementById("searchInput");
+  const verifiedFilter = document.getElementById("verifiedFilter");
+
+  function log(msg){
+    const t = new Date().toLocaleTimeString("cs-CZ");
+    logBox.textContent = `[${t}] ${msg}\n` + (logBox.textContent || "").slice(0,5000);
+  }
+
+  function fmtDate(ts){
+    if(!ts) return "—";
+    try{
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleDateString("cs-CZ", { day:"2-digit", month:"2-digit", year:"numeric" });
+    }catch(_){
+      return "—";
+    }
+  }
+
+  function nowStr(){
+    return new Date().toLocaleString("cs-CZ");
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function generateCertNumber(orgId){
+    const now = new Date();
+    const year = now.getFullYear();
+    const clean = (orgId || "").toString().replace(/[^a-zA-Z0-9]/g,"");
+    const core = (clean.substring(0,6) || "STAVIO").toUpperCase();
+    return `STV-${year}-${core}`;
+  }
+
+  logoutBtn.onclick = async () => {
+    await signOut(auth);
+    window.location.href = "login.html";
+  };
+
+  toOverviewBtn.onclick = () => {
+    window.location.href = "stavion_prehled.html";
+  };
+
+  async function loadOrgs(){
+    log("Načítám firmy…");
+    orgsTableBody.innerHTML = `<tr><td colspan="9">Načítám…</td></tr>`;
+
+    const snap = await getDocs(collection(db,"orgs"));
+
+    let total = 0;
+    let verifiedCount = 0;
+    let certifiedCount = 0;
+    let publicCount = 0;
+    let certsTotal = 0;
+    let certFilesTotal = 0;
+    let noCertTotal = 0;
+    let lastCertChangeTs = null;
+
+    const rows = [];
+
+    snap.forEach(d=>{
+      total++;
+      const v = d.data() || {};
+      const name = v.tradeName || v.legalName || v.name || d.id;
+
+      const publicListing = v.publicListing === true;
+      const certAt = v.certificateIssuedAt || null;
+      const updatedCertAt = v.certificateUpdatedAt || null;
+      const certificateNumber = v.certificateNumber || null;
+      const certificateValidUntil = v.certificateValidUntil || null;
+      const certificateRenewCount = typeof v.certificateRenewCount === "number" ? v.certificateRenewCount : 0;
+      const certificateFileUrl = v.certificateFileUrl || "";
+      const insuranceLiability = v.insuranceLiability === true;
+      const insuranceLegal = v.insuranceLegal === true;
+      const adminVerified = v.adminVerified === true;
+
+      let certExpired = false;
+      if (certificateValidUntil) {
+        const ms = certificateValidUntil.toMillis
+          ? certificateValidUntil.toMillis()
+          : (new Date(certificateValidUntil)).getTime();
+        if (!isNaN(ms) && ms < Date.now()) {
+          certExpired = true;
+        }
+      }
+
+      const certified = v.certified === true && !certExpired;
+      const certTitle = certified ? (v.certificateTitle || "Certifikovaný partner STAVION") : "";
+
+      if(adminVerified) verifiedCount++;
+      if(certified) certifiedCount++;
+      if(certified && publicListing) publicCount++;
+      if(certificateNumber) certsTotal++;
+      if(certificateFileUrl) certFilesTotal++;
+      if(!certified) noCertTotal++;
+
+      const candidateTs = updatedCertAt || certAt;
+      if(candidateTs){
+        const ms = candidateTs.toMillis ? candidateTs.toMillis() : (new Date(candidateTs)).getTime();
+        if(!lastCertChangeTs || ms > lastCertChangeTs){
+          lastCertChangeTs = ms;
+        }
+      }
+
+      rows.push({
+        id: d.id,
+        name,
+        adminVerified,
+        certified,
+        certExpired,
+        publicListing,
+        certTitle,
+        certAt,
+        certificateNumber,
+        certificateValidUntil,
+        certificateRenewCount,
+        insuranceLiability,
+        insuranceLegal,
+        certificateFileUrl
+      });
+    });
+
+    statOrgsTotal.textContent = String(total);
+    statOrgsVerified.textContent = String(verifiedCount);
+    statOrgsCertified.textContent = String(certifiedCount);
+    statCertsTotal.textContent = String(certsTotal);
+    statCertFilesTotal.textContent = String(certFilesTotal);
+    statNoCertTotal.textContent = String(noCertTotal);
+    statPublicCount.textContent = String(publicCount);
+    statLastCertChange.textContent = lastCertChangeTs
+      ? new Date(lastCertChangeTs).toLocaleDateString("cs-CZ",{day:"2-digit",month:"2-digit",year:"numeric"})
+      : "—";
+
+    function renderFiltered(){
+      if(rows.length === 0){
+        orgsTableBody.innerHTML = `<tr><td colspan="9" class="small">Zatím nemáš žádné firmy.</td></tr>`;
+        return;
+      }
+
+      const term = (searchInput.value || "").toLowerCase();
+      const mode = verifiedFilter.value || "all";
+
+      const filtered = rows
+        .slice()
+        .sort((a,b)=> a.name.localeCompare(b.name,"cs"))
+        .filter(r=>{
+          if(mode === "unverified" && r.adminVerified) return false;
+          if(mode === "nocert" && r.certified) return false;
+          if(term){
+            const hay = `${r.name} ${r.id}`.toLowerCase();
+            if(!hay.includes(term)) return false;
+          }
+          return true;
+        });
+
+      orgsTableBody.innerHTML = "";
+
+      for(const r of filtered){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <strong>${escapeHtml(r.name)}</strong><br>
+            <span class="small">${escapeHtml(r.certTitle || "")}</span>
+          </td>
+          <td class="mono">${escapeHtml(r.id)}</td>
+          <td>
+            ${
+              r.adminVerified
+                ? `<span class="pill ok">Ověřená</span>`
+                : `<span class="pill warn">Neověřená</span>`
+            }
+          </td>
+          <td>
+            ${
+              r.certified
+                ? `
+                  <span class="pill ok">Certifikovaný</span><br>
+                  <span class="small">
+                    č. ${escapeHtml(r.certificateNumber || "—")}
+                    ${r.certificateValidUntil ? ` – platnost do ${fmtDate(r.certificateValidUntil)}` : ""}
+                  </span>
+                `
+                : r.certExpired
+                  ? `
+                    <span class="pill bad">Certifikát vypršel</span><br>
+                    <span class="small">
+                      platnost do ${r.certificateValidUntil ? fmtDate(r.certificateValidUntil) : "—"}
+                    </span>
+                  `
+                  : `<span class="pill bad">Bez aktivního certifikátu</span>`
+            }
+          </td>
+          <td>
+            ${
+              r.certificateFileUrl
+                ? `
+                  <span class="pill blue">PDF uložené</span><br>
+                  <a class="linkBtn" href="${r.certificateFileUrl}" target="_blank" rel="noopener">Otevřít PDF</a>
+                `
+                : `<span class="pill warn">Chybí PDF</span>`
+            }
+          </td>
+          <td>
+            ${
+              r.insuranceLiability
+                ? `<span class="pill ok">Odpovědnost – pojištěno</span><br>`
+                : `<span class="pill bad">Odpovědnost – bez pojištění</span><br>`
+            }
+            ${
+              r.insuranceLegal
+                ? `<span class="pill ok">Právní ochrana – pojištěno</span>`
+                : `<span class="pill bad">Právní ochrana – bez pojištění</span>`
+            }
+          </td>
+          <td>
+            ${r.publicListing
+              ? `<span class="pill ok">Zobrazuje se</span>`
+              : `<span class="pill">Skryto</span>`
+            }
+          </td>
+          <td>
+            <div class="small">
+              <a class="linkBtn" href="remeslnici.html?org=${encodeURIComponent(r.id)}" target="_blank" rel="noopener">Klientská zóna</a><br>
+              <a class="linkBtn" href="certifikat.html?org=${encodeURIComponent(r.id)}" target="_blank" rel="noopener">Generátor certifikátu</a>
+            </div>
+          </td>
+          <td>
+            <div class="inlineActions">
+              <button class="secondary btn-small ${r.adminVerified ? 'danger' : 'ok'}" data-toggle-verified="${r.id}">
+                ${r.adminVerified ? "Zrušit ověření" : "Ověřit firmu"}
+              </button>
+              ${
+                r.certified
+                  ? `
+                    <button class="danger btn-small" data-uncert="${r.id}">Odebrat certifikát</button>
+                    <button class="secondary ok btn-small" data-renew-cert="${r.id}">Obnovit certifikát</button>
+                  `
+                  : r.certExpired
+                    ? `<button class="ok btn-small" data-cert="${r.id}">Znovu udělit certifikát</button>`
+                    : `<button class="ok btn-small" data-cert="${r.id}">Udělit certifikát</button>`
+              }
+              <button class="blue btn-small" data-open-cert="${r.id}">Vytvořit certifikát</button>
+              <button class="secondary btn-small" data-open-client="${r.id}">Otevřít zónu</button>
+              <button class="secondary btn-small" data-toggle-public="${r.id}">
+                ${r.publicListing ? "Skrýt z webu" : "Zobrazit na webu"}
+              </button>
+              <button class="secondary ${r.insuranceLiability ? 'danger' : 'ok'} btn-small" data-toggle-liability="${r.id}">
+                ${r.insuranceLiability ? "Zrušit odpovědnost" : "Nastavit odpovědnost"}
+              </button>
+              <button class="secondary ${r.insuranceLegal ? 'danger' : 'ok'} btn-small" data-toggle-legal="${r.id}">
+                ${r.insuranceLegal ? "Zrušit právní pojištění" : "Nastavit právní pojištění"}
+              </button>
+            </div>
+          </td>
+        `;
+        orgsTableBody.appendChild(tr);
+      }
+
+      orgsTableBody.querySelectorAll("[data-open-cert]").forEach(btn=>{
+        btn.onclick = ()=>{
+          const orgId = btn.getAttribute("data-open-cert");
+          window.open(`certifikat.html?org=${encodeURIComponent(orgId)}`, "_blank", "noopener");
+        };
+      });
+
+      orgsTableBody.querySelectorAll("[data-open-client]").forEach(btn=>{
+        btn.onclick = ()=>{
+          const orgId = btn.getAttribute("data-open-client");
+          window.open(`remeslnici.html?org=${encodeURIComponent(orgId)}`, "_blank", "noopener");
+        };
+      });
+
+      orgsTableBody.querySelectorAll("[data-toggle-verified]").forEach(btn=>{
+        btn.onclick = async ()=>{
+          const orgId = btn.getAttribute("data-toggle-verified");
+          const row = rows.find(r=>r.id === orgId);
+          if(!row) return;
+          const newVal = !row.adminVerified;
+          try{
+            log(`Nastavuji adminVerified=${newVal} pro firmu: ${orgId}`);
+            await updateDoc(doc(db,"orgs",orgId),{
+              adminVerified:newVal,
+              certificateUpdatedAt: serverTimestamp()
+            });
+            log("Uloženo.");
+            await loadOrgs();
+          }catch(err){
+            console.error(err);
+            log("Chyba při změně adminVerified: " + (err.message||err));
+          }
+        };
+      });
+
+      orgsTableBody.querySelectorAll("[data-cert]").forEach(btn=>{
+        btn.onclick = async ()=>{
+          const orgId = btn.getAttribute("data-cert");
+          const row = rows.find(r=>r.id === orgId);
+          if(!row) return;
+          const now = new Date();
+          const validUntil = new Date(now.getTime());
+          validUntil.setFullYear(validUntil.getFullYear()+1);
+          const number = row.certificateNumber || generateCertNumber(orgId);
+          try{
+            log("Uděluji certifikát firmě: " + orgId);
+            await updateDoc(doc(db,"orgs",orgId),{
+              certified:true,
+              certificateTitle:"Certifikovaný partner STAVION",
+              certificateIssuedAt: now,
+              certificateValidUntil: validUntil,
+              certificateNumber: number,
+              certificateRenewCount: row.certificateRenewCount || 0,
+              certificateUpdatedAt: serverTimestamp()
+            });
+            log("Certifikát udělen.");
+            await loadOrgs();
+          }catch(err){
+            console.error(err);
+            log("Chyba při udělení certifikátu: " + (err.message||err));
+          }
+        };
+      });
+
+      orgsTableBody.querySelectorAll("[data-renew-cert]").forEach(btn=>{
+        btn.onclick = async ()=>{
+          const orgId = btn.getAttribute("data-renew-cert");
+          const row = rows.find(r=>r.id === orgId);
+          if(!row) return;
+          const now = new Date();
+          const validUntil = new Date(now.getTime());
+          validUntil.setFullYear(validUntil.getFullYear()+1);
+          const number = row.certificateNumber || generateCertNumber(orgId);
+          const renewCount = (row.certificateRenewCount || 0) + 1;
+          try{
+            log("Obnovuji certifikát firmě: " + orgId);
+            await updateDoc(doc(db,"orgs",orgId),{
+              certified:true,
+              certificateTitle:"Certifikovaný partner STAVION",
+              certificateIssuedAt: now,
+              certificateValidUntil: validUntil,
+              certificateNumber: number,
+              certificateRenewCount: renewCount,
+              certificateUpdatedAt: serverTimestamp()
+            });
+            log("Certifikát obnoven.");
+            await loadOrgs();
+          }catch(err){
+            console.error(err);
+            log("Chyba při obnově certifikátu: " + (err.message||err));
+          }
+        };
+      });
+
+      orgsTableBody.querySelectorAll("[data-uncert]").forEach(btn=>{
+        btn.onclick = async ()=>{
+          const orgId = btn.getAttribute("data-uncert");
+          try{
+            log("Odebírám certifikát firmě: " + orgId);
+            await updateDoc(doc(db,"orgs",orgId),{
+              certified:false,
+              certificateRevokedAt: serverTimestamp(),
+              certificateUpdatedAt: serverTimestamp()
+            });
+            log("Certifikát odebrán.");
+            await loadOrgs();
+          }catch(err){
+            console.error(err);
+            log("Chyba při odebírání certifikátu: " + (err.message||err));
+          }
+        };
+      });
+
+      orgsTableBody.querySelectorAll("[data-toggle-public]").forEach(btn=>{
+        btn.onclick = async ()=>{
+          const orgId = btn.getAttribute("data-toggle-public");
+          const row = rows.find(r=>r.id === orgId);
+          if(!row) return;
+          const newVal = !row.publicListing;
+          try{
+            log(`Nastavuji publicListing=${newVal} pro firmu: ${orgId}`);
+            await updateDoc(doc(db,"orgs",orgId),{
+              publicListing:newVal,
+              certificateUpdatedAt: serverTimestamp()
+            });
+            log("Uloženo.");
+            await loadOrgs();
+          }catch(err){
+            console.error(err);
+            log("Chyba při změně publicListing: " + (err.message||err));
+          }
+        };
+      });
+
+      orgsTableBody.querySelectorAll("[data-toggle-liability]").forEach(btn=>{
+        btn.onclick = async ()=>{
+          const orgId = btn.getAttribute("data-toggle-liability");
+          const row = rows.find(r=>r.id === orgId);
+          if(!row) return;
+          const newVal = !row.insuranceLiability;
+          try{
+            log(`Nastavuji insuranceLiability=${newVal} pro firmu: ${orgId}`);
+            await updateDoc(doc(db,"orgs",orgId),{
+              insuranceLiability:newVal,
+              certificateUpdatedAt: serverTimestamp()
+            });
+            log("Uloženo.");
+            await loadOrgs();
+          }catch(err){
+            console.error(err);
+            log("Chyba při změně insuranceLiability: " + (err.message||err));
+          }
+        };
+      });
+
+      orgsTableBody.querySelectorAll("[data-toggle-legal]").forEach(btn=>{
+        btn.onclick = async ()=>{
+          const orgId = btn.getAttribute("data-toggle-legal");
+          const row = rows.find(r=>r.id === orgId);
+          if(!row) return;
+          const newVal = !row.insuranceLegal;
+          try{
+            log(`Nastavuji insuranceLegal=${newVal} pro firmu: ${orgId}`);
+            await updateDoc(doc(db,"orgs",orgId),{
+              insuranceLegal:newVal,
+              certificateUpdatedAt: serverTimestamp()
+            });
+            log("Uloženo.");
+            await loadOrgs();
+          }catch(err){
+            console.error(err);
+            log("Chyba při změně insuranceLegal: " + (err.message||err));
+          }
+        };
+      });
+    }
+
+    renderFiltered();
+    searchInput.oninput = renderFiltered;
+    verifiedFilter.onchange = renderFiltered;
+
+    lastRefreshEl.textContent = nowStr();
+    log("Firmy načteny.");
+  }
+
+  refreshBtn.onclick = ()=>{
+    loadOrgs().catch(err=>{
+      console.error(err);
+      log("Chyba při načtení: " + (err.message||err));
+    });
+  };
+
+  publishAllBtn.onclick = async ()=>{
+    try{
+      log("Hromadně nastavuji publicListing=true pro všechny firmy…");
+      const snap = await getDocs(collection(db,"orgs"));
+      const ops = [];
+      snap.forEach(d=>{
+        ops.push(updateDoc(doc(db,"orgs",d.id),{
+          publicListing:true,
+          certificateUpdatedAt: serverTimestamp()
+        }));
+      });
+      await Promise.all(ops);
+      log("Všechny firmy zveřejněny na webu.");
+      await loadOrgs();
+    }catch(err){
+      console.error(err);
+      log("Chyba při hromadném zveřejnění: " + (err.message||err));
+    }
+  };
+
+  hideAllBtn.onclick = async ()=>{
+    try{
+      log("Hromadně nastavuji publicListing=false pro všechny firmy…");
+      const snap = await getDocs(collection(db,"orgs"));
+      const ops = [];
+      snap.forEach(d=>{
+        ops.push(updateDoc(doc(db,"orgs",d.id),{
+          publicListing:false,
+          certificateUpdatedAt: serverTimestamp()
+        }));
+      });
+      await Promise.all(ops);
+      log("Všechny firmy skryty z webu.");
+      await loadOrgs();
+    }catch(err){
+      console.error(err);
+      log("Chyba při hromadném skrytí: " + (err.message||err));
+    }
+  };
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      window.location.href = "login.html";
+      return;
+    }
+
+    userEmailEl.textContent = user.email || user.uid;
+
+    const allowedUid = "al0eJe3C3AdheHVfDaK9YbOcIID3";
+
+    if (user.uid !== allowedUid) {
+      console.warn("User is not allowed STAVION admin.", user.uid);
+      document.body.innerHTML = `
+        <main style="max-width:600px;margin:40px auto;font-family:system-ui;">
+          <h1>Přístup zamítnut</h1>
+          <p>Tato stránka je určena pouze pro administrátora STAVION.</p>
+          <p>Pokud si myslíš, že bys sem měl mít přístup, kontaktuj prosím správce systému.</p>
+        </main>
+      `;
+      return;
+    }
+
+    try{
+      await loadOrgs();
+    }catch(err){
+      console.error(err);
+      log("Chyba při úvodním načtení: " + (err.message || err));
+    }
+  });
+</script>
+</body>
+</html>

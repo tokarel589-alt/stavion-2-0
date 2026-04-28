@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Zakázka</title>
+  <style>
+    :root{
+      --bg:#f6f7f9; --card:#fff; --text:#101828; --muted:#667085; --border:#e4e7ec;
+      --accent:#ff7a00; --accent2:#e36400; --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    header{background:#fff;border-bottom:1px solid var(--border)}
+    .wrap{max-width:1100px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+    .brand img{height:34px;width:auto}
+    .tag{font-size:12px;color:var(--muted)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{background:#fff;border:1px solid var(--border);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .btn{border:0;border-radius:12px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:900;cursor:pointer}
+    .btn:hover{background:var(--accent2)}
+    .btn.secondary{background:#eef1f5;color:#111}
+    .btn.secondary:hover{background:#e4e7ec}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+
+    main{max-width:1100px;margin:0 auto;padding:18px 18px 44px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+    h1{margin:0 0 4px;font-size:22px}
+    .sub{color:var(--muted);font-size:13px;line-height:1.45;margin:0 0 14px}
+    .sectionTitle{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      margin-top:14px;padding-top:12px;border-top:1px solid var(--border)
+    }
+    .sectionTitle h2{margin:0;font-size:14px}
+    .hint{font-size:12px;color:var(--muted)}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+    input, select, textarea{
+      width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;outline:none;background:#fff;font:inherit
+    }
+    textarea{min-height:90px;resize:vertical}
+    input:focus, textarea:focus, select:focus{border-color:rgba(255,122,0,.55);box-shadow:0 0 0 4px rgba(255,122,0,.12)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    @media (max-width:900px){.grid,.grid3{grid-template-columns:1fr}}
+    .notice{margin-top:12px;padding:12px;border-radius:12px;background:#fff;border:1px dashed var(--border);color:var(--muted);white-space:pre-wrap}
+    .rowBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+    .inlineCheck{
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+      margin:10px 0 6px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fafafa
+    }
+    .inlineCheck input[type="checkbox"]{
+      width:18px;height:18px;margin:0;accent-color:var(--accent);flex:0 0 auto
+    }
+    .inlineCheck label{
+      margin:0;font-size:14px;color:var(--text);cursor:pointer
+    }
+    .inlineCheck small{
+      width:100%;color:var(--muted);font-size:12px
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" id="brandLink" href="#">
+      <img src="/media/stavion_logo.png" alt="STAVION" onerror="this.style.display='none'">
+      <div>
+        <b>STAVION.cz</b>
+        <div class="tag">Detail zakázky</div>
+      </div>
+    </a>
+
+    <div class="actions">
+      <span class="pill">Firma: <span id="orgPill" class="mono">—</span></span>
+      <span class="pill">Zakázka: <span id="projPill" class="mono">—</span></span>
+      <button class="btn secondary" id="backListBtn">Zpět na seznam</button>
+      <button class="btn secondary" id="backZoneBtn">Klientská zóna</button>
+      <button class="btn secondary" id="logoutBtn">Odhlásit</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h1 id="hTitle">Zakázka</h1>
+    <p class="sub" id="hSub">Načítám…</p>
+
+    <div class="rowBtns" style="margin-top:10px">
+      <button class="btn" id="dashBtn">Dashboard</button>
+      <button class="btn secondary" id="offerBtn">Nabídka</button>
+      <button class="btn secondary" id="ekonomikaBtn">Ekonomika</button>
+      <button class="btn secondary" id="prostavBtn">Prostavěnost</button>
+      <button class="btn secondary" id="fakturyBtn">Faktury</button>
+      <button class="btn secondary" id="smlouvaBtn">Smlouva</button>
+      <button class="btn secondary" id="denikBtn">Deník</button>
+      <button class="btn secondary" id="protokolyBtn">Protokoly</button>
+      <button class="btn secondary" id="testParovaniBtn">Test párování</button>
+      <button class="btn secondary" id="zamereniPodlahBtn">Zaměření podlah</button>
+      <button class="btn secondary" id="harmonogramBtn">Harmonogram</button>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Název zakázky</label>
+        <input id="title" placeholder="Např. RD Zaříčany – rekonstrukce" />
+      </div>
+      <div>
+        <label>Místo stavby (krátce)</label>
+        <input id="place" placeholder="Např. Zaříčany" />
+      </div>
+
+      <div>
+        <label>Stav nabídky</label>
+        <select id="offerStatus">
+          <option value="none">Nevystavená</option>
+          <option value="issued">Vystavená</option>
+          <option value="approved">Schválená</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Nabídka celkem (Kč)</label>
+        <input id="offerTotal" inputmode="decimal" placeholder="0" />
+      </div>
+
+      <div>
+        <label>Zaplaceno (Kč)</label>
+        <input id="paid" inputmode="decimal" placeholder="0" />
+      </div>
+
+      <div>
+        <label>Přiřazení</label>
+        <select id="assignedMode">
+          <option value="me">Jen já</option>
+          <option value="keep">Neměnit assignedUids</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sectionTitle">
+      <h2>Investor</h2>
+      <div class="hint">Ukládá se do <span class="mono">investor{...}</span></div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Jméno / název investora</label>
+        <input id="invName" placeholder="Např. Jan Novák / Novák s.r.o." />
+      </div>
+      <div>
+        <label>Kontakt (osoba)</label>
+        <input id="invContact" placeholder="Např. Jan Novák" />
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div>
+        <label>IČO (volitelné)</label>
+        <input id="invIco" class="mono" placeholder="12345678" />
+      </div>
+      <div>
+        <label>DIČ (volitelné)</label>
+        <input id="invDic" class="mono" placeholder="CZ12345678" />
+      </div>
+      <div>
+        <label>Typ</label>
+        <select id="invType">
+          <option value="person">Fyzická osoba</option>
+          <option value="company">Firma</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>E-mail</label>
+        <input id="invEmail" type="email" placeholder="např. investor@email.cz" />
+      </div>
+      <div>
+        <label>Telefon</label>
+        <input id="invPhone" placeholder="+420 ..." />
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div>
+        <label>Ulice</label>
+        <input id="invStreet" placeholder="Např. Hlavní" />
+      </div>
+      <div>
+        <label>Číslo popisné/orientační</label>
+        <input id="invNo" placeholder="12/3" />
+      </div>
+      <div>
+        <label>PSČ</label>
+        <input id="invZip" class="mono" placeholder="10000" />
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Město</label>
+        <input id="invCity" placeholder="Praha" />
+      </div>
+      <div>
+        <label>Stát</label>
+        <input id="invCountry" placeholder="Česká republika" />
+      </div>
+    </div>
+
+    <div class="sectionTitle">
+      <h2>Stavba</h2>
+      <div class="hint">Ukládá se do <span class="mono">site{...}</span></div>
+    </div>
+
+    <div class="inlineCheck">
+      <input type="checkbox" id="siteSameAsInvestor" />
+      <label for="siteSameAsInvestor">Stavba je shodná s údaji investora</label>
+      <small>Po zaškrtnutí se adresa stavby automaticky převezme z adresy investora a pole se uzamknou.</small>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Typ stavby / zakázky</label>
+        <input id="siteType" placeholder="Např. rekonstrukce RD, podlahy, voda-topo..." />
+      </div>
+      <div>
+        <label>Katastr / obec (volitelné)</label>
+        <input id="siteCadastral" placeholder="Např. Zaříčany" />
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div>
+        <label>Ulice</label>
+        <input id="siteStreet" placeholder="Ulice" />
+      </div>
+      <div>
+        <label>Číslo popisné/orientační</label>
+        <input id="siteNo" placeholder="12/3" />
+      </div>
+      <div>
+        <label>PSČ</label>
+        <input id="siteZip" class="mono" placeholder="10000" />
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Město</label>
+        <input id="siteCity" placeholder="Město" />
+      </div>
+      <div>
+        <label>Parcela / parcely (volitelné)</label>
+        <input id="siteParcel" class="mono" placeholder="Např. 123/45, 123/46" />
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div>
+        <label>Termín zahájení (volitelné)</label>
+        <input id="siteStart" type="date" />
+      </div>
+      <div>
+        <label>Termín dokončení (volitelné)</label>
+        <input id="siteEnd" type="date" />
+      </div>
+      <div>
+        <label>Číslo smlouvy / objednávky (volitelné)</label>
+        <input id="siteContractNo" class="mono" placeholder="Např. SO-2026-001" />
+      </div>
+    </div>
+
+    <label>Poznámka ke stavbě (volitelné)</label>
+    <textarea id="siteNote" placeholder="Specifika stavby, přístup, klíče, harmonogram…"></textarea>
+
+    <label>Interní poznámka (volitelné)</label>
+    <textarea id="note" placeholder="Interní poznámky…"></textarea>
+
+    <div class="rowBtns">
+      <button class="btn" id="saveBtn">Uložit</button>
+      <button class="btn secondary" id="reloadBtn">Obnovit</button>
+    </div>
+
+    <div id="out" class="notice">…</div>
+  </div>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc, getDoc, getDocs, setDoc, updateDoc,
+    serverTimestamp, collection, query
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const qs = new URLSearchParams(location.search);
+  const MODE = (qs.get("mode") || "").trim().toLowerCase();
+  const URL_ORG = (qs.get("org") || "").trim();
+  const URL_PROJECT = (qs.get("project") || "").trim();
+
+  const el = (id)=>document.getElementById(id);
+  const out = el("out");
+
+  let __user = null;
+  let __orgId = "";
+  let __projectId = "";
+  let __role = "worker";
+  let __projectRef = null;
+
+  const SITE_ADDRESS_IDS = ["siteStreet","siteNo","siteCity","siteZip"];
+  const INVESTOR_ADDRESS_IDS = ["invStreet","invNo","invCity","invZip"];
+
+  function uiPrefsRef(uid){ return doc(db, "users", uid, "prefs", "ui"); }
+
+  async function getUiPrefs(user){
+    const snap = await getDoc(uiPrefsRef(user.uid));
+    return snap.exists() ? (snap.data() || {}) : {};
+  }
+
+  async function setUiPrefs(user, patch){
+    await setDoc(uiPrefsRef(user.uid), patch, { merge:true });
+  }
+
+  function pad4(n){ return String(n).padStart(4,"0"); }
+
+  function num(v){
+    const s = String(v ?? "").trim().replace(/\s+/g,"").replace(",",".");
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function parseNumberFromId(id){
+    const m = String(id || "").match(/^0*(\d+)$/);
+    return m ? Number(m[1]) : 0;
+  }
+
+  function navUrl(url, projectId){
+    const u = new URL(url, location.href);
+    if(__orgId) u.searchParams.set("org", __orgId);
+    if(projectId) u.searchParams.set("project", projectId);
+    return u.pathname + "?" + u.searchParams.toString();
+  }
+
+  function goClientZone(){ window.location.href = navUrl("remeslnici.html", __projectId || null); }
+  function goList(){ window.location.href = navUrl("zakazky.html", __projectId || null); }
+  function goDashboard(){ window.location.href = navUrl("zakazka_dashboard.html", __projectId || null); }
+  function goOffer(){ window.location.href = navUrl("nabidka.html", __projectId || null); }
+  function goEkonomika(){ window.location.href = navUrl("ekonomika.html", __projectId || null); }
+  function goProstav(){ window.location.href = navUrl("prostavenost.html", __projectId || null); }
+  function goFaktury(){ window.location.href = navUrl("faktury.html", __projectId || null); }
+  function goSmlouva(){ window.location.href = navUrl("smlouva.html", __projectId || null); }
+  function goDenik(){ window.location.href = navUrl("stavebni_denik.html", __projectId || null); }
+  function goProtokoly(){ window.location.href = navUrl("protokoly.html", __projectId || null); }
+  function goHarmonogram(){ window.location.href = navUrl("harmonogram.html", __projectId || null); }
+
+  function goTestParovani(){
+    if(!__orgId || !__projectId){
+      alert("Chybí kontext zakázky (org / project). Otevři zakázku ze seznamu.");
+      return;
+    }
+    window.location.href = navUrl("testparovani.html", __projectId);
+  }
+
+  function goZamereniPodlah(){
+    if(!__orgId || !__projectId){
+      alert("Chybí kontext zakázky (org / project). Otevři zakázku ze seznamu.");
+      return;
+    }
+    window.location.href = navUrl("zamereni_podlah.html", __projectId);
+  }
+
+  el("backZoneBtn").onclick = goClientZone;
+  el("backListBtn").onclick = goList;
+  el("brandLink").onclick = (e)=>{ e.preventDefault(); goClientZone(); };
+  el("logoutBtn").onclick = async ()=>{
+    await signOut(auth);
+    window.location.href = "login.html";
+  };
+
+  el("dashBtn").onclick = goDashboard;
+  el("offerBtn").onclick = goOffer;
+  el("ekonomikaBtn").onclick = goEkonomika;
+  el("prostavBtn").onclick = goProstav;
+  el("fakturyBtn").onclick = goFaktury;
+  el("smlouvaBtn").onclick = goSmlouva;
+  el("denikBtn").onclick = goDenik;
+  el("protokolyBtn").onclick = goProtokoly;
+  el("testParovaniBtn").onclick = goTestParovani;
+  el("zamereniPodlahBtn").onclick = goZamereniPodlah;
+  el("harmonogramBtn").onclick = goHarmonogram;
+
+  async function loadMembership(){
+    const tryPaths = [
+      doc(db, "orgs", __orgId, "members", __user.uid),
+      doc(db, "orgs", __orgId, "users", __user.uid),
+    ];
+
+    for(const ref of tryPaths){
+      const snap = await getDoc(ref);
+      if(snap.exists()){
+        const mem = snap.data() || {};
+        if(mem.active !== true) throw new Error("Účet čeká na schválení správcem firmy.");
+        __role = mem.role || "worker";
+        return mem;
+      }
+    }
+    throw new Error("Nemáš přístup do této firmy.");
+  }
+
+  async function getNextProjectIdentity(){
+    const colRef = collection(db, "orgs", __orgId, "projects");
+    const snap = await getDocs(query(colRef));
+
+    let maxNo = 0;
+
+    snap.forEach(d=>{
+      const v = d.data() || {};
+      const n = (typeof v.number === "number" && v.number > 0)
+        ? v.number
+        : (typeof v.projectNo === "number" && v.projectNo > 0)
+          ? v.projectNo
+          : parseNumberFromId(d.id);
+
+      if(n > maxNo) maxNo = n;
+    });
+
+    const nextNo = maxNo + 1;
+    const year = new Date().getFullYear();
+    const code = pad4(nextNo);
+
+    return { nextNo, year, code };
+  }
+
+  async function createNewProjectIfNeeded(){
+    if(MODE !== "new") return;
+    if(__role !== "owner" && __role !== "admin"){
+      throw new Error("Novou zakázku může vytvořit pouze správce nebo admin firmy.");
+    }
+
+    out.textContent = "Zakládám novou zakázku…";
+
+    const { nextNo, year, code } = await getNextProjectIdentity();
+    const projectId = code;
+    const pRef = doc(db, "orgs", __orgId, "projects", projectId);
+
+    const exists = await getDoc(pRef);
+    if(exists.exists()){
+      throw new Error("Zakázka s tímto číslem už existuje. Obnov stránku a zkus znovu.");
+    }
+
+    await setDoc(pRef, {
+      number: nextNo,
+      projectNo: nextNo,
+      year,
+      code,
+
+      title: "",
+      place: "",
+      placeCity: "",
+
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      createdByUid: __user.uid,
+      createdByRole: __role,
+      createdBy: __user.uid,
+
+      assignedUids: [__user.uid],
+
+      offerStatus: "none",
+      offerTotal: 0,
+      paid: 0,
+      protokolTlak: false,
+      protokolZam: false,
+
+      investor: {
+        type: "person",
+        name: "",
+        contactPerson: "",
+        ico: "",
+        dic: "",
+        email: "",
+        phone: "",
+        address: {
+          street:"",
+          no:"",
+          city:"",
+          zip:"",
+          country:"Česká republika"
+        }
+      },
+
+      site: {
+        sameAsInvestor: false,
+        type: "",
+        cadastral: "",
+        address: {
+          street:"",
+          no:"",
+          city:"",
+          zip:""
+        },
+        parcel: "",
+        startDate: "",
+        endDate: "",
+        contractNo: "",
+        note: ""
+      },
+
+      customer: {
+        name: "",
+        email: "",
+        phone: "",
+        address: ""
+      },
+
+      source: "manual",
+      note: ""
+    });
+
+    __projectId = projectId;
+
+    await setUiPrefs(__user, {
+      orgId: __orgId,
+      activeProjectId: __projectId
+    });
+
+    const clean = new URL(location.href);
+    clean.searchParams.delete("mode");
+    clean.searchParams.set("project", __projectId);
+    history.replaceState({}, "", clean.pathname + "?" + clean.searchParams.toString());
+  }
+
+  async function loadProject(){
+    const prefs = await getUiPrefs(__user);
+
+    __orgId = (URL_ORG || prefs.orgId || "stavion").trim();
+    __projectId = (URL_PROJECT || prefs.activeProjectId || "").trim();
+
+    await setUiPrefs(__user, { orgId: __orgId, activeProjectId: __projectId || "" });
+
+    if(!__orgId) throw new Error("Chybí orgId.");
+    if(!__projectId) throw new Error("Nemáš zvolenou aktivní zakázku. Vrať se na seznam a otevři zakázku.");
+
+    el("orgPill").textContent = __orgId;
+    el("projPill").textContent = __projectId;
+
+    __projectRef = doc(db, "orgs", __orgId, "projects", __projectId);
+    const snap = await getDoc(__projectRef);
+    if(!snap.exists()) throw new Error("Zakázka neexistuje: " + __projectId);
+
+    return snap.data() || {};
+  }
+
+  function setVal(id, v){
+    el(id).value = (v ?? "");
+  }
+
+  function isSiteSameAsInvestorChecked(){
+    return !!el("siteSameAsInvestor").checked;
+  }
+
+  function copyInvestorAddressToSite(){
+    setVal("siteStreet", el("invStreet").value.trim());
+    setVal("siteNo", el("invNo").value.trim());
+    setVal("siteCity", el("invCity").value.trim());
+    setVal("siteZip", el("invZip").value.trim());
+  }
+
+  function updateSiteAddressReadonlyState(){
+    const canEdit = (__role === "owner" || __role === "admin");
+    const lockAddress = isSiteSameAsInvestorChecked();
+
+    SITE_ADDRESS_IDS.forEach((id)=>{
+      el(id).disabled = !canEdit || lockAddress;
+    });
+  }
+
+  function syncSiteAddressIfChecked(){
+    if(!isSiteSameAsInvestorChecked()) return;
+    copyInvestorAddressToSite();
+    updateSiteAddressReadonlyState();
+  }
+
+  function bindInvestorToSiteSync(){
+    INVESTOR_ADDRESS_IDS.forEach((id)=>{
+      el(id).addEventListener("input", syncSiteAddressIfChecked);
+      el(id).addEventListener("change", syncSiteAddressIfChecked);
+    });
+
+    el("siteSameAsInvestor").addEventListener("change", ()=>{
+      if(el("siteSameAsInvestor").checked){
+        copyInvestorAddressToSite();
+      }
+      updateSiteAddressReadonlyState();
+    });
+  }
+
+  function renderProject(v){
+    const no = v.number || v.projectNo || parseNumberFromId(__projectId) || __projectId;
+    const year = v.year || new Date().getFullYear();
+
+    el("hTitle").textContent = `Zakázka ${no}/${year}`;
+    el("hSub").textContent = (__role === "owner" || __role === "admin")
+      ? "Správce / admin firmy – můžeš upravovat a ukládat."
+      : "Pracovník – můžeš jen prohlížet (uložení je vypnuto).";
+
+    setVal("title", v.title || "");
+    setVal("place", v.place || "");
+    setVal("offerStatus", v.offerStatus || "none");
+    setVal("offerTotal", String(v.offerTotal || 0));
+    setVal("paid", String(v.paid || 0));
+    setVal("note", v.note || "");
+
+    const inv = v.investor || {};
+    const invAdr = (inv.address || {});
+    setVal("invType", inv.type || "person");
+    setVal("invName", inv.name || "");
+    setVal("invContact", inv.contactPerson || "");
+    setVal("invIco", inv.ico || "");
+    setVal("invDic", inv.dic || "");
+    setVal("invEmail", inv.email || "");
+    setVal("invPhone", inv.phone || "");
+    setVal("invStreet", invAdr.street || "");
+    setVal("invNo", invAdr.no || "");
+    setVal("invCity", invAdr.city || "");
+    setVal("invZip", invAdr.zip || "");
+    setVal("invCountry", invAdr.country || "Česká republika");
+
+    const site = v.site || {};
+    const siteAdr = (site.address || {});
+    el("siteSameAsInvestor").checked = !!site.sameAsInvestor;
+
+    setVal("siteType", site.type || "");
+    setVal("siteCadastral", site.cadastral || "");
+    setVal("siteStreet", siteAdr.street || "");
+    setVal("siteNo", siteAdr.no || "");
+    setVal("siteCity", siteAdr.city || "");
+    setVal("siteZip", siteAdr.zip || "");
+    setVal("siteParcel", site.parcel || "");
+    setVal("siteStart", site.startDate || "");
+    setVal("siteEnd", site.endDate || "");
+    setVal("siteContractNo", site.contractNo || "");
+    setVal("siteNote", site.note || "");
+
+    const canEdit = (__role === "owner" || __role === "admin");
+
+    [
+      "title","place","offerStatus","offerTotal","paid","assignedMode","note",
+      "invType","invName","invContact","invIco","invDic","invEmail","invPhone","invStreet","invNo","invCity","invZip","invCountry",
+      "siteSameAsInvestor","siteType","siteCadastral","siteParcel","siteStart","siteEnd","siteContractNo","siteNote"
+    ].forEach(id=>{
+      el(id).disabled = !canEdit;
+    });
+
+    ["siteStreet","siteNo","siteCity","siteZip"].forEach(id=>{
+      el(id).disabled = !canEdit;
+    });
+
+    if(el("siteSameAsInvestor").checked){
+      copyInvestorAddressToSite();
+    }
+
+    updateSiteAddressReadonlyState();
+
+    el("saveBtn").disabled = !canEdit;
+    out.textContent = "Načteno.";
+  }
+
+  function buildPatch(){
+    const sameAsInvestor = isSiteSameAsInvestorChecked();
+
+    if(sameAsInvestor){
+      copyInvestorAddressToSite();
+    }
+
+    const placeShort = el("place").value.trim() || el("siteCity").value.trim();
+    const siteCity = el("siteCity").value.trim();
+    const investorName = el("invName").value.trim();
+    const investorEmail = el("invEmail").value.trim();
+    const investorPhone = el("invPhone").value.trim();
+    const investorAddress = [
+      [el("invStreet").value.trim(), el("invNo").value.trim()].filter(Boolean).join(" ").trim(),
+      [el("invZip").value.trim(), el("invCity").value.trim()].filter(Boolean).join(" ").trim()
+    ].filter(Boolean).join(", ").trim();
+
+    return {
+      title: el("title").value.trim(),
+      place: placeShort,
+      placeCity: siteCity,
+      offerStatus: el("offerStatus").value,
+      offerTotal: num(el("offerTotal").value),
+      paid: num(el("paid").value),
+
+      investor: {
+        type: el("invType").value,
+        name: investorName,
+        contactPerson: el("invContact").value.trim(),
+        ico: el("invIco").value.trim(),
+        dic: el("invDic").value.trim(),
+        email: investorEmail,
+        phone: investorPhone,
+        address: {
+          street: el("invStreet").value.trim(),
+          no: el("invNo").value.trim(),
+          city: el("invCity").value.trim(),
+          zip: el("invZip").value.trim(),
+          country: el("invCountry").value.trim() || "Česká republika"
+        }
+      },
+
+      site: {
+        sameAsInvestor,
+        type: el("siteType").value.trim(),
+        cadastral: el("siteCadastral").value.trim(),
+        address: {
+          street: el("siteStreet").value.trim(),
+          no: el("siteNo").value.trim(),
+          city: siteCity,
+          zip: el("siteZip").value.trim()
+        },
+        parcel: el("siteParcel").value.trim(),
+        startDate: el("siteStart").value || "",
+        endDate: el("siteEnd").value || "",
+        contractNo: el("siteContractNo").value.trim(),
+        note: el("siteNote").value.trim()
+      },
+
+      customer: {
+        name: investorName,
+        email: investorEmail,
+        phone: investorPhone,
+        address: investorAddress
+      },
+
+      note: el("note").value.trim(),
+      updatedAt: serverTimestamp(),
+      updatedBy: __user.uid,
+      updatedByUid: __user.uid
+    };
+  }
+
+  async function saveProject(){
+    if(__role !== "owner" && __role !== "admin") return;
+
+    const patch = buildPatch();
+
+    if(el("assignedMode").value === "me"){
+      patch.assignedUids = [__user.uid];
+    }
+
+    out.textContent = "Ukládám…";
+    await updateDoc(__projectRef, patch);
+    await setUiPrefs(__user, { orgId: __orgId, activeProjectId: __projectId });
+    out.textContent = "Uloženo ✅";
+  }
+
+  el("saveBtn").onclick = async ()=>{
+    try{
+      el("saveBtn").disabled = true;
+      await saveProject();
+    }catch(err){
+      console.error(err);
+      alert(err?.message || err);
+      out.textContent = "Chyba: " + (err?.message || err);
+    }finally{
+      el("saveBtn").disabled = !(__role === "owner" || __role === "admin");
+    }
+  };
+
+  el("reloadBtn").onclick = async ()=>{
+    try{
+      out.textContent = "Obnovuji…";
+      const v = await loadProject();
+      renderProject(v);
+    }catch(err){
+      console.error(err);
+      alert(err?.message || err);
+      out.textContent = "Chyba: " + (err?.message || err);
+    }
+  };
+
+  bindInvestorToSiteSync();
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      window.location.href = "login.html";
+      return;
+    }
+
+    __user = user;
+
+    try{
+      out.textContent = "Načítám…";
+
+      const prefs = await getUiPrefs(__user);
+      __orgId = (URL_ORG || prefs.orgId || "stavion").trim();
+      await setUiPrefs(__user, { orgId: __orgId });
+
+      await loadMembership();
+      await createNewProjectIfNeeded();
+
+      const v = await loadProject();
+      renderProject(v);
+    }catch(err){
+      console.error(err);
+      out.textContent = "Chyba: " + (err?.message || err);
+      alert(err?.message || err);
+    }
+  });
+</script>
+</body>
+</html>

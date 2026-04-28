@@ -1,0 +1,2986 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Prostavěnost</title>
+  <meta name="theme-color" content="#ff7a00" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --dark:#0f2747;
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+      --chip:#f2f4f7;
+      --soft:#fafbfc;
+
+      --tableMin:2240px;
+      --tableCols:
+        165px
+        130px
+        130px
+        260px
+        60px
+        95px
+        110px
+        120px
+        120px
+        95px
+        95px
+        105px
+        130px
+        120px
+        120px
+        130px
+        150px
+        170px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      position:sticky;
+      top:0;
+      z-index:80;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:none;
+      margin:0;
+      padding:14px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+
+    .brand b{
+      font-size:18px;
+      letter-spacing:.02em;
+    }
+
+    .brand span{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .headActions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .dot{
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:var(--ok);
+      display:inline-block;
+    }
+
+    main{
+      width:100%;
+      max-width:none;
+      margin:0;
+      padding:16px 20px 28px;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      width:100%;
+      max-width:none;
+      min-width:0;
+    }
+
+    .topGrid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+    }
+
+    @media(min-width:1120px){
+      .topGrid{
+        grid-template-columns:1.3fr 1fr;
+        align-items:start;
+      }
+    }
+
+    .gridMeta{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    @media(min-width:780px){
+      .gridMeta{grid-template-columns:repeat(2,1fr)}
+    }
+
+    .kpiGrid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+    }
+
+    @media(min-width:950px){
+      .kpiGrid{grid-template-columns:repeat(4,1fr)}
+    }
+
+    @media(min-width:1450px){
+      .kpiGrid{grid-template-columns:repeat(8,1fr)}
+    }
+
+    .barGrid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    @media(min-width:1180px){
+      .barGrid{grid-template-columns:1fr 1fr}
+    }
+
+    h1,h2,h3{margin:0}
+    h2{font-size:18px;margin-bottom:6px}
+    h3{font-size:15px;margin-bottom:6px}
+
+    .sub{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.5;
+      margin-top:4px;
+    }
+
+    .notice{
+      margin-top:10px;
+      border-radius:14px;
+      padding:12px;
+      font-size:13px;
+      white-space:pre-wrap;
+      word-break:break-word;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--muted);
+    }
+    .okBox{background:#ecfdf3;border-color:#abefc6;color:#067647}
+    .warnBox{background:#fffaeb;border-color:#fedf89;color:#b54708}
+    .errBox{background:#fef3f2;border-color:#fecdca;color:#b42318}
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:12px;
+    }
+
+    .toolbarRight{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .btn{
+      border:0;
+      background:var(--accent);
+      color:#fff;
+      font-weight:900;
+      padding:10px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .btn:hover{background:var(--accent2)}
+    .btn.secondary{
+      background:#fff;
+      color:#111827;
+      border:1px solid var(--border);
+    }
+    .btn.secondary:hover{background:#f8fafc}
+    .btn.ghost{
+      background:#eef1f5;
+      color:#111827;
+    }
+    .btn.ghost:hover{background:#e4e7ec}
+    .btn.ok{background:var(--ok)}
+    .btn.ok:hover{filter:brightness(.95)}
+    .btn.small{
+      padding:8px 11px;
+      border-radius:10px;
+      font-size:12px;
+    }
+    .btn:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    input,select,textarea{
+      width:100%;
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:12px;
+      padding:10px 12px;
+      font:inherit;
+      outline:none;
+    }
+
+    input:focus,select:focus,textarea:focus{
+      border-color:rgba(255,122,0,.55);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12);
+    }
+
+    .statusRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid var(--border);
+      background:var(--chip);
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:11px;
+      color:#344054;
+      white-space:nowrap;
+    }
+
+    .chip.ok{color:#067647;background:#ecfdf3;border-color:#abefc6}
+    .chip.warn{color:#b54708;background:#fffaeb;border-color:#fedf89}
+    .chip.err{color:#b42318;background:#fef3f2;border-color:#fecdca}
+
+    .metaBox{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:var(--soft);
+      padding:14px;
+      min-width:0;
+    }
+
+    .metaLine{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:4px 0;
+      font-size:13px;
+      border-bottom:1px dashed #eceff3;
+    }
+    .metaLine:last-child{border-bottom:none}
+    .metaLine span{color:var(--muted)}
+    .metaLine b{text-align:right}
+
+    .kpi{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:14px;
+      padding:14px;
+      min-width:0;
+    }
+
+    .kpi .k{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:8px;
+    }
+
+    .kpi .v{
+      font-size:20px;
+      font-weight:1000;
+      line-height:1.1;
+      word-break:break-word;
+    }
+
+    .kpi .x{
+      margin-top:8px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .barCard{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:14px;
+      padding:14px;
+      min-width:0;
+    }
+
+    .barHead{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:10px;
+      margin-bottom:8px;
+      flex-wrap:wrap;
+    }
+
+    .barHead .title{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .barHead .value{
+      font-size:24px;
+      font-weight:1000;
+      line-height:1.05;
+    }
+
+    .statusBadge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:1000;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+      border:1px solid var(--border);
+    }
+    .statusBadge.ok{background:#ecfdf3;color:#067647;border-color:#abefc6}
+    .statusBadge.warn{background:#fffaeb;color:#b54708;border-color:#fedf89}
+    .statusBadge.err{background:#fef3f2;color:#b42318;border-color:#fecdca}
+
+    .progressTrack{
+      height:12px;
+      background:#edf2f7;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid #e5e7eb;
+    }
+
+    .progressFill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border-radius:999px;
+    }
+
+    .progressMeta{
+      margin-top:8px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .tableControls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:flex-end;
+      margin-bottom:12px;
+    }
+
+    .tableControls .field{
+      flex:1 1 220px;
+      min-width:220px;
+    }
+
+    .tableOuter{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      overflow:hidden;
+      width:100%;
+    }
+
+    .tableWrap{
+      width:100%;
+      max-width:100%;
+      overflow-x:auto;
+      overflow-y:hidden;
+      background:#fff;
+      -webkit-overflow-scrolling:touch;
+    }
+
+    .tableInner{
+      min-width:var(--tableMin);
+      width:max-content;
+    }
+
+    .tableHead{
+      display:grid;
+      grid-template-columns:var(--tableCols);
+      gap:0;
+      background:#fafafa;
+      border-bottom:1px solid var(--border);
+      font-size:12px;
+      color:#475467;
+      font-weight:700;
+      padding:0 10px;
+      position:sticky;
+      top:0;
+      z-index:2;
+    }
+
+    .tableHead > div{
+      padding:11px 8px;
+      white-space:nowrap;
+    }
+
+    .rows{
+      display:flex;
+      flex-direction:column;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns:var(--tableCols);
+      gap:0;
+      padding:0 10px;
+      border-bottom:1px solid var(--border);
+      align-items:stretch;
+      min-width:0;
+      transition:.15s ease;
+    }
+
+    .row:hover{
+      background:#fcfcfd;
+    }
+
+    .row.excluded{
+      background:#fafafa;
+      opacity:.82;
+    }
+
+    .row.excluded .cell{
+      color:#98a2b3;
+    }
+
+    .row.excluded .strike{
+      text-decoration:line-through;
+      text-decoration-thickness:2px;
+    }
+
+    .cell{
+      padding:10px 8px;
+      font-size:13px;
+      display:flex;
+      align-items:center;
+      min-height:74px;
+      min-width:0;
+    }
+
+    .cell.center{justify-content:center}
+    .cell.right{justify-content:flex-end}
+    .cell.stack{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      justify-content:center;
+      gap:4px;
+    }
+
+    .lineInput{
+      width:100%;
+      min-width:0;
+      text-align:right;
+      padding:8px 10px;
+      font-size:13px;
+      border-radius:10px;
+    }
+
+    .rowAmount{
+      font-weight:1000;
+      white-space:nowrap;
+    }
+
+    .mini{
+      font-size:11px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+
+    .smallMono{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+      font-size:11px;
+      color:#475467;
+    }
+
+    .diffPos{color:#067647;font-weight:1000}
+    .diffNeg{color:#b42318;font-weight:1000}
+    .diffZero{color:#667085;font-weight:700}
+
+    .excludeBox{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      justify-content:flex-start;
+      width:100%;
+    }
+
+    .excludeBox input[type="checkbox"]{
+      width:18px;
+      height:18px;
+      margin:0;
+      accent-color:#d92d20;
+      box-shadow:none;
+    }
+
+    .excludeLabel{
+      font-size:12px;
+      font-weight:700;
+      color:#344054;
+      line-height:1.2;
+    }
+
+    .excludeTag{
+      display:inline-flex;
+      align-items:center;
+      padding:5px 9px;
+      border-radius:999px;
+      border:1px solid #fecdca;
+      background:#fef3f2;
+      color:#b42318;
+      font-size:11px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+    }
+
+    .invoiceList{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      margin-top:8px;
+    }
+
+    @media(min-width:1200px){
+      .invoiceList{
+        grid-template-columns:repeat(3, minmax(0,1fr));
+      }
+    }
+
+    .invoiceCard{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+      min-width:0;
+    }
+
+    .invoiceTop{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+      flex-wrap:wrap;
+      margin-bottom:8px;
+    }
+
+    .invoiceTitle{
+      font-weight:1000;
+      font-size:14px;
+    }
+
+    .invoiceMeta{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .footerNote{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:10px;
+    }
+
+    .scrollHint{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      background:#fffaf5;
+      color:#9a3412;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .mobileRows{
+      display:none;
+      grid-template-columns:1fr;
+      gap:12px;
+      padding:12px;
+      background:#fff;
+    }
+
+    .mcard{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      padding:14px;
+      display:grid;
+      gap:12px;
+      transition:.15s ease;
+    }
+
+    .mcard.excluded{
+      opacity:.82;
+      background:#fafafa;
+    }
+
+    .mcard.excluded .mtitle{
+      text-decoration:line-through;
+      text-decoration-thickness:2px;
+      color:#98a2b3;
+    }
+
+    .mhead{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+
+    .mtitle{
+      font-size:14px;
+      font-weight:1000;
+    }
+
+    .mcode{
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    .mgrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px 12px;
+    }
+
+    .mfield{
+      min-width:0;
+    }
+
+    .mfield.full{
+      grid-column:1/-1;
+    }
+
+    .mfield label{
+      margin-bottom:5px;
+    }
+
+    .mvalue{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px 12px;
+      background:#f9fafb;
+      min-height:42px;
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .mvalue.left{
+      justify-content:flex-start;
+      font-weight:600;
+    }
+
+    #pdfExportArea{
+      position:absolute;
+      left:-99999px;
+      top:0;
+      width:210mm;
+      background:#fff;
+      color:#111827;
+      padding:0;
+    }
+
+    .pdfPage{
+      width:210mm;
+      min-height:297mm;
+      padding:12mm;
+      box-sizing:border-box;
+      background:#fff;
+      font-family:Arial,sans-serif;
+    }
+
+    .pdfTitle{
+      font-size:16px;
+      font-weight:700;
+      margin-bottom:8px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+
+    .pdfSub{
+      font-size:10px;
+      color:#555;
+      margin-bottom:10px;
+      line-height:1.45;
+    }
+
+    .pdfTable{
+      width:100%;
+      border-collapse:collapse;
+      font-size:8px;
+    }
+
+    .pdfTable th,.pdfTable td{
+      border:1px solid #d1d5db;
+      padding:4px 5px;
+      vertical-align:top;
+    }
+
+    .pdfTable th{
+      background:#f5f5f5;
+      font-weight:700;
+    }
+
+    .pdfExcluded{
+      background:#fff1f2;
+      color:#b42318;
+      font-weight:700;
+    }
+
+    @media(max-width:1600px){
+      :root{
+        --tableMin:1920px;
+        --tableCols:
+          150px
+          120px
+          120px
+          235px
+          55px
+          88px
+          102px
+          112px
+          112px
+          88px
+          88px
+          98px
+          122px
+          112px
+          112px
+          122px
+          140px
+          155px;
+      }
+      .tableHead,.row{font-size:12px}
+      .cell{min-height:68px}
+      .lineInput{padding:7px 9px}
+    }
+
+    @media(max-width:1280px){
+      :root{
+        --tableMin:1720px;
+        --tableCols:
+          135px
+          110px
+          110px
+          205px
+          52px
+          82px
+          96px
+          106px
+          106px
+          82px
+          82px
+          92px
+          116px
+          106px
+          106px
+          116px
+          130px
+          140px;
+      }
+      .scrollHint{font-size:11px}
+      .brand span{font-size:11px}
+      .kpi .v{font-size:18px}
+    }
+
+    @media(max-width:860px){
+      .tableWrap{display:none}
+      .mobileRows{display:grid}
+      .scrollHint{display:none}
+      .toolbar{align-items:flex-start}
+      .tableControls .field{min-width:100%}
+      .mgrid{grid-template-columns:1fr}
+      .topGrid{grid-template-columns:1fr}
+      .headActions{width:100%}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <b>STAVION.cz</b>
+      <span>Prostavěnost – prázdná skutečnost nic nepočítá, schválené nabídky, faktury ze zakázky</span>
+    </div>
+
+    <div class="headActions">
+      <span class="pill"><span class="dot"></span> Stav: <b id="headState">Načítám…</b></span>
+      <span class="pill">Projekt: <b id="headProject">—</b></span>
+      <button class="btn secondary small" id="backBtn">Zpět</button>
+      <button class="btn ghost small" id="reloadBtn">Obnovit data</button>
+      <button class="btn secondary small" id="pdfBtn">Vygenerovat PDF</button>
+      <button class="btn secondary small" id="invoiceBtn">Vystavit fakturu</button>
+      <button class="btn ok small" id="saveBtn">Uložit prostavěnost</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="layout">
+
+    <div class="card">
+      <h2>Dashboard prostavěnosti</h2>
+      <div class="sub">
+        Dokud není vyplněná <b>Skutečnost</b>, položka se nevyhodnocuje jako méněpráce ani vícepráce.
+        Prázdná skutečnost tedy drží <b>Rozdíl</b>, <b>Rozdíl Kč</b>, <b>Hotovo</b> i <b>K fakturaci</b> na nule.
+      </div>
+
+      <div class="barGrid" style="margin-top:12px">
+        <div class="barCard">
+          <div class="barHead">
+            <div>
+              <div class="title">Hotovo ze skutečné výměry</div>
+              <div class="value" id="dashOverallPct">0,00 %</div>
+            </div>
+            <div class="statusBadge ok" id="progressBadge">Bez prostavěnosti</div>
+          </div>
+          <div class="progressTrack"><div class="progressFill" id="progressFill"></div></div>
+          <div class="progressMeta">
+            <span>Hodnota hotového: <b id="metaDoneValue">0,00 CZK</b></span>
+            <span>Aktualizovaná hodnota zakázky: <b id="metaUpdatedBudget">0,00 CZK</b></span>
+          </div>
+        </div>
+
+        <div class="barCard">
+          <div class="barHead">
+            <div>
+              <div class="title">Uhrazena vs. hodnota hotového</div>
+              <div class="value" id="dashCompareValue">0,00 CZK</div>
+            </div>
+            <div class="statusBadge ok" id="compareBadge">Srovnáno</div>
+          </div>
+          <div class="progressTrack"><div class="progressFill" id="compareFill"></div></div>
+          <div class="progressMeta">
+            <span>Mělo by být uhrazeno: <b id="metaShouldPaid">0,00 CZK</b></span>
+            <span>Skutečně uhrazeno: <b id="metaPaidEx">0,00 CZK</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpiGrid">
+        <div class="kpi">
+          <div class="k">Původní nabídka</div>
+          <div class="v" id="kpiOriginalOffer">0,00 CZK</div>
+          <div class="x">Celá schválená nabídka bez ohledu na vyřazení.</div>
+        </div>
+
+        <div class="kpi">
+          <div class="k">Vyškrtnuto</div>
+          <div class="v" id="kpiExcludedValue">0,00 CZK</div>
+          <div class="x">Součet vyřazených položek.</div>
+        </div>
+
+        <div class="kpi">
+          <div class="k">Vícepráce</div>
+          <div class="v" id="kpiMoreWorks">0,00 CZK</div>
+          <div class="x">Aktivní položky navýšené proti nabídce.</div>
+        </div>
+
+        <div class="kpi">
+          <div class="k">Méněpráce</div>
+          <div class="v" id="kpiLessWorks">0,00 CZK</div>
+          <div class="x">Aktivní položky snížené proti nabídce.</div>
+        </div>
+
+        <div class="kpi">
+          <div class="k">Saldo změn</div>
+          <div class="v" id="kpiChangeSaldo">0,00 CZK</div>
+          <div class="x">Vícepráce mínus vyškrtnuto a mínus méněpráce.</div>
+        </div>
+
+        <div class="kpi">
+          <div class="k">Aktualizovaný rozpočet</div>
+          <div class="v" id="kpiUpdatedBudget">0,00 CZK</div>
+          <div class="x">Původní nabídka po všech změnách.</div>
+        </div>
+
+        <div class="kpi">
+          <div class="k">K fakturaci nyní</div>
+          <div class="v" id="kpiToInvoiceEx">0,00 CZK</div>
+          <div class="x">Jen aktivní položky s množstvím k fakturaci.</div>
+        </div>
+
+        <div class="kpi">
+          <div class="k">Položek do faktury</div>
+          <div class="v" id="kpiInvoiceLines">0</div>
+          <div class="x">Jen aktivní položky s hodnotou k fakturaci &gt; 0.</div>
+        </div>
+      </div>
+
+      <div class="notice" id="sumStatus">Souhrn se připravuje…</div>
+    </div>
+
+    <div class="topGrid">
+      <div class="card">
+        <h2>Projekt a investor</h2>
+        <div class="sub">Údaje se načítají automaticky ze zakázky. Bez parametru <span class="smallMono">project</span> v URL se nic nenačte.</div>
+
+        <div class="gridMeta" style="margin-top:12px">
+          <div class="metaBox">
+            <h3>Zakázka</h3>
+            <div class="metaLine"><span>Název</span><b id="projectTitle">—</b></div>
+            <div class="metaLine"><span>Typ</span><b id="projectType">—</b></div>
+            <div class="metaLine"><span>Kód projektu</span><b id="projectCode">—</b></div>
+            <div class="metaLine"><span>Místo</span><b id="projectPlace">—</b></div>
+            <div class="metaLine"><span>Adresa stavby</span><b id="projectSiteAddr">—</b></div>
+          </div>
+
+          <div class="metaBox">
+            <h3>Investor</h3>
+            <div class="metaLine"><span>Jméno / firma</span><b id="buyerName">—</b></div>
+            <div class="metaLine"><span>Kontaktní osoba</span><b id="buyerContact">—</b></div>
+            <div class="metaLine"><span>E-mail</span><b id="buyerEmail">—</b></div>
+            <div class="metaLine"><span>Telefon</span><b id="buyerPhone">—</b></div>
+            <div class="metaLine"><span>Adresa</span><b id="buyerAddr">—</b></div>
+          </div>
+        </div>
+
+        <div class="statusRow">
+          <span class="chip ok">Schválené nabídky: <b id="approvedOffersCount">0</b></span>
+          <span class="chip">Položek celkem: <b id="approvedItemsCount">0</b></span>
+          <span class="chip err">Vyřazených položek: <b id="excludedItemsCount">0</b></span>
+          <span class="chip warn">Položek do faktury: <b id="invoiceLinesCount">0</b></span>
+          <span class="chip">Faktur celkem: <b id="issuedInvoicesCount">0</b></span>
+          <span class="chip ok">Uhraz. faktur: <b id="paidInvoicesCount">0</b></span>
+        </div>
+
+        <div id="out" class="notice">Načítám data…</div>
+      </div>
+
+      <div class="card">
+        <h2>Faktury ze zakázky</h2>
+        <div class="sub">
+          Faktury se načítají přímo ze zakázky a zároveň i z centrálních vystavených faktur navázaných na
+          <span class="smallMono">projectId</span>, <span class="smallMono">projectCode</span> nebo schválené nabídky.
+        </div>
+        <div id="invoiceList" class="invoiceList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>Položky ze schválených nabídek</h2>
+          <div class="sub">
+            Dokud není vyplněna <b>Skutečnost</b>, řádek zůstává neutrální a nic nestrhává do mínusu.
+          </div>
+        </div>
+
+        <div class="toolbarRight">
+          <button class="btn ghost small" id="clearVisibleBtn">Vynulovat zobrazené řádky</button>
+        </div>
+      </div>
+
+      <div class="tableControls">
+        <div class="field">
+          <label>Filtrovat</label>
+          <input id="filterInput" placeholder="Hledat podle nabídky / skupiny / podskupiny / položky / MJ…" />
+        </div>
+
+        <div class="field">
+          <label>Jen nabídka</label>
+          <select id="offerFilter">
+            <option value="">Všechny schválené nabídky</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Řazení</label>
+          <select id="sortMode">
+            <option value="offer">Dle nabídky</option>
+            <option value="group">Dle skupiny</option>
+            <option value="price_desc">Dle ceny – od nejvyšší</option>
+            <option value="price_asc">Dle ceny – od nejnižší</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tableOuter">
+        <div class="scrollHint">
+          <span>Na desktopu je tabulka, na mobilu se přepne na karty. Prázdná skutečnost = nic se ještě nevyhodnocuje.</span>
+          <span>↔ posuv tabulky</span>
+        </div>
+
+        <div class="tableWrap" id="tableWrap">
+          <div class="tableInner">
+            <div class="tableHead">
+              <div>Nabídka</div>
+              <div>Skupina</div>
+              <div>Podskupina</div>
+              <div>Položka</div>
+              <div class="center">MJ</div>
+              <div class="right">Nabídka</div>
+              <div class="right">Jedn. cena</div>
+              <div class="right">Cena nabídky</div>
+              <div class="right">Skutečnost</div>
+              <div class="right">Rozdíl</div>
+              <div class="right">% hotovo</div>
+              <div class="right">Hotovo</div>
+              <div class="right">Hodnota hotového</div>
+              <div class="right">Rozdíl Kč</div>
+              <div class="right">K fakturaci nyní</div>
+              <div class="right">K fakturaci Kč</div>
+              <div>Vyřadit</div>
+              <div>Poznámka</div>
+            </div>
+            <div class="rows" id="itemsRows"></div>
+          </div>
+        </div>
+
+        <div class="mobileRows" id="mobileRows"></div>
+      </div>
+
+      <div class="footerNote">
+        Uložení se zapisuje do dokumentu <span class="smallMono">orgs/{orgId}/projects/{projectId}/meta/progress</span>.
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="pdfExportArea"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    getDocs,
+    collection,
+    setDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const { jsPDF } = window.jspdf;
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const PAID_STATUSES = new Set([
+    "paid","uhrazeno","settled","paid_full","fully_paid","zaplaceno","uhrazená","uhrazena","paidfull","paid-full"
+  ]);
+
+  const APPROVED_STATUSES = new Set([
+    "approved","schvaleno","schváleno","accepted","final","potvrzeno","confirmed"
+  ]);
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const qs = new URLSearchParams(location.search);
+  const orgId = (qs.get("org") || "").trim();
+  const projectId = (qs.get("project") || "").trim();
+
+  const el = (id)=>document.getElementById(id);
+
+  let __user = null;
+  let __org = null;
+  let __project = null;
+  let __role = "worker";
+
+  let approvedOffers = [];
+  let approvedOfferIds = [];
+  let allProjectInvoices = [];
+  let paidInvoices = [];
+  let progressMap = {};
+  let items = [];
+  let visibleItems = [];
+  let rowDom = new Map();
+  let mobileDom = new Map();
+
+  function safeText(id, value){
+    const node = el(id);
+    if(node) node.textContent = value;
+  }
+
+  function money(n, cur="CZK"){
+    return Number(n || 0).toLocaleString("cs-CZ", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) + " " + cur;
+  }
+
+  function moneyNoCur(n){
+    return Number(n || 0).toLocaleString("cs-CZ", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function num(v){
+    const s = String(v ?? "").trim().replace(/\s+/g, "").replace(/,/g, ".");
+    if(!s) return 0;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function round2(n){
+    return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+  }
+
+  function parseNullableNumber(v){
+    const raw = String(v ?? "").trim();
+    if(!raw) return null;
+    const n = num(raw);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function clamp(n, min, max){
+    return Math.min(max, Math.max(min, Number(n || 0)));
+  }
+
+  function emptyIfZero(v){
+    return Number(v || 0) === 0 ? "" : String(round2(v)).replace(".", ",");
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function formatDateCZ(iso){
+    if(!iso) return "—";
+    const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(m) return `${m[3]}.${m[2]}.${m[1]}`;
+    const d = new Date(iso);
+    if(!Number.isNaN(d.getTime())) return d.toLocaleDateString("cs-CZ");
+    return String(iso);
+  }
+
+  function setHeadState(text){
+    safeText("headState", text || "—");
+  }
+
+  function setNotice(text, mode="info"){
+    const box = el("out");
+    if(!box) return;
+    box.className = "notice";
+    if(mode === "ok") box.classList.add("okBox");
+    if(mode === "warn") box.classList.add("warnBox");
+    if(mode === "err") box.classList.add("errBox");
+    box.textContent = text;
+  }
+
+  function buildAddress(a){
+    if(!a || typeof a !== "object") return "—";
+    const left = [a.street, a.no || a.number].filter(Boolean).join(" ");
+    const right = [a.zip, a.city].filter(Boolean).join(" ");
+    return [left, right, a.country].filter(Boolean).join(", ") || "—";
+  }
+
+  function buildItemKey(parts){
+    return [
+      parts.offerId || "",
+      parts.groupIndex ?? "",
+      parts.subgroupIndex ?? "",
+      parts.itemIndex ?? "",
+      parts.groupName || "",
+      parts.subgroupName || "",
+      parts.name || "",
+      parts.unit || ""
+    ].join("|||");
+  }
+
+  function normalizeOfferTitle(off){
+    return off.offerNumber || off.title || off.name || off.id || "Nabídka";
+  }
+
+  function normalizeGroupName(g, i){
+    return String(g?.name || g?.title || `Skupina ${i+1}`);
+  }
+
+  function normalizeSubgroupName(sg, i){
+    return String(sg?.name || sg?.title || `Podskupina ${i+1}`);
+  }
+
+  function isOfferApproved(offer){
+    if(!offer || typeof offer !== "object") return false;
+    if(offer.approved === true) return true;
+    if(offer.isApproved === true) return true;
+    if(offer.accepted === true) return true;
+    if(offer.approvedAt) return true;
+    const st = String(offer.status || offer.state || "").trim().toLowerCase();
+    return APPROVED_STATUSES.has(st);
+  }
+
+  function normalizeInvoiceStatus(inv){
+    const st = String(inv.status || inv.paymentStatus || inv.state || "").trim();
+    if(!st) return "—";
+    return st;
+  }
+
+  function isInvoicePaid(inv){
+    const st = String(inv.status || inv.paymentStatus || inv.state || "").trim().toLowerCase();
+    if(PAID_STATUSES.has(st)) return true;
+    if(inv.paid === true) return true;
+    if(inv.isPaid === true) return true;
+    if(inv.settled === true) return true;
+    if(inv.payment?.paid === true) return true;
+    if(inv.payment?.status && PAID_STATUSES.has(String(inv.payment.status).trim().toLowerCase())) return true;
+    if(num(inv.totals?.remaining || 0) === 0 && num(inv.totals?.incVat || inv.totals?.exVat || inv.total || 0) > 0) return true;
+    return false;
+  }
+
+  function isExcluded(it){
+    return it.excluded === true;
+  }
+
+  function hasRealQty(it){
+    return it.realQty != null;
+  }
+
+  function activeItems(){
+    return items.filter(x => !isExcluded(x));
+  }
+
+  function invoiceReadyItems(){
+    return items.filter(x => !isExcluded(x) && hasRealQty(x) && effectiveInvoiceQty(x) > 0);
+  }
+
+  function offerQty(it){
+    return num(it.qty);
+  }
+
+  function realQty(it){
+    if(it.realQty == null) return 0;
+    return num(it.realQty);
+  }
+
+  function donePercent(it){
+    if(isExcluded(it)) return 0;
+    if(!hasRealQty(it)) return 0;
+    return it.percentDone == null ? 0 : clamp(num(it.percentDone), 0, 100);
+  }
+
+  function isFullyDone(it){
+    return !isExcluded(it) && hasRealQty(it) && donePercent(it) >= 100;
+  }
+
+  function doneQty(it){
+    if(isExcluded(it)) return 0;
+    if(!hasRealQty(it)) return 0;
+    return round2(realQty(it) * (donePercent(it) / 100));
+  }
+
+  function displayedOfferValue(it){
+    return round2(offerQty(it) * num(it.unitPrice));
+  }
+
+  function offerValue(it){
+    if(isExcluded(it)) return 0;
+    return displayedOfferValue(it);
+  }
+
+  function realValue(it){
+    if(isExcluded(it)) return 0;
+    if(!hasRealQty(it)) return 0;
+    return round2(realQty(it) * num(it.unitPrice));
+  }
+
+  function diffQty(it){
+    if(isExcluded(it)) return 0;
+    if(!hasRealQty(it)) return 0;
+    return round2(realQty(it) - offerQty(it));
+  }
+
+  function doneValue(it){
+    if(isExcluded(it)) return 0;
+    if(!hasRealQty(it)) return 0;
+    return round2(doneQty(it) * num(it.unitPrice));
+  }
+
+  function autoInvoiceQty(it){
+    if(isExcluded(it)) return 0;
+    if(!hasRealQty(it)) return 0;
+    return doneQty(it);
+  }
+
+  function effectiveInvoiceQty(it){
+    if(isExcluded(it)) return 0;
+    if(!hasRealQty(it)) return 0;
+    if(it.invoiceQtyManual === true){
+      return it.invoiceQtyNow == null ? 0 : num(it.invoiceQtyNow);
+    }
+    return autoInvoiceQty(it);
+  }
+
+  function lineNowAmount(it){
+    if(isExcluded(it)) return 0;
+    if(!hasRealQty(it)) return 0;
+    return round2(effectiveInvoiceQty(it) * num(it.unitPrice));
+  }
+
+  function diffValue(it){
+    if(isExcluded(it)) return 0;
+    if(!hasRealQty(it)) return 0;
+    return round2(realValue(it) - offerValue(it));
+  }
+
+  function parseMathExpression(raw){
+    const text = String(raw ?? "").trim();
+    if(!text) return { empty:true, valid:true, value:null };
+
+    const normalized = text.replace(/,/g, ".");
+    if(!/^[0-9+\-*/().\s]+$/.test(normalized)){
+      return { empty:false, valid:false, value:null };
+    }
+
+    try{
+      const value = Function(`"use strict"; return (${normalized});`)();
+      if(typeof value !== "number" || !Number.isFinite(value)){
+        return { empty:false, valid:false, value:null };
+      }
+      return { empty:false, valid:true, value };
+    }catch{
+      return { empty:false, valid:false, value:null };
+    }
+  }
+
+  function updateDiffCell(cell, val, isMoney=false, cur="CZK"){
+    if(!cell) return;
+    const cls = val > 0 ? "diffPos" : val < 0 ? "diffNeg" : "diffZero";
+
+    if(cell.classList.contains("mvalue")){
+      cell.className = `mvalue ${cls}`;
+      const sign = val > 0 ? "+" : "";
+      cell.textContent = isMoney ? sign + money(val, cur) : sign + moneyNoCur(val);
+      return;
+    }
+
+    cell.className = `cell right ${cls}`;
+    const sign = val > 0 ? "+" : "";
+    cell.textContent = isMoney ? sign + money(val, cur) : sign + moneyNoCur(val);
+  }
+
+  async function loadMembership(){
+    const tryPaths = [
+      doc(db, "orgs", orgId, "members", __user.uid),
+      doc(db, "orgs", orgId, "users", __user.uid)
+    ];
+
+    for(const refDoc of tryPaths){
+      const snap = await getDoc(refDoc);
+      if(snap.exists()){
+        const mem = snap.data() || {};
+        if(mem.active !== true) throw new Error("Účet čeká na schválení správcem firmy.");
+        __role = mem.role || "worker";
+        return mem;
+      }
+    }
+
+    throw new Error("Nemáš přístup do této firmy.");
+  }
+
+  async function loadOrgAndProject(){
+    const orgSnap = await getDoc(doc(db, "orgs", orgId));
+    __org = orgSnap.exists() ? (orgSnap.data() || {}) : {};
+
+    const pSnap = await getDoc(doc(db, "orgs", orgId, "projects", projectId));
+    if(!pSnap.exists()) throw new Error("Zakázka neexistuje.");
+    __project = pSnap.data() || {};
+
+    const assigned = Array.isArray(__project.assignedUids) ? __project.assignedUids : [];
+    if(__role !== "owner" && !assigned.includes(__user.uid)){
+      throw new Error("Nemáš oprávnění k této zakázce.");
+    }
+  }
+
+  async function loadApprovedOffers(){
+    const snap = await getDocs(collection(db, "orgs", orgId, "projects", projectId, "offers"));
+    approvedOffers = snap.docs
+      .map(d => ({ id:d.id, ...d.data() }))
+      .filter(isOfferApproved)
+      .sort((a,b)=> normalizeOfferTitle(a).localeCompare(normalizeOfferTitle(b), "cs"));
+
+    approvedOfferIds = approvedOffers.map(x => x.id);
+  }
+
+  function invoiceBelongsToProject(inv){
+    const sourceOfferId = String(inv.sourceOfferId || "").trim();
+    const projectIdInv = String(inv.projectId || inv.sourceProjectId || inv.project?.id || inv.projectRefId || "").trim();
+    const projectCodeInv = String(inv.projectCode || inv.project?.code || inv.projectRefCode || "").trim().toLowerCase();
+    const projectCodeNow = String(__project?.code || "").trim().toLowerCase();
+    const offerIds = Array.isArray(inv.offerIds) ? inv.offerIds.map(x => String(x)) : [];
+    const sourceOfferIds = Array.isArray(inv.sourceOfferIds) ? inv.sourceOfferIds.map(x => String(x)) : [];
+    const projectOffers = Array.isArray(inv.projectOfferIds) ? inv.projectOfferIds.map(x => String(x)) : [];
+
+    if(sourceOfferId && approvedOfferIds.includes(sourceOfferId)) return true;
+    if(projectIdInv && projectIdInv === projectId) return true;
+    if(projectCodeInv && projectCodeNow && projectCodeInv === projectCodeNow) return true;
+    if(offerIds.some(id => approvedOfferIds.includes(id))) return true;
+    if(sourceOfferIds.some(id => approvedOfferIds.includes(id))) return true;
+    if(projectOffers.some(id => approvedOfferIds.includes(id))) return true;
+
+    return false;
+  }
+
+  async function loadInvoicesFromCollection(pathParts){
+    try{
+      const snap = await getDocs(collection(db, ...pathParts));
+      return snap.docs.map(d => ({ id:d.id, __path:pathParts.join("/"), ...d.data() }));
+    }catch{
+      return [];
+    }
+  }
+
+  function dedupeInvoices(list){
+    const map = new Map();
+
+    list.forEach(inv=>{
+      const key = [
+        inv.id || "",
+        inv.invoiceNumber || "",
+        inv.projectId || "",
+        inv.sourceOfferId || "",
+        inv.issuedAt || inv.createdAt || ""
+      ].join("|||");
+
+      if(!map.has(key)){
+        map.set(key, inv);
+      }else{
+        const prev = map.get(key) || {};
+        const prevDirect = String(prev.__path || "").includes(`/projects/${projectId}/`);
+        const currDirect = String(inv.__path || "").includes(`/projects/${projectId}/`);
+        if(!prevDirect && currDirect){
+          map.set(key, inv);
+        }
+      }
+    });
+
+    return [...map.values()];
+  }
+
+  async function loadProjectInvoices(){
+    const directProjectIssued = await loadInvoicesFromCollection(["orgs", orgId, "projects", projectId, "issued_invoices"]);
+    const directProjectInvoices = await loadInvoicesFromCollection(["orgs", orgId, "projects", projectId, "invoices"]);
+    const globalIssued = await loadInvoicesFromCollection(["orgs", orgId, "issued_invoices"]);
+
+    const merged = dedupeInvoices([
+      ...directProjectIssued,
+      ...directProjectInvoices,
+      ...globalIssued.filter(invoiceBelongsToProject)
+    ]);
+
+    allProjectInvoices = merged.sort((a,b)=>{
+      const da = String(a.issuedAt || a.createdAt || a.updatedAt || "");
+      const db = String(b.issuedAt || b.createdAt || b.updatedAt || "");
+      return db.localeCompare(da, "cs");
+    });
+
+    paidInvoices = allProjectInvoices.filter(isInvoicePaid);
+  }
+
+  async function loadProgress(){
+    const ref = doc(db, "orgs", orgId, "projects", projectId, "meta", "progress");
+    const snap = await getDoc(ref);
+
+    progressMap = {};
+    if(!snap.exists()) return;
+
+    const d = snap.data() || {};
+    const arr = Array.isArray(d.items) ? d.items : [];
+    arr.forEach(x=>{
+      const key = String(x.key || "").trim();
+      if(key) progressMap[key] = x;
+    });
+  }
+
+  function normalizeOfferItemsFromGroupStructure(offer){
+    const out = [];
+    const groups = Array.isArray(offer.groups) ? offer.groups : [];
+
+    groups.forEach((group, gIndex)=>{
+      const groupName = normalizeGroupName(group, gIndex);
+      const subgroups = Array.isArray(group.subgroups) ? group.subgroups : [];
+      const groupItems = Array.isArray(group.items) ? group.items : [];
+
+      if(subgroups.length){
+        subgroups.forEach((subgroup, sIndex)=>{
+          const subgroupName = normalizeSubgroupName(subgroup, sIndex);
+          const subItems = Array.isArray(subgroup.items) ? subgroup.items : [];
+
+          subItems.forEach((it, itemIndex)=>{
+            out.push({
+              groupIndex:gIndex,
+              subgroupIndex:sIndex,
+              itemIndex,
+              groupName,
+              subgroupName,
+              item:it
+            });
+          });
+        });
+      }
+
+      if(groupItems.length){
+        groupItems.forEach((it, itemIndex)=>{
+          out.push({
+            groupIndex:gIndex,
+            subgroupIndex:0,
+            itemIndex,
+            groupName,
+            subgroupName:"Bez podskupiny",
+            item:it
+          });
+        });
+      }
+    });
+
+    return out;
+  }
+
+  function normalizeOfferItemsFromRoot(offer){
+    const rootItems = Array.isArray(offer.items) ? offer.items : [];
+    return rootItems.map((it, itemIndex)=>({
+      groupIndex:0,
+      subgroupIndex:0,
+      itemIndex,
+      groupName:"Bez skupiny",
+      subgroupName:"Bez podskupiny",
+      item:it
+    }));
+  }
+
+  function flattenApprovedOffersToItems(){
+    const out = [];
+
+    approvedOffers.forEach((offer)=>{
+      let flatItems = normalizeOfferItemsFromGroupStructure(offer);
+      if(!flatItems.length){
+        flatItems = normalizeOfferItemsFromRoot(offer);
+      }
+
+      flatItems.forEach(({ groupIndex, subgroupIndex, itemIndex, groupName, subgroupName, item })=>{
+        const qty = num(item?.qty ?? item?.quantity ?? 0);
+        const unitPrice = num(item?.unitPrice ?? item?.price ?? item?.unit_price ?? 0);
+
+        const base = {
+          offerId: offer.id,
+          offerNumber: offer.offerNumber || "",
+          offerTitle: normalizeOfferTitle(offer),
+          currency: offer.currency || __project?.currency || "CZK",
+          groupIndex,
+          subgroupIndex,
+          itemIndex,
+          groupName,
+          subgroupName,
+          name: String(item?.name || item?.title || item?.text || ""),
+          noteFromOffer: String(item?.note || item?.description || ""),
+          unit: String(item?.unit || item?.mj || "ks"),
+          qty,
+          unitPrice
+        };
+
+        const key = buildItemKey(base);
+        const saved = progressMap[key] || {};
+
+        out.push({
+          ...base,
+          key,
+          realQty: parseNullableNumber(saved.realQty),
+          percentDone: parseNullableNumber(saved.percentDone),
+          invoiceQtyNow: parseNullableNumber(saved.invoiceQtyNow),
+          invoiceQtyManual: saved.invoiceQtyManual === true,
+          rowNote: String(saved.rowNote || ""),
+          excluded: saved.excluded === true
+        });
+      });
+    });
+
+    items = out;
+  }
+
+  function renderProjectMeta(){
+    const inv = __project?.investor || {};
+    const site = __project?.site || {};
+    const siteAddr = buildAddress(site.address || {});
+    const buyerAddr = buildAddress(inv.address || {});
+
+    safeText("headProject", __project?.code || projectId || "—");
+    safeText("projectTitle", site.title || __project?.place || "—");
+    safeText("projectType", site.type || "—");
+    safeText("projectCode", __project?.code || "—");
+    safeText("projectPlace", __project?.place || "—");
+    safeText("projectSiteAddr", siteAddr);
+
+    safeText("buyerName", inv.name || "—");
+    safeText("buyerContact", inv.contactPerson || "—");
+    safeText("buyerEmail", inv.email || "—");
+    safeText("buyerPhone", inv.phone || "—");
+    safeText("buyerAddr", buyerAddr);
+
+    safeText("approvedOffersCount", String(approvedOffers.length));
+    safeText("approvedItemsCount", String(items.length));
+    safeText("excludedItemsCount", String(items.filter(x => isExcluded(x)).length));
+    safeText("issuedInvoicesCount", String(allProjectInvoices.length));
+    safeText("paidInvoicesCount", String(paidInvoices.length));
+  }
+
+  function buildOfferFilter(){
+    const sel = el("offerFilter");
+    if(!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = `<option value="">Všechny schválené nabídky</option>`;
+
+    approvedOffers
+      .slice()
+      .sort((a,b)=> normalizeOfferTitle(a).localeCompare(normalizeOfferTitle(b), "cs"))
+      .forEach(off=>{
+        const opt = document.createElement("option");
+        opt.value = off.id;
+        opt.textContent = normalizeOfferTitle(off);
+        sel.appendChild(opt);
+      });
+
+    if([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  }
+
+  function completionBucket(it){
+    if(isExcluded(it)) return 2;
+    if(isFullyDone(it)) return 1;
+    return 0;
+  }
+
+  function sortRows(arr){
+    const mode = el("sortMode")?.value || "offer";
+    const copy = arr.slice();
+
+    copy.sort((a,b)=>{
+      const bucketA = completionBucket(a);
+      const bucketB = completionBucket(b);
+      if(bucketA !== bucketB) return bucketA - bucketB;
+
+      if(mode === "price_desc"){
+        const diff = displayedOfferValue(b) - displayedOfferValue(a);
+        if(diff !== 0) return diff;
+      }
+
+      if(mode === "price_asc"){
+        const diff = displayedOfferValue(a) - displayedOfferValue(b);
+        if(diff !== 0) return diff;
+      }
+
+      if(mode === "group"){
+        const ga = `${a.groupName} ${a.subgroupName} ${a.name}`.toLowerCase();
+        const gb = `${b.groupName} ${b.subgroupName} ${b.name}`.toLowerCase();
+        const diff = ga.localeCompare(gb, "cs");
+        if(diff !== 0) return diff;
+      }
+
+      const oa = `${a.offerTitle} ${a.groupName} ${a.subgroupName} ${a.name}`.toLowerCase();
+      const ob = `${b.offerTitle} ${b.groupName} ${b.subgroupName} ${b.name}`.toLowerCase();
+      return oa.localeCompare(ob, "cs");
+    });
+
+    return copy;
+  }
+
+  function computeVisibleItems(){
+    const term = (el("filterInput")?.value || "").trim().toLowerCase();
+    const offerId = el("offerFilter")?.value || "";
+
+    let arr = items.slice();
+
+    if(offerId){
+      arr = arr.filter(x => x.offerId === offerId);
+    }
+
+    if(term){
+      arr = arr.filter(x=>{
+        const hay = [
+          x.offerTitle,
+          x.groupName,
+          x.subgroupName,
+          x.name,
+          x.unit,
+          x.noteFromOffer,
+          x.rowNote,
+          isExcluded(x) ? "vyrazeno vyřazeno" : ""
+        ].join(" ").toLowerCase();
+        return hay.includes(term);
+      });
+    }
+
+    visibleItems = sortRows(arr);
+    return visibleItems;
+  }
+
+  function createRowHtml(it){
+    const rowClass = isExcluded(it) ? "row excluded" : "row";
+    const strike = isExcluded(it) ? "strike" : "";
+    return `
+      <div class="${rowClass}" data-key="${escapeHtml(it.key)}">
+        <div class="cell stack">
+          <div class="${strike}"><b>${escapeHtml(it.offerTitle || "—")}</b></div>
+          <div class="mini ${strike}">${escapeHtml(it.offerNumber || it.offerId || "")}</div>
+        </div>
+
+        <div class="cell ${strike}">${escapeHtml(it.groupName || "—")}</div>
+        <div class="cell ${strike}">${escapeHtml(it.subgroupName || "—")}</div>
+
+        <div class="cell stack">
+          <div class="${strike}"><b>${escapeHtml(it.name || "—")}</b></div>
+          ${it.noteFromOffer ? `<div class="mini ${strike}">${escapeHtml(it.noteFromOffer)}</div>` : `<div class="mini">—</div>`}
+          ${isExcluded(it) ? `<div class="excludeTag">Vyřazeno</div>` : ``}
+          ${isFullyDone(it) ? `<div class="chip ok" style="margin-top:4px">100 % hotovo</div>` : ``}
+        </div>
+
+        <div class="cell center ${strike}">${escapeHtml(it.unit || "—")}</div>
+        <div class="cell right ${strike}">${moneyNoCur(offerQty(it))}</div>
+        <div class="cell right ${strike}">${money(it.unitPrice, it.currency)}</div>
+        <div class="cell right rowAmount ${strike}">${money(displayedOfferValue(it), it.currency)}</div>
+
+        <div class="cell"><input class="lineInput" inputmode="decimal" data-field="realQty" value="${escapeHtml(emptyIfZero(it.realQty))}" placeholder="skutečnost" ${isExcluded(it) ? "disabled" : ""} /></div>
+        <div class="cell right" data-role="diffQty">0,00</div>
+        <div class="cell"><input class="lineInput" inputmode="decimal" data-field="percentDone" value="${escapeHtml(emptyIfZero(it.percentDone))}" placeholder="%" ${isExcluded(it) ? "disabled" : ""} /></div>
+        <div class="cell right rowAmount" data-role="doneQty">0,00</div>
+        <div class="cell right rowAmount" data-role="doneValue">${money(doneValue(it), it.currency)}</div>
+        <div class="cell right" data-role="diffValue">0,00</div>
+
+        <div class="cell"><input class="lineInput" inputmode="decimal" data-field="invoiceQtyNow" value="${escapeHtml(emptyIfZero(effectiveInvoiceQty(it)))}" placeholder="množství" ${isExcluded(it) ? "disabled" : ""} /></div>
+        <div class="cell right rowAmount" data-role="invoiceAmount">${money(lineNowAmount(it), it.currency)}</div>
+
+        <div class="cell">
+          <label class="excludeBox">
+            <input type="checkbox" data-field="excluded" ${isExcluded(it) ? "checked" : ""} />
+            <span class="excludeLabel">Vyřadit</span>
+          </label>
+        </div>
+
+        <div class="cell"><input data-field="rowNote" value="${escapeHtml(it.rowNote || "")}" placeholder="poznámka" /></div>
+      </div>
+    `;
+  }
+
+  function createMobileCardHtml(it){
+    const excluded = isExcluded(it);
+    return `
+      <div class="mcard ${excluded ? "excluded" : ""}" data-key="${escapeHtml(it.key)}">
+        <div class="mhead">
+          <div class="mtitle">${escapeHtml(it.name || "—")}</div>
+          <div class="mcode">${escapeHtml(it.offerTitle || "—")} • ${escapeHtml(it.groupName || "—")} • ${escapeHtml(it.subgroupName || "—")}</div>
+          ${excluded ? `<div class="excludeTag">Vyřazeno ze skutečného provedení</div>` : ``}
+          ${isFullyDone(it) ? `<div class="chip ok" style="width:max-content">100 % hotovo</div>` : ``}
+        </div>
+
+        <div class="mgrid">
+          <div class="mfield">
+            <label>MJ</label>
+            <div class="mvalue left">${escapeHtml(it.unit || "—")}</div>
+          </div>
+
+          <div class="mfield">
+            <label>Nabídka</label>
+            <div class="mvalue">${moneyNoCur(offerQty(it))}</div>
+          </div>
+
+          <div class="mfield">
+            <label>Jedn. cena</label>
+            <div class="mvalue">${money(it.unitPrice, it.currency)}</div>
+          </div>
+
+          <div class="mfield">
+            <label>Cena nabídky</label>
+            <div class="mvalue">${money(displayedOfferValue(it), it.currency)}</div>
+          </div>
+
+          <div class="mfield">
+            <label>Skutečnost</label>
+            <input inputmode="decimal" data-field="realQty" value="${escapeHtml(emptyIfZero(it.realQty))}" placeholder="např. 10" ${excluded ? "disabled" : ""} />
+          </div>
+
+          <div class="mfield">
+            <label>Rozdíl</label>
+            <div class="mvalue" data-role="diffQty">0,00</div>
+          </div>
+
+          <div class="mfield">
+            <label>% hotovo</label>
+            <input inputmode="decimal" data-field="percentDone" value="${escapeHtml(emptyIfZero(it.percentDone))}" placeholder="např. 50" ${excluded ? "disabled" : ""} />
+          </div>
+
+          <div class="mfield">
+            <label>Hotovo</label>
+            <div class="mvalue" data-role="doneQty">0,00</div>
+          </div>
+
+          <div class="mfield">
+            <label>Hodnota hotového</label>
+            <div class="mvalue" data-role="doneValue">${money(doneValue(it), it.currency)}</div>
+          </div>
+
+          <div class="mfield">
+            <label>Rozdíl Kč</label>
+            <div class="mvalue" data-role="diffValue">0,00</div>
+          </div>
+
+          <div class="mfield">
+            <label>K fakturaci nyní</label>
+            <input inputmode="decimal" data-field="invoiceQtyNow" value="${escapeHtml(emptyIfZero(effectiveInvoiceQty(it)))}" placeholder="např. 2" ${excluded ? "disabled" : ""} />
+          </div>
+
+          <div class="mfield">
+            <label>K fakturaci Kč</label>
+            <div class="mvalue" data-role="invoiceAmount">${money(lineNowAmount(it), it.currency)}</div>
+          </div>
+
+          <div class="mfield full">
+            <label>Vyřadit ze skutečného provedení</label>
+            <label class="excludeBox">
+              <input type="checkbox" data-field="excluded" ${excluded ? "checked" : ""} />
+              <span class="excludeLabel">Položka zůstane vidět, ale nebude se počítat</span>
+            </label>
+          </div>
+
+          <div class="mfield full">
+            <label>Poznámka</label>
+            <input data-field="rowNote" value="${escapeHtml(it.rowNote || "")}" placeholder="poznámka" />
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderItemsTable(){
+    const rowsRoot = el("itemsRows");
+    const mobileRoot = el("mobileRows");
+    if(!rowsRoot || !mobileRoot) return;
+
+    const rows = computeVisibleItems();
+    rowDom.clear();
+    mobileDom.clear();
+
+    if(!rows.length){
+      rowsRoot.innerHTML = `<div class="row"><div class="cell" style="grid-column:1/-1;justify-content:center;color:#667085">Žádné položky neodpovídají filtru.</div></div>`;
+      mobileRoot.innerHTML = `<div class="notice">Žádné položky neodpovídají filtru.</div>`;
+      updateSummary();
+      return;
+    }
+
+    rowsRoot.innerHTML = rows.map(createRowHtml).join("");
+    mobileRoot.innerHTML = rows.map(createMobileCardHtml).join("");
+
+    [...rowsRoot.querySelectorAll(".row")].forEach(row => {
+      const key = row.dataset.key;
+      if(!key) return;
+
+      rowDom.set(key, {
+        row,
+        realInput: row.querySelector('[data-field="realQty"]'),
+        pctInput: row.querySelector('[data-field="percentDone"]'),
+        invInput: row.querySelector('[data-field="invoiceQtyNow"]'),
+        noteInput: row.querySelector('[data-field="rowNote"]'),
+        excludedInput: row.querySelector('[data-field="excluded"]'),
+        diffQty: row.querySelector('[data-role="diffQty"]'),
+        doneQty: row.querySelector('[data-role="doneQty"]'),
+        doneValue: row.querySelector('[data-role="doneValue"]'),
+        diffValue: row.querySelector('[data-role="diffValue"]'),
+        invoiceAmount: row.querySelector('[data-role="invoiceAmount"]')
+      });
+    });
+
+    [...mobileRoot.querySelectorAll(".mcard")].forEach(card => {
+      const key = card.dataset.key;
+      if(!key) return;
+
+      mobileDom.set(key, {
+        card,
+        realInput: card.querySelector('[data-field="realQty"]'),
+        pctInput: card.querySelector('[data-field="percentDone"]'),
+        invInput: card.querySelector('[data-field="invoiceQtyNow"]'),
+        noteInput: card.querySelector('[data-field="rowNote"]'),
+        excludedInput: card.querySelector('[data-field="excluded"]'),
+        diffQty: card.querySelector('[data-role="diffQty"]'),
+        doneQty: card.querySelector('[data-role="doneQty"]'),
+        doneValue: card.querySelector('[data-role="doneValue"]'),
+        diffValue: card.querySelector('[data-role="diffValue"]'),
+        invoiceAmount: card.querySelector('[data-role="invoiceAmount"]')
+      });
+    });
+
+    bindRowEvents();
+    updateSummary();
+  }
+
+  function updateExcludedLook(refs, excluded){
+    if(!refs) return;
+    if(refs.row){
+      refs.row.classList.toggle("excluded", excluded);
+      refs.realInput && (refs.realInput.disabled = excluded);
+      refs.pctInput && (refs.pctInput.disabled = excluded);
+      refs.invInput && (refs.invInput.disabled = excluded);
+      refs.excludedInput && (refs.excludedInput.checked = excluded);
+    }
+    if(refs.card){
+      refs.card.classList.toggle("excluded", excluded);
+      refs.realInput && (refs.realInput.disabled = excluded);
+      refs.pctInput && (refs.pctInput.disabled = excluded);
+      refs.invInput && (refs.invInput.disabled = excluded);
+      refs.excludedInput && (refs.excludedInput.checked = excluded);
+    }
+  }
+
+  function updateRowViewSet(refs, it){
+    if(!refs) return;
+
+    updateExcludedLook(refs, isExcluded(it));
+
+    updateDiffCell(refs.diffQty, diffQty(it), false, it.currency);
+    if(refs.doneQty) refs.doneQty.textContent = moneyNoCur(doneQty(it));
+    if(refs.doneValue) refs.doneValue.textContent = money(doneValue(it), it.currency);
+    updateDiffCell(refs.diffValue, diffValue(it), true, it.currency);
+    if(refs.invoiceAmount) refs.invoiceAmount.textContent = money(lineNowAmount(it), it.currency);
+
+    if(refs.realInput && document.activeElement !== refs.realInput){
+      refs.realInput.value = emptyIfZero(it.realQty);
+    }
+    if(refs.pctInput && document.activeElement !== refs.pctInput){
+      refs.pctInput.value = emptyIfZero(it.percentDone);
+    }
+    if(refs.invInput && document.activeElement !== refs.invInput){
+      refs.invInput.value = emptyIfZero(effectiveInvoiceQty(it));
+    }
+    if(refs.noteInput && document.activeElement !== refs.noteInput){
+      refs.noteInput.value = it.rowNote || "";
+    }
+    if(refs.excludedInput){
+      refs.excludedInput.checked = isExcluded(it);
+    }
+  }
+
+  function updateRowDom(it){
+    updateRowViewSet(rowDom.get(it.key), it);
+    updateRowViewSet(mobileDom.get(it.key), it);
+  }
+
+  function applyExpressionValue(row, field, inputEl, onBlur=false){
+    if(isExcluded(row)) return true;
+
+    const parsed = parseMathExpression(inputEl?.value ?? "");
+    if(parsed.empty){
+      if(field === "invoiceQtyNow"){
+        row.invoiceQtyNow = null;
+        row.invoiceQtyManual = false;
+        if(onBlur && inputEl) inputEl.value = emptyIfZero(effectiveInvoiceQty(row));
+        return true;
+      }
+
+      row[field] = null;
+
+      if(field === "realQty"){
+        row.percentDone = null;
+        row.invoiceQtyNow = null;
+        row.invoiceQtyManual = false;
+      }
+
+      if(onBlur && inputEl) inputEl.value = "";
+      return true;
+    }
+
+    if(!parsed.valid){
+      return false;
+    }
+
+    let val = parsed.value;
+
+    if(field === "realQty" || field === "invoiceQtyNow"){
+      if(val < 0) val = 0;
+      val = round2(val);
+    }
+
+    if(field === "percentDone"){
+      val = round2(clamp(val, 0, 100));
+    }
+
+    row[field] = val;
+
+    if(field === "invoiceQtyNow"){
+      row.invoiceQtyManual = true;
+    }
+
+    if(onBlur && inputEl){
+      if(field === "invoiceQtyNow"){
+        inputEl.value = emptyIfZero(effectiveInvoiceQty(row));
+      }else{
+        inputEl.value = emptyIfZero(val);
+      }
+    }
+
+    return true;
+  }
+
+  function attachInputSync(refsPrimary, refsSecondary, row, field){
+    const inputs = [refsPrimary?.[field], refsSecondary?.[field]].filter(Boolean);
+    if(!inputs.length) return;
+
+    inputs.forEach((input, idx)=>{
+      input.addEventListener("input", ()=>{
+        const ok = applyExpressionValue(row, field, input, false);
+        const other = idx === 0 ? inputs[1] : inputs[0];
+        if(ok && other && other !== document.activeElement){
+          other.value = input.value;
+        }
+        updateRowDom(row);
+        updateSummary();
+      });
+
+      input.addEventListener("blur", ()=>{
+        const ok = applyExpressionValue(row, field, input, true);
+        const other = idx === 0 ? inputs[1] : inputs[0];
+        if(ok){
+          const finalVal = field === "invoiceQtyNow"
+            ? emptyIfZero(effectiveInvoiceQty(row))
+            : emptyIfZero(row[field]);
+          input.value = finalVal;
+          if(other) other.value = finalVal;
+          updateRowDom(row);
+          updateSummary();
+
+          if(field === "percentDone"){
+            renderItemsTable();
+          }
+        }else{
+          const revertVal = field === "invoiceQtyNow"
+            ? emptyIfZero(effectiveInvoiceQty(row))
+            : emptyIfZero(row[field]);
+          input.value = revertVal;
+          if(other) other.value = revertVal;
+        }
+      });
+    });
+  }
+
+  function attachExcludedSync(refsPrimary, refsSecondary, row){
+    const inputs = [refsPrimary?.excludedInput, refsSecondary?.excludedInput].filter(Boolean);
+    if(!inputs.length) return;
+
+    inputs.forEach((input, idx)=>{
+      input.addEventListener("change", ()=>{
+        row.excluded = input.checked;
+        const other = idx === 0 ? inputs[1] : inputs[0];
+        if(other) other.checked = row.excluded;
+
+        if(row.excluded){
+          row.invoiceQtyManual = false;
+          row.invoiceQtyNow = null;
+        }
+
+        updateRowDom(row);
+        updateSummary();
+        renderItemsTable();
+      });
+    });
+  }
+
+  function attachNoteSync(refsPrimary, refsSecondary, row){
+    const inputs = [refsPrimary?.noteInput, refsSecondary?.noteInput].filter(Boolean);
+    if(!inputs.length) return;
+
+    inputs.forEach((input, idx)=>{
+      input.addEventListener("input", ()=>{
+        row.rowNote = input.value || "";
+        const other = idx === 0 ? inputs[1] : inputs[0];
+        if(other && other !== document.activeElement){
+          other.value = row.rowNote;
+        }
+      });
+    });
+  }
+
+  function bindRowEvents(){
+    visibleItems.forEach(row=>{
+      const desktopRefs = rowDom.get(row.key);
+      const mobileRefs = mobileDom.get(row.key);
+
+      attachInputSync(
+        {
+          realQty: desktopRefs?.realInput,
+          percentDone: desktopRefs?.pctInput,
+          invoiceQtyNow: desktopRefs?.invInput
+        },
+        {
+          realQty: mobileRefs?.realInput,
+          percentDone: mobileRefs?.pctInput,
+          invoiceQtyNow: mobileRefs?.invInput
+        },
+        row,
+        "realQty"
+      );
+
+      attachInputSync(
+        {
+          realQty: desktopRefs?.realInput,
+          percentDone: desktopRefs?.pctInput,
+          invoiceQtyNow: desktopRefs?.invInput
+        },
+        {
+          realQty: mobileRefs?.realInput,
+          percentDone: mobileRefs?.pctInput,
+          invoiceQtyNow: mobileRefs?.invInput
+        },
+        row,
+        "percentDone"
+      );
+
+      attachInputSync(
+        {
+          realQty: desktopRefs?.realInput,
+          percentDone: desktopRefs?.pctInput,
+          invoiceQtyNow: desktopRefs?.invInput
+        },
+        {
+          realQty: mobileRefs?.realInput,
+          percentDone: mobileRefs?.pctInput,
+          invoiceQtyNow: mobileRefs?.invInput
+        },
+        row,
+        "invoiceQtyNow"
+      );
+
+      attachExcludedSync(
+        { excludedInput: desktopRefs?.excludedInput },
+        { excludedInput: mobileRefs?.excludedInput },
+        row
+      );
+
+      attachNoteSync(
+        { noteInput: desktopRefs?.noteInput },
+        { noteInput: mobileRefs?.noteInput },
+        row
+      );
+
+      updateRowDom(row);
+    });
+  }
+
+  function renderInvoices(){
+    const root = el("invoiceList");
+    if(!root) return;
+
+    if(!allProjectInvoices.length){
+      root.innerHTML = `<div class="notice">K této zakázce zatím nejsou nalezené žádné faktury.</div>`;
+      return;
+    }
+
+    root.innerHTML = allProjectInvoices.map(inv=>{
+      const sourceOffer = approvedOffers.find(x => x.id === String(inv.sourceOfferId || ""));
+      const offerTitle = sourceOffer ? normalizeOfferTitle(sourceOffer) : (inv.sourceOfferId ? inv.sourceOfferId : "Zakázka");
+      const paid = isInvoicePaid(inv);
+      const currency = inv.currency || __project?.currency || "CZK";
+
+      return `
+        <div class="invoiceCard">
+          <div class="invoiceTop">
+            <div>
+              <div class="invoiceTitle">Faktura ${escapeHtml(inv.invoiceNumber || inv.number || inv.id || "—")}</div>
+              <div class="invoiceMeta">
+                Nabídka / vazba: ${escapeHtml(offerTitle)}<br>
+                Etapa: ${escapeHtml(inv.sourceStageTitle || inv.stageTitle || "—")}<br>
+                Vystaveno: ${escapeHtml(formatDateCZ(inv.issuedAt || inv.createdAt || ""))}<br>
+                Splatnost: ${escapeHtml(formatDateCZ(inv.dueDate || ""))}<br>
+                Stav: ${escapeHtml(normalizeInvoiceStatus(inv))}<br>
+                Zdroj: ${escapeHtml(inv.__path || "—")}
+              </div>
+            </div>
+            <div class="chip ${paid ? "ok" : "warn"}">${paid ? "Uhrazeno" : "Neuhrazeno / jiný stav"}</div>
+          </div>
+
+          <div class="invoiceMeta">
+            Základ: ${money(inv.totals?.exVat || inv.totalExVat || 0, currency)}<br>
+            DPH: ${money(inv.totals?.vat || inv.totalVat || 0, currency)}<br>
+            Celkem: ${money(inv.totals?.incVat || inv.total || 0, currency)}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateSummary(){
+    const active = activeItems();
+    const invoiceItems = invoiceReadyItems();
+
+    const originalOffer = items.reduce((s,x)=> s + displayedOfferValue(x), 0);
+    const excludedValue = items.filter(x => isExcluded(x)).reduce((s,x)=> s + displayedOfferValue(x), 0);
+
+    let moreWorks = 0;
+    let lessWorks = 0;
+
+    active.forEach(x=>{
+      if(!hasRealQty(x)) return;
+      const diff = realValue(x) - offerValue(x);
+      if(diff > 0) moreWorks += diff;
+      if(diff < 0) lessWorks += Math.abs(diff);
+    });
+
+    const changeSaldo = moreWorks - lessWorks - excludedValue;
+    const updatedBudget = originalOffer + changeSaldo;
+
+    const doneVal = active.reduce((s,x)=> s + doneValue(x), 0);
+    const toInvoiceEx = active.reduce((s,x)=> s + lineNowAmount(x), 0);
+    const paidEx = paidInvoices.reduce((s,x)=> s + num(x.totals?.exVat || x.totalExVat || 0), 0);
+
+    const activeRealVal = active.reduce((s,x)=> s + realValue(x), 0);
+    const overallPct = updatedBudget > 0 ? clamp((doneVal / updatedBudget) * 100, 0, 100) : 0;
+
+    safeText("kpiOriginalOffer", money(originalOffer, __project?.currency || "CZK"));
+    safeText("kpiExcludedValue", money(excludedValue, __project?.currency || "CZK"));
+    safeText("kpiMoreWorks", money(moreWorks, __project?.currency || "CZK"));
+    safeText("kpiLessWorks", money(lessWorks, __project?.currency || "CZK"));
+    safeText("kpiChangeSaldo", money(changeSaldo, __project?.currency || "CZK"));
+    safeText("kpiUpdatedBudget", money(updatedBudget, __project?.currency || "CZK"));
+    safeText("kpiToInvoiceEx", money(toInvoiceEx, __project?.currency || "CZK"));
+    safeText("kpiInvoiceLines", String(invoiceItems.length));
+
+    safeText("dashOverallPct", `${moneyNoCur(overallPct)} %`);
+    if(el("progressFill")) el("progressFill").style.width = `${overallPct}%`;
+    safeText("metaDoneValue", money(doneVal, __project?.currency || "CZK"));
+    safeText("metaUpdatedBudget", money(updatedBudget, __project?.currency || "CZK"));
+
+    const compareDiff = paidEx - doneVal;
+    safeText("dashCompareValue", money(Math.abs(compareDiff), __project?.currency || "CZK"));
+    safeText("metaShouldPaid", money(doneVal, __project?.currency || "CZK"));
+    safeText("metaPaidEx", money(paidEx, __project?.currency || "CZK"));
+
+    safeText("invoiceLinesCount", String(invoiceItems.length));
+    safeText("excludedItemsCount", String(items.filter(x => isExcluded(x)).length));
+    safeText("issuedInvoicesCount", String(allProjectInvoices.length));
+    safeText("paidInvoicesCount", String(paidInvoices.length));
+
+    const progressBadge = el("progressBadge");
+    const compareBadge = el("compareBadge");
+    const sumStatus = el("sumStatus");
+    const compareFill = el("compareFill");
+
+    if(progressBadge){
+      progressBadge.className = "statusBadge ok";
+      if(overallPct >= 100){
+        progressBadge.textContent = "Hotovo";
+      }else if(overallPct <= 0){
+        progressBadge.textContent = "Bez prostavěnosti";
+      }else{
+        progressBadge.textContent = "Rozpracováno";
+      }
+    }
+
+    const tolerance = 1;
+
+    if(compareBadge && compareFill && sumStatus){
+      if(compareDiff > tolerance){
+        compareBadge.textContent = "Přeuhrazeno";
+        compareBadge.className = "statusBadge err";
+        compareFill.style.width = "100%";
+        sumStatus.className = "notice errBox";
+      } else if(compareDiff < -tolerance){
+        compareBadge.textContent = "Lze fakturovat";
+        compareBadge.className = "statusBadge warn";
+        const paidRatio = doneVal > 0 ? clamp((paidEx / doneVal) * 100, 0, 100) : 0;
+        compareFill.style.width = `${paidRatio}%`;
+        sumStatus.className = "notice warnBox";
+      } else {
+        compareBadge.textContent = "Srovnáno";
+        compareBadge.className = "statusBadge ok";
+        compareFill.style.width = "100%";
+        sumStatus.className = "notice okBox";
+      }
+
+      sumStatus.textContent = [
+        `Původní nabídka: ${money(originalOffer, __project?.currency || "CZK")}`,
+        `Vyškrtnuto: ${money(excludedValue, __project?.currency || "CZK")}`,
+        `Vícepráce: ${money(moreWorks, __project?.currency || "CZK")}`,
+        `Méněpráce: ${money(lessWorks, __project?.currency || "CZK")}`,
+        `Saldo změn: ${money(changeSaldo, __project?.currency || "CZK")}`,
+        `Aktualizovaný rozpočet: ${money(updatedBudget, __project?.currency || "CZK")}`,
+        `Aktivní skutečná hodnota: ${money(activeRealVal, __project?.currency || "CZK")}`,
+        `Hodnota hotového: ${money(doneVal, __project?.currency || "CZK")}`,
+        `K fakturaci nyní: ${money(toInvoiceEx, __project?.currency || "CZK")}`,
+        `Položek do faktury: ${invoiceItems.length}`,
+        `Faktur vázaných na zakázku: ${allProjectInvoices.length}`,
+        `Skutečně uhrazeno: ${money(paidEx, __project?.currency || "CZK")}`,
+        compareDiff > tolerance
+          ? `Rozdíl: přeuhrazeno o ${money(compareDiff, __project?.currency || "CZK")}`
+          : compareDiff < -tolerance
+            ? `Rozdíl: lze dofakturovat ${money(Math.abs(compareDiff), __project?.currency || "CZK")}`
+            : `Rozdíl: stav je srovnaný`
+      ].join("\n");
+    }
+  }
+
+  async function saveProgress(){
+    const btn = el("saveBtn");
+    if(btn) btn.disabled = true;
+    setNotice("Ukládám prostavěnost do Firestore…", "warn");
+
+    try{
+      const active = activeItems();
+      const invoiceItems = invoiceReadyItems();
+
+      const originalOffer = items.reduce((s,x)=> s + displayedOfferValue(x), 0);
+      const excludedValue = items.filter(x => isExcluded(x)).reduce((s,x)=> s + displayedOfferValue(x), 0);
+
+      let moreWorks = 0;
+      let lessWorks = 0;
+      active.forEach(x=>{
+        if(!hasRealQty(x)) return;
+        const diff = realValue(x) - offerValue(x);
+        if(diff > 0) moreWorks += diff;
+        if(diff < 0) lessWorks += Math.abs(diff);
+      });
+
+      const changeSaldo = moreWorks - lessWorks - excludedValue;
+      const updatedBudget = originalOffer + changeSaldo;
+
+      const doneVal = active.reduce((s,x)=> s + doneValue(x), 0);
+      const toInvoiceEx = active.reduce((s,x)=> s + lineNowAmount(x), 0);
+      const paidEx = paidInvoices.reduce((s,x)=> s + num(x.totals?.exVat || x.totalExVat || 0), 0);
+      const overallPct = updatedBudget > 0 ? clamp((doneVal / updatedBudget) * 100, 0, 100) : 0;
+
+      const payload = {
+        version: 11,
+        mode: "progress_empty_realqty_is_neutral",
+        projectId,
+        projectCode: __project?.code || "",
+        orgId,
+        currency: __project?.currency || "CZK",
+        approvedOfferIds,
+        approvedOffersMeta: approvedOffers.map(o => ({
+          id: o.id,
+          offerNumber: o.offerNumber || "",
+          title: o.title || o.name || "",
+          issuedAt: o.issuedAt || "",
+          status: o.status || "",
+          approved: o.approved === true || o.isApproved === true || false
+        })),
+        allProjectInvoicesMeta: allProjectInvoices.map(inv => ({
+          id: inv.id,
+          invoiceNumber: inv.invoiceNumber || inv.number || "",
+          sourceOfferId: inv.sourceOfferId || "",
+          sourceStageTitle: inv.sourceStageTitle || inv.stageTitle || "",
+          projectId: inv.projectId || "",
+          projectCode: inv.projectCode || "",
+          issuedAt: inv.issuedAt || "",
+          dueDate: inv.dueDate || "",
+          status: inv.status || inv.paymentStatus || inv.state || "",
+          isPaid: isInvoicePaid(inv),
+          sourcePath: inv.__path || "",
+          totals: {
+            exVat: num(inv.totals?.exVat || inv.totalExVat || 0),
+            vat: num(inv.totals?.vat || inv.totalVat || 0),
+            incVat: num(inv.totals?.incVat || inv.total || 0)
+          }
+        })),
+        paidInvoicesMeta: paidInvoices.map(inv => ({
+          id: inv.id,
+          invoiceNumber: inv.invoiceNumber || inv.number || "",
+          sourceOfferId: inv.sourceOfferId || "",
+          sourceStageTitle: inv.sourceStageTitle || inv.stageTitle || "",
+          projectId: inv.projectId || "",
+          projectCode: inv.projectCode || "",
+          issuedAt: inv.issuedAt || "",
+          dueDate: inv.dueDate || "",
+          status: inv.status || inv.paymentStatus || inv.state || "",
+          totals: {
+            exVat: num(inv.totals?.exVat || inv.totalExVat || 0),
+            vat: num(inv.totals?.vat || inv.totalVat || 0),
+            incVat: num(inv.totals?.incVat || inv.total || 0)
+          }
+        })),
+        items: items.map(x => ({
+          key: x.key,
+          offerId: x.offerId,
+          offerNumber: x.offerNumber || "",
+          offerTitle: x.offerTitle || "",
+          groupIndex: x.groupIndex ?? null,
+          subgroupIndex: x.subgroupIndex ?? null,
+          itemIndex: x.itemIndex ?? null,
+          groupName: x.groupName || "",
+          subgroupName: x.subgroupName || "",
+          name: x.name || "",
+          unit: x.unit || "",
+          qty: offerQty(x),
+          unitPrice: num(x.unitPrice),
+          displayedOfferValue: displayedOfferValue(x),
+          excluded: isExcluded(x),
+          realQty: x.realQty == null ? null : num(x.realQty),
+          hasRealQty: hasRealQty(x),
+          realValue: realValue(x),
+          diffQty: diffQty(x),
+          diffValue: diffValue(x),
+          percentDone: x.percentDone == null ? null : donePercent(x),
+          doneQty: doneQty(x),
+          doneValue: doneValue(x),
+          invoiceQtyNow: x.invoiceQtyNow == null ? null : num(x.invoiceQtyNow),
+          invoiceQtyManual: x.invoiceQtyManual === true,
+          effectiveInvoiceQty: effectiveInvoiceQty(x),
+          invoiceValueNow: lineNowAmount(x),
+          rowNote: x.rowNote || "",
+          completedLast: isFullyDone(x)
+        })),
+        invoiceDraftData: {
+          projectId,
+          projectCode: __project?.code || "",
+          customerName: __project?.investor?.name || "",
+          customerEmail: __project?.investor?.email || "",
+          customerPhone: __project?.investor?.phone || "",
+          note: "Fakturujeme na základě prostavěnosti, která je nedílnou přílohou této faktury.",
+          lines: invoiceItems.map(x => ({
+            key: x.key,
+            name: x.name || "",
+            unit: x.unit || "",
+            quantity: effectiveInvoiceQty(x),
+            unitPrice: num(x.unitPrice),
+            totalExVat: lineNowAmount(x),
+            offerTitle: x.offerTitle || "",
+            groupName: x.groupName || "",
+            subgroupName: x.subgroupName || "",
+            rowNote: x.rowNote || ""
+          })),
+          totalExVat: toInvoiceEx,
+          lineCount: invoiceItems.length,
+          createdFromProgressAt: new Date().toISOString()
+        },
+        totals: {
+          originalOffer,
+          excludedValue,
+          moreWorks,
+          lessWorks,
+          changeSaldo,
+          updatedBudget,
+          doneVal,
+          toInvoiceEx,
+          paidEx,
+          overallPct,
+          excludedCount: items.filter(x => isExcluded(x)).length,
+          invoiceLineCount: invoiceItems.length,
+          allInvoicesCount: allProjectInvoices.length,
+          paidInvoicesCount: paidInvoices.length
+        },
+        updatedAt: serverTimestamp(),
+        updatedBy: __user.uid
+      };
+
+      await setDoc(
+        doc(db, "orgs", orgId, "projects", projectId, "meta", "progress"),
+        payload,
+        { merge:true }
+      );
+
+      setNotice("Prostavěnost byla uložena.", "ok");
+      setHeadState("Uloženo");
+    }catch(err){
+      console.error(err);
+      setNotice("Chyba při ukládání prostavěnosti: " + (err?.message || err), "err");
+      setHeadState("Chyba");
+    }finally{
+      if(btn) btn.disabled = false;
+    }
+  }
+
+  function clearVisibleRows(){
+    computeVisibleItems().forEach(row=>{
+      if(isExcluded(row)) return;
+      row.realQty = null;
+      row.percentDone = null;
+      row.invoiceQtyNow = null;
+      row.invoiceQtyManual = false;
+      row.rowNote = "";
+    });
+    renderItemsTable();
+  }
+
+  function buildPdfHtml(){
+    const active = activeItems();
+    const invoiceItems = invoiceReadyItems();
+
+    const originalOffer = items.reduce((s,x)=> s + displayedOfferValue(x), 0);
+    const excludedValue = items.filter(x => isExcluded(x)).reduce((s,x)=> s + displayedOfferValue(x), 0);
+
+    let moreWorks = 0;
+    let lessWorks = 0;
+    active.forEach(x=>{
+      if(!hasRealQty(x)) return;
+      const diff = realValue(x) - offerValue(x);
+      if(diff > 0) moreWorks += diff;
+      if(diff < 0) lessWorks += Math.abs(diff);
+    });
+
+    const changeSaldo = moreWorks - lessWorks - excludedValue;
+    const updatedBudget = originalOffer + changeSaldo;
+
+    const doneVal = active.reduce((s,x)=> s + doneValue(x), 0);
+    const toInvoiceEx = active.reduce((s,x)=> s + lineNowAmount(x), 0);
+    const paidEx = paidInvoices.reduce((s,x)=> s + num(x.totals?.exVat || x.totalExVat || 0), 0);
+    const overallPct = updatedBudget > 0 ? clamp((doneVal / updatedBudget) * 100, 0, 100) : 0;
+
+    const inv = __project?.investor || {};
+    const site = __project?.site || {};
+    const siteAddr = buildAddress(site.address || {});
+    const buyerAddr = buildAddress(inv.address || {});
+
+    const rows = computeVisibleItems().map((it, idx)=>`
+      <tr class="${isExcluded(it) ? "pdfExcluded" : ""}">
+        <td>${idx+1}</td>
+        <td>${escapeHtml(it.offerTitle || "—")}</td>
+        <td>${escapeHtml(it.groupName || "—")}</td>
+        <td>${escapeHtml(it.subgroupName || "—")}</td>
+        <td>${escapeHtml(it.name || "—")}</td>
+        <td>${escapeHtml(it.unit || "—")}</td>
+        <td style="text-align:right">${moneyNoCur(offerQty(it))}</td>
+        <td style="text-align:right">${moneyNoCur(it.unitPrice)}</td>
+        <td style="text-align:right">${moneyNoCur(displayedOfferValue(it))}</td>
+        <td style="text-align:right">${it.realQty == null ? "" : moneyNoCur(realQty(it))}</td>
+        <td style="text-align:right">${moneyNoCur(diffQty(it))}</td>
+        <td style="text-align:right">${it.percentDone == null ? "" : moneyNoCur(donePercent(it)) + " %"}</td>
+        <td style="text-align:right">${moneyNoCur(doneQty(it))}</td>
+        <td style="text-align:right">${moneyNoCur(doneValue(it))}</td>
+        <td style="text-align:right">${moneyNoCur(diffValue(it))}</td>
+        <td style="text-align:right">${moneyNoCur(effectiveInvoiceQty(it))}</td>
+        <td style="text-align:right">${moneyNoCur(lineNowAmount(it))}</td>
+        <td style="text-align:center">${isExcluded(it) ? "ANO" : "NE"}</td>
+        <td>${escapeHtml(it.rowNote || "")}</td>
+      </tr>
+    `).join("");
+
+    return `
+      <div class="pdfPage">
+        <div class="pdfTitle">STAVION – Prostavěnost</div>
+        <div class="pdfSub">
+          Zakázka: <b>${escapeHtml(site.title || __project?.place || "—")}</b><br>
+          Kód projektu: <b>${escapeHtml(__project?.code || "—")}</b><br>
+          Adresa stavby: <b>${escapeHtml(siteAddr)}</b><br>
+          Investor: <b>${escapeHtml(inv.name || "—")}</b><br>
+          Adresa investora: <b>${escapeHtml(buyerAddr)}</b><br>
+          Vygenerováno: <b>${new Date().toLocaleString("cs-CZ")}</b>
+        </div>
+
+        <table class="pdfTable" style="margin-bottom:10px">
+          <thead>
+            <tr>
+              <th>Původní nabídka</th>
+              <th>Vyškrtnuto</th>
+              <th>Vícepráce</th>
+              <th>Méněpráce</th>
+              <th>Saldo změn</th>
+              <th>Aktualizovaný rozpočet</th>
+              <th>Hotovo %</th>
+              <th>Hodnota hotového</th>
+              <th>Uhraz. faktury</th>
+              <th>K fakturaci nyní</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:right">${moneyNoCur(originalOffer)} CZK</td>
+              <td style="text-align:right">${moneyNoCur(excludedValue)} CZK</td>
+              <td style="text-align:right">${moneyNoCur(moreWorks)} CZK</td>
+              <td style="text-align:right">${moneyNoCur(lessWorks)} CZK</td>
+              <td style="text-align:right">${moneyNoCur(changeSaldo)} CZK</td>
+              <td style="text-align:right">${moneyNoCur(updatedBudget)} CZK</td>
+              <td style="text-align:right">${moneyNoCur(overallPct)} %</td>
+              <td style="text-align:right">${moneyNoCur(doneVal)} CZK</td>
+              <td style="text-align:right">${moneyNoCur(paidEx)} CZK</td>
+              <td style="text-align:right">${moneyNoCur(toInvoiceEx)} CZK</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="pdfTable" style="margin-bottom:10px">
+          <thead>
+            <tr>
+              <th colspan="5">Text pro fakturu</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5">Fakturujeme na základě prostavěnosti, která je nedílnou přílohou této faktury.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="pdfTable" style="margin-bottom:10px">
+          <thead>
+            <tr>
+              <th colspan="6">Řádky do faktury</th>
+            </tr>
+            <tr>
+              <th>Položka</th>
+              <th>MJ</th>
+              <th>Množství</th>
+              <th>Jedn. cena</th>
+              <th>Celkem</th>
+              <th>Poznámka</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              invoiceItems.length
+                ? invoiceItems.map(x => `
+                    <tr>
+                      <td>${escapeHtml(x.name || "")}</td>
+                      <td>${escapeHtml(x.unit || "")}</td>
+                      <td style="text-align:right">${moneyNoCur(effectiveInvoiceQty(x))}</td>
+                      <td style="text-align:right">${moneyNoCur(num(x.unitPrice))}</td>
+                      <td style="text-align:right">${moneyNoCur(lineNowAmount(x))}</td>
+                      <td>${escapeHtml(x.rowNote || "")}</td>
+                    </tr>
+                  `).join("")
+                : `<tr><td colspan="6">Žádné položky k fakturaci.</td></tr>`
+            }
+          </tbody>
+        </table>
+
+        <table class="pdfTable" style="margin-bottom:10px">
+          <thead>
+            <tr>
+              <th colspan="6">Faktury ze zakázky</th>
+            </tr>
+            <tr>
+              <th>Číslo</th>
+              <th>Stav</th>
+              <th>Vystaveno</th>
+              <th>Splatnost</th>
+              <th>Základ</th>
+              <th>Celkem</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              allProjectInvoices.length
+                ? allProjectInvoices.map(inv => `
+                    <tr>
+                      <td>${escapeHtml(inv.invoiceNumber || inv.number || inv.id || "")}</td>
+                      <td>${escapeHtml(isInvoicePaid(inv) ? "Uhrazeno" : normalizeInvoiceStatus(inv))}</td>
+                      <td>${escapeHtml(formatDateCZ(inv.issuedAt || inv.createdAt || ""))}</td>
+                      <td>${escapeHtml(formatDateCZ(inv.dueDate || ""))}</td>
+                      <td style="text-align:right">${moneyNoCur(inv.totals?.exVat || inv.totalExVat || 0)} CZK</td>
+                      <td style="text-align:right">${moneyNoCur(inv.totals?.incVat || inv.total || 0)} CZK</td>
+                    </tr>
+                  `).join("")
+                : `<tr><td colspan="6">Žádné faktury.</td></tr>`
+            }
+          </tbody>
+        </table>
+
+        <table class="pdfTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nabídka</th>
+              <th>Sk.</th>
+              <th>Podsk.</th>
+              <th>Položka</th>
+              <th>MJ</th>
+              <th>Nabídka</th>
+              <th>Jedn.</th>
+              <th>Cena nabídky</th>
+              <th>Skutečnost</th>
+              <th>Rozdíl</th>
+              <th>%</th>
+              <th>Hotovo</th>
+              <th>Hotovo Kč</th>
+              <th>Rozdíl Kč</th>
+              <th>Fakt. qty</th>
+              <th>Fakt. Kč</th>
+              <th>Vyřazeno</th>
+              <th>Pozn.</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || `<tr><td colspan="19">Bez položek</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function generatePdf(){
+    try{
+      setHeadState("PDF");
+      const wrap = el("pdfExportArea");
+      if(!wrap) return;
+      wrap.innerHTML = buildPdfHtml();
+      const page = wrap.querySelector(".pdfPage");
+      await new Promise(r=>setTimeout(r,150));
+
+      const canvas = await html2canvas(page, {
+        scale:2,
+        backgroundColor:"#ffffff",
+        useCORS:true
+      });
+
+      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+      const pdf = new jsPDF("p", "mm", "a4");
+
+      const pageWidth = 210;
+      const pageHeight = 297;
+      const imgProps = pdf.getImageProperties(imgData);
+      const imgWidth = pageWidth;
+      const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, "JPEG", 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while(heightLeft > 0){
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, "JPEG", 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      const projectName = (__project?.code || projectId || "projekt").toString().replace(/[^\w\-]+/g, "_");
+      pdf.save(`prostaveni_${projectName}.pdf`);
+      setHeadState("Připraveno");
+    }catch(err){
+      console.error(err);
+      setNotice("Chyba při generování PDF: " + (err?.message || err), "err");
+      setHeadState("Chyba");
+    }
+  }
+
+  async function createInvoiceDraftAndRedirect(){
+    try{
+      setHeadState("Faktura");
+
+      const invoiceItems = invoiceReadyItems();
+      if(!invoiceItems.length){
+        setNotice("Nelze vystavit fakturu. Není žádná aktivní položka s množstvím k fakturaci větším než 0.", "warn");
+        setHeadState("Připraveno");
+        return;
+      }
+
+      const currency = __project?.currency || "CZK";
+      const totalExVat = round2(invoiceItems.reduce((s,x)=> s + lineNowAmount(x), 0));
+
+      const draft = {
+        source: "progress",
+        orgId,
+        projectId,
+        projectCode: __project?.code || "",
+        customerName: __project?.investor?.name || "",
+        customerContact: __project?.investor?.contactPerson || "",
+        customerEmail: __project?.investor?.email || "",
+        customerPhone: __project?.investor?.phone || "",
+        customerAddress: buildAddress(__project?.investor?.address || {}),
+        currency,
+        note: "Fakturujeme na základě prostavěnosti, která je nedílnou přílohou této faktury.",
+        lines: invoiceItems.map(x => ({
+          key: x.key,
+          name: x.name || "",
+          unit: x.unit || "",
+          quantity: effectiveInvoiceQty(x),
+          unitPrice: num(x.unitPrice),
+          totalExVat: lineNowAmount(x),
+          offerTitle: x.offerTitle || "",
+          groupName: x.groupName || "",
+          subgroupName: x.subgroupName || "",
+          rowNote: x.rowNote || ""
+        })),
+        totals: {
+          exVat: totalExVat
+        },
+        createdAtIso: new Date().toISOString()
+      };
+
+      sessionStorage.setItem("stavion_invoice_draft_from_progress", JSON.stringify(draft));
+      localStorage.setItem("stavion_invoice_draft_from_progress", JSON.stringify(draft));
+
+      await setDoc(
+        doc(db, "orgs", orgId, "projects", projectId, "meta", "invoice_draft_from_progress"),
+        {
+          ...draft,
+          updatedAt: serverTimestamp(),
+          updatedBy: __user.uid
+        },
+        { merge:true }
+      );
+
+      setNotice(
+        [
+          `Návrh faktury byl připraven.`,
+          `Položek do faktury: ${draft.lines.length}`,
+          `Celkem k fakturaci: ${money(totalExVat, currency)}`
+        ].join("\n"),
+        "ok"
+      );
+
+    }catch(err){
+      console.error(err);
+      setNotice("Chyba při přípravě faktury: " + (err?.message || err), "err");
+      setHeadState("Chyba");
+    }
+  }
+
+  async function loadAll(){
+    if(!orgId || !projectId){
+      throw new Error("Chybí org nebo project v URL.");
+    }
+
+    setHeadState("Načítám");
+    setNotice("Načítám projekt, schválené nabídky, faktury ze zakázky a uloženou prostavěnost…", "warn");
+
+    await loadOrgAndProject();
+    await loadApprovedOffers();
+    await loadProjectInvoices();
+    await loadProgress();
+
+    flattenApprovedOffersToItems();
+    renderProjectMeta();
+    buildOfferFilter();
+    renderItemsTable();
+    renderInvoices();
+
+    setHeadState("Připraveno");
+
+    if(!approvedOffers.length){
+      setNotice("Projekt byl načten, ale nebyla nalezena žádná schválená nabídka.", "warn");
+    }else{
+      setNotice("Data byla úspěšně načtena.", "ok");
+    }
+  }
+
+  function bindTopEvents(){
+    el("reloadBtn")?.addEventListener("click", async ()=>{
+      try{
+        await loadAll();
+      }catch(err){
+        console.error(err);
+        setNotice("Chyba při obnově dat: " + (err?.message || err), "err");
+        setHeadState("Chyba");
+      }
+    });
+
+    el("saveBtn")?.addEventListener("click", async ()=>{
+      await saveProgress();
+    });
+
+    el("pdfBtn")?.addEventListener("click", async ()=>{
+      await generatePdf();
+    });
+
+    el("invoiceBtn")?.addEventListener("click", async ()=>{
+      await createInvoiceDraftAndRedirect();
+    });
+
+    el("filterInput")?.addEventListener("input", ()=> renderItemsTable());
+    el("offerFilter")?.addEventListener("change", ()=> renderItemsTable());
+    el("sortMode")?.addEventListener("change", ()=> renderItemsTable());
+    el("clearVisibleBtn")?.addEventListener("click", ()=> clearVisibleRows());
+
+    el("backBtn")?.addEventListener("click", ()=>{
+      history.back();
+    });
+  }
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      location.href = "login.html";
+      return;
+    }
+
+    __user = user;
+    bindTopEvents();
+
+    try{
+      await loadMembership();
+      await loadAll();
+    }catch(err){
+      console.error(err);
+      setNotice("Chyba: " + (err?.message || err), "err");
+      setHeadState("Chyba");
+    }
+  });
+</script>
+</body>
+</html>

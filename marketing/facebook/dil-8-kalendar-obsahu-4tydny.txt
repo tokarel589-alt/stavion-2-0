@@ -1,0 +1,85 @@
+================================================================================
+STAVION — 4týdenní obsahový kalendář (Facebook / Instagram) + organický předkrm před platbou
+Doplněk k: marketing/facebook/reklama-stavion-facebook.txt
+
+Cíl: mít před spuštěním placené kampaně alespoň základ organického obsahu (důvěra,
+historie stránky, srovnání co „rezonuje“). 2–3 posty týdně stíhá i malý tým.
+================================================================================
+
+Před startem placených reklam (doporučeno)
+   [ ] Profil FB/IG vyplněný, logo, odkaz na stavion.cz
+   [ ] První 2–4 posty bez agresivního prodeje (tipy, problém → řešení)
+   [ ] Jedna „úvodní“ pinovaná položka nebo příspěvek — co je STAVION (volitelně)
+
+Jak používat tento kalendář
+   • Týden = téma hlavní osy; konkrétní dny si posuň podle reality.
+   • U postů s nejlepším **dosáhem / uložením / sdílením** zvaž později **boost**
+     malým rozpočtem na fanpage audience (nikoli náhrada kampaně z Ads Manageru).
+
+--------------------------------------------------------------------------------
+Týden 1 — Jedna zakázka = řád
+
+   Pondělí — problém
+   Myšlenka: „Po zakázce nejhůř najít dokument.“ Krátce bez slangové vulgarity.
+   Formát: statický obrázek nebo firemní grafika ve stylu brandů (#ff6b00 tmavá).
+
+   Středa — řešení
+   „Co přinese systém, kde je zakázka jedním vstupem k dokumentům a stavu.“ 3 bulletů max.
+
+   Pátek — měkký CTA
+   Krátký text + odkaz „Víc na stavion.cz“. Nemusíš do příspěvku vkládat konkrétní ceník —
+              stačí hodnota tématu.
+
+--------------------------------------------------------------------------------
+Týden 2 — Dokumenty a předání
+
+   Pondělí — insight
+   „Nejvíc sporů vzniká tam, kde není dohledatelné předání.“ Jedna věta + otázka do komentářů.
+
+   Středa — edu mini
+   Tip: co patří ke každé předávané zakázce (v obecné rovině, ne právní poradna).
+
+   Pátek — social proof připravenost
+   Pokud máte veřejný profil / realizace na webu, zmínka odkazu na sekci bez přehnaného „my jsme jednička“.
+
+--------------------------------------------------------------------------------
+Týden 3 — Stavební deník / záznam v terénu
+
+   Pondělí — scénář
+   Krátký příběh: „Papírový deník vs. záznam u zakázky v systému“ — bez útoků na konkurenci podle jména.
+
+   Středa — karusel (organicky)
+   3 slidů max: problém → co systém řeší → odkaz na web.
+
+   Pátek — Reels volitelně
+   15–30 s vertikální: osoba z oboru v záběru (vlastní/zakázka na demo), titulky přímo ve videu.
+
+--------------------------------------------------------------------------------
+Týden 4 — Tým a faktury (B2B důvěra)
+
+   Pondělí — role ve firmě
+   „Pracovník vidí jen co má — vlastník má přehled.“ Obecně, bez úniku citlivých dat zákazníků.
+
+   Středa — faktury a zakázka
+   Spojení faktury s projektem jako přínos přehledu (bez čísel ohledně tržeb v příspěvku).
+
+   Pátek — shrnutí měsíce + CTA
+   „Shrnutí: řád ve firmě začíná u zakázky.“ Link na web, připomínka přihlášky / kontaktu.
+
+================================================================================
+Organický post — šablona krátkého textu (kopíruj, doplň)
+
+   [Háček, 1 věta]
+
+   [Body nebo dvě, max 4 řádky]
+
+   Odkaz + volitelné hashtagy: #stavion #remesla #stavba #zákazka
+
+================================================================================
+Kdy pustit první placenou kampaň
+
+   Až máš **Pixel na webu** fungovat (pokud retargetuješ), landing OK na mobilu a aspoň
+   **2–4 přirozené posty** — stránka nebudí dojem „prázdné schránky“. Pak navazuje
+   struktura z dil-3-meta-abo-struktura.txt.
+
+================================================================================

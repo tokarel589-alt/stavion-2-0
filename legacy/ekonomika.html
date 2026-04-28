@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>STAVION – Ekonomika zakázky</title>
+  <meta name="theme-color" content="#ff6b00" />
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+
+      --accent:#ff7a00;
+      --accent2:#e36400;
+
+      --ok:#16a34a;
+      --bad:#dc2626;
+      --warn:#f79009;
+
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+
+      --safeB: env(safe-area-inset-bottom, 0px);
+      --safeT: env(safe-area-inset-top, 0px);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:30;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      padding-top: var(--safeT);
+    }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:12px 12px;
+      max-width:1100px; margin:0 auto;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:2px; min-width:0;
+    }
+    .title b{font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .title span{font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .topActions{display:flex; gap:8px; align-items:center; flex-shrink:0}
+    .iconBtn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:12px;
+      padding:10px 10px;
+      cursor:pointer;
+      min-height:44px; min-width:44px;
+      display:inline-flex; align-items:center; justify-content:center;
+      font-weight:900;
+    }
+    .iconBtn:active{transform:scale(.99)}
+    .iconBtn.secondary{background:#eef1f5}
+    .iconBtn.secondary:hover{background:#e4e7ec}
+
+    /* Layout */
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:12px 12px calc(92px + var(--safeB));
+    }
+
+    /* KPI cards (mobile-first) */
+    .kpiGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .kpi{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      padding:12px;
+      min-height:88px;
+    }
+    .kpi .label{font-size:12px; color:var(--muted)}
+    .kpi .value{margin-top:6px; font-weight:1000; font-size:16px}
+    .kpi .sub{margin-top:4px; font-size:12px; color:var(--muted)}
+    .kpi .value.ok{color:var(--ok)}
+    .kpi .value.bad{color:var(--bad)}
+
+    /* Donut + legend */
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+      margin-top:12px;
+    }
+    .row{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .h2{
+      font-weight:1000; font-size:14px; margin:0;
+    }
+    .muted{color:var(--muted)}
+    .donutWrap{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .donut{
+      width:116px; height:116px;
+      border-radius:999px;
+      background: conic-gradient(
+        rgba(255,122,0,.95) 0deg 120deg,
+        rgba(16,163,74,.85) 120deg 200deg,
+        rgba(220,38,38,.80) 200deg 360deg
+      );
+      position:relative;
+      flex:0 0 auto;
+    }
+    .donut::after{
+      content:"";
+      position:absolute; inset:14px;
+      background:#fff;
+      border-radius:999px;
+      border:1px solid var(--border);
+      box-shadow:inset 0 0 0 1px rgba(16,24,40,.02);
+    }
+    .donutCenter{
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:1000; font-size:12px;
+      text-align:center;
+      padding:0 10px;
+      z-index:1;
+      pointer-events:none;
+    }
+    .legend{
+      display:grid;
+      gap:8px;
+      flex:1 1 220px;
+      min-width:220px;
+    }
+    .legRow{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      font-size:13px;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px; display:inline-block; margin-right:8px;
+    }
+    .dot.rev{background:rgba(255,122,0,.95)}
+    .dot.paid{background:rgba(16,163,74,.85)}
+    .dot.cost{background:rgba(220,38,38,.80)}
+    .legLeft{display:flex; align-items:center; gap:0}
+    .money{font-weight:900}
+
+    /* Segmented control */
+    .seg{
+      display:flex; gap:8px; flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .seg button{
+      border:1px solid var(--border);
+      background:#fff;
+      padding:10px 12px;
+      border-radius:999px;
+      font-weight:1000;
+      cursor:pointer;
+      min-height:44px;
+    }
+    .seg button.active{
+      background:#111;
+      color:#fff;
+      border-color:#111;
+    }
+
+    /* List cards */
+    .list{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+    .item{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:12px;
+      box-shadow:var(--shadow);
+    }
+    .itemTop{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    .itemTitle{
+      font-weight:1000;
+      font-size:14px;
+      line-height:1.25;
+      margin:0;
+      word-break:break-word;
+    }
+    .itemMeta{
+      margin-top:6px;
+      display:flex; gap:10px; flex-wrap:wrap;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      font-weight:900;
+      font-size:12px;
+    }
+    .chip.paid{background:#ecfdf3;border-color:rgba(22,163,74,.25); color:#067647}
+    .chip.unpaid{background:#fff7ed;border-color:rgba(247,144,9,.25); color:#b45309}
+    .itemAmt{
+      font-weight:1000;
+      font-size:14px;
+      white-space:nowrap;
+    }
+    .itemActions{
+      display:flex; gap:8px; align-items:center; justify-content:flex-end;
+      margin-top:10px;
+    }
+    .miniBtn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:12px;
+      padding:10px 12px;
+      cursor:pointer;
+      min-height:44px;
+      font-weight:1000;
+      flex:1 1 auto;
+    }
+    .miniBtn.secondary{background:#eef1f5}
+    .miniBtn.danger{border-color:rgba(220,38,38,.25); background:#fef2f2; color:#b91c1c}
+    .miniBtn:disabled{opacity:.6; cursor:not-allowed}
+
+    /* Bottom action bar */
+    .bottomBar{
+      position:fixed; left:0; right:0; bottom:0; z-index:40;
+      padding:10px 12px calc(10px + var(--safeB));
+      background:rgba(246,247,249,.92);
+      backdrop-filter: blur(10px);
+      border-top:1px solid var(--border);
+    }
+    .bottomWrap{
+      max-width:1100px; margin:0 auto;
+      display:flex; gap:10px;
+    }
+    .fab{
+      flex:1 1 50%;
+      border:0;
+      border-radius:16px;
+      padding:14px 14px;
+      font-weight:1000;
+      color:#fff;
+      cursor:pointer;
+      min-height:52px;
+    }
+    .fab.income{background:rgba(255,122,0,.98)}
+    .fab.cost{background:#111}
+    .fab:active{transform:scale(.995)}
+    .fab:disabled{opacity:.6; cursor:not-allowed}
+
+    /* Modal / sheet */
+    .backdrop{
+      position:fixed; inset:0; z-index:50;
+      background:rgba(0,0,0,.35);
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      padding:12px;
+    }
+    .sheet{
+      width:100%;
+      max-width:560px;
+      background:#fff;
+      border-radius:20px;
+      border:1px solid var(--border);
+      box-shadow:0 30px 70px rgba(16,24,40,.25);
+      overflow:hidden;
+    }
+    .sheetHead{
+      padding:12px 14px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .sheetHead b{font-size:14px}
+    .sheetBody{padding:14px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr; gap:10px}
+    @media(max-width:420px){ .grid2{grid-template-columns:1fr} }
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+    textarea, input, select{
+      width:100%;
+      padding:12px 12px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      outline:none;
+      font:inherit;
+      background:#fff;
+      min-height:44px;
+    }
+    textarea{min-height:90px; resize:vertical}
+    input:focus, textarea:focus, select:focus{
+      border-color:rgba(255,122,0,.55);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12);
+    }
+    .sheetFoot{
+      padding:12px 14px;
+      border-top:1px solid var(--border);
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .sheetFoot .btn2{
+      flex:1 1 auto;
+      border:0;
+      border-radius:14px;
+      padding:12px 14px;
+      font-weight:1000;
+      cursor:pointer;
+      min-height:48px;
+    }
+    .btn2.primary{background:var(--accent);color:#fff}
+    .btn2.primary:hover{background:var(--accent2)}
+    .btn2.secondary{background:#eef1f5;color:#111}
+    .btn2.danger{background:#dc2626;color:#fff}
+    .btn2:disabled{opacity:.6;cursor:not-allowed}
+
+    /* Desktop enhancement */
+    @media(min-width:900px){
+      main{padding-bottom:24px}
+      .bottomBar{display:none}
+      .kpiGrid{grid-template-columns:repeat(4,1fr)}
+    }
+
+    /* Small helper */
+    .statusLine{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      padding:10px 12px;
+      border:1px dashed var(--border);
+      border-radius:14px;
+      background:#fff;
+      white-space:pre-wrap;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="topbar">
+    <div class="title">
+      <b id="hdrTitle">Ekonomika</b>
+      <span id="hdrSub">Načítám…</span>
+    </div>
+    <div class="topActions">
+      <button class="iconBtn secondary" id="backBtn" title="Zpět">←</button>
+      <button class="iconBtn" id="logoutBtn" title="Odhlásit">⎋</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- KPI -->
+  <section class="kpiGrid" aria-label="Souhrn">
+    <div class="kpi">
+      <div class="label">Příjmy celkem</div>
+      <div class="value" id="kIncomeTotal">0 Kč</div>
+      <div class="sub">Uhrazeno: <span id="kIncomePaid">0 Kč</span></div>
+    </div>
+    <div class="kpi">
+      <div class="label">Náklady celkem</div>
+      <div class="value" id="kCostTotal">0 Kč</div>
+      <div class="sub">Zaplaceno: <span id="kCostPaid">0 Kč</span></div>
+    </div>
+    <div class="kpi">
+      <div class="label">Zisk (Income − Cost)</div>
+      <div class="value" id="kProfit">0 Kč</div>
+      <div class="sub">Barva = aktuální ziskovost</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Cashflow (Paid − Paid)</div>
+      <div class="value" id="kCashflow">0 Kč</div>
+      <div class="sub">Přijaté − zaplacené</div>
+    </div>
+  </section>
+
+  <!-- Donut / quick viz -->
+  <section class="card" aria-label="Vizualizace">
+    <div class="row">
+      <div>
+        <div class="h2">Ekonomika v číslech</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">Příjmy / náklady / uhrazeno</div>
+      </div>
+      <div class="chip" id="profitChip">—</div>
+    </div>
+
+    <div class="donutWrap">
+      <div class="donut" id="donut">
+        <div class="donutCenter" id="donutCenter">—</div>
+      </div>
+
+      <div class="legend">
+        <div class="legRow">
+          <div class="legLeft"><span class="dot rev"></span>Příjmy</div>
+          <div class="money" id="lIncome">0 Kč</div>
+        </div>
+        <div class="legRow">
+          <div class="legLeft"><span class="dot cost"></span>Náklady</div>
+          <div class="money" id="lCost">0 Kč</div>
+        </div>
+        <div class="legRow">
+          <div class="legLeft"><span class="dot paid"></span>Uhrazeno (příjmy)</div>
+          <div class="money" id="lPaid">0 Kč</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Segmented -->
+  <section class="card" aria-label="Položky">
+    <div class="row">
+      <div class="h2">Záznamy</div>
+      <div class="muted" style="font-size:12px">Ne mažeme, jen storno (active=false)</div>
+    </div>
+
+    <div class="seg" role="tablist" aria-label="Filtr">
+      <button id="tabIncome" class="active" data-tab="income" role="tab" aria-selected="true">Příjmy</button>
+      <button id="tabCost" data-tab="cost" role="tab" aria-selected="false">Náklady</button>
+      <button id="tabAll" data-tab="all" role="tab" aria-selected="false">Vše</button>
+    </div>
+
+    <div class="list" id="list"></div>
+
+    <div class="statusLine" id="status">Načítám…</div>
+  </section>
+
+  <!-- Desktop actions (hidden on mobile, shown via media query) -->
+  <section class="card" style="display:none" id="desktopActions">
+    <div class="row">
+      <button class="btn secondary" id="deskAddIncome" style="min-height:48px">+ Přidat příjem</button>
+      <button class="btn secondary" id="deskAddCost" style="min-height:48px">+ Přidat náklad</button>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom action bar (mobile) -->
+<div class="bottomBar" aria-label="Akce">
+  <div class="bottomWrap">
+    <button class="fab income" id="addIncomeBtn">+ Příjem</button>
+    <button class="fab cost" id="addCostBtn">+ Náklad</button>
+  </div>
+</div>
+
+<!-- Sheet modal -->
+<div class="backdrop" id="backdrop" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheetHead">
+      <b id="sheetTitle">Záznam</b>
+      <button class="iconBtn secondary" id="sheetClose" title="Zavřít">✕</button>
+    </div>
+    <div class="sheetBody">
+      <div class="grid2">
+        <div>
+          <label>Typ</label>
+          <select id="fType">
+            <option value="income">Příjem</option>
+            <option value="cost">Náklad</option>
+          </select>
+        </div>
+        <div>
+          <label>Datum</label>
+          <input id="fDate" type="date" />
+        </div>
+      </div>
+
+      <label>Název</label>
+      <input id="fTitle" placeholder="Např. Záloha / Materiál / Práce…" />
+
+      <div class="grid2">
+        <div>
+          <label>Částka (Kč)</label>
+          <input id="fAmount" inputmode="decimal" placeholder="0" />
+        </div>
+        <div>
+          <label>Stav</label>
+          <select id="fPaid">
+            <option value="false">Neuhrazeno</option>
+            <option value="true">Uhrazeno</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Kategorie (volitelné)</label>
+      <select id="fCategory">
+        <option value="">—</option>
+        <option value="material">Materiál</option>
+        <option value="work">Práce</option>
+        <option value="sub">Subdodávka</option>
+        <option value="transport">Doprava</option>
+        <option value="other">Ostatní</option>
+      </select>
+
+      <label>Poznámka (volitelné)</label>
+      <textarea id="fNote" placeholder="Poznámka…"></textarea>
+    </div>
+    <div class="sheetFoot">
+      <button class="btn2 secondary" id="cancelBtn">Zrušit</button>
+      <button class="btn2 danger" id="stornoBtn" style="display:none">Storno</button>
+      <button class="btn2 primary" id="saveBtn">Uložit</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc, getDoc, updateDoc,
+    collection, getDocs, addDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  // Firebase config (stejný jako zakazka.html)
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const qs = new URLSearchParams(location.search);
+  const orgId = (qs.get("org") || "").trim();
+  const projectId = (qs.get("project") || "").trim();
+
+  const el = (id)=>document.getElementById(id);
+
+  const statusEl = el("status");
+  const listEl = el("list");
+
+  const hdrTitle = el("hdrTitle");
+  const hdrSub = el("hdrSub");
+
+  // KPI
+  const kIncomeTotal = el("kIncomeTotal");
+  const kIncomePaid  = el("kIncomePaid");
+  const kCostTotal   = el("kCostTotal");
+  const kCostPaid    = el("kCostPaid");
+  const kProfit      = el("kProfit");
+  const kCashflow    = el("kCashflow");
+
+  // Donut / legend
+  const donut = el("donut");
+  const donutCenter = el("donutCenter");
+  const profitChip = el("profitChip");
+  const lIncome = el("lIncome");
+  const lCost = el("lCost");
+  const lPaid = el("lPaid");
+
+  // Tabs
+  const tabIncome = el("tabIncome");
+  const tabCost = el("tabCost");
+  const tabAll = el("tabAll");
+  let activeTab = "income";
+
+  // Sheet
+  const backdrop = el("backdrop");
+  const sheetTitle = el("sheetTitle");
+  const sheetClose = el("sheetClose");
+  const cancelBtn = el("cancelBtn");
+  const stornoBtn = el("stornoBtn");
+  const saveBtn = el("saveBtn");
+
+  const fType = el("fType");
+  const fDate = el("fDate");
+  const fTitle = el("fTitle");
+  const fAmount = el("fAmount");
+  const fPaid = el("fPaid");
+  const fCategory = el("fCategory");
+  const fNote = el("fNote");
+
+  // Buttons
+  const addIncomeBtn = el("addIncomeBtn");
+  const addCostBtn = el("addCostBtn");
+  const deskAddIncome = el("deskAddIncome");
+  const deskAddCost = el("deskAddCost");
+
+  // State
+  let __user = null;
+  let __role = "worker";
+  let __projectRef = null;
+  let __project = null;
+
+  let incomeRows = [];
+  let costRows = [];
+  let allRows = []; // merged for UI (with type)
+
+  let editing = null; // {type, id} or null
+
+  function money(n){
+    return Number(n||0).toLocaleString("cs-CZ") + " Kč";
+  }
+  function toNum(v){
+    const s = String(v ?? "").trim().replace(/\s+/g,"").replace(",",".");
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+  function safeDateToday(){
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth()+1).padStart(2,"0");
+    const dd = String(d.getDate()).padStart(2,"0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  // membership fallback (members -> users)
+  async function loadMembership(){
+    const tryPaths = [
+      doc(db, "orgs", orgId, "members", __user.uid),
+      doc(db, "orgs", orgId, "users", __user.uid),
+    ];
+    for(const ref of tryPaths){
+      const snap = await getDoc(ref);
+      if(snap.exists()){
+        const mem = snap.data() || {};
+        if(mem.active !== true) throw new Error("Účet čeká na schválení správcem firmy.");
+        __role = mem.role || "worker";
+        return mem;
+      }
+    }
+    throw new Error("Nemáš přístup do této firmy.");
+  }
+
+  async function loadProject(){
+    __projectRef = doc(db, "orgs", orgId, "projects", projectId);
+    const snap = await getDoc(__projectRef);
+    if(!snap.exists()) throw new Error("Zakázka neexistuje.");
+    __project = snap.data() || {};
+
+    // access: owner always, else must be assigned
+    const assigned = Array.isArray(__project.assignedUids) ? __project.assignedUids : [];
+    if(__role !== "owner" && !assigned.includes(__user.uid)){
+      throw new Error("Nemáš oprávnění k této zakázce.");
+    }
+
+    const no = (__project.number || __project.projectNo || projectId);
+    const year = (__project.year || new Date().getFullYear());
+    hdrTitle.textContent = `Ekonomika ${no}/${year}`;
+    hdrSub.textContent = (__project.title || __project.place || "Zakázka");
+
+    // show desktop actions on wide screens
+    el("desktopActions").style.display = "block";
+  }
+
+  async function loadLedgers(){
+    statusEl.textContent = "Načítám záznamy…";
+
+    const incSnap = await getDocs(collection(db, "orgs", orgId, "projects", projectId, "ledger_income"));
+    incomeRows = [];
+    incSnap.forEach(d=>{
+      const x = d.data() || {};
+      incomeRows.push({ id: d.id, type:"income", ...x });
+    });
+
+    const costSnap = await getDocs(collection(db, "orgs", orgId, "projects", projectId, "ledger_cost"));
+    costRows = [];
+    costSnap.forEach(d=>{
+      const x = d.data() || {};
+      costRows.push({ id: d.id, type:"cost", ...x });
+    });
+
+    // merge & sort by date desc (fallback createdAt)
+    allRows = [...incomeRows, ...costRows]
+      .filter(x => x.active !== false)
+      .sort((a,b)=>{
+        const da = (a.date || "");
+        const dbb = (b.date || "");
+        if(dbb !== da) return dbb.localeCompare(da);
+        const ca = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const cb = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return cb - ca;
+      });
+
+    statusEl.textContent = `Načteno: příjmy ${incomeRows.filter(x=>x.active!==false).length}, náklady ${costRows.filter(x=>x.active!==false).length}`;
+  }
+
+  function computeTotals(){
+    const liveIncome = incomeRows.filter(x=>x.active!==false);
+    const liveCost = costRows.filter(x=>x.active!==false);
+
+    let incomeTotal = 0, incomePaid = 0, costTotal = 0, costPaid = 0;
+
+    for(const r of liveIncome){
+      const amt = Number(r.amount || 0);
+      incomeTotal += amt;
+      if(r.paid === true) incomePaid += amt;
+    }
+    for(const r of liveCost){
+      const amt = Number(r.amount || 0);
+      costTotal += amt;
+      if(r.paid === true) costPaid += amt;
+    }
+
+    const profit = incomeTotal - costTotal;
+    const cashflow = incomePaid - costPaid;
+
+    return { incomeTotal, incomePaid, costTotal, costPaid, profit, cashflow };
+  }
+
+  function setProfitStyles(profit){
+    kProfit.classList.remove("ok","bad");
+    profitChip.className = "chip";
+
+    if(profit > 0){
+      kProfit.classList.add("ok");
+      profitChip.style.background = "#ecfdf3";
+      profitChip.style.borderColor = "rgba(22,163,74,.25)";
+      profitChip.style.color = "#067647";
+      profitChip.textContent = `ZISK ${money(profit)}`;
+    }else if(profit < 0){
+      kProfit.classList.add("bad");
+      profitChip.style.background = "#fef2f2";
+      profitChip.style.borderColor = "rgba(220,38,38,.25)";
+      profitChip.style.color = "#b91c1c";
+      profitChip.textContent = `ZTRÁTA ${money(profit)}`;
+    }else{
+      profitChip.style.background = "#f2f4f7";
+      profitChip.style.borderColor = "rgba(102,112,133,.25)";
+      profitChip.style.color = "#344054";
+      profitChip.textContent = `NA NULE ${money(0)}`;
+    }
+  }
+
+  function renderSummary(t){
+    kIncomeTotal.textContent = money(t.incomeTotal);
+    kIncomePaid.textContent  = money(t.incomePaid);
+    kCostTotal.textContent   = money(t.costTotal);
+    kCostPaid.textContent    = money(t.costPaid);
+    kProfit.textContent      = money(t.profit);
+    kCashflow.textContent    = money(t.cashflow);
+
+    setProfitStyles(t.profit);
+
+    // legend
+    lIncome.textContent = money(t.incomeTotal);
+    lCost.textContent = money(t.costTotal);
+    lPaid.textContent = money(t.incomePaid);
+
+    // donut: segments = income, paid(income), cost as proportions of max
+    const a = Math.max(1, t.incomeTotal + t.costTotal); // stable scale
+    const incomePct = Math.min(1, t.incomeTotal / a);
+    const costPct = Math.min(1, t.costTotal / a);
+    const paidPct = (t.incomeTotal > 0) ? Math.min(1, t.incomePaid / t.incomeTotal) : 0;
+
+    // We build a donut with:
+    // segment 1 = income (orange)
+    // segment 2 = cost (red)
+    // and we show "paid ratio" in center text (paid% of income)
+    const incomeDeg = Math.round(incomePct * 360);
+    const costDeg = Math.round(costPct * 360);
+    const restDeg = Math.max(0, 360 - incomeDeg - costDeg);
+
+    donut.style.background = `conic-gradient(
+      rgba(255,122,0,.95) 0deg ${incomeDeg}deg,
+      rgba(220,38,38,.80) ${incomeDeg}deg ${incomeDeg + costDeg}deg,
+      rgba(16,163,74,.10) ${incomeDeg + costDeg}deg ${incomeDeg + costDeg + restDeg}deg
+    )`;
+
+    const paidPercent = Math.round(paidPct * 100);
+    donutCenter.textContent = `Uhrazeno\n${paidPercent}%`;
+  }
+
+  function renderList(){
+    listEl.innerHTML = "";
+
+    const rows = (activeTab === "income") ? allRows.filter(r=>r.type==="income")
+              : (activeTab === "cost") ? allRows.filter(r=>r.type==="cost")
+              : allRows;
+
+    if(!rows.length){
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `<div class="muted" style="font-size:13px">Zatím žádné záznamy. Přidej příjem nebo náklad.</div>`;
+      listEl.appendChild(div);
+      return;
+    }
+
+    for(const r of rows){
+      const isPaid = r.paid === true;
+      const amt = Number(r.amount || 0);
+      const typeLabel = (r.type === "income") ? "Příjem" : "Náklad";
+      const paidLabel = isPaid ? "Uhrazeno" : "Neuhrazeno";
+      const paidChipClass = isPaid ? "chip paid" : "chip unpaid";
+
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <div class="itemTop">
+          <div style="min-width:0">
+            <div class="itemTitle">${escapeHtml(r.title || "(bez názvu)")}</div>
+            <div class="itemMeta">
+              <span class="chip">${typeLabel}</span>
+              <span class="${paidChipClass}">${paidLabel}</span>
+              <span class="chip">${escapeHtml(r.date || "")}</span>
+              ${r.category ? `<span class="chip">${escapeHtml(r.category)}</span>` : ``}
+            </div>
+          </div>
+          <div class="itemAmt">${money(amt)}</div>
+        </div>
+
+        ${r.note ? `<div class="muted" style="font-size:12px;margin-top:8px;white-space:pre-wrap">${escapeHtml(r.note)}</div>` : ``}
+
+        <div class="itemActions">
+          <button class="miniBtn secondary" data-edit="${r.type}:${r.id}">Upravit</button>
+          <button class="miniBtn danger" data-storno="${r.type}:${r.id}">Storno</button>
+        </div>
+      `;
+      listEl.appendChild(div);
+    }
+
+    [...document.querySelectorAll("[data-edit]")].forEach(b=>{
+      b.onclick = ()=> openEdit(b.getAttribute("data-edit"));
+    });
+    [...document.querySelectorAll("[data-storno]")].forEach(b=>{
+      b.onclick = ()=> doStorno(b.getAttribute("data-storno"));
+    });
+  }
+
+  async function writeFinanceSnapshot(t){
+    // zapíšeme do projektu snapshot finance (rychlý seznam zakázek později)
+    await updateDoc(__projectRef, {
+      finance: {
+        incomeTotal: t.incomeTotal,
+        incomePaid: t.incomePaid,
+        costTotal: t.costTotal,
+        costPaid: t.costPaid,
+        profit: t.profit,
+        cashflow: t.cashflow,
+        currency: "CZK",
+        updatedAt: serverTimestamp()
+      }
+    });
+  }
+
+  async function refreshAll(){
+    await loadLedgers();
+    const totals = computeTotals();
+    renderSummary(totals);
+    renderList();
+    await writeFinanceSnapshot(totals);
+  }
+
+  function setTab(tab){
+    activeTab = tab;
+    tabIncome.classList.toggle("active", tab==="income");
+    tabCost.classList.toggle("active", tab==="cost");
+    tabAll.classList.toggle("active", tab==="all");
+
+    tabIncome.setAttribute("aria-selected", tab==="income" ? "true" : "false");
+    tabCost.setAttribute("aria-selected", tab==="cost" ? "true" : "false");
+    tabAll.setAttribute("aria-selected", tab==="all" ? "true" : "false");
+
+    renderList();
+  }
+
+  tabIncome.onclick = ()=> setTab("income");
+  tabCost.onclick = ()=> setTab("cost");
+  tabAll.onclick = ()=> setTab("all");
+
+  function openSheet(){
+    backdrop.style.display = "flex";
+    backdrop.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+  }
+  function closeSheet(){
+    backdrop.style.display = "none";
+    backdrop.setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+    editing = null;
+  }
+  sheetClose.onclick = closeSheet;
+  cancelBtn.onclick = closeSheet;
+  backdrop.addEventListener("click", (e)=>{
+    if(e.target === backdrop) closeSheet();
+  });
+
+  function fillForm(data){
+    fType.value = data.type || "income";
+    fDate.value = data.date || safeDateToday();
+    fTitle.value = data.title || "";
+    fAmount.value = (data.amount ?? "").toString();
+    fPaid.value = (data.paid === true) ? "true" : "false";
+    fCategory.value = data.category || "";
+    fNote.value = data.note || "";
+  }
+
+  function openCreate(type){
+    editing = null;
+    sheetTitle.textContent = (type === "income") ? "Nový příjem" : "Nový náklad";
+    stornoBtn.style.display = "none";
+    fillForm({ type, date: safeDateToday(), paid: false, amount:"" });
+    openSheet();
+    setTimeout(()=> fTitle.focus(), 50);
+  }
+
+  function openEdit(key){
+    // key = "income:ID" or "cost:ID"
+    const [type, id] = key.split(":");
+    const src = (type === "income") ? incomeRows : costRows;
+    const row = src.find(x=>x.id === id);
+    if(!row) return;
+
+    editing = { type, id };
+    sheetTitle.textContent = "Upravit záznam";
+    stornoBtn.style.display = "inline-block";
+    fillForm(row);
+    openSheet();
+  }
+
+  function buildPayload(){
+    const type = fType.value;
+    const date = fDate.value || safeDateToday();
+    const title = (fTitle.value || "").trim();
+    const amount = toNum(fAmount.value);
+    const paid = (fPaid.value === "true");
+    const category = (fCategory.value || "").trim();
+    const note = (fNote.value || "").trim();
+
+    return { type, date, title, amount, paid, category, note };
+  }
+
+  function validatePayload(p){
+    if(!p.title) return "Chybí název.";
+    if(!Number.isFinite(p.amount) || p.amount === 0) return "Částka musí být nenulové číslo.";
+    if(!p.date) return "Chybí datum.";
+    return "";
+  }
+
+  async function saveCreateOrUpdate(){
+    saveBtn.disabled = true;
+    stornoBtn.disabled = true;
+    addIncomeBtn.disabled = true;
+    addCostBtn.disabled = true;
+
+    try{
+      const p = buildPayload();
+      const err = validatePayload(p);
+      if(err){
+        statusEl.textContent = "Chyba: " + err;
+        saveBtn.disabled = false;
+        stornoBtn.disabled = false;
+        addIncomeBtn.disabled = false;
+        addCostBtn.disabled = false;
+        return;
+      }
+
+      const colName = (p.type === "income") ? "ledger_income" : "ledger_cost";
+
+      if(!editing){
+        statusEl.textContent = "Ukládám…";
+        await addDoc(collection(db, "orgs", orgId, "projects", projectId, colName), {
+          title: p.title,
+          amount: p.amount,
+          date: p.date,
+          paid: p.paid,
+          category: p.category || "",
+          note: p.note || "",
+          active: true,
+          createdAt: serverTimestamp(),
+          createdBy: __user.uid,
+          updatedAt: serverTimestamp(),
+          updatedBy: __user.uid,
+        });
+      }else{
+        // edit – pokud uživatel změnil typ, uděláme to jako: storno starého + vytvoření nového
+        // (jednoduché a audit-friendly)
+        if(editing.type !== p.type){
+          statusEl.textContent = "Přesouvám…";
+          const oldCol = (editing.type === "income") ? "ledger_income" : "ledger_cost";
+          await updateDoc(doc(db, "orgs", orgId, "projects", projectId, oldCol, editing.id), {
+            active:false,
+            updatedAt: serverTimestamp(),
+            updatedBy: __user.uid,
+          });
+          await addDoc(collection(db, "orgs", orgId, "projects", projectId, colName), {
+            title: p.title,
+            amount: p.amount,
+            date: p.date,
+            paid: p.paid,
+            category: p.category || "",
+            note: p.note || "",
+            active: true,
+            createdAt: serverTimestamp(),
+            createdBy: __user.uid,
+            updatedAt: serverTimestamp(),
+            updatedBy: __user.uid,
+          });
+        }else{
+          statusEl.textContent = "Ukládám změny…";
+          await updateDoc(doc(db, "orgs", orgId, "projects", projectId, colName, editing.id), {
+            title: p.title,
+            amount: p.amount,
+            date: p.date,
+            paid: p.paid,
+            category: p.category || "",
+            note: p.note || "",
+            active: true,
+            updatedAt: serverTimestamp(),
+            updatedBy: __user.uid,
+          });
+        }
+      }
+
+      closeSheet();
+      await refreshAll();
+      statusEl.textContent = "Uloženo ✅";
+
+    }catch(e){
+      console.error(e);
+      statusEl.textContent = "Chyba: " + (e?.message || e);
+    }finally{
+      saveBtn.disabled = false;
+      stornoBtn.disabled = false;
+      addIncomeBtn.disabled = false;
+      addCostBtn.disabled = false;
+    }
+  }
+
+  saveBtn.onclick = saveCreateOrUpdate;
+
+  async function doStorno(key){
+    const [type, id] = key.split(":");
+    const colName = (type === "income") ? "ledger_income" : "ledger_cost";
+    statusEl.textContent = "Stornuji…";
+    try{
+      await updateDoc(doc(db, "orgs", orgId, "projects", projectId, colName, id), {
+        active:false,
+        updatedAt: serverTimestamp(),
+        updatedBy: __user.uid,
+      });
+      await refreshAll();
+      statusEl.textContent = "Storno ✅";
+    }catch(e){
+      console.error(e);
+      statusEl.textContent = "Chyba: " + (e?.message || e);
+    }
+  }
+
+  stornoBtn.onclick = async ()=>{
+    if(!editing) return;
+    await doStorno(`${editing.type}:${editing.id}`);
+    closeSheet();
+  };
+
+  addIncomeBtn.onclick = ()=> openCreate("income");
+  addCostBtn.onclick = ()=> openCreate("cost");
+  deskAddIncome.onclick = ()=> openCreate("income");
+  deskAddCost.onclick = ()=> openCreate("cost");
+
+  // Navigation
+  function navBack(){
+    const u = new URL("zakazka.html", location.href);
+    u.searchParams.set("org", orgId);
+    u.searchParams.set("project", projectId);
+    window.location.href = u.pathname + "?" + u.searchParams.toString();
+  }
+  el("backBtn").onclick = navBack;
+  el("logoutBtn").onclick = async ()=>{ await signOut(auth); window.location.href="login.html"; };
+
+  // Auth flow
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){ window.location.href="login.html"; return; }
+    __user = user;
+
+    try{
+      if(!orgId || !projectId) throw new Error("Chybí org/project v URL.");
+      statusEl.textContent = "Načítám…";
+
+      await loadMembership();
+      await loadProject();
+      await refreshAll();
+
+      statusEl.textContent = "Načteno ✅";
+    }catch(e){
+      console.error(e);
+      statusEl.textContent = "Chyba: " + (e?.message || e);
+      hdrSub.textContent = "Nelze načíst.";
+      addIncomeBtn.disabled = true;
+      addCostBtn.disabled = true;
+    }
+  });
+</script>
+</body>
+</html>

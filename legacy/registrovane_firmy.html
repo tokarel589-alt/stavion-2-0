@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrované firmy STAVION</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --soft:#f2f4f7;
+      --soft2:#f9fafb;
+      --ok:#12b76a;
+      --no:#d92d20;
+      --pending:#f79009;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      background:var(--bg);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text);
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{
+      max-width:1180px;
+      margin:0 auto;
+      padding:12px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .brand{
+      font-weight:600;
+      font-size:14px;
+    }
+    a.btn{
+      border-radius:999px;
+      padding:8px 14px;
+      background:var(--accent);
+      color:#fff;
+      text-decoration:none;
+      font-size:13px;
+      font-weight:600;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+    }
+    a.btn:hover{background:var(--accent2)}
+
+    main{
+      max-width:1180px;
+      margin:0 auto;
+      padding:18px;
+    }
+
+    h1{margin:0 0 6px;font-size:24px}
+    p{margin:0 0 10px;color:var(--muted);font-size:14px}
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow:0 10px 30px rgba(16,24,40,.06);
+      padding:14px 16px 12px;
+      margin-top:14px;
+    }
+
+    .table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      margin-top:6px;
+      border-radius:12px;
+      overflow:hidden;
+    }
+    .table thead{
+      background:var(--soft2);
+    }
+    .table th,
+    .table td{
+      padding:9px 10px;
+      border-bottom:1px solid var(--border);
+      font-size:13px;
+      text-align:left;
+      vertical-align:middle;
+    }
+    .table th{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+      color:#475467;
+      background:var(--soft2);
+    }
+    .table tr:last-child td{
+      border-bottom:0;
+    }
+
+    /* Firma – logo + název */
+    .firma-row{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .firma-logo{
+      width:40px;
+      height:40px;
+      border-radius:12px;
+      object-fit:contain;
+      background:#fff;
+      border:1px solid var(--border);
+    }
+    .firma-nazev{
+      font-weight:600;
+      font-size:14px;
+    }
+
+    .center{
+      text-align:center;
+    }
+
+    /* Ikonky (fajfka / křížek / otazník) */
+    .status-icon{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:26px;
+      height:26px;
+      border-radius:999px;
+      font-size:16px;
+      font-weight:700;
+      border:2px solid transparent;
+    }
+    .status-icon.ok{
+      color:var(--ok);
+      border-color:rgba(18,183,106,.35);
+      background:rgba(18,183,106,.06);
+    }
+    .status-icon.no{
+      color:var(--no);
+      border-color:rgba(217,45,32,.35);
+      background:rgba(217,45,32,.06);
+    }
+    .status-icon.pending{
+      color:var(--pending);
+      border-color:rgba(247,144,9,.4);
+      background:rgba(247,144,9,.08);
+    }
+
+    /* Obrázek certifikátu */
+    .cert-badge{
+      height:40px;
+      width:auto;
+      display:block;
+      margin:0 auto;
+    }
+
+    .log{
+      margin-top:10px;
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px dashed var(--border);
+      background:var(--soft);
+      font-size:11px;
+      white-space:pre-wrap;
+      color:#475467;
+      max-height:180px;
+      overflow:auto;
+    }
+
+    .empty{
+      padding:14px 8px;
+      font-size:13px;
+      color:var(--muted);
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">Registrace firem STAVION</div>
+    <a href="index.html" class="btn">Zpět na úvod</a>
+  </div>
+</header>
+
+<main>
+  <h1>Registrované firmy</h1>
+  <p>
+    Veřejně zobrazené firmy v systému STAVION. U každé vidíš, zda má certifikát STAVION
+    a jaká má sjednaná pojištění.
+  </p>
+
+  <div class="card">
+    <table class="table" id="firmyTable">
+      <thead>
+      <tr>
+        <th>Firma</th>
+        <th>Lokalita</th>
+        <th class="center">Certifikát</th>
+        <th class="center">Pojištění odpovědnosti</th>
+        <th class="center">Právní pojištění</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr><td colspan="5" class="empty">Načítám seznam firem…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="log" id="logBox">Čekám na načtení…</div>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    getDocs
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const tbody = document.getElementById("firmyTable").querySelector("tbody");
+  const logBox = document.getElementById("logBox");
+
+  function log(msg){
+    const t = new Date().toLocaleTimeString("cs-CZ");
+    logBox.textContent = `[${t}] ${msg}\n` + (logBox.textContent || "");
+  }
+
+  // ✅ ZOBRAZOVANÝ NÁZEV: tradeName (pokud je vyplněn), jinak name
+  function getDisplayName(v, docId){
+    const tn = (v?.tradeName || "").trim();
+    if (tn) return tn;
+
+    const n = (v?.name || "").trim();
+    if (n) return n;
+
+    return docId || "Bez názvu";
+  }
+
+  // Tri-stav certifikátu: granted | pending | none
+  function renderCertIcon(status){
+    if(status === "granted"){
+      return `<img src="media/certifikat.png" alt="STAVION – ověřená firma" class="cert-badge">`;
+    }
+    if(status === "pending"){
+      return `<span class="status-icon pending">?</span>`;
+    }
+    return `<span class="status-icon no">✖</span>`;
+  }
+
+  function renderYesNoIcon(value){
+    const cls = value ? "ok" : "no";
+    const symbol = value ? "✔" : "✖";
+    return `<span class="status-icon ${cls}">${symbol}</span>`;
+  }
+
+  // ✅ OPRAVA LOKALITY: data máš v seat.seatCity / departure.city
+  function loadCity(v){
+    // 1) hlavní sídlo
+    if(v.seat && v.seat.seatCity) return v.seat.seatCity;
+
+    // 2) místo výjezdu
+    if(v.departure && v.departure.city) return v.departure.city;
+
+    // 3) z adresy (část za poslední čárkou)
+    if(v.seat && v.seat.seatAddress){
+      const parts = String(v.seat.seatAddress).split(",");
+      return parts[parts.length-1].trim();
+    }
+
+    // 4) fallbacky (pro staré dokumenty)
+    return (
+      v.city ||
+      v.mesto ||
+      v.town ||
+      v.region ||
+      v.location ||
+      v.address ||
+      "—"
+    );
+  }
+
+  async function loadFirms(){
+    log("Načítám firmy z Firestore…");
+
+    try{
+      const q = query(
+        collection(db,"orgs"),
+        where("publicListing","==", true)
+      );
+
+      const snap = await getDocs(q);
+
+      if (snap.empty){
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">Zatím zde nejsou žádné veřejné firmy.</td></tr>`;
+        log("Nenačtena žádná veřejná firma.");
+        return;
+      }
+
+      const rows = [];
+      snap.forEach(d=>{
+        const v = d.data() || {};
+        const displayName = getDisplayName(v, d.id);
+
+        rows.push({
+          id: d.id,
+          displayName,               // ✅ tohle se bude zobrazovat
+          sortKey: displayName,      // ✅ podle toho i řadíme
+          city: loadCity(v),
+          logoUrl: v.logoUrl || v.logo || null,
+          // tri-stav certifikátu
+          certStatus: v.certificateStatus
+            ? String(v.certificateStatus)
+            : (v.certified === true ? "granted" : "none"),
+          insuranceLiability: v.insuranceLiability === true,
+          insuranceLegal: v.insuranceLegal === true
+        });
+      });
+
+      // ✅ seřadit podle zobrazovaného názvu (tradeName -> name)
+      rows.sort((a,b)=>a.sortKey.localeCompare(b.sortKey,"cs"));
+
+      tbody.innerHTML = "";
+
+      for (const f of rows){
+        const tr = document.createElement("tr");
+
+        const safeAlt = String(f.displayName || "").replaceAll('"', "");
+        const logoHtml = f.logoUrl
+          ? `<img src="${f.logoUrl}" alt="${safeAlt}" class="firma-logo" onerror="this.style.display='none';">`
+          : "";
+
+        tr.innerHTML = `
+          <td>
+            <div class="firma-row">
+              ${logoHtml}
+              <div class="firma-nazev">${f.displayName}</div>
+            </div>
+          </td>
+          <td>${f.city}</td>
+          <td class="center">
+            ${renderCertIcon(f.certStatus)}
+          </td>
+          <td class="center">
+            ${renderYesNoIcon(f.insuranceLiability)}
+          </td>
+          <td class="center">
+            ${renderYesNoIcon(f.insuranceLegal)}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      log("Firmy načteny.");
+    }catch(err){
+      console.error(err);
+      tbody.innerHTML = `<tr><td colspan="5" class="empty">Při načítání došlo k chybě. Zkus to prosím později.</td></tr>`;
+      log("Chyba při načítání: " + (err.message || err));
+    }
+  }
+
+  loadFirms();
+</script>
+
+</body>
+</html>

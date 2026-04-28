@@ -1,0 +1,5 @@
+# uploads_leads/.htaccess
+Options -Indexes
+<FilesMatch "\.(php|phtml|phar)$">
+  Deny from all
+</FilesMatch>

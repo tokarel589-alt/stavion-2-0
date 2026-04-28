@@ -1,0 +1,3398 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Editor nabídky</title>
+  <meta name="theme-color" content="#ff6b00" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --border2:#d8dee8;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:18px;
+      --danger:#d92d20;
+      --ok:#12b76a;
+      --warn:#f79009;
+      --dark:#111827;
+      --soft:#f2f4f7;
+      --group:#fffaf5;
+      --subgroup:#fcfcfd;
+      --purple:#5b46e8;
+      --purple2:#4e39d6;
+
+      --pageMax:1880px;
+      --layoutGap:18px;
+      --summaryWidth:340px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      position:sticky;
+      top:0;
+      z-index:100;
+    }
+
+    .headerShell{
+      width:min(var(--pageMax), calc(100vw - 24px));
+      margin:0 auto;
+      padding:12px 0;
+    }
+
+    .wrap{
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brandLogo{
+      width:30px;
+      height:30px;
+      border-radius:10px;
+      background:linear-gradient(135deg,#ff9b3f,#ff7a00);
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:1000;
+      font-size:14px;
+      flex:0 0 auto;
+    }
+    .brandText b{display:block;font-size:18px;line-height:1.1}
+    .tag{font-size:12px;color:var(--muted)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:8px 12px;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+
+    .btn{
+      border:0;
+      border-radius:12px;
+      padding:10px 14px;
+      background:var(--accent);
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .btn:hover{background:var(--accent2)}
+    .btn.secondary{background:#eef1f5;color:#111}
+    .btn.secondary:hover{background:#e4e7ec}
+    .btn.ghost{background:#fff;color:#111;border:1px solid var(--border)}
+    .btn.ghost:hover{background:#fafafa}
+    .btn.danger{background:var(--danger)}
+    .btn.ok{background:var(--ok)}
+    .btn.small{padding:8px 11px;border-radius:10px;font-size:12px}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+
+    .pageShell{
+      width:min(var(--pageMax), calc(100vw - 24px));
+      margin:18px auto 44px;
+    }
+
+    .appGrid{
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) var(--summaryWidth);
+      gap:var(--layoutGap);
+      align-items:start;
+      width:100%;
+    }
+
+    @media(max-width:1420px){
+      .appGrid{
+        grid-template-columns:minmax(0,1fr) 320px;
+      }
+    }
+
+    @media(max-width:1220px){
+      .appGrid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .mainCol{
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    .sideCol{
+      min-width:0;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      overflow:visible;
+      width:100%;
+    }
+
+    .heroCard{
+      background:
+        radial-gradient(circle at top right, rgba(91,70,232,.05), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(255,122,0,.06), transparent 32%),
+        #fff;
+    }
+
+    .heroHead{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      align-items:flex-start;
+      flex-wrap:wrap;
+    }
+
+    .heroMeta{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .heroChip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      background:#f8fafc;
+      border:1px solid var(--border);
+      font-size:12px;
+      color:#344054;
+      white-space:nowrap;
+    }
+
+    h1{margin:0 0 4px;font-size:24px}
+    h2{margin:0;font-size:18px}
+    h3{margin:0;font-size:16px}
+    .sub{color:var(--muted);font-size:13px;line-height:1.45;margin:6px 0 0}
+    .muted{color:var(--muted)}
+    .hidden{display:none!important}
+
+    .sectionHead{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:flex-start;
+      margin-bottom:10px;
+    }
+
+    .sectionMeta{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+    .grid5{display:grid;grid-template-columns:minmax(320px,1.5fr) repeat(4,minmax(140px,.8fr));gap:14px}
+
+    @media(max-width:1200px){
+      .grid2,.grid3,.grid5{grid-template-columns:1fr}
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:10px 0 6px;
+      font-weight:600;
+    }
+
+    input,select,textarea{
+      width:100%;
+      padding:11px 13px;
+      border:1px solid var(--border2);
+      border-radius:13px;
+      outline:none;
+      background:#fff;
+      font:inherit;
+      min-width:0;
+    }
+
+    textarea{
+      min-height:96px;
+      resize:vertical;
+      line-height:1.45;
+    }
+
+    input:focus,textarea:focus,select:focus{
+      border-color:rgba(91,70,232,.45);
+      box-shadow:0 0 0 4px rgba(91,70,232,.10)
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .right{text-align:right}
+
+    .notice{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#fff;
+      border:1px dashed var(--border);
+      color:var(--muted);
+      white-space:pre-wrap;
+      line-height:1.45;
+    }
+    .okBox{background:#ecfdf3;border:1px solid #abefc6;color:#067647}
+    .warnBox{background:#fffaeb;border:1px solid #fedf89;color:#b54708}
+    .errBox{background:#fef3f2;border:1px solid #fecdca;color:#b42318}
+
+    .summary{
+      position:sticky;
+      top:84px;
+    }
+
+    @media(max-width:1220px){
+      .summary{position:static}
+    }
+
+    .sumRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin:6px 0;
+    }
+    .sumRow b{font-size:18px}
+
+    .radioCardWrap{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .radioCard{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+      cursor:pointer;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      transition:.15s ease
+    }
+    .radioCard:hover{border-color:rgba(91,70,232,.35);background:#fcfbff}
+    .radioCard input{width:auto;margin-top:2px}
+    .radioCard b{display:block;margin-bottom:3px}
+    .radioCard span{font-size:12px;color:var(--muted);line-height:1.45}
+
+    .budgetTools{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:10px;
+    }
+    .budgetHint{color:var(--muted);font-size:12px}
+
+    .groupCard{
+      margin-top:16px;
+      border:1px solid #f4d7b5;
+      background:var(--group);
+      border-radius:18px;
+      overflow:visible;
+    }
+    .groupHead{
+      padding:14px;
+      border-bottom:1px solid #f1e0cd;
+      background:linear-gradient(180deg,#fff8ef,#fff5ea);
+    }
+    .groupTitleRow{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .groupTitleMain{
+      display:grid;
+      grid-template-columns:minmax(420px,1.7fr) minmax(260px,.8fr);
+      gap:10px;
+      align-items:start;
+      width:100%;
+    }
+    .groupBody{padding:14px;overflow:visible}
+    .groupTotals{
+      margin-top:12px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:flex-end;
+    }
+
+    .subgroupCard{
+      border:1px solid var(--border);
+      background:var(--subgroup);
+      border-radius:16px;
+      margin-top:12px;
+      overflow:visible;
+    }
+    .subgroupHead{
+      padding:12px;
+      border-bottom:1px solid var(--border);
+      background:#fff;
+    }
+    .subgroupMain{
+      display:grid;
+      grid-template-columns:minmax(420px,1.7fr) minmax(260px,.8fr);
+      gap:10px;
+      width:100%;
+      align-items:start;
+    }
+    .subgroupBody{padding:12px;overflow:visible}
+    .subgroupTotals{
+      margin-top:8px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:flex-end;
+    }
+
+    @media(max-width:1100px){
+      .groupTitleMain,.subgroupMain{grid-template-columns:1fr}
+    }
+
+    .totChip{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:12px;
+      min-width:120px;
+    }
+    .totChip b{
+      display:block;
+      font-size:14px;
+      color:#111;
+      margin-top:4px;
+    }
+
+    .emptyState{
+      padding:14px;
+      border:1px dashed var(--border);
+      border-radius:14px;
+      color:var(--muted);
+      background:#fff;
+      margin-top:10px;
+    }
+
+    .itemsTableWrap{
+      width:100%;
+      overflow-x:auto;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:#fff;
+    }
+
+    .itemsTable{
+      width:100%;
+      min-width:1350px;
+      table-layout:fixed;
+      border-collapse:collapse;
+    }
+
+    .itemsTable th,
+    .itemsTable td{
+      border-bottom:1px solid var(--border);
+      padding:10px 8px;
+      font-size:13px;
+      vertical-align:top;
+    }
+
+    .itemsTable th{
+      color:#475467;
+      background:#fafafa;
+      font-size:12px;
+    }
+
+    .itemsTable col.col-idx{width:42px}
+    .itemsTable col.col-item{width:560px}
+    .itemsTable col.col-unit{width:72px}
+    .itemsTable col.col-qty{width:92px}
+    .itemsTable col.col-price{width:118px}
+    .itemsTable col.col-vat{width:78px}
+    .itemsTable col.col-disc{width:82px}
+    .itemsTable col.col-total{width:140px}
+    .itemsTable col.col-actions{width:170px}
+
+    .itemsTable th,
+    .itemsTable td{
+      white-space:normal;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+    }
+
+    .itemCell{
+      min-width:0;
+    }
+
+    .itemNameInput{
+      min-height:52px;
+      font-weight:700;
+      font-size:14px;
+    }
+
+    .itemNoteInput{
+      min-height:110px;
+      resize:vertical;
+      line-height:1.45;
+    }
+
+    .miniBtn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:10px;
+      padding:8px 10px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:12px;
+    }
+    .miniBtn:hover{background:#f2f4f7}
+    .miniBtn.danger{border-color:rgba(217,45,32,.35);color:#b42318}
+    .miniBtn.danger:hover{background:#fef3f2}
+    .miniBtn.orange{border-color:rgba(255,122,0,.3);color:#b54708}
+    .miniBtn.orange:hover{background:#fff7ed}
+    .miniBtn.gray{color:#344054}
+    .miniBtn.gray:hover{background:#f8fafc}
+    .miniBtn:disabled{opacity:.45;cursor:not-allowed}
+
+    .rowActionsCell .row{
+      gap:6px;
+      align-items:flex-start;
+      justify-content:flex-start;
+    }
+
+    .addRowBtn{
+      background:none;
+      border:none;
+      color:var(--accent);
+      font-weight:1000;
+      cursor:pointer;
+      padding:10px 0;
+    }
+    .addRowBtn:hover{color:var(--accent2)}
+
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(15,23,42,.35);
+      backdrop-filter:blur(2px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      padding:18px;
+    }
+    .modal.open{display:flex}
+    .modalBox{
+      width:min(1400px,96vw);
+      max-height:92vh;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:20px;
+      box-shadow:0 30px 90px rgba(0,0,0,.22);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+    }
+    .modalHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      background:#fff;
+    }
+    .modalHeadTitle{font-weight:1000}
+    .modalBody{
+      padding:16px;
+      background:#f5f7fa;
+      overflow:auto;
+      min-height:0;
+    }
+    .modalFoot{
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:14px 16px;
+      border-top:1px solid var(--border);
+      background:#fff;
+    }
+
+    .catalogGrid{
+      display:grid;
+      grid-template-columns:1fr 350px;
+      gap:16px;
+    }
+    @media(max-width:1000px){
+      .catalogGrid{grid-template-columns:1fr}
+    }
+
+    .catalogList{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .catalogItem{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+    }
+    .catalogName{font-weight:1000}
+    .catalogMeta{font-size:12px;color:var(--muted);margin-top:4px}
+    .catalogActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .catalogForm{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+    }
+    .catalogEmpty{
+      padding:16px;
+      border:1px dashed var(--border);
+      border-radius:14px;
+      background:#fff;
+      color:var(--muted);
+    }
+
+    .pdfPreviewPages{
+      display:flex;
+      flex-direction:column;
+      gap:28px;
+      align-items:center;
+    }
+
+    .pdfRenderRoot{
+      position:fixed;
+      left:-99999px;
+      top:0;
+      width:210mm;
+      opacity:0;
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    .pdfPage{
+      width:210mm;
+      min-height:297mm;
+      background:#fff;
+      color:#111;
+      box-shadow:0 0 0 1px #ddd, 0 20px 60px rgba(0,0,0,.08);
+      padding:12mm;
+      font-family:Arial,Helvetica,sans-serif;
+      position:relative;
+      page-break-after:always;
+      overflow:visible;
+    }
+
+    .pdfCover{
+      display:flex;
+      flex-direction:column;
+      min-height:273mm;
+    }
+
+    .pdfCoverHeader{
+      display:grid;
+      grid-template-columns:120px 1fr 120px;
+      gap:16px;
+      align-items:start;
+      border-bottom:2px solid #f0f0f0;
+      padding-bottom:12px;
+      margin-bottom:14px;
+    }
+
+    .pdfLogoBox{
+      width:120px;
+      height:80px;
+      border:1px solid #ddd;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      background:#fff;
+    }
+    .pdfLogoBox img{max-width:100%;max-height:100%;object-fit:contain}
+
+    .pdfHeaderCenter{text-align:center}
+    .pdfBadge{
+      display:inline-block;
+      padding:4px 8px;
+      border-radius:999px;
+      background:#111827;
+      color:#fff;
+      font-size:10px;
+      font-weight:700;
+    }
+    .pdfTitle{
+      font-size:26px;
+      font-weight:700;
+      line-height:1.15;
+      margin:10px 0 8px;
+      text-align:center;
+    }
+    .pdfSmall{font-size:11px;color:#555;line-height:1.45}
+    .pdfMuted{color:#666}
+
+    .pdfCoverHero{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:16px;
+      margin-top:10px;
+    }
+    .pdfBox{
+      border:1px solid #ddd;
+      border-radius:10px;
+      padding:10px 12px;
+      background:#fff;
+    }
+    .pdfBox h3{
+      margin:0 0 8px;
+      font-size:13px;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+      color:#666;
+    }
+
+    .pdfIntro{
+      margin:14px 0;
+      padding:10px 12px;
+      background:#fff8f1;
+      border:1px solid #ffd5ad;
+      border-radius:10px;
+      font-size:12px;
+      line-height:1.55;
+      white-space:pre-wrap;
+    }
+
+    .pdfCoverSummary{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+    }
+
+    .pdfSumCard{
+      border:1px solid #ddd;
+      border-radius:12px;
+      background:#fff;
+      padding:12px;
+    }
+    .pdfSumCard .lbl{
+      font-size:11px;
+      color:#666;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      margin-bottom:8px;
+    }
+    .pdfSumCard .val{
+      font-size:20px;
+      font-weight:700;
+      color:#111;
+    }
+
+    .pdfSignatureWrap{
+      margin-top:auto;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+      padding-top:26px;
+    }
+    .pdfSignature{
+      border-top:1px solid #999;
+      padding-top:8px;
+      font-size:11px;
+      color:#555;
+      min-height:54px;
+    }
+
+    .pdfFooterNote{
+      margin-top:14px;
+      padding-top:10px;
+      border-top:1px dashed #cfcfcf;
+      font-size:10px;
+      color:#555;
+      white-space:pre-wrap;
+    }
+
+    .pdfSystemFoot{
+      margin-top:10px;
+      font-size:10px;
+      color:#888;
+    }
+
+    .pdfSectionTitle{
+      margin:0 0 10px;
+      font-size:15px;
+      font-weight:700;
+    }
+
+    .pdfBlock{
+      margin-bottom:14px;
+      break-inside:avoid;
+      page-break-inside:avoid;
+    }
+
+    .pdfSubTitle{
+      margin:10px 0 6px;
+      font-size:12px;
+      font-weight:700;
+      color:#333;
+    }
+
+    .pdfTable{
+      width:100%;
+      border-collapse:collapse;
+      font-size:11px;
+      margin-top:6px;
+    }
+    .pdfTable th,.pdfTable td{
+      border:1px solid #d8d8d8;
+      padding:6px 7px;
+      vertical-align:top;
+    }
+    .pdfTable th{
+      background:#f4f4f4;
+      color:#333;
+      font-size:10px;
+      text-transform:uppercase;
+    }
+    .pdfRight{text-align:right}
+
+    .pdfTotals{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns:1fr 290px;
+      gap:18px;
+      align-items:start;
+    }
+    .pdfTotalsBox{
+      border:1px solid #ddd;
+      border-radius:10px;
+      padding:10px 12px;
+      background:#fff;
+    }
+    .pdfTotalsLine{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:4px 0;
+      font-size:12px;
+    }
+    .pdfTotalsLine.total{
+      font-size:16px;
+      font-weight:700;
+      border-top:1px solid #ddd;
+      margin-top:6px;
+      padding-top:8px;
+    }
+
+    .pdfTerms{
+      margin-top:14px;
+      padding:10px 12px;
+      border:1px solid #ddd;
+      border-radius:10px;
+      background:#fff;
+      font-size:12px;
+      line-height:1.55;
+      white-space:pre-wrap;
+    }
+
+    @media(max-width:960px){
+      .pdfPage{
+        width:100%;
+        min-height:auto;
+        padding:18px;
+      }
+      .pdfCoverHeader,
+      .pdfCoverHero,
+      .pdfCoverSummary,
+      .pdfSignatureWrap,
+      .pdfTotals{
+        grid-template-columns:1fr;
+      }
+      .pdfHeaderCenter{text-align:left}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="headerShell">
+    <div class="wrap">
+      <div class="brand">
+        <div class="brandLogo">S</div>
+        <div class="brandText">
+          <b>STAVION.cz</b>
+          <div class="tag">Editor cenové nabídky</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span class="pill">Číslo: <span id="numPill" class="mono">—</span></span>
+        <span class="pill">Stav: <span id="stPill" class="mono">—</span></span>
+        <button class="btn secondary" id="backBtn">Zpět na přehled</button>
+        <button class="btn ghost" id="logoutBtn">Odhlásit</button>
+        <button class="btn danger" id="stornoBtn">Storno</button>
+        <button class="btn secondary" id="archBtn">Archiv</button>
+        <button class="btn" id="saveBtn">Uložit</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="pageShell">
+  <div class="appGrid">
+
+    <div class="mainCol">
+
+      <div class="card heroCard">
+        <div class="heroHead">
+          <div>
+            <h1 id="hTitle">Nabídka</h1>
+            <p class="sub" id="hSub">Načítám…</p>
+
+            <div class="heroMeta">
+              <span class="heroChip">Projekt: <b id="heroProjectCode">—</b></span>
+              <span class="heroChip">Klient: <b id="heroBuyerName">—</b></span>
+              <span class="heroChip">Režim: <b>Editor nabídky</b></span>
+            </div>
+          </div>
+
+          <div style="min-width:280px;flex:0 1 420px">
+            <div class="notice" id="out">…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sectionHead">
+          <div>
+            <h2>Hlavička nabídky</h2>
+            <div class="sub">Základní údaje, datumy a stav nabídky.</div>
+          </div>
+        </div>
+
+        <div class="grid5">
+          <div>
+            <label>Název nabídky</label>
+            <input id="title" />
+          </div>
+          <div>
+            <label>Datum vystavení</label>
+            <input id="issuedAt" type="date" />
+          </div>
+          <div>
+            <label>Platnost do</label>
+            <input id="validUntil" type="date" />
+          </div>
+          <div>
+            <label>Platnost – předvolba</label>
+            <select id="validityPreset">
+              <option value="7">7 dní</option>
+              <option value="14" selected>14 dní</option>
+              <option value="21">21 dní</option>
+              <option value="30">30 dní</option>
+              <option value="custom">Vlastní</option>
+            </select>
+          </div>
+          <div>
+            <label>Počet dní</label>
+            <input id="validityDays" type="number" min="1" step="1" placeholder="14" />
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div>
+            <label>Měna</label>
+            <select id="currency">
+              <option value="CZK">CZK</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+          <div>
+            <label>Výchozí DPH (%)</label>
+            <input id="vatDefault" inputmode="decimal" />
+          </div>
+          <div>
+            <label>Stav nabídky</label>
+            <select id="status">
+              <option value="draft">Vytvořena</option>
+              <option value="sent">Odesláno</option>
+              <option value="approved">Schváleno</option>
+              <option value="rejected">Zamítnuto</option>
+              <option value="storno">Storno</option>
+              <option value="archived">Archiv</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sectionHead">
+          <div>
+            <h2>Klient</h2>
+            <div class="sub">Údaje se načítají automaticky ze zakázky.</div>
+          </div>
+          <div class="sectionMeta">Načteno ze zakázky: <span class="mono">project.investor</span></div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>Jméno / název</label>
+            <input id="cName" disabled />
+          </div>
+          <div>
+            <label>E-mail</label>
+            <input id="cEmail" disabled />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>Telefon</label>
+            <input id="cPhone" disabled />
+          </div>
+          <div>
+            <label>Adresa</label>
+            <input id="cAddr" disabled />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sectionHead">
+          <div>
+            <h2>Rozpočet nabídky</h2>
+            <div class="sub">Struktura: skupina → podskupina → položky</div>
+          </div>
+          <div class="sectionMeta">Ukládá se do <span class="mono">offers/{offerId}.groups[]</span></div>
+        </div>
+
+        <div class="budgetTools">
+          <div class="row">
+            <button class="btn secondary" id="addGroupBtn">+ Přidat skupinu</button>
+            <button class="btn ghost" id="expandAllBtn">Rozbalit vše</button>
+            <button class="btn ghost" id="collapseAllBtn">Sbalit vše</button>
+          </div>
+          <div class="budgetHint">
+            Krycí list je vždy první strana PDF. Zde vybíráš jen úroveň detailu rozpočtu.
+          </div>
+        </div>
+
+        <div id="groupsRoot"></div>
+      </div>
+
+      <div class="card">
+        <div class="sectionHead">
+          <div>
+            <h2>Nastavení PDF a náhledu</h2>
+            <div class="sub">Výstup odpovídá logice: krycí list + rozpočet.</div>
+          </div>
+        </div>
+
+        <div class="radioCardWrap">
+          <label class="radioCard">
+            <input type="radio" name="pdfViewMode" value="group" />
+            <div>
+              <b>Krycí list + skupiny</b>
+              <span>První strana je krycí list. Další strana zobrazí jen skupiny a jejich součty.</span>
+            </div>
+          </label>
+
+          <label class="radioCard">
+            <input type="radio" name="pdfViewMode" value="subgroup" />
+            <div>
+              <b>Krycí list + podskupiny</b>
+              <span>První strana je krycí list. Další strany zobrazí skupiny a podskupiny bez detailních položek.</span>
+            </div>
+          </label>
+
+          <label class="radioCard">
+            <input type="radio" name="pdfViewMode" value="items" />
+            <div>
+              <b>Krycí list + detailní položky</b>
+              <span>První strana je krycí list. Další strany zobrazí skupiny, podskupiny i detailní rozpis položek.</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="grid2" style="margin-top:14px">
+          <div>
+            <label>Poznámka pod čarou</label>
+            <textarea id="footerNote" placeholder="Např. Nabídka je orientační a může být upřesněna po zaměření na místě..."></textarea>
+          </div>
+          <div>
+            <label>Logo zhotovitele</label>
+            <input id="logoUrlPreview" disabled placeholder="Načítá se z dat organizace..." />
+            <div class="notice" id="logoInfo" style="margin-top:8px">
+              Logo se načítá automaticky z profilu firmy / organizace. Pokud není nalezeno, PDF se vygeneruje bez loga.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sectionHead">
+          <div>
+            <h2>Poznámky a podmínky</h2>
+            <div class="sub">Volitelné texty do krycího listu a závěru.</div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>Úvodní text</label>
+            <textarea id="introText" placeholder="Např. Děkujeme za poptávku…"></textarea>
+          </div>
+          <div>
+            <label>Podmínky</label>
+            <textarea id="termsText" placeholder="Např. Platnost nabídky 14 dní…"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="sideCol">
+      <div class="card summary">
+        <div style="font-weight:1000;margin-bottom:10px">Souhrn</div>
+
+        <div class="sumRow">
+          <span class="muted">Mezisoučet bez DPH</span>
+          <span id="sumEx" style="font-weight:1000">0</span>
+        </div>
+
+        <div class="sumRow" id="rowVat">
+          <span class="muted">DPH celkem</span>
+          <span id="sumVat" style="font-weight:1000">0</span>
+        </div>
+
+        <div class="sumRow" style="margin-top:10px">
+          <b>Celkem</b>
+          <b id="sumInc">0</b>
+        </div>
+
+        <div class="notice" id="hintVat">
+          DPH se řídí podle DIČ zhotovitele (org.dic).
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn secondary" id="previewBtn">Náhled PDF</button>
+          <button class="btn" id="pdfBtn">Vygenerovat PDF</button>
+          <button class="btn secondary" id="mailBtn" disabled>Odeslat e-mailem</button>
+        </div>
+
+        <div class="notice" id="pdfStatus">
+          PDF zatím nebylo vygenerováno.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal" id="previewModal" aria-hidden="true">
+  <div class="modalBox">
+    <div class="modalHead">
+      <div class="modalHeadTitle">Náhled nabídky</div>
+      <button class="btn secondary" id="closePreviewBtn">Zavřít</button>
+    </div>
+    <div class="modalBody">
+      <div class="pdfPreviewPages" id="pdfPreviewRoot"></div>
+    </div>
+    <div class="modalFoot">
+      <button class="btn secondary" id="previewDownloadBtn">Vygenerovat PDF</button>
+      <button class="btn secondary" id="previewCloseBtn2">Zavřít</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="catalogModal" aria-hidden="true">
+  <div class="modalBox">
+    <div class="modalHead">
+      <div class="modalHeadTitle">Ceník položek</div>
+      <button class="btn secondary" id="closeCatalogBtn">Zavřít</button>
+    </div>
+    <div class="modalBody">
+      <div class="catalogGrid">
+        <div>
+          <div class="row" style="justify-content:space-between;margin-bottom:10px">
+            <div class="muted" style="font-size:12px">
+              Vyber položku a vlož ji do aktuální podskupiny.
+            </div>
+            <input id="catalogSearch" placeholder="Hledat v ceníku..." style="max-width:320px" />
+          </div>
+
+          <div id="catalogTargetInfo" class="notice" style="margin-top:0"></div>
+          <div id="catalogList" class="catalogList" style="margin-top:12px"></div>
+        </div>
+
+        <div>
+          <div class="catalogForm">
+            <h3>Nová položka do ceníku</h3>
+            <div class="muted" style="font-size:12px;margin-top:6px">
+              Uloží se lokálně do prohlížeče. Později to můžeš přepnout na Firestore.
+            </div>
+
+            <label>Název položky</label>
+            <input id="catalogName" placeholder="Např. Pokládka podlahového topení" />
+
+            <div class="grid2">
+              <div>
+                <label>Měrná jednotka</label>
+                <input id="catalogUnit" placeholder="m² / ks / hod" />
+              </div>
+              <div>
+                <label>Jednotková cena</label>
+                <input id="catalogPrice" inputmode="decimal" placeholder="0,00" />
+              </div>
+            </div>
+
+            <label>DPH %</label>
+            <input id="catalogVat" inputmode="decimal" placeholder="21" />
+
+            <label>Poznámka</label>
+            <textarea id="catalogNote" placeholder="Např. Cena bez doplňkového materiálu..."></textarea>
+
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="saveCatalogItemBtn">Uložit do ceníku</button>
+              <button class="btn ghost" id="resetCatalogFormBtn">Vyčistit</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modalFoot">
+      <button class="btn secondary" id="catalogCloseBtn2">Zavřít</button>
+    </div>
+  </div>
+</div>
+
+<div class="pdfRenderRoot" id="pdfRenderRoot"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc, getDoc, updateDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+  import {
+    getStorage, ref, getDownloadURL, uploadBytes
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  const qs = new URLSearchParams(location.search);
+  const orgId = (qs.get("org") || "").trim();
+  const projectId = (qs.get("project") || "").trim();
+  const offerId = (qs.get("offer") || "").trim();
+
+  const el = (id)=>document.getElementById(id);
+  const out = el("out");
+
+  let __user = null;
+  let __role = "worker";
+
+  let __org = null;
+  let __project = null;
+  let __offerRef = null;
+  let __orgLogoUrl = "";
+  let __lastPdfBlob = null;
+  let __stavionLogoDataUrl = "";
+  let __orgLogoDataUrl = "";
+
+  const STAVION_LOGO_SRC = "media/stavion_logo.png";
+  let __stavionLogoOk = true;
+
+  const catalogStorageKey = `stavion_offer_catalog_${orgId || "global"}`;
+  let catalogItems = [];
+  let catalogTarget = null;
+
+  let vatEnabled = true;
+  let offer = {
+    offerNumber: "",
+    title: "",
+    status: "draft",
+    currency: "CZK",
+    vatDefault: 21,
+    issuedAt: "",
+    validUntil: "",
+    validityDays: 14,
+    introText: "",
+    termsText: "",
+    footerNote: "",
+    pdfViewMode: "items",
+    buyerSnapshot: {},
+    items: [],
+    groups: [],
+    totals: { exVat:0, vat:0, incVat:0 }
+  };
+
+  let uiState = {
+    expandedGroups: {},
+    expandedSubgroups: {}
+  };
+
+  function money(n, cur){
+    return (Number(n || 0)).toLocaleString("cs-CZ", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) + " " + (cur || offer.currency || "CZK");
+  }
+
+  function moneyPlain(n){
+    return (Number(n || 0)).toLocaleString("cs-CZ", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function num(v){
+    const s = String(v ?? "").trim().replace(/\s+/g, "").replace(/,/g, ".");
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function todayIso(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,"0");
+    const day = String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function addDaysToIso(isoDate, days){
+    if(!isoDate) return "";
+    const d = new Date(isoDate + "T00:00:00");
+    if(Number.isNaN(d.getTime())) return "";
+    d.setDate(d.getDate() + Number(days || 0));
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,"0");
+    const day = String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function diffDaysInclusiveStart(startIso, endIso){
+    if(!startIso || !endIso) return 0;
+    const a = new Date(startIso + "T00:00:00");
+    const b = new Date(endIso + "T00:00:00");
+    if(Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return 0;
+    const diff = Math.round((b - a) / 86400000);
+    return diff > 0 ? diff : 0;
+  }
+
+  function escapeAttr(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function formatDateCZ(iso){
+    if(!iso) return "—";
+    const d = new Date(iso);
+    if(Number.isNaN(d.getTime())){
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if(m) return `${m[3]}.${m[2]}.${m[1]}`;
+      return String(iso);
+    }
+    return d.toLocaleDateString("cs-CZ");
+  }
+
+  function fileSafe(s){
+    return String(s || "nabidka")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .toLowerCase() || "nabidka";
+  }
+
+  function uid(prefix="id"){
+    return `${prefix}_${Math.random().toString(36).slice(2,10)}_${Date.now().toString(36)}`;
+  }
+
+  function formatBuyerAddr(b){
+    const a = b?.address || {};
+    const street = (a.street || "").trim();
+    const no = (a.no || "").trim();
+    const zip = (a.zip || "").trim();
+    const city = (a.city || "").trim();
+    const country = (a.country || "").trim();
+    const left = [street, no].filter(Boolean).join(" ");
+    const right = [zip, city].filter(Boolean).join(" ");
+    return [left, right, country].filter(Boolean).join(", ");
+  }
+
+  function formatSellerAddr(){
+    const seat = __org?.seatAddress || __org?.addressText || __org?.address || __org?.company?.address || "";
+    if(typeof seat === "string") return seat || "—";
+    if(seat && typeof seat === "object"){
+      const left = [seat.street, seat.no, seat.number].filter(Boolean).join(" ");
+      const right = [seat.zip, seat.city].filter(Boolean).join(" ");
+      return [left, right, seat.country].filter(Boolean).join(", ") || "—";
+    }
+    return "—";
+  }
+
+  function autoResizeTextarea(node){
+    if(!node) return;
+    node.style.height = "auto";
+    node.style.height = Math.max(node.scrollHeight, 110) + "px";
+  }
+
+  function autoResizeAllItemTextareas(){
+    document.querySelectorAll('.itemNoteInput').forEach(autoResizeTextarea);
+  }
+
+  function setValidityPresetFromDays(days){
+    const d = Number(days || 0);
+    if([7,14,21,30].includes(d)){
+      el("validityPreset").value = String(d);
+    }else{
+      el("validityPreset").value = "custom";
+    }
+  }
+
+  function applyValidityFromDays(days){
+    const d = Math.max(1, Number(days || 14));
+    const base = el("issuedAt").value || todayIso();
+    el("validityDays").value = String(d);
+    el("validUntil").value = addDaysToIso(base, d);
+    setValidityPresetFromDays(d);
+  }
+
+  async function imageUrlToDataUrl(url){
+    if(!url) return "";
+    try{
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+
+      await new Promise((resolve, reject)=>{
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = url;
+      });
+
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      return canvas.toDataURL("image/png");
+    }catch{
+      return "";
+    }
+  }
+
+  async function testStavionLogo(){
+    if(!STAVION_LOGO_SRC){
+      __stavionLogoOk = false;
+      __stavionLogoDataUrl = "";
+      return;
+    }
+    try{
+      const img = new Image();
+      await new Promise((resolve, reject)=>{
+        img.onload = ()=>resolve();
+        img.onerror = ()=>reject(new Error("logo"));
+        img.src = STAVION_LOGO_SRC;
+      });
+      __stavionLogoOk = true;
+      __stavionLogoDataUrl = await imageUrlToDataUrl(STAVION_LOGO_SRC);
+    }catch{
+      __stavionLogoOk = false;
+      __stavionLogoDataUrl = "";
+    }
+  }
+
+  async function loadMembership(){
+    const tryPaths = [
+      doc(db, "orgs", orgId, "members", __user.uid),
+      doc(db, "orgs", orgId, "users", __user.uid),
+    ];
+
+    for(const refDoc of tryPaths){
+      const snap = await getDoc(refDoc);
+      if(snap.exists()){
+        const mem = snap.data() || {};
+        if(mem.active !== true) throw new Error("Účet čeká na schválení správcem firmy.");
+        __role = mem.role || "worker";
+        return mem;
+      }
+    }
+
+    throw new Error("Nemáš přístup do této firmy.");
+  }
+
+  async function tryResolveLogoUrl(org){
+    const directCandidates = [
+      org?.logoUrl,
+      org?.logoURL,
+      org?.companyLogoUrl,
+      org?.brandLogoUrl,
+      org?.profileLogoUrl,
+      org?.branding?.logoUrl,
+      org?.profile?.logoUrl,
+      org?.company?.logoUrl,
+      org?.media?.logoUrl
+    ].filter(Boolean);
+
+    for(const url of directCandidates){
+      if(/^https?:\/\//i.test(url) || /^data:image\//i.test(url)) return url;
+    }
+
+    const storagePathCandidates = [
+      org?.logoPath,
+      org?.companyLogoPath,
+      org?.branding?.logoPath,
+      org?.profile?.logoPath,
+      org?.company?.logoPath,
+      org?.media?.logoPath,
+      org?.logo?.path,
+      org?.logo?.storagePath
+    ].filter(Boolean);
+
+    for(const path of storagePathCandidates){
+      try{
+        const u = await getDownloadURL(ref(storage, path));
+        if(u) return u;
+      }catch{}
+    }
+
+    return "";
+  }
+
+  async function loadOrgAndProject(){
+    const oSnap = await getDoc(doc(db, "orgs", orgId));
+    __org = oSnap.exists() ? (oSnap.data() || {}) : {};
+    vatEnabled = !!String(__org.dic || "").trim();
+    __orgLogoUrl = await tryResolveLogoUrl(__org);
+    __orgLogoDataUrl = __orgLogoUrl ? await imageUrlToDataUrl(__orgLogoUrl) : "";
+
+    const pSnap = await getDoc(doc(db, "orgs", orgId, "projects", projectId));
+    if(!pSnap.exists()) throw new Error("Zakázka neexistuje.");
+    __project = pSnap.data() || {};
+
+    const assigned = Array.isArray(__project.assignedUids) ? __project.assignedUids : [];
+    if(__role !== "owner" && !assigned.includes(__user.uid)){
+      throw new Error("Nemáš oprávnění k této zakázce.");
+    }
+  }
+
+  function defaultItem(){
+    return {
+      id: uid("item"),
+      name: "",
+      note: "",
+      unit: "ks",
+      qty: 1,
+      unitPrice: 0,
+      vat: vatEnabled ? num(offer.vatDefault || 21) : 0,
+      discount: 0
+    };
+  }
+
+  function defaultSubgroup(name="Nová podskupina"){
+    return {
+      id: uid("sub"),
+      name,
+      note: "",
+      items: [defaultItem()]
+    };
+  }
+
+  function defaultGroup(name="Nová skupina"){
+    return {
+      id: uid("grp"),
+      name,
+      note: "",
+      subgroups: [defaultSubgroup()]
+    };
+  }
+
+  function normalizeItem(it){
+    return {
+      id: it?.id || uid("item"),
+      name: String(it?.name || ""),
+      note: String(it?.note || ""),
+      unit: String(it?.unit || "ks"),
+      qty: num(it?.qty ?? 1),
+      unitPrice: num(it?.unitPrice ?? it?.price ?? 0),
+      vat: vatEnabled ? num(it?.vat ?? offer.vatDefault ?? 21) : 0,
+      discount: num(it?.discount ?? 0)
+    };
+  }
+
+  function normalizeGroups(inputGroups, fallbackItems=[]){
+    if(Array.isArray(inputGroups) && inputGroups.length){
+      return inputGroups.map((g, gi)=>({
+        id: g?.id || uid("grp"),
+        name: String(g?.name || `Skupina ${gi+1}`),
+        note: String(g?.note || ""),
+        subgroups: (Array.isArray(g?.subgroups) && g.subgroups.length ? g.subgroups : [{
+          id: uid("sub"),
+          name: g?.name || `Podskupina ${gi+1}`,
+          note: "",
+          items: Array.isArray(g?.items) ? g.items : []
+        }]).map((sg, sgi)=>({
+          id: sg?.id || uid("sub"),
+          name: String(sg?.name || `Podskupina ${sgi+1}`),
+          note: String(sg?.note || ""),
+          items: (Array.isArray(sg?.items) ? sg.items : []).map(normalizeItem)
+        }))
+      }));
+    }
+
+    if(Array.isArray(fallbackItems) && fallbackItems.length){
+      return [{
+        id: uid("grp"),
+        name: "Rozpočet",
+        note: "",
+        subgroups: [{
+          id: uid("sub"),
+          name: "Položky",
+          note: "",
+          items: fallbackItems.map(normalizeItem)
+        }]
+      }];
+    }
+
+    return [defaultGroup("Rozpočet")];
+  }
+
+  function flattenGroupsToItems(groups){
+    const arr = [];
+    (groups || []).forEach(g=>{
+      (g.subgroups || []).forEach(sg=>{
+        (sg.items || []).forEach(it=> arr.push(normalizeItem(it)));
+      });
+    });
+    return arr;
+  }
+
+  function ensureUiStateForGroups(){
+    (offer.groups || []).forEach(g=>{
+      if(typeof uiState.expandedGroups[g.id] !== "boolean") uiState.expandedGroups[g.id] = true;
+      (g.subgroups || []).forEach(sg=>{
+        if(typeof uiState.expandedSubgroups[sg.id] !== "boolean") uiState.expandedSubgroups[sg.id] = true;
+      });
+    });
+  }
+
+  async function loadOffer(){
+    __offerRef = doc(db, "orgs", orgId, "projects", projectId, "offers", offerId);
+    const s = await getDoc(__offerRef);
+    if(!s.exists()) throw new Error("Nabídka neexistuje.");
+
+    const d = s.data() || {};
+    const computedIssued = d.issuedAt || todayIso();
+    const computedDays = Number(d.validityDays ?? 14);
+
+    offer = {
+      offerNumber: d.offerNumber || "",
+      title: d.title || "",
+      status: d.status || "draft",
+      currency: d.currency || (__project.currency || "CZK"),
+      vatDefault: Number(d.vatDefault ?? (__project.vatDefault ?? 21)),
+      issuedAt: computedIssued,
+      validUntil: d.validUntil || addDaysToIso(computedIssued, computedDays),
+      validityDays: computedDays,
+      introText: d.introText || "",
+      termsText: d.termsText || "",
+      footerNote: d.footerNote || "",
+      pdfViewMode: d.pdfViewMode || "items",
+      buyerSnapshot: d.buyerSnapshot || (__project.investor || {}),
+      items: Array.isArray(d.items) ? d.items : [],
+      groups: normalizeGroups(d.groups, d.items),
+      totals: d.totals || { exVat:0, vat:0, incVat:0 }
+    };
+
+    if(!vatEnabled){
+      offer.vatDefault = 0;
+      offer.groups.forEach(g=>g.subgroups.forEach(sg=>sg.items.forEach(it=>it.vat = 0)));
+    }
+
+    offer.items = flattenGroupsToItems(offer.groups);
+    ensureUiStateForGroups();
+  }
+
+  function loadCatalog(){
+    try{
+      const raw = localStorage.getItem(catalogStorageKey);
+      const arr = JSON.parse(raw || "[]");
+      catalogItems = Array.isArray(arr)
+        ? arr.map((x, i)=>({
+            id: x?.id || uid("cat"),
+            name: String(x?.name || ""),
+            unit: String(x?.unit || "ks"),
+            unitPrice: num(x?.unitPrice ?? x?.price ?? 0),
+            vat: num(x?.vat ?? offer.vatDefault ?? 21),
+            note: String(x?.note || ""),
+            createdAt: x?.createdAt || Date.now() + i
+          })).filter(x=>x.name)
+        : [];
+    }catch{
+      catalogItems = [];
+    }
+  }
+
+  function saveCatalog(){
+    localStorage.setItem(catalogStorageKey, JSON.stringify(catalogItems));
+  }
+
+  function renderHeader(){
+    el("numPill").textContent = offer.offerNumber || "—";
+    el("stPill").textContent = offer.status || "—";
+    el("hTitle").textContent = offer.offerNumber ? `Nabídka ${offer.offerNumber}` : "Nabídka";
+    el("hSub").textContent = vatEnabled
+      ? "DPH aktivní (zhotovitel má DIČ)."
+      : "DPH vypnuto (zhotovitel nemá DIČ).";
+
+    el("title").value = offer.title || "";
+    el("issuedAt").value = offer.issuedAt || todayIso();
+    el("validUntil").value = offer.validUntil || "";
+    el("validityDays").value = String(offer.validityDays || 14);
+    setValidityPresetFromDays(offer.validityDays || 14);
+
+    el("currency").value = offer.currency || "CZK";
+    el("vatDefault").value = String(offer.vatDefault ?? 21);
+    el("status").value = offer.status || "draft";
+
+    el("introText").value = offer.introText || "";
+    el("termsText").value = offer.termsText || "";
+    el("footerNote").value = offer.footerNote || "";
+
+    [...document.querySelectorAll('input[name="pdfViewMode"]')].forEach(r=>{
+      r.checked = r.value === (offer.pdfViewMode || "items");
+    });
+
+    const b = offer.buyerSnapshot || {};
+    el("cName").value = (b.name || b.contactPerson || "");
+    el("cEmail").value = (b.email || "");
+    el("cPhone").value = (b.phone || "");
+    el("cAddr").value = formatBuyerAddr(b);
+
+    el("heroProjectCode").textContent = __project?.code || projectId || "—";
+    el("heroBuyerName").textContent = (b.name || b.contactPerson || "—");
+
+    el("rowVat").style.display = vatEnabled ? "flex" : "none";
+
+    el("logoUrlPreview").value = __orgLogoUrl || "";
+    el("logoInfo").className = "notice " + (__orgLogoUrl ? "okBox" : "warnBox");
+    el("logoInfo").textContent = __orgLogoUrl
+      ? "Logo zhotovitele bylo nalezeno a bude vloženo do PDF."
+      : "Logo zhotovitele nebylo nalezeno. PDF se vygeneruje bez loga zhotovitele.";
+  }
+
+  function calcLine(it){
+    const qty = num(it.qty);
+    const price = num(it.unitPrice);
+    const disc = num(it.discount);
+    const base = qty * price * (1 - (disc / 100));
+    const vatRate = vatEnabled ? num(it.vat) : 0;
+    const vat = base * (vatRate / 100);
+    const inc = base + vat;
+    return { base, vat, inc };
+  }
+
+  function computeSubgroupTotals(items){
+    let ex = 0, vat = 0, inc = 0;
+    (items || []).forEach(it=>{
+      const r = calcLine(it);
+      ex += r.base;
+      vat += r.vat;
+      inc += r.inc;
+    });
+    return { ex, vat, inc };
+  }
+
+  function computeGroupTotals(group){
+    let ex = 0, vat = 0, inc = 0;
+    (group?.subgroups || []).forEach(sg=>{
+      const t = computeSubgroupTotals(sg.items || []);
+      ex += t.ex;
+      vat += t.vat;
+      inc += t.inc;
+    });
+    return { ex, vat, inc };
+  }
+
+  function recalcTotals(){
+    offer.items = flattenGroupsToItems(offer.groups);
+
+    let ex = 0, v = 0, inc = 0;
+    offer.items.forEach(it=>{
+      const r = calcLine(it);
+      ex += r.base;
+      v += r.vat;
+      inc += r.inc;
+    });
+
+    offer.totals = { exVat: ex, vat: v, incVat: inc };
+    el("sumEx").textContent = money(ex, offer.currency);
+    el("sumVat").textContent = money(v, offer.currency);
+    el("sumInc").textContent = money(inc, offer.currency);
+  }
+
+  function toggleGroup(groupId){
+    uiState.expandedGroups[groupId] = !uiState.expandedGroups[groupId];
+    renderGroups();
+  }
+
+  function toggleSubgroup(subId){
+    uiState.expandedSubgroups[subId] = !uiState.expandedSubgroups[subId];
+    renderGroups();
+  }
+
+  function expandAll(){
+    offer.groups.forEach(g=>{
+      uiState.expandedGroups[g.id] = true;
+      g.subgroups.forEach(sg=> uiState.expandedSubgroups[sg.id] = true);
+    });
+    renderGroups();
+  }
+
+  function collapseAll(){
+    offer.groups.forEach(g=>{
+      uiState.expandedGroups[g.id] = false;
+      g.subgroups.forEach(sg=> uiState.expandedSubgroups[sg.id] = false);
+    });
+    renderGroups();
+  }
+
+  function setGroupField(gIndex, field, value){
+    offer.groups[gIndex][field] = String(value ?? "");
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function setSubgroupField(gIndex, sIndex, field, value){
+    offer.groups[gIndex].subgroups[sIndex][field] = String(value ?? "");
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function setItemField(gIndex, sIndex, iIndex, field, value){
+    const item = offer.groups[gIndex].subgroups[sIndex].items[iIndex];
+    if(!item) return;
+
+    if(field === "name" || field === "unit" || field === "note"){
+      item[field] = String(value ?? "");
+    }else{
+      item[field] = num(value);
+    }
+
+    if(!vatEnabled) item.vat = 0;
+
+    recalcTotals();
+    updateLiveCells(gIndex, sIndex, iIndex);
+    renderPreviewIfOpen();
+  }
+
+  function updateLiveCells(gIndex, sIndex, iIndex){
+    const item = offer.groups[gIndex]?.subgroups[sIndex]?.items[iIndex];
+    const cell = document.getElementById(`lineTotal-${gIndex}-${sIndex}-${iIndex}`);
+    if(item && cell){
+      const r = calcLine(item);
+      cell.textContent = money(r.inc, offer.currency);
+    }
+
+    const sg = offer.groups[gIndex]?.subgroups[sIndex];
+    if(sg){
+      const t = computeSubgroupTotals(sg.items || []);
+      const ex = document.getElementById(`subEx-${gIndex}-${sIndex}`);
+      const vat = document.getElementById(`subVat-${gIndex}-${sIndex}`);
+      const inc = document.getElementById(`subInc-${gIndex}-${sIndex}`);
+      if(ex) ex.textContent = money(t.ex, offer.currency);
+      if(vat) vat.textContent = money(t.vat, offer.currency);
+      if(inc) inc.textContent = money(t.inc, offer.currency);
+    }
+
+    const g = offer.groups[gIndex];
+    if(g){
+      const t = computeGroupTotals(g);
+      const ex = document.getElementById(`grpEx-${gIndex}`);
+      const vat = document.getElementById(`grpVat-${gIndex}`);
+      const inc = document.getElementById(`grpInc-${gIndex}`);
+      if(ex) ex.textContent = money(t.ex, offer.currency);
+      if(vat) vat.textContent = money(t.vat, offer.currency);
+      if(inc) inc.textContent = money(t.inc, offer.currency);
+    }
+  }
+
+  function addGroup(){
+    const g = defaultGroup(`Skupina ${offer.groups.length + 1}`);
+    offer.groups.push(g);
+    uiState.expandedGroups[g.id] = true;
+    g.subgroups.forEach(sg=> uiState.expandedSubgroups[sg.id] = true);
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function duplicateGroup(gIndex){
+    const source = offer.groups[gIndex];
+    if(!source) return;
+
+    const clone = {
+      id: uid("grp"),
+      name: `${source.name || "Skupina"} – kopie`,
+      note: source.note || "",
+      subgroups: (source.subgroups || []).map(sg=>({
+        id: uid("sub"),
+        name: sg.name || "",
+        note: sg.note || "",
+        items: (sg.items || []).map(it=>({
+          ...normalizeItem(it),
+          id: uid("item")
+        }))
+      }))
+    };
+
+    offer.groups.splice(gIndex + 1, 0, clone);
+    uiState.expandedGroups[clone.id] = true;
+    clone.subgroups.forEach(sg=> uiState.expandedSubgroups[sg.id] = true);
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function deleteGroup(gIndex){
+    if(offer.groups.length <= 1){
+      alert("Musí zůstat alespoň jedna skupina.");
+      return;
+    }
+    if(!confirm("Opravdu smazat tuto skupinu včetně všech podskupin a položek?")) return;
+
+    offer.groups.splice(gIndex, 1);
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function addSubgroup(gIndex){
+    const sg = defaultSubgroup(`Podskupina ${(offer.groups[gIndex].subgroups?.length || 0) + 1}`);
+    offer.groups[gIndex].subgroups.push(sg);
+    uiState.expandedSubgroups[sg.id] = true;
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function duplicateSubgroup(gIndex, sIndex){
+    const source = offer.groups[gIndex]?.subgroups[sIndex];
+    if(!source) return;
+
+    const clone = {
+      id: uid("sub"),
+      name: `${source.name || "Podskupina"} – kopie`,
+      note: source.note || "",
+      items: (source.items || []).map(it=>({
+        ...normalizeItem(it),
+        id: uid("item")
+      }))
+    };
+
+    offer.groups[gIndex].subgroups.splice(sIndex + 1, 0, clone);
+    uiState.expandedSubgroups[clone.id] = true;
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function deleteSubgroup(gIndex, sIndex){
+    const group = offer.groups[gIndex];
+    if((group.subgroups || []).length <= 1){
+      alert("Ve skupině musí zůstat alespoň jedna podskupina.");
+      return;
+    }
+    if(!confirm("Opravdu smazat tuto podskupinu včetně položek?")) return;
+
+    group.subgroups.splice(sIndex, 1);
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function addItem(gIndex, sIndex, focusName=true){
+    const sg = offer.groups[gIndex]?.subgroups[sIndex];
+    if(!sg) return;
+
+    sg.items.push(defaultItem());
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+
+    if(focusName){
+      requestAnimationFrame(()=>{
+        const lastIndex = sg.items.length - 1;
+        const node = document.querySelector(`[data-path="g.${gIndex}.s.${sIndex}.i.${lastIndex}.name"]`);
+        if(node) node.focus();
+      });
+    }
+  }
+
+  function duplicateItem(gIndex, sIndex, iIndex){
+    const items = offer.groups[gIndex]?.subgroups[sIndex]?.items;
+    const source = items?.[iIndex];
+    if(!source) return;
+
+    items.splice(iIndex + 1, 0, {
+      ...normalizeItem(source),
+      id: uid("item")
+    });
+
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function deleteItem(gIndex, sIndex, iIndex){
+    const items = offer.groups[gIndex]?.subgroups[sIndex]?.items;
+    if(!items) return;
+
+    if(items.length <= 1){
+      items[0] = defaultItem();
+      renderGroups();
+      recalcTotals();
+      renderPreviewIfOpen();
+      return;
+    }
+
+    items.splice(iIndex, 1);
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function moveArrayItem(arr, from, to){
+    if(!Array.isArray(arr)) return;
+    if(from < 0 || to < 0 || from >= arr.length || to >= arr.length) return;
+    const [item] = arr.splice(from, 1);
+    arr.splice(to, 0, item);
+  }
+
+  function moveGroup(gIndex, dir){
+    moveArrayItem(offer.groups, gIndex, gIndex + dir);
+    renderGroups();
+    renderPreviewIfOpen();
+  }
+
+  function moveSubgroup(gIndex, sIndex, dir){
+    moveArrayItem(offer.groups[gIndex].subgroups, sIndex, sIndex + dir);
+    renderGroups();
+    renderPreviewIfOpen();
+  }
+
+  function moveItem(gIndex, sIndex, iIndex, dir){
+    moveArrayItem(offer.groups[gIndex].subgroups[sIndex].items, iIndex, iIndex + dir);
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function getCurrentPdfViewMode(){
+    const checked = document.querySelector('input[name="pdfViewMode"]:checked');
+    return checked ? checked.value : "items";
+  }
+
+  function syncOfferFromInputs(){
+    const issued = el("issuedAt").value || todayIso();
+    let days = Math.max(1, num(el("validityDays").value || 14));
+
+    offer.title = el("title").value.trim();
+    offer.issuedAt = issued;
+    offer.validityDays = days;
+    offer.validUntil = el("validUntil").value || addDaysToIso(issued, days);
+    offer.currency = el("currency").value || "CZK";
+    offer.vatDefault = vatEnabled ? num(el("vatDefault").value) : 0;
+    offer.status = el("status").value || "draft";
+    offer.introText = el("introText").value || "";
+    offer.termsText = el("termsText").value || "";
+    offer.footerNote = el("footerNote").value || "";
+    offer.pdfViewMode = getCurrentPdfViewMode();
+
+    if(!vatEnabled){
+      offer.groups.forEach(g=>g.subgroups.forEach(sg=>sg.items.forEach(it=> it.vat = 0)));
+    }
+
+    recalcTotals();
+  }
+
+  function renderGroups(){
+    const root = el("groupsRoot");
+    ensureUiStateForGroups();
+
+    if(!offer.groups.length){
+      root.innerHTML = `<div class="emptyState">Zatím nejsou vytvořeny žádné skupiny.</div>`;
+      return;
+    }
+
+    root.innerHTML = offer.groups.map((group, gIndex)=>{
+      const gTotals = computeGroupTotals(group);
+      const gOpen = uiState.expandedGroups[group.id] !== false;
+
+      return `
+        <div class="groupCard">
+          <div class="groupHead">
+            <div class="groupTitleRow">
+              <div class="groupTitleMain">
+                <div>
+                  <label style="margin-top:0">Název skupiny</label>
+                  <input
+                    data-path="g.${gIndex}.name"
+                    value="${escapeAttr(group.name || "")}"
+                    placeholder="Např. Přípravné práce"
+                  />
+                </div>
+                <div>
+                  <label style="margin-top:0">Poznámka ke skupině</label>
+                  <input
+                    data-path="g.${gIndex}.note"
+                    value="${escapeAttr(group.note || "")}"
+                    placeholder="Krátká poznámka ke skupině"
+                  />
+                </div>
+              </div>
+
+              <div class="row" style="margin-left:auto">
+                <button class="miniBtn gray" data-g-toggle="${gIndex}">${gOpen ? "Sbalit" : "Rozbalit"}</button>
+                <button class="miniBtn gray" data-g-up="${gIndex}" ${gIndex===0 ? "disabled" : ""}>↑</button>
+                <button class="miniBtn gray" data-g-down="${gIndex}" ${gIndex===offer.groups.length-1 ? "disabled" : ""}>↓</button>
+                <button class="miniBtn orange" data-g-copy="${gIndex}">Duplikovat</button>
+                <button class="miniBtn" data-add-subgroup="${gIndex}">+ Podskupina</button>
+                <button class="miniBtn danger" data-g-del="${gIndex}">Smazat skupinu</button>
+              </div>
+            </div>
+
+            <div class="groupTotals">
+              <div class="totChip">Bez DPH <b id="grpEx-${gIndex}">${money(gTotals.ex, offer.currency)}</b></div>
+              ${vatEnabled ? `<div class="totChip">DPH <b id="grpVat-${gIndex}">${money(gTotals.vat, offer.currency)}</b></div>` : ``}
+              <div class="totChip">Celkem <b id="grpInc-${gIndex}">${money(gTotals.inc, offer.currency)}</b></div>
+            </div>
+          </div>
+
+          <div class="groupBody ${gOpen ? "" : "hidden"}">
+            ${(group.subgroups || []).map((subgroup, sIndex)=>{
+              const sTotals = computeSubgroupTotals(subgroup.items || []);
+              const sOpen = uiState.expandedSubgroups[subgroup.id] !== false;
+
+              return `
+                <div class="subgroupCard">
+                  <div class="subgroupHead">
+                    <div class="row" style="justify-content:space-between">
+                      <div class="subgroupMain">
+                        <div>
+                          <label style="margin-top:0">Název podskupiny</label>
+                          <input
+                            data-path="g.${gIndex}.s.${sIndex}.name"
+                            value="${escapeAttr(subgroup.name || "")}"
+                            placeholder="Např. Materiál"
+                          />
+                        </div>
+                        <div>
+                          <label style="margin-top:0">Poznámka k podskupině</label>
+                          <input
+                            data-path="g.${gIndex}.s.${sIndex}.note"
+                            value="${escapeAttr(subgroup.note || "")}"
+                            placeholder="Např. Cena dle výkazu výměr"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="row" style="margin-left:auto">
+                        <button class="miniBtn gray" data-s-toggle="${gIndex}-${sIndex}">${sOpen ? "Sbalit" : "Rozbalit"}</button>
+                        <button class="miniBtn gray" data-s-up="${gIndex}-${sIndex}" ${sIndex===0 ? "disabled" : ""}>↑</button>
+                        <button class="miniBtn gray" data-s-down="${gIndex}-${sIndex}" ${(group.subgroups.length-1)===sIndex ? "disabled" : ""}>↓</button>
+                        <button class="miniBtn orange" data-s-copy="${gIndex}-${sIndex}">Duplikovat</button>
+                        <button class="miniBtn" data-open-catalog="${gIndex}-${sIndex}">Přidat z ceníku</button>
+                        <button class="miniBtn" data-add-item="${gIndex}-${sIndex}">+ Položka</button>
+                        <button class="miniBtn danger" data-s-del="${gIndex}-${sIndex}">Smazat podskupinu</button>
+                      </div>
+                    </div>
+
+                    <div class="subgroupTotals">
+                      <div class="totChip">Bez DPH <b id="subEx-${gIndex}-${sIndex}">${money(sTotals.ex, offer.currency)}</b></div>
+                      ${vatEnabled ? `<div class="totChip">DPH <b id="subVat-${gIndex}-${sIndex}">${money(sTotals.vat, offer.currency)}</b></div>` : ``}
+                      <div class="totChip">Celkem <b id="subInc-${gIndex}-${sIndex}">${money(sTotals.inc, offer.currency)}</b></div>
+                    </div>
+                  </div>
+
+                  <div class="subgroupBody ${sOpen ? "" : "hidden"}">
+                    ${renderItemsTableHtml(gIndex, sIndex, subgroup.items || [])}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+
+            <button class="addRowBtn" data-add-subgroup="${gIndex}">+ Přidat další podskupinu do skupiny</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    bindGroupEvents();
+    autoResizeAllItemTextareas();
+  }
+
+  function renderItemsTableHtml(gIndex, sIndex, items){
+    const colgroupVat = `
+      <col class="col-idx">
+      <col class="col-item">
+      <col class="col-unit">
+      <col class="col-qty">
+      <col class="col-price">
+      <col class="col-vat">
+      <col class="col-disc">
+      <col class="col-total">
+      <col class="col-actions">
+    `;
+
+    const colgroupNoVat = `
+      <col class="col-idx">
+      <col class="col-item">
+      <col class="col-unit">
+      <col class="col-qty">
+      <col class="col-price">
+      <col class="col-disc">
+      <col class="col-total">
+      <col class="col-actions">
+    `;
+
+    if(!items.length){
+      return `
+        <div class="emptyState">
+          Tato podskupina zatím neobsahuje žádné položky.
+          <div style="margin-top:8px">
+            <button class="miniBtn" data-add-item="${gIndex}-${sIndex}">+ Přidat položku</button>
+            <button class="miniBtn orange" data-open-catalog="${gIndex}-${sIndex}">Přidat z ceníku</button>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="itemsTableWrap">
+        <table class="itemsTable">
+          <colgroup>
+            ${vatEnabled ? colgroupVat : colgroupNoVat}
+          </colgroup>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Položka</th>
+              <th>MJ</th>
+              <th class="right">Množ.</th>
+              <th class="right">Cena/MJ</th>
+              ${vatEnabled ? `<th class="right">DPH %</th>` : ``}
+              <th class="right">Sleva %</th>
+              <th class="right">Celkem</th>
+              <th>Akce</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(items || []).map((it, iIndex)=>{
+              const r = calcLine(it);
+              return `
+                <tr>
+                  <td class="muted">${iIndex+1}</td>
+                  <td class="itemCell">
+                    <input
+                      class="itemNameInput"
+                      data-path="g.${gIndex}.s.${sIndex}.i.${iIndex}.name"
+                      value="${escapeAttr(it.name || "")}"
+                      placeholder="Název položky"
+                    />
+                    <div style="margin-top:6px">
+                      <textarea
+                        class="itemNoteInput"
+                        data-path="g.${gIndex}.s.${sIndex}.i.${iIndex}.note"
+                        placeholder="Poznámka k položce"
+                      >${escapeHtml(it.note || "")}</textarea>
+                    </div>
+                  </td>
+                  <td>
+                    <input data-path="g.${gIndex}.s.${sIndex}.i.${iIndex}.unit" value="${escapeAttr(it.unit || "ks")}" placeholder="ks" />
+                  </td>
+                  <td>
+                    <input data-path="g.${gIndex}.s.${sIndex}.i.${iIndex}.qty" inputmode="decimal" style="text-align:right" value="${escapeAttr(it.qty ?? 1)}" />
+                  </td>
+                  <td>
+                    <input data-path="g.${gIndex}.s.${sIndex}.i.${iIndex}.unitPrice" inputmode="decimal" style="text-align:right" value="${escapeAttr(it.unitPrice ?? 0)}" />
+                  </td>
+                  ${vatEnabled ? `
+                  <td>
+                    <input data-path="g.${gIndex}.s.${sIndex}.i.${iIndex}.vat" inputmode="decimal" style="text-align:right" value="${escapeAttr(it.vat ?? offer.vatDefault)}" />
+                  </td>` : ``}
+                  <td>
+                    <input data-path="g.${gIndex}.s.${sIndex}.i.${iIndex}.discount" inputmode="decimal" style="text-align:right" value="${escapeAttr(it.discount ?? 0)}" />
+                  </td>
+                  <td class="right" style="font-weight:1000" id="lineTotal-${gIndex}-${sIndex}-${iIndex}">
+                    ${money(r.inc, offer.currency)}
+                  </td>
+                  <td class="rowActionsCell">
+                    <div class="row">
+                      <button class="miniBtn gray" data-i-up="${gIndex}-${sIndex}-${iIndex}" ${iIndex===0 ? "disabled" : ""}>↑</button>
+                      <button class="miniBtn gray" data-i-down="${gIndex}-${sIndex}-${iIndex}" ${iIndex===items.length-1 ? "disabled" : ""}>↓</button>
+                      <button class="miniBtn orange" data-i-copy="${gIndex}-${sIndex}-${iIndex}">Kopie</button>
+                      <button class="miniBtn danger" data-i-del="${gIndex}-${sIndex}-${iIndex}">Smazat</button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+            <tr>
+              <td colspan="${vatEnabled ? 9 : 8}">
+                <button class="addRowBtn" data-add-item="${gIndex}-${sIndex}">+ Přidat položku</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function bindGroupEvents(){
+    document.querySelectorAll('[data-g-toggle]').forEach(btn=>{
+      btn.onclick = ()=> toggleGroup(Number(btn.getAttribute('data-g-toggle')));
+    });
+    document.querySelectorAll('[data-g-up]').forEach(btn=>{
+      btn.onclick = ()=> moveGroup(Number(btn.getAttribute('data-g-up')), -1);
+    });
+    document.querySelectorAll('[data-g-down]').forEach(btn=>{
+      btn.onclick = ()=> moveGroup(Number(btn.getAttribute('data-g-down')), 1);
+    });
+    document.querySelectorAll('[data-g-copy]').forEach(btn=>{
+      btn.onclick = ()=> duplicateGroup(Number(btn.getAttribute('data-g-copy')));
+    });
+    document.querySelectorAll('[data-g-del]').forEach(btn=>{
+      btn.onclick = ()=> deleteGroup(Number(btn.getAttribute('data-g-del')));
+    });
+
+    document.querySelectorAll('[data-add-subgroup]').forEach(btn=>{
+      btn.onclick = ()=> addSubgroup(Number(btn.getAttribute('data-add-subgroup')));
+    });
+
+    document.querySelectorAll('[data-s-toggle]').forEach(btn=>{
+      const [g,s] = btn.getAttribute('data-s-toggle').split('-').map(Number);
+      btn.onclick = ()=> toggleSubgroup(offer.groups[g].subgroups[s].id);
+    });
+    document.querySelectorAll('[data-s-up]').forEach(btn=>{
+      const [g,s] = btn.getAttribute('data-s-up').split('-').map(Number);
+      btn.onclick = ()=> moveSubgroup(g, s, -1);
+    });
+    document.querySelectorAll('[data-s-down]').forEach(btn=>{
+      const [g,s] = btn.getAttribute('data-s-down').split('-').map(Number);
+      btn.onclick = ()=> moveSubgroup(g, s, 1);
+    });
+    document.querySelectorAll('[data-s-copy]').forEach(btn=>{
+      const [g,s] = btn.getAttribute('data-s-copy').split('-').map(Number);
+      btn.onclick = ()=> duplicateSubgroup(g, s);
+    });
+    document.querySelectorAll('[data-s-del]').forEach(btn=>{
+      const [g,s] = btn.getAttribute('data-s-del').split('-').map(Number);
+      btn.onclick = ()=> deleteSubgroup(g, s);
+    });
+
+    document.querySelectorAll('[data-add-item]').forEach(btn=>{
+      const [g,s] = btn.getAttribute('data-add-item').split('-').map(Number);
+      btn.onclick = ()=> addItem(g, s, true);
+    });
+    document.querySelectorAll('[data-open-catalog]').forEach(btn=>{
+      const [g,s] = btn.getAttribute('data-open-catalog').split('-').map(Number);
+      btn.onclick = ()=> openCatalogModal(g, s);
+    });
+
+    document.querySelectorAll('[data-i-up]').forEach(btn=>{
+      const [g,s,i] = btn.getAttribute('data-i-up').split('-').map(Number);
+      btn.onclick = ()=> moveItem(g, s, i, -1);
+    });
+    document.querySelectorAll('[data-i-down]').forEach(btn=>{
+      const [g,s,i] = btn.getAttribute('data-i-down').split('-').map(Number);
+      btn.onclick = ()=> moveItem(g, s, i, 1);
+    });
+    document.querySelectorAll('[data-i-copy]').forEach(btn=>{
+      const [g,s,i] = btn.getAttribute('data-i-copy').split('-').map(Number);
+      btn.onclick = ()=> duplicateItem(g, s, i);
+    });
+    document.querySelectorAll('[data-i-del]').forEach(btn=>{
+      const [g,s,i] = btn.getAttribute('data-i-del').split('-').map(Number);
+      btn.onclick = ()=> deleteItem(g, s, i);
+    });
+
+    document.querySelectorAll('#groupsRoot [data-path]').forEach(inp=>{
+      inp.addEventListener('input', ()=>{
+        const path = inp.getAttribute('data-path');
+        const parts = path.split('.');
+        if(parts[0] !== 'g') return;
+
+        if(inp.tagName === 'TEXTAREA'){
+          autoResizeTextarea(inp);
+        }
+
+        if(parts.length === 3 && parts[2] === 'name'){
+          setGroupField(Number(parts[1]), 'name', inp.value);
+        }else if(parts.length === 3 && parts[2] === 'note'){
+          setGroupField(Number(parts[1]), 'note', inp.value);
+        }else if(parts.length === 5 && parts[4] === 'name'){
+          setSubgroupField(Number(parts[1]), Number(parts[3]), 'name', inp.value);
+        }else if(parts.length === 5 && parts[4] === 'note'){
+          setSubgroupField(Number(parts[1]), Number(parts[3]), 'note', inp.value);
+        }else if(parts.length === 7){
+          const g = Number(parts[1]);
+          const s = Number(parts[3]);
+          const i = Number(parts[5]);
+          const field = parts[6];
+          setItemField(g, s, i, field, inp.value);
+        }
+      });
+
+      inp.addEventListener('keydown', (e)=>{
+        const path = inp.getAttribute('data-path') || "";
+        if(e.key === 'Enter' && !e.shiftKey && /\.i\.\d+\.name$/.test(path) && inp.tagName !== 'TEXTAREA'){
+          e.preventDefault();
+          const m = path.match(/^g\.(\d+)\.s\.(\d+)\.i\.(\d+)\.name$/);
+          if(m) addItem(Number(m[1]), Number(m[2]), true);
+        }
+      });
+    });
+  }
+
+  async function saveOffer(patchExtra = {}){
+    el("saveBtn").disabled = true;
+    out.textContent = "Ukládám…";
+
+    syncOfferFromInputs();
+
+    const patch = {
+      title: offer.title,
+      issuedAt: offer.issuedAt,
+      validUntil: offer.validUntil,
+      validityDays: offer.validityDays,
+      currency: offer.currency,
+      vatDefault: offer.vatDefault,
+      status: offer.status,
+      introText: offer.introText,
+      termsText: offer.termsText,
+      footerNote: offer.footerNote,
+      pdfViewMode: offer.pdfViewMode,
+      groups: offer.groups,
+      items: flattenGroupsToItems(offer.groups),
+      totals: offer.totals,
+      updatedAt: serverTimestamp(),
+      updatedBy: __user.uid,
+      ...patchExtra
+    };
+
+    if(!vatEnabled){
+      patch.groups = patch.groups.map(g=>({
+        ...g,
+        subgroups:(g.subgroups || []).map(sg=>({
+          ...sg,
+          items:(sg.items || []).map(it=>({ ...it, vat:0 }))
+        }))
+      }));
+      patch.items = patch.items.map(it=>({ ...it, vat:0 }));
+    }
+
+    await updateDoc(__offerRef, patch);
+
+    el("stPill").textContent = offer.status || "—";
+    out.textContent = "Uloženo ✅";
+    el("saveBtn").disabled = false;
+  }
+
+  async function setStatusHard(status){
+    const tsField = status === "storno" ? "stornoAt" : "archivedAt";
+    const byField = status === "storno" ? "stornoBy" : "archivedBy";
+
+    await saveOffer({
+      status,
+      [tsField]: serverTimestamp(),
+      [byField]: __user.uid
+    });
+
+    el("status").value = status;
+  }
+
+  function navUrl(url){
+    const u = new URL(url, location.href);
+    u.searchParams.set("org", orgId);
+    u.searchParams.set("project", projectId);
+    return u.pathname + "?" + u.searchParams.toString();
+  }
+
+  function normalizeGroupsForPdf(){
+    return normalizeGroups(offer.groups, offer.items);
+  }
+
+  function getSellerName(){
+    return __org?.companyName ||
+      __org?.legalName ||
+      __org?.displayName ||
+      __org?.name ||
+      __org?.businessName ||
+      "Zhotovitel";
+  }
+
+  function getSellerEmail(){
+    return __org?.email || __org?.contact?.email || __org?.company?.email || "—";
+  }
+
+  function getSellerPhone(){
+    return __org?.phone || __org?.contact?.phone || __org?.company?.phone || "—";
+  }
+
+  function getBuyerName(){
+    const buyer = offer.buyerSnapshot || {};
+    return buyer.name || buyer.contactPerson || "—";
+  }
+
+  function renderItemsTableRows(items){
+    const rows = (items || []).map((it, idx)=>{
+      const t = calcLine(it);
+      return `
+        <tr>
+          <td>${idx+1}</td>
+          <td>
+            <div>${escapeHtml(it.name || "—")}</div>
+            ${it.note ? `<div class="pdfMuted" style="margin-top:3px">${escapeHtml(it.note)}</div>` : ""}
+          </td>
+          <td class="pdfRight">${escapeHtml(it.unit || "ks")}</td>
+          <td class="pdfRight">${moneyPlain(num(it.qty))}</td>
+          <td class="pdfRight">${moneyPlain(num(it.unitPrice))} ${escapeHtml(offer.currency)}</td>
+          ${vatEnabled ? `<td class="pdfRight">${moneyPlain(num(it.vat))} %</td>` : ``}
+          <td class="pdfRight">${moneyPlain(num(it.discount))} %</td>
+          <td class="pdfRight">${moneyPlain(t.inc)} ${escapeHtml(offer.currency)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <table class="pdfTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Položka</th>
+            <th>MJ</th>
+            <th class="pdfRight">Množ.</th>
+            <th class="pdfRight">Cena/MJ</th>
+            ${vatEnabled ? `<th class="pdfRight">DPH</th>` : ``}
+            <th class="pdfRight">Sleva</th>
+            <th class="pdfRight">Celkem</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows || `<tr><td colspan="${vatEnabled ? 8 : 7}">Bez položek</td></tr>`}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function buildCoverPageHtml(){
+    syncOfferFromInputs();
+    const buyer = offer.buyerSnapshot || {};
+    const sellerIco = __org?.ico || __org?.ic || "—";
+    const sellerDic = __org?.dic || "Neplátce DPH";
+
+    return `
+      <div class="pdfPage pdfCover">
+        <div class="pdfCoverHeader">
+          <div class="pdfLogoBox">
+            ${__stavionLogoOk ? `<img src="${escapeAttr(STAVION_LOGO_SRC)}" alt="STAVION">` : `<span class="pdfMuted">STAVION</span>`}
+          </div>
+
+          <div class="pdfHeaderCenter">
+            <div class="pdfBadge">Krycí list</div>
+            <h1 class="pdfTitle">CENOVÁ NABÍDKA</h1>
+            <div class="pdfSmall">
+              <b>Číslo nabídky:</b> ${escapeHtml(offer.offerNumber || "—")}<br>
+              <b>Název nabídky:</b> ${escapeHtml(offer.title || "—")}<br>
+              <b>Datum vystavení:</b> ${escapeHtml(formatDateCZ(offer.issuedAt))}<br>
+              <b>Platnost do:</b> ${escapeHtml(formatDateCZ(offer.validUntil))}<br>
+              <b>Platnost:</b> ${escapeHtml(String(offer.validityDays || 14))} dní<br>
+              <b>Režim výstupu:</b> ${escapeHtml(labelForPdfMode(offer.pdfViewMode))}
+            </div>
+          </div>
+
+          <div class="pdfLogoBox" style="margin-left:auto">
+            ${__orgLogoUrl ? `<img src="${escapeAttr(__orgLogoUrl)}" alt="Logo zhotovitele">` : `<span class="pdfMuted">Bez loga</span>`}
+          </div>
+        </div>
+
+        <div class="pdfCoverHero">
+          <div class="pdfBox">
+            <h3>Zhotovitel</h3>
+            <div class="pdfSmall">
+              <b>${escapeHtml(getSellerName())}</b><br>
+              <b>IČO:</b> ${escapeHtml(String(sellerIco))}<br>
+              <b>DIČ:</b> ${escapeHtml(String(sellerDic))}<br>
+              <b>E-mail:</b> ${escapeHtml(String(getSellerEmail()))}<br>
+              <b>Telefon:</b> ${escapeHtml(String(getSellerPhone()))}<br>
+              <b>Adresa:</b> ${escapeHtml(String(formatSellerAddr()))}
+            </div>
+          </div>
+
+          <div class="pdfBox">
+            <h3>Objednatel</h3>
+            <div class="pdfSmall">
+              <b>${escapeHtml(String(getBuyerName()))}</b><br>
+              <b>E-mail:</b> ${escapeHtml(String(buyer.email || "—"))}<br>
+              <b>Telefon:</b> ${escapeHtml(String(buyer.phone || "—"))}<br>
+              <b>Adresa:</b> ${escapeHtml(String(formatBuyerAddr(buyer) || "—"))}
+            </div>
+          </div>
+        </div>
+
+        ${offer.introText ? `<div class="pdfIntro">${escapeHtml(offer.introText)}</div>` : ""}
+
+        <div class="pdfCoverSummary">
+          <div class="pdfSumCard">
+            <div class="lbl">Bez DPH</div>
+            <div class="val">${moneyPlain(offer.totals.exVat)} ${escapeHtml(offer.currency)}</div>
+          </div>
+          ${vatEnabled ? `
+            <div class="pdfSumCard">
+              <div class="lbl">DPH</div>
+              <div class="val">${moneyPlain(offer.totals.vat)} ${escapeHtml(offer.currency)}</div>
+            </div>
+          ` : `
+            <div class="pdfSumCard">
+              <div class="lbl">DPH</div>
+              <div class="val">0,00 ${escapeHtml(offer.currency)}</div>
+            </div>
+          `}
+          <div class="pdfSumCard">
+            <div class="lbl">Celkem</div>
+            <div class="val">${moneyPlain(offer.totals.incVat)} ${escapeHtml(offer.currency)}</div>
+          </div>
+        </div>
+
+        ${offer.termsText ? `
+          <div class="pdfTerms">
+            <b>Podmínky:</b><br>
+            ${escapeHtml(offer.termsText)}
+          </div>
+        ` : ""}
+
+        ${offer.footerNote ? `<div class="pdfFooterNote">${escapeHtml(offer.footerNote)}</div>` : ""}
+
+        <div class="pdfSignatureWrap">
+          <div class="pdfSignature">
+            Za objednatele<br>
+            Jméno, podpis, datum
+          </div>
+          <div class="pdfSignature">
+            Za zhotovitele<br>
+            Jméno, podpis, datum
+          </div>
+        </div>
+
+        <div class="pdfSystemFoot">
+          Dokument byl vygenerován systémem STAVION.
+        </div>
+      </div>
+    `;
+  }
+
+  function labelForPdfMode(mode){
+    if(mode === "group") return "Krycí list + skupiny";
+    if(mode === "subgroup") return "Krycí list + podskupiny";
+    return "Krycí list + detailní položky";
+  }
+
+  function buildBudgetBlocks(){
+    syncOfferFromInputs();
+
+    const groups = normalizeGroupsForPdf();
+    const mode = offer.pdfViewMode || "items";
+    const blocks = [];
+
+    groups.forEach((group, gi)=>{
+      const gt = computeGroupTotals(group);
+
+      let html = `
+        <div class="pdfBlock">
+          <div class="pdfSectionTitle">${gi+1}. ${escapeHtml(group.name || `Skupina ${gi+1}`)}</div>
+          ${group.note ? `<div class="pdfMuted" style="font-size:11px;margin-bottom:6px">${escapeHtml(group.note)}</div>` : ""}
+      `;
+
+      if(mode === "group"){
+        html += `
+          <table class="pdfTable">
+            <thead>
+              <tr>
+                <th>Skupina</th>
+                <th class="pdfRight">Bez DPH</th>
+                ${vatEnabled ? `<th class="pdfRight">DPH</th>` : ``}
+                <th class="pdfRight">Celkem</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${escapeHtml(group.name || `Skupina ${gi+1}`)}</td>
+                <td class="pdfRight">${moneyPlain(gt.ex)} ${escapeHtml(offer.currency)}</td>
+                ${vatEnabled ? `<td class="pdfRight">${moneyPlain(gt.vat)} ${escapeHtml(offer.currency)}</td>` : ``}
+                <td class="pdfRight">${moneyPlain(gt.inc)} ${escapeHtml(offer.currency)}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      if(mode === "subgroup" || mode === "items"){
+        html += `
+          <table class="pdfTable">
+            <thead>
+              <tr>
+                <th>Podskupina</th>
+                <th class="pdfRight">Bez DPH</th>
+                ${vatEnabled ? `<th class="pdfRight">DPH</th>` : ``}
+                <th class="pdfRight">Celkem</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(group.subgroups || []).map((sg, sgi)=>{
+                const st = computeSubgroupTotals(sg.items || []);
+                return `
+                  <tr>
+                    <td>${escapeHtml(sg.name || `Podskupina ${sgi+1}`)}</td>
+                    <td class="pdfRight">${moneyPlain(st.ex)} ${escapeHtml(offer.currency)}</td>
+                    ${vatEnabled ? `<td class="pdfRight">${moneyPlain(st.vat)} ${escapeHtml(offer.currency)}</td>` : ``}
+                    <td class="pdfRight">${moneyPlain(st.inc)} ${escapeHtml(offer.currency)}</td>
+                  </tr>
+                `;
+              }).join("") || `<tr><td colspan="${vatEnabled ? 4 : 3}">Bez podskupin</td></tr>`}
+            </tbody>
+          </table>
+        `;
+      }
+
+      if(mode === "items"){
+        (group.subgroups || []).forEach((sg, sgi)=>{
+          const st = computeSubgroupTotals(sg.items || []);
+          html += `
+            <div class="pdfSubTitle">${gi+1}.${sgi+1} ${escapeHtml(sg.name || `Podskupina ${sgi+1}`)}</div>
+            ${sg.note ? `<div class="pdfMuted" style="font-size:11px;margin-top:3px">${escapeHtml(sg.note)}</div>` : ""}
+            ${renderItemsTableRows(sg.items || [])}
+            <div class="pdfSmall" style="margin-top:6px;text-align:right">
+              Součet podskupiny bez DPH: <b>${moneyPlain(st.ex)} ${escapeHtml(offer.currency)}</b>
+              ${vatEnabled ? `&nbsp;&nbsp; DPH: <b>${moneyPlain(st.vat)} ${escapeHtml(offer.currency)}</b>` : ``}
+              &nbsp;&nbsp; Celkem: <b>${moneyPlain(st.inc)} ${escapeHtml(offer.currency)}</b>
+            </div>
+          `;
+        });
+      }
+
+      html += `</div>`;
+      blocks.push(html);
+    });
+
+    return blocks;
+  }
+
+  function buildBudgetPagesHtml(){
+    const blocks = buildBudgetBlocks();
+    const pages = [];
+    const mode = offer.pdfViewMode || "items";
+
+    let chunksPerPage = 4;
+    if(mode === "group") chunksPerPage = 6;
+    if(mode === "subgroup") chunksPerPage = 4;
+    if(mode === "items") chunksPerPage = 2;
+
+    for(let i=0; i<blocks.length; i+=chunksPerPage){
+      const chunk = blocks.slice(i, i + chunksPerPage).join("");
+      pages.push(`
+        <div class="pdfPage">
+          <div class="pdfSectionTitle">Rozpočet</div>
+          <div class="pdfSmall" style="margin-bottom:10px">
+            Výstup: ${escapeHtml(labelForPdfMode(offer.pdfViewMode))}
+          </div>
+
+          ${chunk}
+
+          ${i + chunksPerPage >= blocks.length ? `
+            <div class="pdfTotals">
+              <div></div>
+              <div class="pdfTotalsBox">
+                <div class="pdfTotalsLine">
+                  <span>Bez DPH</span>
+                  <b>${moneyPlain(offer.totals.exVat)} ${escapeHtml(offer.currency)}</b>
+                </div>
+                ${vatEnabled ? `
+                  <div class="pdfTotalsLine">
+                    <span>DPH</span>
+                    <b>${moneyPlain(offer.totals.vat)} ${escapeHtml(offer.currency)}</b>
+                  </div>
+                ` : ``}
+                <div class="pdfTotalsLine total">
+                  <span>Celkem</span>
+                  <span>${moneyPlain(offer.totals.incVat)} ${escapeHtml(offer.currency)}</span>
+                </div>
+              </div>
+            </div>
+          ` : ``}
+        </div>
+      `);
+    }
+
+    if(!pages.length){
+      pages.push(`
+        <div class="pdfPage">
+          <div class="pdfSectionTitle">Rozpočet</div>
+          <div class="pdfBox">
+            Tento rozpočet zatím neobsahuje žádné skupiny ani položky.
+          </div>
+        </div>
+      `);
+    }
+
+    return pages;
+  }
+
+  function buildPdfPagesHtml(){
+    return [
+      buildCoverPageHtml(),
+      ...buildBudgetPagesHtml()
+    ];
+  }
+
+  function renderPreview(){
+    el("pdfPreviewRoot").innerHTML = buildPdfPagesHtml().join("");
+  }
+
+  function renderPreviewIfOpen(){
+    if(el("previewModal").classList.contains("open")){
+      renderPreview();
+    }
+  }
+
+  function openPreview(){
+    renderPreview();
+    el("previewModal").classList.add("open");
+    el("previewModal").setAttribute("aria-hidden", "false");
+  }
+
+  function closePreview(){
+    el("previewModal").classList.remove("open");
+    el("previewModal").setAttribute("aria-hidden", "true");
+  }
+
+  function createWhiteSliceCanvas(sourceCanvas, startY, sliceHeight){
+    const sliceCanvas = document.createElement("canvas");
+    sliceCanvas.width = sourceCanvas.width;
+    sliceCanvas.height = sliceHeight;
+
+    const ctx = sliceCanvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+
+    ctx.drawImage(
+      sourceCanvas,
+      0, startY, sourceCanvas.width, sliceHeight,
+      0, 0, sliceCanvas.width, sliceCanvas.height
+    );
+
+    return sliceCanvas;
+  }
+
+  function addCanvasToPdfWithPaging(pdf, canvas, isFirstPage){
+    const pdfWidthMm = 210;
+    const pdfHeightMm = 297;
+
+    const headerMm = 14;
+    const footerMm = 14;
+    const contentTopMm = 16;
+    const contentBottomMm = 18;
+    const contentHeightMm = pdfHeightMm - contentTopMm - contentBottomMm;
+
+    const pagePixelHeight = Math.floor(canvas.width * (contentHeightMm / pdfWidthMm));
+
+    let offsetY = 0;
+    let firstLocalPage = true;
+
+    while(offsetY < canvas.height){
+      const remaining = canvas.height - offsetY;
+      const sliceHeight = Math.min(pagePixelHeight, remaining);
+      const sliceCanvas = createWhiteSliceCanvas(canvas, offsetY, sliceHeight);
+      const imgData = sliceCanvas.toDataURL("image/png");
+
+      if(isFirstPage && firstLocalPage){
+        pdf.addImage(imgData, "PNG", 0, contentTopMm, pdfWidthMm, contentHeightMm, undefined, "FAST");
+      }else{
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, contentTopMm, pdfWidthMm, contentHeightMm, undefined, "FAST");
+      }
+
+      offsetY += sliceHeight;
+      firstLocalPage = false;
+      isFirstPage = false;
+    }
+  }
+
+  function drawPdfHeaderFooter(pdf){
+    const pageCount = pdf.getNumberOfPages();
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+
+    const headerLineY = 11;
+    const footerLineY = pageHeight - 12;
+
+    const offerNumberText = `Nabídka č. ${offer.offerNumber || "—"}`;
+
+    for(let pageNo = 1; pageNo <= pageCount; pageNo++){
+      pdf.setPage(pageNo);
+
+      pdf.setDrawColor(220, 224, 230);
+      pdf.setLineWidth(0.25);
+      pdf.line(10, headerLineY + 2.5, pageWidth - 10, headerLineY + 2.5);
+      pdf.line(10, footerLineY - 2.5, pageWidth - 10, footerLineY - 2.5);
+
+      pdf.setTextColor(17, 24, 39);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(9.5);
+      pdf.text(offerNumberText, 10, headerLineY);
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9);
+      pdf.text(`Strana ${pageNo} z ${pageCount}`, pageWidth - 10, headerLineY, { align: "right" });
+
+      const footerText = "Vytvořeno v systému STAVION";
+      const logoW = 8;
+      const logoH = 8;
+      const textX = 22;
+      const footerBaseY = pageHeight - 6.2;
+
+      if(__stavionLogoDataUrl){
+        try{
+          pdf.addImage(__stavionLogoDataUrl, "PNG", 10, pageHeight - 10.5, logoW, logoH, undefined, "FAST");
+        }catch{}
+      }
+
+      pdf.setTextColor(107, 114, 128);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(8.5);
+      pdf.text(footerText, textX, footerBaseY);
+
+      if(__orgLogoDataUrl){
+        try{
+          pdf.addImage(__orgLogoDataUrl, "PNG", pageWidth - 18, pageHeight - 10.5, 8, 8, undefined, "FAST");
+        }catch{}
+      }
+    }
+  }
+
+  async function generatePdfBlob(){
+    syncOfferFromInputs();
+
+    const renderRoot = el("pdfRenderRoot");
+    renderRoot.innerHTML = buildPdfPagesHtml().join("");
+
+    await new Promise(r=>setTimeout(r, 260));
+
+    const pageNodes = [...renderRoot.querySelectorAll(".pdfPage")];
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    let isVeryFirstPdfPage = true;
+
+    for(const node of pageNodes){
+      const canvas = await html2canvas(node, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+        windowWidth: Math.ceil(node.scrollWidth),
+        windowHeight: Math.ceil(node.scrollHeight),
+        scrollX: 0,
+        scrollY: 0
+      });
+
+      addCanvasToPdfWithPaging(pdf, canvas, isVeryFirstPdfPage);
+      isVeryFirstPdfPage = false;
+    }
+
+    drawPdfHeaderFooter(pdf);
+
+    const blob = pdf.output("blob");
+    __lastPdfBlob = blob;
+    renderRoot.innerHTML = "";
+    return blob;
+  }
+
+  async function tryUploadPdf(blob){
+    const pdfPath = `orgs/${orgId}/projects/${projectId}/offers/${offerId}/offer.pdf`;
+    const pdfRef = ref(storage, pdfPath);
+    await uploadBytes(pdfRef, blob, { contentType: "application/pdf" });
+    const downloadUrl = await getDownloadURL(pdfRef);
+
+    await updateDoc(__offerRef, {
+      pdfUrl: downloadUrl,
+      pdfPath,
+      pdfUpdatedAt: serverTimestamp(),
+      pdfUpdatedBy: __user.uid
+    });
+
+    return { downloadUrl, pdfPath };
+  }
+
+  async function downloadBlob(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=> URL.revokeObjectURL(url), 2000);
+  }
+
+  function setPdfStatus(msg, mode="info"){
+    const box = el("pdfStatus");
+    box.className = "notice";
+    if(mode === "ok") box.classList.add("okBox");
+    if(mode === "warn") box.classList.add("warnBox");
+    if(mode === "err") box.classList.add("errBox");
+    box.textContent = msg;
+  }
+
+  async function handleGeneratePdf(){
+    const btn = el("pdfBtn");
+    const btn2 = el("previewDownloadBtn");
+    btn.disabled = true;
+    btn2.disabled = true;
+    setPdfStatus("Generuji PDF…", "warn");
+
+    try{
+      await saveOffer();
+      const blob = await generatePdfBlob();
+      const filename = `${fileSafe(offer.offerNumber || offer.title || "nabidka")}.pdf`;
+      await downloadBlob(blob, filename);
+
+      try{
+        const uploaded = await tryUploadPdf(blob);
+        setPdfStatus(`PDF bylo vygenerováno, staženo do zařízení a uloženo do Storage.\n${uploaded.downloadUrl}`, "ok");
+      }catch(uploadErr){
+        console.error("Upload PDF selhal:", uploadErr);
+        setPdfStatus(
+          "PDF bylo úspěšně vygenerováno a staženo do zařízení, ale nepodařilo se ho uložit do Firebase Storage.\n" +
+          "Důvod: " + (uploadErr?.message || uploadErr),
+          "warn"
+        );
+      }
+    }catch(err){
+      console.error(err);
+      setPdfStatus("Chyba při generování PDF: " + (err?.message || err), "err");
+    }finally{
+      btn.disabled = false;
+      btn2.disabled = false;
+    }
+  }
+
+  function openCatalogModal(gIndex, sIndex){
+    catalogTarget = { gIndex, sIndex };
+    const groupName = offer.groups[gIndex]?.name || `Skupina ${gIndex+1}`;
+    const subName = offer.groups[gIndex]?.subgroups[sIndex]?.name || `Podskupina ${sIndex+1}`;
+    el("catalogTargetInfo").textContent = `Vybraná cílová podskupina: ${groupName} → ${subName}`;
+    el("catalogModal").classList.add("open");
+    el("catalogModal").setAttribute("aria-hidden", "false");
+    renderCatalogList();
+  }
+
+  function closeCatalogModal(){
+    el("catalogModal").classList.remove("open");
+    el("catalogModal").setAttribute("aria-hidden", "true");
+  }
+
+  function resetCatalogForm(){
+    el("catalogName").value = "";
+    el("catalogUnit").value = "";
+    el("catalogPrice").value = "";
+    el("catalogVat").value = vatEnabled ? String(offer.vatDefault || 21) : "0";
+    el("catalogNote").value = "";
+  }
+
+  function renderCatalogList(){
+    const search = (el("catalogSearch").value || "").trim().toLowerCase();
+    const list = el("catalogList");
+
+    const filtered = catalogItems
+      .filter(x=>{
+        const txt = `${x.name} ${x.unit} ${x.note}`.toLowerCase();
+        return !search || txt.includes(search);
+      })
+      .sort((a,b)=> String(a.name).localeCompare(String(b.name), "cs"));
+
+    if(!filtered.length){
+      list.innerHTML = `<div class="catalogEmpty">V ceníku zatím nejsou žádné položky.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(item=>`
+      <div class="catalogItem">
+        <div class="catalogName">${escapeHtml(item.name)}</div>
+        <div class="catalogMeta">
+          MJ: ${escapeHtml(item.unit || "ks")} •
+          Cena/MJ: ${money(item.unitPrice, offer.currency)}
+          ${vatEnabled ? ` • DPH: ${moneyPlain(item.vat)} %` : ``}
+        </div>
+        ${item.note ? `<div class="catalogMeta" style="margin-top:6px">${escapeHtml(item.note)}</div>` : ""}
+        <div class="catalogActions">
+          <button class="btn small" data-use-catalog="${escapeAttr(item.id)}">Vložit do podskupiny</button>
+          <button class="btn small ghost" data-edit-catalog="${escapeAttr(item.id)}">Načíst do formuláře</button>
+          <button class="btn small danger" data-del-catalog="${escapeAttr(item.id)}">Smazat</button>
+        </div>
+      </div>
+    `).join("");
+
+    document.querySelectorAll('[data-use-catalog]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const id = btn.getAttribute('data-use-catalog');
+        const item = catalogItems.find(x=>x.id === id);
+        if(item) useCatalogItem(item);
+      };
+    });
+
+    document.querySelectorAll('[data-edit-catalog]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const id = btn.getAttribute('data-edit-catalog');
+        const item = catalogItems.find(x=>x.id === id);
+        if(!item) return;
+        el("catalogName").value = item.name || "";
+        el("catalogUnit").value = item.unit || "";
+        el("catalogPrice").value = String(item.unitPrice ?? 0).replace(".", ",");
+        el("catalogVat").value = String(item.vat ?? offer.vatDefault ?? 21).replace(".", ",");
+        el("catalogNote").value = item.note || "";
+      };
+    });
+
+    document.querySelectorAll('[data-del-catalog]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const id = btn.getAttribute('data-del-catalog');
+        if(!confirm("Opravdu smazat tuto položku z ceníku?")) return;
+        catalogItems = catalogItems.filter(x=>x.id !== id);
+        saveCatalog();
+        renderCatalogList();
+      };
+    });
+  }
+
+  function useCatalogItem(catItem){
+    if(!catalogTarget) return;
+    const { gIndex, sIndex } = catalogTarget;
+    const sg = offer.groups[gIndex]?.subgroups[sIndex];
+    if(!sg) return;
+
+    sg.items.push({
+      id: uid("item"),
+      name: catItem.name || "",
+      note: catItem.note || "",
+      unit: catItem.unit || "ks",
+      qty: 1,
+      unitPrice: num(catItem.unitPrice),
+      vat: vatEnabled ? num(catItem.vat ?? offer.vatDefault ?? 21) : 0,
+      discount: 0
+    });
+
+    closeCatalogModal();
+    renderGroups();
+    recalcTotals();
+    renderPreviewIfOpen();
+  }
+
+  function saveCatalogFormItem(){
+    const name = (el("catalogName").value || "").trim();
+    const unit = (el("catalogUnit").value || "").trim() || "ks";
+    const unitPrice = num(el("catalogPrice").value || 0);
+    const vat = vatEnabled ? num(el("catalogVat").value || offer.vatDefault || 21) : 0;
+    const note = (el("catalogNote").value || "").trim();
+
+    if(!name){
+      alert("Zadej název položky do ceníku.");
+      el("catalogName").focus();
+      return;
+    }
+
+    const existing = catalogItems.find(x =>
+      String(x.name).trim().toLowerCase() === name.toLowerCase() &&
+      String(x.unit).trim().toLowerCase() === unit.toLowerCase()
+    );
+
+    if(existing){
+      existing.unitPrice = unitPrice;
+      existing.vat = vat;
+      existing.note = note;
+    }else{
+      catalogItems.push({
+        id: uid("cat"),
+        name,
+        unit,
+        unitPrice,
+        vat,
+        note,
+        createdAt: Date.now()
+      });
+    }
+
+    saveCatalog();
+    renderCatalogList();
+    resetCatalogForm();
+  }
+
+  el("backBtn").onclick = ()=> window.location.href = navUrl("nabidka.html");
+  el("logoutBtn").onclick = async ()=>{
+    await signOut(auth);
+    window.location.href = "login.html";
+  };
+
+  el("addGroupBtn").onclick = ()=> addGroup();
+  el("expandAllBtn").onclick = ()=> expandAll();
+  el("collapseAllBtn").onclick = ()=> collapseAll();
+
+  el("saveBtn").onclick = async ()=>{
+    try{
+      await saveOffer();
+    }catch(e){
+      console.error(e);
+      out.textContent = "Chyba: " + (e?.message || e);
+      el("saveBtn").disabled = false;
+    }
+  };
+
+  el("stornoBtn").onclick = async ()=>{
+    try{
+      if(!confirm("Opravdu označit nabídku jako STORNO?")) return;
+      await setStatusHard("storno");
+    }catch(e){
+      console.error(e);
+      out.textContent = "Chyba: " + (e?.message || e);
+    }
+  };
+
+  el("archBtn").onclick = async ()=>{
+    try{
+      if(!confirm("Opravdu archivovat nabídku?")) return;
+      await setStatusHard("archived");
+    }catch(e){
+      console.error(e);
+      out.textContent = "Chyba: " + (e?.message || e);
+    }
+  };
+
+  el("vatDefault").addEventListener("input", ()=>{
+    const v = vatEnabled ? num(el("vatDefault").value) : 0;
+    el("hintVat").textContent = vatEnabled
+      ? `DPH aktivní – výchozí sazba pro nové položky: ${v} %`
+      : "DPH vypnuto (zhotovitel nemá DIČ).";
+  });
+
+  el("validityPreset").addEventListener("change", ()=>{
+    const preset = el("validityPreset").value;
+    if(preset === "custom"){
+      el("validityDays").focus();
+      return;
+    }
+    applyValidityFromDays(Number(preset));
+    renderPreviewIfOpen();
+  });
+
+  el("validityDays").addEventListener("input", ()=>{
+    const days = Math.max(1, num(el("validityDays").value || 14));
+    el("validityPreset").value = [7,14,21,30].includes(days) ? String(days) : "custom";
+    el("validUntil").value = addDaysToIso(el("issuedAt").value || todayIso(), days);
+    renderPreviewIfOpen();
+  });
+
+  el("issuedAt").addEventListener("change", ()=>{
+    const days = Math.max(1, num(el("validityDays").value || 14));
+    el("validUntil").value = addDaysToIso(el("issuedAt").value || todayIso(), days);
+    renderPreviewIfOpen();
+  });
+
+  el("validUntil").addEventListener("change", ()=>{
+    const issued = el("issuedAt").value || todayIso();
+    const end = el("validUntil").value || "";
+    const days = Math.max(1, diffDaysInclusiveStart(issued, end));
+    el("validityDays").value = String(days || 1);
+    setValidityPresetFromDays(days || 1);
+    renderPreviewIfOpen();
+  });
+
+  [...document.querySelectorAll('input[name="pdfViewMode"]')].forEach(r=>{
+    r.addEventListener("change", renderPreviewIfOpen);
+  });
+
+  ["introText","termsText","footerNote","title"].forEach(id=>{
+    el(id).addEventListener("input", renderPreviewIfOpen);
+  });
+
+  el("currency").addEventListener("change", ()=>{
+    recalcTotals();
+    renderGroups();
+    renderPreviewIfOpen();
+  });
+
+  el("status").addEventListener("change", ()=>{
+    offer.status = el("status").value || "draft";
+    el("stPill").textContent = offer.status;
+    renderPreviewIfOpen();
+  });
+
+  el("previewBtn").onclick = ()=> openPreview();
+  el("closePreviewBtn").onclick = ()=> closePreview();
+  el("previewCloseBtn2").onclick = ()=> closePreview();
+  el("previewDownloadBtn").onclick = ()=> handleGeneratePdf();
+  el("pdfBtn").onclick = ()=> handleGeneratePdf();
+
+  el("previewModal").addEventListener("click", (e)=>{
+    if(e.target === el("previewModal")) closePreview();
+  });
+
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "Escape" && el("previewModal").classList.contains("open")) closePreview();
+    if(e.key === "Escape" && el("catalogModal").classList.contains("open")) closeCatalogModal();
+  });
+
+  el("closeCatalogBtn").onclick = ()=> closeCatalogModal();
+  el("catalogCloseBtn2").onclick = ()=> closeCatalogModal();
+  el("catalogModal").addEventListener("click", (e)=>{
+    if(e.target === el("catalogModal")) closeCatalogModal();
+  });
+  el("catalogSearch").addEventListener("input", renderCatalogList);
+  el("saveCatalogItemBtn").onclick = ()=> saveCatalogFormItem();
+  el("resetCatalogFormBtn").onclick = ()=> resetCatalogForm();
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      window.location.href = "login.html";
+      return;
+    }
+    __user = user;
+
+    try{
+      if(!orgId || !projectId || !offerId) throw new Error("Chybí org/project/offer v URL.");
+
+      out.textContent = "Načítám…";
+
+      await testStavionLogo();
+      await loadMembership();
+      await loadOrgAndProject();
+      await loadOffer();
+      loadCatalog();
+      resetCatalogForm();
+
+      renderHeader();
+      recalcTotals();
+      renderGroups();
+      renderPreview();
+
+      el("vatDefault").disabled = !vatEnabled;
+
+      if(!offer.issuedAt){
+        el("issuedAt").value = todayIso();
+      }
+      if(!offer.validUntil){
+        applyValidityFromDays(num(el("validityDays").value || 14));
+      }
+
+      if(!el("issuedAt").value){
+        el("issuedAt").value = todayIso();
+      }
+      if(!el("validityDays").value){
+        el("validityDays").value = "14";
+      }
+      if(!el("validUntil").value){
+        applyValidityFromDays(num(el("validityDays").value || 14));
+      }
+
+      out.textContent = "Načteno.";
+      setPdfStatus("PDF zatím nebylo vygenerováno.");
+    }catch(e){
+      console.error(e);
+      out.textContent = "Chyba: " + (e?.message || e);
+      el("saveBtn").disabled = true;
+      el("stornoBtn").disabled = true;
+      el("archBtn").disabled = true;
+      el("previewBtn").disabled = true;
+      el("pdfBtn").disabled = true;
+      el("addGroupBtn").disabled = true;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+---
+description: Keep STAVION aligned as one ecosystem
+alwaysApply: true
+---
+
+# STAVION Ecosystem Guard
+
+- STAVION must remain one ecosystem linked to `stavion.cz`, not a set of isolated tools.
+- Keep the product truth aligned across `public/`, `app/`, `functions/`, `shared/` and docs.
+- Do not let the public web promise behavior that app or backend cannot deliver.
+- Prefer changes that strengthen this flow:
+  `public lead -> admin triage -> org lead -> project -> documents/diary -> invoicing -> team/billing`
+- Escalate before changing public promises, payment logic, domains, or security posture.

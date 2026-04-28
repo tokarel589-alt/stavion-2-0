@@ -1,0 +1,2204 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Přijaté faktury</title>
+  <meta name="theme-color" content="#ff6b00" />
+
+  <style>
+    :root{
+      --accent:#ff6b00;
+      --accent-hover:#e45f00;
+      --accent-soft:#fff1e7;
+
+      --bg:#f6f7f9;
+      --panel:#ffffff;
+      --panel-2:#fcfcfd;
+
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+
+      --sidebar-bg:#ffffff;
+      --sidebar-text:#344054;
+      --sidebar-active:#fff1e7;
+      --sidebar-active-text:#b54708;
+
+      --success:#12b76a;
+      --success-soft:#ecfdf3;
+
+      --warning:#f79009;
+      --warning-soft:#fff7ed;
+
+      --danger:#d92d20;
+      --danger-soft:#fef3f2;
+
+      --info:#175cd3;
+      --info-soft:#eff8ff;
+
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --shadow-soft:0 4px 16px rgba(16,24,40,.06);
+      --radius:18px;
+      --radius-sm:12px;
+      --sidebar-w:286px;
+      --topbar-h:76px;
+      --content-max:1680px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:var(--bg);
+    }
+
+    a{color:inherit;text-decoration:none}
+    button,input,select,textarea{font:inherit}
+    img{max-width:100%;display:block}
+
+    .hidden{display:none !important}
+    .mono{font-family:var(--mono)}
+    .small{font-size:.88rem;color:var(--muted)}
+    .muted{color:var(--muted)}
+
+    .app{
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:var(--sidebar-w) minmax(0,1fr);
+    }
+
+    .mobile-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(15,23,42,.34);
+      z-index:25;
+      display:none;
+    }
+
+    .sidebar{
+      background:var(--sidebar-bg);
+      border-right:1px solid var(--border);
+      position:sticky;
+      top:0;
+      height:100vh;
+      display:flex;
+      flex-direction:column;
+      overflow:auto;
+      z-index:30;
+    }
+
+    .brand{
+      padding:22px 20px 18px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .brand-mark{
+      width:46px;
+      height:46px;
+      border-radius:14px;
+      background:#fff;
+      display:grid;
+      place-items:center;
+      box-shadow:0 10px 24px rgba(16,24,40,.12);
+      flex:0 0 auto;
+      overflow:hidden;
+      border:1px solid #edf1f5;
+    }
+
+    .brand-mark img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      padding:6px;
+      display:block;
+    }
+
+    .brand-text{min-width:0}
+    .brand-title{
+      font-size:18px;
+      font-weight:800;
+      line-height:1.1;
+      letter-spacing:.2px;
+    }
+    .brand-sub{
+      margin-top:4px;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .side-scroll{padding:18px 14px 22px;flex:1}
+    .nav-group{margin-bottom:18px}
+    .nav-label{
+      font-size:11px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:#98a2b3;
+      padding:0 10px 10px;
+    }
+
+    .nav-item{
+      width:100%;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      border:0;
+      background:transparent;
+      color:var(--sidebar-text);
+      padding:12px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      transition:.18s ease;
+      text-align:left;
+      margin-bottom:4px;
+    }
+
+    .nav-item:hover{background:#f9fafb}
+    .nav-item.active{
+      background:var(--sidebar-active);
+      color:var(--sidebar-active-text);
+      font-weight:700;
+      box-shadow:inset 0 0 0 1px #ffd2b3;
+    }
+
+    .nav-ico{
+      width:18px;
+      height:18px;
+      flex:0 0 18px;
+      display:grid;
+      place-items:center;
+      font-size:15px;
+    }
+
+    .nav-text{
+      flex:1;
+      min-width:0;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .sidebar-footer{
+      margin-top:auto;
+      border-top:1px solid var(--border);
+      padding:16px 14px 18px;
+      background:#fff;
+    }
+
+    .org-card{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+      background:linear-gradient(180deg,#fff,#fcfcfd);
+      box-shadow:var(--shadow-soft);
+    }
+
+    .org-row{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .org-name{font-size:14px;font-weight:800;margin-bottom:4px}
+    .org-meta{color:var(--muted);font-size:12px;line-height:1.45}
+
+    .plan-chip{
+      padding:7px 10px;
+      border-radius:999px;
+      background:var(--accent-soft);
+      color:#b54708;
+      font-size:11px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+
+    .logout{
+      margin-top:12px;
+      width:100%;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      border-radius:14px;
+      padding:11px 14px;
+      cursor:pointer;
+      font-weight:700;
+      transition:.18s ease;
+    }
+    .logout:hover{border-color:#d0d5dd;background:#f9fafb}
+
+    .main{min-width:0;display:flex;flex-direction:column}
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:20;
+      height:var(--topbar-h);
+      background:rgba(246,247,249,.88);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(228,231,236,.85);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:0 28px;
+    }
+
+    .topbar-left{min-width:0}
+    .breadcrumbs{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:4px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .breadcrumbs .current{color:var(--text);font-weight:700}
+    .topbar-title{font-size:18px;font-weight:800;letter-spacing:.2px}
+    .topbar-right{display:flex;align-items:center;gap:12px;min-width:0}
+
+    .search{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:0 14px;
+      height:46px;
+      min-width:280px;
+      box-shadow:var(--shadow-soft);
+    }
+
+    .search input{
+      border:0;
+      outline:0;
+      background:transparent;
+      width:100%;
+      color:var(--text);
+    }
+
+    .search-ico{color:#98a2b3;font-size:15px}
+
+    .icon-btn{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#fff;
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      box-shadow:var(--shadow-soft);
+      transition:.18s ease;
+      font-size:16px;
+    }
+
+    .icon-btn:hover{
+      transform:translateY(-1px);
+      border-color:#d0d5dd;
+    }
+
+    .profile{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:6px 8px 6px 6px;
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:16px;
+      box-shadow:var(--shadow-soft);
+    }
+
+    .avatar{
+      width:34px;
+      height:34px;
+      border-radius:12px;
+      background:linear-gradient(135deg,#101828,#344054);
+      color:#fff;
+      font-size:12px;
+      font-weight:800;
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+    }
+
+    .profile-meta{line-height:1.15}
+    .profile-name{
+      font-size:13px;
+      font-weight:800;
+      max-width:160px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .profile-role{
+      font-size:11px;
+      color:var(--muted);
+      margin-top:3px;
+    }
+
+    .content{
+      width:min(100%, var(--content-max));
+      margin:0 auto;
+      padding:28px;
+    }
+
+    .hero{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:22px;
+      flex-wrap:wrap;
+    }
+
+    .hero-left h1{
+      margin:0 0 8px;
+      font-size:32px;
+      line-height:1.05;
+      letter-spacing:-.03em;
+    }
+
+    .hero-left p{
+      margin:0;
+      color:var(--muted);
+      font-size:15px;
+      line-height:1.6;
+      max-width:920px;
+    }
+
+    .hero-actions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .btn{
+      min-height:46px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#fff;
+      padding:0 16px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.18s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      box-shadow:var(--shadow-soft);
+      color:var(--text);
+      white-space:nowrap;
+    }
+
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{
+      background:linear-gradient(180deg,var(--accent),var(--accent-hover));
+      color:#fff;
+      border-color:transparent;
+      box-shadow:0 12px 28px rgba(255,107,0,.28);
+    }
+    .btn-success{
+      background:var(--success);
+      color:#fff;
+      border-color:transparent;
+      box-shadow:none;
+    }
+    .btn-danger{
+      background:var(--danger);
+      color:#fff;
+      border-color:transparent;
+      box-shadow:none;
+    }
+
+    .grid-cards{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:16px;
+      margin-bottom:20px;
+    }
+
+    .stat-card{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:22px;
+      padding:20px;
+      box-shadow:var(--shadow-soft);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      min-width:0;
+    }
+
+    .stat-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .stat-label{
+      font-size:13px;
+      font-weight:700;
+      color:var(--muted);
+    }
+
+    .stat-icon{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      font-size:18px;
+      font-weight:700;
+    }
+
+    .stat-icon.orange{background:var(--accent-soft);color:#b54708}
+    .stat-icon.green{background:var(--success-soft);color:var(--success)}
+    .stat-icon.red{background:var(--danger-soft);color:var(--danger)}
+    .stat-icon.blue{background:var(--info-soft);color:var(--info)}
+
+    .stat-value{
+      font-size:30px;
+      line-height:1;
+      font-weight:900;
+      letter-spacing:-.03em;
+      word-break:break-word;
+    }
+
+    .stat-note{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.5;
+      word-break:break-word;
+    }
+
+    .panel{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:22px;
+      box-shadow:var(--shadow-soft);
+      overflow:hidden;
+      margin-bottom:20px;
+    }
+
+    .panel-inner{padding:18px}
+    .panel-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .panel-head h2,
+    .panel-head h3{
+      margin:0;
+      font-size:18px;
+      color:var(--text);
+      letter-spacing:-.02em;
+    }
+
+    .panel-sub{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.5;
+      max-width:880px;
+    }
+
+    .badge-state{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      white-space:nowrap;
+      border:1px solid var(--border);
+      background:#fff;
+      color:#475467;
+    }
+
+    .badge-state::before{
+      content:"";
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:currentColor;
+      opacity:.9;
+    }
+
+    .badge-state.ok{color:var(--success);background:var(--success-soft);border-color:#b7ebcc}
+    .badge-state.warn{color:#b54708;background:var(--warning-soft);border-color:#fed7aa}
+    .badge-state.danger{color:var(--danger);background:var(--danger-soft);border-color:#fecaca}
+    .badge-state.blue{color:var(--info);background:var(--info-soft);border-color:#cde1ff}
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px;
+    }
+
+    .form-row label{
+      display:block;
+      margin:0 0 8px;
+      font-size:12px;
+      font-weight:800;
+      color:#475467;
+    }
+
+    input,select,textarea{
+      width:100%;
+      min-height:46px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#fff;
+      padding:0 14px;
+      outline:none;
+      color:var(--text);
+      transition:border-color .18s ease, box-shadow .18s ease;
+    }
+
+    textarea{
+      min-height:110px;
+      resize:vertical;
+      padding:12px 14px;
+    }
+
+    input:focus,select:focus,textarea:focus{
+      border-color:#ffb37a;
+      box-shadow:0 0 0 4px rgba(255,107,0,.10);
+    }
+
+    .span-2{grid-column:span 2}
+    .span-3{grid-column:span 3}
+    .span-4{grid-column:1/-1}
+
+    .soft-box{
+      border:1px solid var(--border);
+      background:#fcfcfd;
+      border-radius:16px;
+      padding:14px;
+    }
+
+    .inline-btns{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    .allocation-row{
+      display:grid;
+      grid-template-columns:minmax(0,2fr) 160px 44px;
+      gap:10px;
+      align-items:end;
+      margin-bottom:10px;
+    }
+
+    .table-wrap{overflow:auto}
+
+    table{
+      width:100%;
+      min-width:1180px;
+      border-collapse:separate;
+      border-spacing:0;
+    }
+
+    thead th{
+      position:sticky;
+      top:0;
+      background:#f9fafb;
+      color:#475467;
+      font-size:12px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      padding:14px 14px;
+      border-top:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+      text-align:left;
+      white-space:nowrap;
+    }
+
+    thead th:first-child{
+      border-left:1px solid var(--border);
+      border-top-left-radius:14px;
+    }
+    thead th:last-child{
+      border-right:1px solid var(--border);
+      border-top-right-radius:14px;
+    }
+
+    tbody td{
+      padding:14px 14px;
+      border-bottom:1px solid var(--border);
+      background:#fff;
+      vertical-align:middle;
+      font-size:14px;
+    }
+
+    tbody tr td:first-child{border-left:1px solid var(--border)}
+    tbody tr td:last-child{border-right:1px solid var(--border)}
+    tbody tr:last-child td:first-child{border-bottom-left-radius:14px}
+    tbody tr:last-child td:last-child{border-bottom-right-radius:14px}
+    tbody tr:hover td{background:#fcfcfd}
+
+    .qr-thumb{
+      width:52px;
+      height:52px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      overflow:hidden;
+      background:#fff;
+    }
+
+    .mini-btn{
+      border:1px solid var(--border);
+      background:#fff;
+      color:#344054;
+      padding:9px 12px;
+      border-radius:12px;
+      font-size:12px;
+      font-weight:800;
+      cursor:pointer;
+      transition:.18s ease;
+      white-space:nowrap;
+    }
+
+    .mini-btn:hover{
+      border-color:#d0d5dd;
+      background:#f9fafb;
+    }
+
+    .mini-btn.primary{
+      background:var(--accent-soft);
+      color:#b54708;
+      border-color:#ffd2b3;
+    }
+
+    .mini-btn.danger{
+      background:var(--danger-soft);
+      color:var(--danger);
+      border-color:#fecaca;
+    }
+
+    .out{
+      margin-top:14px;
+      padding:14px 16px;
+      border-radius:14px;
+      background:#fff;
+      border:1px dashed var(--border);
+      color:var(--muted);
+      white-space:pre-wrap;
+      box-shadow:var(--shadow-soft);
+      min-height:46px;
+      font-size:13px;
+      line-height:1.5;
+    }
+
+    .field-with-action{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:8px;
+      align-items:center;
+    }
+
+    .mobile-topbar{display:none}
+
+    @media (max-width:1280px){
+      .grid-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+
+    @media (max-width:980px){
+      .app{grid-template-columns:1fr}
+      .sidebar{
+        position:fixed;
+        left:-100%;
+        top:0;
+        width:min(88vw,320px);
+        transition:left .22s ease;
+        box-shadow:0 20px 50px rgba(16,24,40,.18);
+      }
+      .sidebar.open{left:0}
+      .mobile-backdrop.show{display:block}
+      .topbar{
+        padding:0 16px;
+        height:auto;
+        min-height:74px;
+      }
+      .topbar-right .search{display:none}
+      .mobile-topbar{display:grid;place-items:center}
+      .content{padding:18px 16px 22px}
+      .hero{flex-direction:column}
+      .hero-actions{justify-content:flex-start}
+      .form-grid{grid-template-columns:1fr}
+      .span-2,.span-3,.span-4{grid-column:auto}
+    }
+
+    @media (max-width:640px){
+      .grid-cards{grid-template-columns:1fr}
+      .hero-left h1{font-size:26px}
+      .topbar-title{font-size:16px}
+      .profile-meta{display:none}
+      .btn,.btn-primary,.btn-success,.btn-danger{
+        width:100%;
+        justify-content:center;
+      }
+      .hero-actions{width:100%}
+      .hero-actions > *{width:100%}
+      .allocation-row{grid-template-columns:1fr}
+      .field-with-action{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-backdrop" id="backdrop" onclick="closeSidebar()"></div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="/media/stavion_logo.png" alt="STAVION" onerror="this.style.display='none'; this.parentNode.textContent='S'; this.parentNode.style.background='linear-gradient(135deg,var(--accent),#ff9d4d)'; this.parentNode.style.color='#fff';">
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">STAVION</div>
+          <div class="brand-sub">Přijaté faktury a náklady firmy</div>
+        </div>
+      </div>
+
+      <div class="side-scroll">
+        <div class="nav-group">
+          <div class="nav-label">Přehled</div>
+
+          <button class="nav-item" type="button" id="navHome">
+            <span class="nav-ico">🏠</span>
+            <span class="nav-text">Hlavní stránka</span>
+          </button>
+
+          <button class="nav-item" type="button" id="navProjects">
+            <span class="nav-ico">📁</span>
+            <span class="nav-text">Zakázky</span>
+          </button>
+
+          <button class="nav-item active" type="button">
+            <span class="nav-ico">📥</span>
+            <span class="nav-text">Přijaté faktury</span>
+          </button>
+
+          <button class="nav-item" type="button" id="navFinance">
+            <span class="nav-ico">📈</span>
+            <span class="nav-text">Finance</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="org-card">
+          <div class="org-row">
+            <div>
+              <div class="org-name" id="orgName">STAVION</div>
+              <div class="org-meta">
+                <span id="orgMetaLine1">Načítám…</span><br>
+                <span id="orgMetaLine2">—</span>
+              </div>
+            </div>
+            <div class="plan-chip" id="roleChip">—</div>
+          </div>
+
+          <div class="small" style="margin-top:10px;">
+            Firma: <span id="orgBadge" class="mono">—</span><br>
+            Uživatel: <span id="userEmailBadge" class="mono">—</span>
+          </div>
+
+          <button class="logout" id="logoutBtn">Odhlásit se</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="breadcrumbs">
+            <button class="icon-btn mobile-topbar" onclick="toggleSidebar()" aria-label="Otevřít menu">☰</button>
+            <span>STAVION</span>
+            <span>•</span>
+            <span>Finance</span>
+            <span>•</span>
+            <span class="current">Přijaté faktury</span>
+          </div>
+          <div class="topbar-title">Přijaté faktury</div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search">
+            <span class="search-ico">⌕</span>
+            <input type="text" id="searchInput" placeholder="Hledat dodavatele, číslo faktury, zakázku..." />
+          </div>
+
+          <button class="icon-btn" id="refreshBtn" aria-label="Obnovit">↻</button>
+
+          <div class="profile">
+            <div class="avatar" id="avatar">ST</div>
+            <div class="profile-meta">
+              <div class="profile-name" id="profileName">Načítání…</div>
+              <div class="profile-role" id="profileRole">Přihlášený uživatel</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="hero">
+          <div class="hero-left">
+            <h1>Přijaté faktury</h1>
+            <p>
+              Tady nahraješ PDF přijaté faktury, vybereš nebo založíš dodavatele,
+              přiřadíš fakturu k existující zakázce, uložíš ji jako režii, nebo ji ručně rozdělíš mezi více zakázek.
+            </p>
+          </div>
+
+          <div class="hero-actions">
+            <select id="orgSwitcher">
+              <option value="">Aktuální firma</option>
+            </select>
+            <button class="btn btn-primary" id="newInvoiceBtn">＋ Nová faktura</button>
+          </div>
+        </section>
+
+        <section class="grid-cards">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">Počet faktur</div>
+              <div class="stat-icon orange">📥</div>
+            </div>
+            <div class="stat-value" id="statCount">0</div>
+            <div class="stat-note">Celkový počet přijatých faktur ve firmě.</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">Součet faktur</div>
+              <div class="stat-icon blue">💰</div>
+            </div>
+            <div class="stat-value" id="statSum">0 Kč</div>
+            <div class="stat-note">Součet všech evidovaných přijatých faktur.</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">Dodavatelé</div>
+              <div class="stat-icon green">🏭</div>
+            </div>
+            <div class="stat-value" id="statSuppliers">0</div>
+            <div class="stat-note">Počet dodavatelů v databázi firmy.</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">Režie</div>
+              <div class="stat-icon red">🧾</div>
+            </div>
+            <div class="stat-value" id="statOverhead">0 Kč</div>
+            <div class="stat-note">Součet faktur uložených jako režie.</div>
+          </div>
+        </section>
+
+        <section class="panel" id="invoiceFormPanel">
+          <div class="panel-inner">
+            <div class="panel-head">
+              <div>
+                <h2 id="formTitle">Nová přijatá faktura</h2>
+                <div class="panel-sub">
+                  Nahraješ PDF, vybereš nebo uložíš dodavatele a fakturu zařadíš jako režii, k jedné zakázce nebo ji rozdělíš mezi více zakázek.
+                </div>
+              </div>
+              <span id="formStateBadge" class="badge-state blue">Připraveno</span>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-row span-2">
+                <label for="supplierSelect">Dodavatel z databáze</label>
+                <select id="supplierSelect">
+                  <option value="">Vyber dodavatele</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <label for="supplierMode">Práce s dodavatelem</label>
+                <select id="supplierMode">
+                  <option value="existing">Použít vybraného dodavatele</option>
+                  <option value="new">Uložit nového / aktualizovat</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <label for="invoiceMode">Zařazení faktury</label>
+                <select id="invoiceMode">
+                  <option value="project">Přiřadit k zakázce</option>
+                  <option value="split">Rozdělit mezi zakázky</option>
+                  <option value="overhead">Režie</option>
+                </select>
+              </div>
+
+              <div class="form-row span-2">
+                <label for="supplierName">Název dodavatele</label>
+                <input id="supplierName" type="text" placeholder="Např. DEK a.s.">
+              </div>
+
+              <div class="form-row">
+                <label for="supplierIco">IČO</label>
+                <div class="field-with-action">
+                  <input id="supplierIco" type="text" inputmode="numeric" placeholder="Např. 12345678">
+                  <button class="btn" type="button" id="loadAresBtn">Načíst z ARES</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label for="supplierDic">DIČ</label>
+                <input id="supplierDic" type="text" placeholder="Např. CZ12345678">
+              </div>
+
+              <div class="form-row span-2">
+                <label for="supplierIban">IBAN</label>
+                <input id="supplierIban" type="text" placeholder="Např. CZ6501000000000152100650237">
+              </div>
+
+              <div class="form-row">
+                <label for="supplierAccountNumber">Číslo účtu</label>
+                <input id="supplierAccountNumber" type="text" placeholder="Např. 152100650237">
+              </div>
+
+              <div class="form-row">
+                <label for="supplierBankCode">Kód banky</label>
+                <input id="supplierBankCode" type="text" placeholder="Např. 0100">
+              </div>
+
+              <div class="form-row">
+                <label for="supplierEmail">E-mail dodavatele</label>
+                <input id="supplierEmail" type="email" placeholder="Např. faktury@dodavatel.cz">
+              </div>
+
+              <div class="form-row">
+                <label for="supplierPhone">Telefon dodavatele</label>
+                <input id="supplierPhone" type="text" placeholder="Např. 777123456">
+              </div>
+
+              <div class="form-row">
+                <label for="invoiceNumber">Číslo faktury</label>
+                <input id="invoiceNumber" type="text" placeholder="Např. 2026-145">
+              </div>
+
+              <div class="form-row">
+                <label for="invoiceVs">Variabilní symbol</label>
+                <input id="invoiceVs" type="text" placeholder="Např. 2026145">
+              </div>
+
+              <div class="form-row">
+                <label for="issueDate">Datum vystavení</label>
+                <input id="issueDate" type="date">
+              </div>
+
+              <div class="form-row">
+                <label for="dueDate">Datum splatnosti</label>
+                <input id="dueDate" type="date">
+              </div>
+
+              <div class="form-row">
+                <label for="amountNet">Částka bez DPH</label>
+                <input id="amountNet" type="number" step="0.01" placeholder="0.00">
+              </div>
+
+              <div class="form-row">
+                <label for="amountVat">DPH</label>
+                <input id="amountVat" type="number" step="0.01" placeholder="0.00">
+              </div>
+
+              <div class="form-row">
+                <label for="amountTotal">Částka celkem</label>
+                <input id="amountTotal" type="number" step="0.01" placeholder="0.00">
+              </div>
+
+              <div class="form-row">
+                <label for="paymentStatus">Stav faktury</label>
+                <select id="paymentStatus">
+                  <option value="new">Nová</option>
+                  <option value="ready">Připravená k úhradě</option>
+                  <option value="paid">Uhrazená</option>
+                </select>
+              </div>
+
+              <div class="form-row span-2" id="projectSelectWrap">
+                <label for="projectSelect">Přiřadit k zakázce</label>
+                <select id="projectSelect">
+                  <option value="">Vyber zakázku</option>
+                </select>
+              </div>
+
+              <div class="form-row span-2">
+                <label for="invoicePdf">PDF faktury</label>
+                <input id="invoicePdf" type="file" accept="application/pdf">
+              </div>
+
+              <div class="form-row span-4">
+                <label for="invoiceNote">Poznámka</label>
+                <textarea id="invoiceNote" placeholder="Např. materiál, režie firmy, záloha, rozdělení na více zakázek, adresa z ARES..."></textarea>
+              </div>
+            </div>
+
+            <div id="splitWrap" class="soft-box hidden" style="margin-top:14px;">
+              <div class="panel-head" style="margin-bottom:10px;">
+                <div>
+                  <h3>Rozdělení mezi zakázky</h3>
+                  <div class="panel-sub">Přidej zakázky a částky. Součet musí sedět na částku celkem.</div>
+                </div>
+              </div>
+
+              <div id="allocationsList"></div>
+
+              <div class="inline-btns">
+                <button class="btn" id="addAllocationBtn" type="button">＋ Přidat řádek rozdělení</button>
+              </div>
+
+              <div id="splitInfo" class="out" style="min-height:auto;">Součet rozdělení: 0 Kč</div>
+            </div>
+
+            <div class="inline-btns" style="margin-top:16px;">
+              <button class="btn btn-success" id="saveInvoiceBtn" type="button">Uložit fakturu</button>
+              <button class="btn" id="resetFormBtn" type="button">Vyčistit formulář</button>
+            </div>
+
+            <div id="formOut" class="out">Připraveno.</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-inner">
+            <div class="panel-head">
+              <div>
+                <h2>Seznam přijatých faktur</h2>
+                <div class="panel-sub">
+                  Kliknutím otevřeš PDF, přejdeš na zakázku nebo si zobrazíš QR kód pro okamžitou platbu.
+                </div>
+              </div>
+              <span id="listStateBadge" class="badge-state blue">Načítám…</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dodavatel</th>
+                    <th>Číslo faktury</th>
+                    <th>Zařazení</th>
+                    <th>Zakázka / rozdělení</th>
+                    <th>Splatnost</th>
+                    <th>Částka</th>
+                    <th>QR</th>
+                    <th>PDF</th>
+                    <th>Akce</th>
+                  </tr>
+                </thead>
+                <tbody id="invoiceTableBody">
+                  <tr><td colspan="9" class="muted">Načítám…</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="listOut" class="out">Načítám faktury…</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc, getDoc, collection, getDocs, query, where, addDoc, updateDoc, serverTimestamp, deleteDoc, collectionGroup, limit
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+    import {
+      getStorage, ref, uploadBytes, getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+      authDomain: "stavion.firebaseapp.com",
+      projectId: "stavion",
+      storageBucket: "stavion.firebasestorage.app",
+      messagingSenderId: "216853535480",
+      appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d",
+      measurementId: "G-7JKJYSSHF7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const params = new URLSearchParams(location.search);
+    const urlOrg = (params.get("org") || "").trim();
+    let orgId = urlOrg || (localStorage.getItem("orgId") || "").trim();
+
+    let currentUser = null;
+    let currentUserRole = "worker";
+    let currentOrgData = null;
+    let suppliersMap = new Map();
+    let projectsMap = new Map();
+    let invoicesCache = [];
+    let editInvoiceId = "";
+    let allocationRowId = 0;
+
+    const orgBadge = document.getElementById("orgBadge");
+    const userEmailBadge = document.getElementById("userEmailBadge");
+    const orgName = document.getElementById("orgName");
+    const orgMetaLine1 = document.getElementById("orgMetaLine1");
+    const orgMetaLine2 = document.getElementById("orgMetaLine2");
+    const roleChip = document.getElementById("roleChip");
+    const profileName = document.getElementById("profileName");
+    const profileRole = document.getElementById("profileRole");
+    const avatar = document.getElementById("avatar");
+    const orgSwitcher = document.getElementById("orgSwitcher");
+
+    const supplierSelect = document.getElementById("supplierSelect");
+    const supplierMode = document.getElementById("supplierMode");
+    const supplierName = document.getElementById("supplierName");
+    const supplierIco = document.getElementById("supplierIco");
+    const supplierDic = document.getElementById("supplierDic");
+    const supplierIban = document.getElementById("supplierIban");
+    const supplierAccountNumber = document.getElementById("supplierAccountNumber");
+    const supplierBankCode = document.getElementById("supplierBankCode");
+    const supplierEmail = document.getElementById("supplierEmail");
+    const supplierPhone = document.getElementById("supplierPhone");
+    const loadAresBtn = document.getElementById("loadAresBtn");
+
+    const invoiceMode = document.getElementById("invoiceMode");
+    const invoiceNumber = document.getElementById("invoiceNumber");
+    const invoiceVs = document.getElementById("invoiceVs");
+    const issueDate = document.getElementById("issueDate");
+    const dueDate = document.getElementById("dueDate");
+    const amountNet = document.getElementById("amountNet");
+    const amountVat = document.getElementById("amountVat");
+    const amountTotal = document.getElementById("amountTotal");
+    const paymentStatus = document.getElementById("paymentStatus");
+    const projectSelect = document.getElementById("projectSelect");
+    const projectSelectWrap = document.getElementById("projectSelectWrap");
+    const invoicePdf = document.getElementById("invoicePdf");
+    const invoiceNote = document.getElementById("invoiceNote");
+
+    const splitWrap = document.getElementById("splitWrap");
+    const allocationsList = document.getElementById("allocationsList");
+    const addAllocationBtn = document.getElementById("addAllocationBtn");
+    const splitInfo = document.getElementById("splitInfo");
+
+    const formTitle = document.getElementById("formTitle");
+    const formStateBadge = document.getElementById("formStateBadge");
+    const formOut = document.getElementById("formOut");
+    const saveInvoiceBtn = document.getElementById("saveInvoiceBtn");
+    const resetFormBtn = document.getElementById("resetFormBtn");
+    const newInvoiceBtn = document.getElementById("newInvoiceBtn");
+
+    const invoiceTableBody = document.getElementById("invoiceTableBody");
+    const listStateBadge = document.getElementById("listStateBadge");
+    const listOut = document.getElementById("listOut");
+
+    const searchInput = document.getElementById("searchInput");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const navHome = document.getElementById("navHome");
+    const navProjects = document.getElementById("navProjects");
+    const navFinance = document.getElementById("navFinance");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const statCount = document.getElementById("statCount");
+    const statSum = document.getElementById("statSum");
+    const statSuppliers = document.getElementById("statSuppliers");
+    const statOverhead = document.getElementById("statOverhead");
+
+    function toggleSidebar(){
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("backdrop").classList.toggle("show");
+    }
+
+    function closeSidebar(){
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("backdrop").classList.remove("show");
+    }
+
+    window.toggleSidebar = toggleSidebar;
+    window.closeSidebar = closeSidebar;
+
+    window.addEventListener("resize", () => {
+      if(window.innerWidth > 980) closeSidebar();
+    });
+
+    function czk(n){
+      const x = Number(n || 0);
+      return x.toLocaleString("cs-CZ", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " Kč";
+    }
+
+    function escapeHtml(s){
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function roleLabel(role){
+      if(role === "owner") return "Správce firmy";
+      if(role === "admin") return "Admin firmy";
+      return "Pracovník";
+    }
+
+    function userInitials(user){
+      const base = user?.displayName || user?.email || "ST";
+      const parts = String(base).trim().split(/\s+/).filter(Boolean);
+      if(!parts.length) return "ST";
+      const a = parts[0]?.[0] || "";
+      const b = parts[1]?.[0] || parts[0]?.[1] || "";
+      return (a + b).toUpperCase();
+    }
+
+    function normalizeAmount(v){
+      const n = Number(v || 0);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function buildProjectLabel(id, data){
+      const code = data?.code || id || "";
+      const customer = data?.customer?.name || data?.investor?.name || "";
+      const title = data?.title || "";
+      const place = data?.place || data?.site?.address?.city || "";
+      let extra = "";
+      if(title) extra = title;
+      else if(customer) extra = customer;
+      else if(place) extra = place;
+      return `${code}${extra ? " – " + extra : ""}`;
+    }
+
+    function getInvoiceModeLabel(mode){
+      if(mode === "overhead") return "Režie";
+      if(mode === "split") return "Rozděleno";
+      return "Zakázka";
+    }
+
+    function spdFromInvoice(invoice){
+      const amount = Number(invoice.amountTotal || 0).toFixed(2);
+      const iban = (invoice.supplier?.iban || invoice.iban || "").trim();
+      const vs = (invoice.invoiceVs || invoice.vs || "").trim();
+      if(!iban || !amount || Number(amount) <= 0) return "";
+      let spd = `SPD*1.0*ACC:${iban}*AM:${amount}*CC:CZK`;
+      if(vs) spd += `*X-VS:${vs}`;
+      return spd;
+    }
+
+    function qrUrlFromInvoice(invoice){
+      const spd = spdFromInvoice(invoice);
+      if(!spd) return "";
+      return `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(spd)}`;
+    }
+
+    function parseIbanToAccount(iban){
+      const raw = String(iban || "").replace(/\s+/g, "").toUpperCase();
+      if(!raw.startsWith("CZ") || raw.length < 10) return { accountNumber: "", bankCode: "" };
+      const bban = raw.slice(4);
+      if(bban.length !== 20) return { accountNumber: "", bankCode: "" };
+      const prefix = bban.slice(0, 6).replace(/^0+/, "");
+      const account = bban.slice(6, 16).replace(/^0+/, "") || "0";
+      const bankCode = bban.slice(16, 20);
+      return {
+        accountNumber: prefix ? `${prefix}-${account}` : account,
+        bankCode
+      };
+    }
+
+    function setInvoiceModeVisibility(){
+      const mode = invoiceMode.value;
+      splitWrap.classList.toggle("hidden", mode !== "split");
+      projectSelectWrap.classList.toggle("hidden", mode !== "project");
+      updateSplitInfo();
+    }
+
+    function buildProjectsOptions(selected = "", includeEmpty = false){
+      let html = includeEmpty ? `<option value="">Vyber zakázku</option>` : "";
+      [...projectsMap.entries()]
+        .sort((a,b) => String(a[1]?.code || a[0]).localeCompare(String(b[1]?.code || b[0]), "cs"))
+        .forEach(([id, data]) => {
+          const label = buildProjectLabel(id, data);
+          html += `<option value="${id}" ${selected === id ? "selected" : ""}>${escapeHtml(label)}</option>`;
+        });
+      return html;
+    }
+
+    function newAllocationRow(projectId = "", amount = ""){
+      allocationRowId += 1;
+      const row = document.createElement("div");
+      row.className = "allocation-row";
+      row.dataset.rowId = String(allocationRowId);
+
+      const selectWrap = document.createElement("div");
+      selectWrap.className = "form-row";
+      const selLabel = document.createElement("label");
+      selLabel.textContent = "Zakázka";
+      const sel = document.createElement("select");
+      sel.className = "allocation-project";
+      sel.innerHTML = buildProjectsOptions(projectId, true);
+      selectWrap.append(selLabel, sel);
+
+      const amountWrap = document.createElement("div");
+      amountWrap.className = "form-row";
+      const amountLabel = document.createElement("label");
+      amountLabel.textContent = "Částka";
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.step = "0.01";
+      inp.className = "allocation-amount";
+      inp.value = amount;
+      inp.placeholder = "0.00";
+      amountWrap.append(amountLabel, inp);
+
+      const removeWrap = document.createElement("div");
+      removeWrap.className = "form-row";
+      const removeLabel = document.createElement("label");
+      removeLabel.innerHTML = "&nbsp;";
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "btn btn-danger";
+      removeBtn.textContent = "×";
+      removeBtn.style.minHeight = "46px";
+      removeBtn.onclick = () => {
+        row.remove();
+        updateSplitInfo();
+      };
+      removeWrap.append(removeLabel, removeBtn);
+
+      sel.addEventListener("change", updateSplitInfo);
+      inp.addEventListener("input", updateSplitInfo);
+
+      row.append(selectWrap, amountWrap, removeWrap);
+      allocationsList.appendChild(row);
+    }
+
+    function getAllocations(){
+      const rows = [...allocationsList.querySelectorAll(".allocation-row")];
+      return rows.map(row => {
+        const projectId = row.querySelector(".allocation-project")?.value || "";
+        const amount = normalizeAmount(row.querySelector(".allocation-amount")?.value);
+        const project = projectsMap.get(projectId) || null;
+        return {
+          projectId,
+          amount,
+          projectLabel: project ? buildProjectLabel(projectId, project) : ""
+        };
+      }).filter(x => x.projectId && x.amount > 0);
+    }
+
+    function updateSplitInfo(){
+      const allocations = getAllocations();
+      const total = allocations.reduce((sum, x) => sum + x.amount, 0);
+      const invoiceTotal = normalizeAmount(amountTotal.value);
+      let text = `Součet rozdělení: ${czk(total)}`;
+      if(invoiceMode.value === "split"){
+        if(invoiceTotal > 0){
+          text += `\nČástka faktury: ${czk(invoiceTotal)}`;
+          text += `\nRozdíl: ${czk(invoiceTotal - total)}`;
+        }
+      }
+      splitInfo.textContent = text;
+    }
+
+    function clearSupplierFields(){
+      supplierName.value = "";
+      supplierIco.value = "";
+      supplierDic.value = "";
+      supplierIban.value = "";
+      supplierAccountNumber.value = "";
+      supplierBankCode.value = "";
+      supplierEmail.value = "";
+      supplierPhone.value = "";
+    }
+
+    function fillSupplierFields(data){
+      supplierName.value = data?.name || "";
+      supplierIco.value = data?.ico || "";
+      supplierDic.value = data?.dic || "";
+      supplierIban.value = data?.iban || "";
+      supplierAccountNumber.value = data?.accountNumber || "";
+      supplierBankCode.value = data?.bankCode || "";
+      supplierEmail.value = data?.email || "";
+      supplierPhone.value = data?.phone || "";
+
+      if(!supplierAccountNumber.value || !supplierBankCode.value){
+        const parsed = parseIbanToAccount(data?.iban || "");
+        if(!supplierAccountNumber.value) supplierAccountNumber.value = parsed.accountNumber;
+        if(!supplierBankCode.value) supplierBankCode.value = parsed.bankCode;
+      }
+    }
+
+    function updateTotal(){
+      const net = normalizeAmount(amountNet.value);
+      const vat = normalizeAmount(amountVat.value);
+      amountTotal.value = (net + vat).toFixed(2);
+      updateSplitInfo();
+    }
+
+    async function loadFromAres(){
+      const ico = supplierIco.value.trim().replace(/\s+/g, "");
+      if(!ico){
+        formStateBadge.textContent = "Chyba";
+        formStateBadge.className = "badge-state danger";
+        formOut.textContent = "Nejdřív vyplň IČO.";
+        return;
+      }
+
+      try{
+        formStateBadge.textContent = "ARES";
+        formStateBadge.className = "badge-state warn";
+        formOut.textContent = "Načítám dodavatele z ARES…";
+
+        const res = await fetch(`https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/${encodeURIComponent(ico)}`);
+        if(!res.ok) throw new Error("ARES firmu nenašel.");
+
+        const data = await res.json();
+
+        supplierName.value = data?.obchodniJmeno || data?.nazev || supplierName.value || "";
+        supplierIco.value = data?.ico || ico || "";
+        supplierDic.value = data?.dic || "";
+
+        const addressParts = [];
+        if(data?.sidlo?.nazevUlice) addressParts.push(data.sidlo.nazevUlice);
+        if(data?.sidlo?.cisloDomovni) addressParts.push(data.sidlo.cisloDomovni);
+        if(data?.sidlo?.cisloOrientacni) addressParts.push("/" + data.sidlo.cisloOrientacni);
+        if(data?.sidlo?.nazevObce) addressParts.push(", " + data.sidlo.nazevObce);
+        if(data?.sidlo?.psc) addressParts.push(", " + data.sidlo.psc);
+
+        const textAddress = data?.sidlo?.textovaAdresa || addressParts.join("");
+        if(textAddress){
+          const base = invoiceNote.value.trim();
+          const marker = "Adresa dodavatele:";
+          const withoutOld = base
+            .split("\n")
+            .filter(line => !line.trim().startsWith(marker))
+            .join("\n")
+            .trim();
+          invoiceNote.value = (withoutOld ? withoutOld + "\n" : "") + `${marker} ${textAddress}`;
+        }
+
+        formStateBadge.textContent = "ARES načten";
+        formStateBadge.className = "badge-state ok";
+        formOut.textContent = "Dodavatel byl načten z ARES.";
+      }catch(err){
+        console.error(err);
+        formStateBadge.textContent = "ARES chyba";
+        formStateBadge.className = "badge-state danger";
+        formOut.textContent = err?.message || "Nepodařilo se načíst dodavatele z ARES.";
+      }
+    }
+
+    async function getUserOrgs(user){
+      const out = [];
+      const cg = collectionGroup(db, "users");
+
+      try{
+        const qFast = query(cg, where("uid", "==", user.uid), limit(50));
+        const snapFast = await getDocs(qFast);
+        if(!snapFast.empty){
+          snapFast.forEach(ds => {
+            const data = ds.data() || {};
+            if(data.active === false) return;
+            const parts = ds.ref.path.split("/");
+            const oid = parts[1] || "";
+            if(!oid) return;
+            out.push({ orgId: oid, role: data.role || "worker", active: data.active === true, email: data.email || "" });
+          });
+        }
+      }catch(_){}
+
+      if(!out.length){
+        const snap = await getDocs(query(cg, limit(500)));
+        snap.forEach(ds => {
+          if(ds.id !== user.uid) return;
+          const data = ds.data() || {};
+          if(data.active === false) return;
+          const parts = ds.ref.path.split("/");
+          const oid = parts[1] || "";
+          if(!oid) return;
+          out.push({ orgId: oid, role: data.role || "worker", active: data.active === true, email: data.email || "" });
+        });
+      }
+
+      const rank = (r) => (r === "owner" ? 3 : r === "admin" ? 2 : 1);
+      const map = new Map();
+      for(const x of out){
+        const prev = map.get(x.orgId);
+        if(!prev || rank(x.role) > rank(prev.role)) map.set(x.orgId, x);
+      }
+      return [...map.values()];
+    }
+
+    async function ensureOrgId(user){
+      const orgs = await getUserOrgs(user);
+      if(!orgs.length) return "";
+
+      const rank = (r) => (r === "owner" ? 3 : r === "admin" ? 2 : 1);
+      orgs.sort((a,b) => rank(b.role) - rank(a.role));
+
+      if(orgId){
+        const exists = orgs.find(x => x.orgId === orgId);
+        if(exists) return orgId;
+      }
+
+      orgId = orgs[0].orgId;
+      localStorage.setItem("orgId", orgId);
+
+      const u = new URL(location.href);
+      u.searchParams.set("org", orgId);
+      window.history.replaceState({}, "", u.pathname + "?" + u.searchParams.toString());
+      return orgId;
+    }
+
+    async function loadOrgSwitcherForUser(user){
+      const orgInfos = await getUserOrgs(user);
+      const orgDocs = {};
+      await Promise.all(orgInfos.map(async info => {
+        try{
+          const s = await getDoc(doc(db, "orgs", info.orgId));
+          if(s.exists()) orgDocs[info.orgId] = s.data();
+        }catch(_){}
+      }));
+
+      orgSwitcher.innerHTML = "";
+      const rank = (r) => (r === "owner" ? 3 : r === "admin" ? 2 : 1);
+
+      orgInfos.slice().sort((a,b) => rank(b.role) - rank(a.role)).forEach(info => {
+        const d = orgDocs[info.orgId] || {};
+        const name = d.tradeName || d.legalName || d.name || info.orgId;
+        let rShort = "pracovník";
+        if(info.role === "owner") rShort = "správce";
+        else if(info.role === "admin") rShort = "admin";
+
+        const op = document.createElement("option");
+        op.value = info.orgId;
+        op.textContent = `${name} (${rShort})`;
+        if(info.orgId === orgId) op.selected = true;
+        orgSwitcher.appendChild(op);
+      });
+
+      orgSwitcher.onchange = () => {
+        const targetOrg = orgSwitcher.value;
+        if(!targetOrg || targetOrg === orgId) return;
+        localStorage.setItem("orgId", targetOrg);
+        const u = new URL(location.href);
+        u.searchParams.set("org", targetOrg);
+        window.location.href = u.pathname + "?" + u.searchParams.toString();
+      };
+    }
+
+    async function loadOrgData(){
+      const snap = await getDoc(doc(db, "orgs", orgId));
+      if(!snap.exists()) throw new Error("Firma neexistuje.");
+      currentOrgData = snap.data() || {};
+
+      const name = currentOrgData.tradeName || currentOrgData.legalName || currentOrgData.name || orgId;
+      orgBadge.textContent = name;
+      orgName.textContent = name;
+      orgMetaLine1.textContent = `Firma: ${name}`;
+    }
+
+    async function loadProjects(){
+      projectsMap.clear();
+      const col = collection(db, "orgs", orgId, "projects");
+      const snap = await getDocs(query(col));
+      snap.forEach(d => projectsMap.set(d.id, d.data() || {}));
+      projectSelect.innerHTML = `<option value="">Vyber zakázku</option>${buildProjectsOptions("", false)}`;
+    }
+
+    async function loadSuppliers(){
+      suppliersMap.clear();
+      const col = collection(db, "orgs", orgId, "suppliers");
+      const snap = await getDocs(query(col));
+      snap.forEach(d => suppliersMap.set(d.id, d.data() || {}));
+
+      let html = `<option value="">Vyber dodavatele</option>`;
+      [...suppliersMap.entries()]
+        .sort((a,b) => String(a[1]?.name || a[0]).localeCompare(String(b[1]?.name || b[0]), "cs"))
+        .forEach(([id, data]) => {
+          const name = data?.name || id;
+          const ico = data?.ico ? ` • IČO ${data.ico}` : "";
+          html += `<option value="${id}">${escapeHtml(name + ico)}</option>`;
+        });
+      supplierSelect.innerHTML = html;
+      statSuppliers.textContent = String(suppliersMap.size);
+    }
+    async function loadInvoices(){
+      listStateBadge.textContent = "Načítám…";
+      listStateBadge.className = "badge-state blue";
+      invoiceTableBody.innerHTML = `<tr><td colspan="9" class="muted">Načítám…</td></tr>`;
+
+      const col = collection(db, "orgs", orgId, "invoices_received");
+      const snap = await getDocs(query(col));
+      invoicesCache = [];
+      snap.forEach(d => invoicesCache.push({ id: d.id, ...(d.data() || {}) }));
+
+      invoicesCache.sort((a,b) => {
+        const at = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const bt = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return bt - at;
+      });
+
+      renderInvoices();
+    }
+
+    function renderInvoices(){
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const rows = invoicesCache.filter(inv => {
+        const hay = [
+          inv.supplier?.name,
+          inv.supplierName,
+          inv.invoiceNumber,
+          inv.invoiceVs,
+          inv.projectLabel,
+          ...(Array.isArray(inv.allocations) ? inv.allocations.map(x => x.projectLabel) : [])
+        ].join(" ").toLowerCase();
+        return !q || hay.includes(q);
+      });
+
+      if(!rows.length){
+        invoiceTableBody.innerHTML = `<tr><td colspan="9" class="muted">Žádné faktury.</td></tr>`;
+        listOut.textContent = "Žádné faktury k zobrazení.";
+        listStateBadge.textContent = "Bez faktur";
+        listStateBadge.className = "badge-state warn";
+        updateStats([]);
+        return;
+      }
+
+      let html = "";
+      rows.forEach(inv => {
+        const modeLabel = getInvoiceModeLabel(inv.invoiceMode || "project");
+
+        let projectCol = "—";
+        if(inv.invoiceMode === "project"){
+          projectCol = inv.projectLabel || "—";
+        }else if(inv.invoiceMode === "split"){
+          projectCol = (inv.allocations || []).map(a => `${a.projectLabel} (${czk(a.amount)})`).join("<br>");
+        }else if(inv.invoiceMode === "overhead"){
+          projectCol = "Režie";
+        }
+
+        const qr = qrUrlFromInvoice(inv);
+        const canOpenProject = inv.invoiceMode === "project" && inv.projectId;
+        const pdfLink = inv.pdfUrl || "";
+        const status = String(inv.paymentStatus || "new");
+        let statusBadge = `<span class="badge-state blue">Nová</span>`;
+        if(status === "ready") statusBadge = `<span class="badge-state warn">Připravená k úhradě</span>`;
+        if(status === "paid") statusBadge = `<span class="badge-state ok">Uhrazená</span>`;
+
+        html += `
+          <tr>
+            <td>
+              <div><b>${escapeHtml(inv.supplier?.name || inv.supplierName || "—")}</b></div>
+              <div class="small mono">${escapeHtml(inv.supplier?.iban || inv.iban || "—")}</div>
+            </td>
+            <td>
+              <div><b>${escapeHtml(inv.invoiceNumber || "—")}</b></div>
+              <div class="small">VS: <span class="mono">${escapeHtml(inv.invoiceVs || "—")}</span></div>
+              <div style="margin-top:6px;">${statusBadge}</div>
+            </td>
+            <td>${escapeHtml(modeLabel)}</td>
+            <td>${projectCol}</td>
+            <td>
+              <div>${escapeHtml(inv.dueDate || "—")}</div>
+              <div class="small">Vystaveno: ${escapeHtml(inv.issueDate || "—")}</div>
+            </td>
+            <td>
+              <div><b>${czk(inv.amountTotal || 0)}</b></div>
+              <div class="small">bez DPH: ${czk(inv.amountNet || 0)}</div>
+            </td>
+            <td>
+              ${qr ? `<a href="${qr}" target="_blank" rel="noopener" class="qr-thumb"><img src="${qr}" alt="QR"></a>` : `<span class="small muted">Bez QR</span>`}
+            </td>
+            <td>
+              ${pdfLink ? `<a class="mini-btn primary" href="${pdfLink}" target="_blank" rel="noopener">Otevřít PDF</a>` : `<span class="small muted">Bez PDF</span>`}
+            </td>
+            <td>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="mini-btn primary" data-edit="${inv.id}">Upravit</button>
+                ${canOpenProject ? `<button class="mini-btn" data-project="${inv.projectId}">Zakázka</button>` : ``}
+                <button class="mini-btn ${status === "paid" ? "" : "primary"}" data-paid="${inv.id}">
+                  ${status === "paid" ? "Vrátit na novou" : "Označit uhrazeno"}
+                </button>
+                <button class="mini-btn danger" data-delete="${inv.id}">Smazat</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      invoiceTableBody.innerHTML = html;
+      listOut.textContent = `Načteno faktur: ${rows.length}`;
+      listStateBadge.textContent = `Faktur: ${rows.length}`;
+      listStateBadge.className = "badge-state ok";
+      updateStats(rows);
+
+      invoiceTableBody.querySelectorAll("[data-project]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.getAttribute("data-project");
+          if(!id) return;
+          window.location.href = `zakazka.html?org=${encodeURIComponent(orgId)}&project=${encodeURIComponent(id)}`;
+        };
+      });
+
+      invoiceTableBody.querySelectorAll("[data-edit]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.getAttribute("data-edit");
+          const inv = invoicesCache.find(x => x.id === id);
+          if(inv) fillFormForEdit(inv);
+        };
+      });
+
+      invoiceTableBody.querySelectorAll("[data-delete]").forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute("data-delete");
+          if(!id) return;
+          const ok = confirm("Opravdu chceš tuto přijatou fakturu smazat?");
+          if(!ok) return;
+          await deleteDoc(doc(db, "orgs", orgId, "invoices_received", id));
+          await loadInvoices();
+        };
+      });
+
+      invoiceTableBody.querySelectorAll("[data-paid]").forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute("data-paid");
+          const inv = invoicesCache.find(x => x.id === id);
+          if(!inv) return;
+          const next = inv.paymentStatus === "paid" ? "new" : "paid";
+          await updateDoc(doc(db, "orgs", orgId, "invoices_received", id), {
+            paymentStatus: next,
+            paidAt: next === "paid" ? serverTimestamp() : null,
+            updatedAt: serverTimestamp()
+          });
+          await loadInvoices();
+        };
+      });
+    }
+
+    function updateStats(rows){
+      statCount.textContent = String(rows.length);
+      const total = rows.reduce((sum, x) => sum + normalizeAmount(x.amountTotal), 0);
+      statSum.textContent = czk(total);
+      const overhead = rows
+        .filter(x => x.invoiceMode === "overhead")
+        .reduce((sum, x) => sum + normalizeAmount(x.amountTotal), 0);
+      statOverhead.textContent = czk(overhead);
+    }
+
+    async function ensureSupplier(){
+      const name = supplierName.value.trim();
+      const ico = supplierIco.value.trim();
+      const dic = supplierDic.value.trim();
+      const iban = supplierIban.value.trim();
+
+      let accountNumber = supplierAccountNumber.value.trim();
+      let bankCode = supplierBankCode.value.trim();
+
+      if(iban && (!accountNumber || !bankCode)){
+        const parsed = parseIbanToAccount(iban);
+        if(!accountNumber) accountNumber = parsed.accountNumber;
+        if(!bankCode) bankCode = parsed.bankCode;
+      }
+
+      if(supplierMode.value === "existing" && supplierSelect.value){
+        const id = supplierSelect.value;
+        const data = suppliersMap.get(id) || {};
+        return {
+          supplierId: id,
+          supplierData: {
+            name: data.name || name,
+            ico: data.ico || ico,
+            dic: data.dic || dic,
+            iban: data.iban || iban,
+            accountNumber: data.accountNumber || accountNumber,
+            bankCode: data.bankCode || bankCode,
+            email: data.email || supplierEmail.value.trim(),
+            phone: data.phone || supplierPhone.value.trim()
+          }
+        };
+      }
+
+      if(!name) throw new Error("Vyplň název dodavatele.");
+
+      const payload = {
+        name,
+        ico,
+        dic,
+        iban,
+        accountNumber,
+        bankCode,
+        email: supplierEmail.value.trim(),
+        phone: supplierPhone.value.trim(),
+        updatedAt: serverTimestamp(),
+        createdAt: serverTimestamp()
+      };
+
+      const existing = [...suppliersMap.entries()].find(([_, s]) => {
+        const sameIco = String(s?.ico || "").trim() && String(s?.ico || "").trim() === ico;
+        const sameName = String(s?.name || "").trim().toLowerCase() === name.toLowerCase();
+        return sameIco || sameName;
+      });
+
+      if(existing){
+        const [supplierId] = existing;
+        await updateDoc(doc(db, "orgs", orgId, "suppliers", supplierId), {
+          ...payload,
+          updatedAt: serverTimestamp()
+        });
+        return { supplierId, supplierData: payload };
+      }
+
+      const refDoc = await addDoc(collection(db, "orgs", orgId, "suppliers"), payload);
+      return { supplierId: refDoc.id, supplierData: payload };
+    }
+
+    async function uploadInvoicePdf(invoiceId){
+      const file = invoicePdf.files?.[0];
+      if(!file) return { pdfUrl: "", pdfPath: "" };
+      const safeName = file.name.replace(/[^\w.\-]+/g, "_");
+      const storageRef = ref(storage, `orgs/${orgId}/invoices_received/${invoiceId}/${safeName}`);
+      await uploadBytes(storageRef, file, { contentType: file.type || "application/pdf" });
+      const pdfUrl = await getDownloadURL(storageRef);
+      return { pdfUrl, pdfPath: storageRef.fullPath };
+    }
+
+    function getSingleProjectData(){
+      const projectId = projectSelect.value || "";
+      const project = projectsMap.get(projectId) || null;
+      return {
+        projectId,
+        projectLabel: project ? buildProjectLabel(projectId, project) : ""
+      };
+    }
+
+    function validateInvoiceData(){
+      const number = invoiceNumber.value.trim();
+      const total = normalizeAmount(amountTotal.value);
+      const mode = invoiceMode.value;
+
+      if(!number) throw new Error("Vyplň číslo faktury.");
+      if(total <= 0) throw new Error("Částka celkem musí být větší než 0.");
+
+      if(mode === "project" && !projectSelect.value){
+        throw new Error("Vyber zakázku.");
+      }
+
+      if(mode === "split"){
+        const allocations = getAllocations();
+        if(!allocations.length) throw new Error("Přidej alespoň jednu zakázku do rozdělení.");
+        const splitTotal = allocations.reduce((sum, x) => sum + x.amount, 0);
+        const diff = Math.abs(splitTotal - total);
+        if(diff > 0.01){
+          throw new Error("Součet rozdělení musí přesně odpovídat částce celkem.");
+        }
+      }
+    }
+
+    async function saveInvoice(){
+      try{
+        saveInvoiceBtn.disabled = true;
+        formStateBadge.textContent = "Ukládám…";
+        formStateBadge.className = "badge-state warn";
+        formOut.textContent = "Ukládám přijatou fakturu…";
+
+        validateInvoiceData();
+
+        const { supplierId, supplierData } = await ensureSupplier();
+        const mode = invoiceMode.value;
+        const singleProject = getSingleProjectData();
+        const allocations = mode === "split" ? getAllocations() : [];
+
+        let parsedAccount = {
+          accountNumber: supplierAccountNumber.value.trim(),
+          bankCode: supplierBankCode.value.trim()
+        };
+
+        if(!parsedAccount.accountNumber || !parsedAccount.bankCode){
+          const parsed = parseIbanToAccount(supplierData.iban || supplierIban.value.trim());
+          parsedAccount = {
+            accountNumber: parsedAccount.accountNumber || parsed.accountNumber,
+            bankCode: parsedAccount.bankCode || parsed.bankCode
+          };
+        }
+
+        const basePayload = {
+          supplierId,
+          supplierName: supplierData.name || supplierName.value.trim(),
+          supplier: {
+            name: supplierData.name || supplierName.value.trim(),
+            ico: supplierData.ico || supplierIco.value.trim(),
+            dic: supplierData.dic || supplierDic.value.trim(),
+            iban: supplierData.iban || supplierIban.value.trim(),
+            accountNumber: parsedAccount.accountNumber || "",
+            bankCode: parsedAccount.bankCode || "",
+            email: supplierData.email || supplierEmail.value.trim(),
+            phone: supplierData.phone || supplierPhone.value.trim()
+          },
+          iban: supplierData.iban || supplierIban.value.trim(),
+          invoiceNumber: invoiceNumber.value.trim(),
+          invoiceVs: invoiceVs.value.trim(),
+          issueDate: issueDate.value || "",
+          dueDate: dueDate.value || "",
+          amountNet: normalizeAmount(amountNet.value),
+          amountVat: normalizeAmount(amountVat.value),
+          amountTotal: normalizeAmount(amountTotal.value),
+          paymentStatus: paymentStatus.value || "new",
+          invoiceMode: mode,
+          note: invoiceNote.value.trim(),
+          projectId: mode === "project" ? singleProject.projectId : null,
+          projectLabel: mode === "project" ? singleProject.projectLabel : "",
+          allocations: mode === "split" ? allocations : [],
+          overhead: mode === "overhead",
+          updatedAt: serverTimestamp(),
+          createdByUid: currentUser?.uid || "",
+          orgId
+        };
+
+        let invoiceRef;
+        if(editInvoiceId){
+          invoiceRef = doc(db, "orgs", orgId, "invoices_received", editInvoiceId);
+          await updateDoc(invoiceRef, basePayload);
+        }else{
+          invoiceRef = await addDoc(collection(db, "orgs", orgId, "invoices_received"), {
+            ...basePayload,
+            createdAt: serverTimestamp()
+          });
+        }
+
+        const invoiceId = editInvoiceId || invoiceRef.id;
+        const pdfUpload = await uploadInvoicePdf(invoiceId);
+        if(pdfUpload.pdfUrl){
+          await updateDoc(doc(db, "orgs", orgId, "invoices_received", invoiceId), {
+            pdfUrl: pdfUpload.pdfUrl,
+            pdfPath: pdfUpload.pdfPath,
+            updatedAt: serverTimestamp()
+          });
+        }
+
+        formStateBadge.textContent = "Uloženo";
+        formStateBadge.className = "badge-state ok";
+        formOut.textContent = "Přijatá faktura byla uložena.";
+        await loadSuppliers();
+        await loadInvoices();
+        resetForm();
+      }catch(err){
+        console.error(err);
+        formStateBadge.textContent = "Chyba";
+        formStateBadge.className = "badge-state danger";
+        formOut.textContent = err?.message || "Došlo k chybě při ukládání faktury.";
+      }finally{
+        saveInvoiceBtn.disabled = false;
+      }
+    }
+
+    function resetForm(){
+      editInvoiceId = "";
+      formTitle.textContent = "Nová přijatá faktura";
+      supplierSelect.value = "";
+      supplierMode.value = "existing";
+      clearSupplierFields();
+      invoiceMode.value = "project";
+      invoiceNumber.value = "";
+      invoiceVs.value = "";
+      issueDate.value = "";
+      dueDate.value = "";
+      amountNet.value = "";
+      amountVat.value = "";
+      amountTotal.value = "";
+      paymentStatus.value = "new";
+      projectSelect.value = "";
+      invoicePdf.value = "";
+      invoiceNote.value = "";
+      allocationsList.innerHTML = "";
+      newAllocationRow();
+      setInvoiceModeVisibility();
+      updateSplitInfo();
+      formStateBadge.textContent = "Připraveno";
+      formStateBadge.className = "badge-state blue";
+      formOut.textContent = "Připraveno.";
+    }
+
+    function fillFormForEdit(inv){
+      editInvoiceId = inv.id;
+      formTitle.textContent = "Upravit přijatou fakturu";
+      supplierMode.value = "existing";
+      supplierSelect.value = inv.supplierId || "";
+      clearSupplierFields();
+
+      if(inv.supplierId && suppliersMap.has(inv.supplierId)){
+        fillSupplierFields(suppliersMap.get(inv.supplierId));
+      }else{
+        fillSupplierFields(inv.supplier || {});
+      }
+
+      invoiceMode.value = inv.invoiceMode || "project";
+      invoiceNumber.value = inv.invoiceNumber || "";
+      invoiceVs.value = inv.invoiceVs || "";
+      issueDate.value = inv.issueDate || "";
+      dueDate.value = inv.dueDate || "";
+      amountNet.value = inv.amountNet ?? "";
+      amountVat.value = inv.amountVat ?? "";
+      amountTotal.value = inv.amountTotal ?? "";
+      paymentStatus.value = inv.paymentStatus || "new";
+      projectSelect.value = inv.projectId || "";
+      invoicePdf.value = "";
+      invoiceNote.value = inv.note || "";
+
+      allocationsList.innerHTML = "";
+      if(inv.invoiceMode === "split" && Array.isArray(inv.allocations) && inv.allocations.length){
+        inv.allocations.forEach(a => newAllocationRow(a.projectId, a.amount));
+      }else{
+        newAllocationRow();
+      }
+
+      setInvoiceModeVisibility();
+      updateSplitInfo();
+      formStateBadge.textContent = "Režim úprav";
+      formStateBadge.className = "badge-state warn";
+      formOut.textContent = "Upravuješ existující fakturu. Po uložení se data přepíšou.";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    navHome.onclick = () => window.location.href = `remeslnici.html?org=${encodeURIComponent(orgId)}`;
+    navProjects.onclick = () => window.location.href = `zakazky.html?org=${encodeURIComponent(orgId)}`;
+    navFinance.onclick = () => window.location.href = `finance.html?org=${encodeURIComponent(orgId)}`;
+
+    logoutBtn.onclick = async () => {
+      try{ await signOut(auth); }catch(_){}
+      localStorage.removeItem("orgId");
+      window.location.href = "login.html";
+    };
+
+    supplierSelect.addEventListener("change", () => {
+      const id = supplierSelect.value;
+      if(!id){
+        if(supplierMode.value === "existing") clearSupplierFields();
+        return;
+      }
+      const data = suppliersMap.get(id) || {};
+      fillSupplierFields(data);
+    });
+
+    supplierMode.addEventListener("change", () => {
+      if(supplierMode.value === "new"){
+        clearSupplierFields();
+      }else if(supplierSelect.value && suppliersMap.has(supplierSelect.value)){
+        fillSupplierFields(suppliersMap.get(supplierSelect.value));
+      }
+    });
+
+    invoiceMode.addEventListener("change", setInvoiceModeVisibility);
+    addAllocationBtn.addEventListener("click", () => newAllocationRow());
+    amountTotal.addEventListener("input", updateSplitInfo);
+    amountNet.addEventListener("input", updateTotal);
+    amountVat.addEventListener("input", updateTotal);
+    supplierIban.addEventListener("blur", () => {
+      const parsed = parseIbanToAccount(supplierIban.value);
+      if(parsed.accountNumber) supplierAccountNumber.value = parsed.accountNumber;
+      if(parsed.bankCode) supplierBankCode.value = parsed.bankCode;
+    });
+    loadAresBtn.addEventListener("click", loadFromAres);
+
+    saveInvoiceBtn.addEventListener("click", saveInvoice);
+    resetFormBtn.addEventListener("click", resetForm);
+    newInvoiceBtn.addEventListener("click", () => {
+      resetForm();
+      document.getElementById("invoiceFormPanel").scrollIntoView({ behavior: "smooth" });
+    });
+
+    searchInput.addEventListener("input", renderInvoices);
+    refreshBtn.addEventListener("click", async () => {
+      await Promise.all([loadSuppliers(), loadProjects(), loadInvoices()]);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if(!user){
+        window.location.href = "login.html";
+        return;
+      }
+
+      currentUser = user;
+      profileName.textContent = user.displayName || user.email || "Přihlášený uživatel";
+      profileRole.textContent = "Načítám přístup…";
+      avatar.textContent = userInitials(user);
+
+      orgId = await ensureOrgId(user);
+      if(!orgId){
+        listOut.textContent = "Nemáš přiřazenou žádnou firmu.";
+        return;
+      }
+
+      localStorage.setItem("orgId", orgId);
+
+      const memTry = [
+        doc(db, "orgs", orgId, "users", user.uid),
+        doc(db, "orgs", orgId, "members", user.uid)
+      ];
+
+      let memSnap = null;
+      for(const refPath of memTry){
+        const snap = await getDoc(refPath);
+        if(snap.exists()){
+          memSnap = snap;
+          break;
+        }
+      }
+
+      if(!memSnap){
+        listOut.textContent = "Nemáš přístup do této firmy.";
+        return;
+      }
+
+      const mem = memSnap.data() || {};
+      if(mem.active !== true){
+        listOut.textContent = "Přístup do firmy není aktivní.";
+        return;
+      }
+
+      currentUserRole = mem.role || "worker";
+      userEmailBadge.textContent = mem.email || user.email || "";
+      orgMetaLine2.textContent = roleLabel(currentUserRole);
+      roleChip.textContent = currentUserRole.toUpperCase();
+      profileRole.textContent = roleLabel(currentUserRole);
+
+      await loadOrgData();
+      await loadOrgSwitcherForUser(user);
+      await loadSuppliers();
+      await loadProjects();
+      resetForm();
+      await loadInvoices();
+    });
+  </script>
+</body>
+</html>

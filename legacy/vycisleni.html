@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>STAVION – Vyčíslení zakázek</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Knihovny pro PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    header span {
+      font-size: 12px;
+      color: #777;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px 32px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e0e0e0;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .card h3 {
+      margin: 16px 0 8px;
+      font-size: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      margin-bottom: 0;
+    }
+
+    form {
+      margin: 0;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .row > .field {
+      flex: 1 1 200px;
+      min-width: 150px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #666;
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid #d0d0d0;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .field input[type="number"] {
+      text-align: right;
+    }
+
+    .field small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: #999;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    table thead {
+      background: #fafafa;
+    }
+
+    table th,
+    table td {
+      border: 1px solid #e0e0e0;
+      padding: 6px 4px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table th {
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    table td input[type="text"],
+    table td input[type="number"],
+    table td select {
+      width: 100%;
+      padding: 4px 5px;
+      border-radius: 6px;
+      border: 1px solid #d0d0d0;
+      font-size: 12px;
+      background: #fff;
+    }
+
+    table td input[type="number"] {
+      text-align: right;
+    }
+
+    .money-input {
+      text-align: right;
+    }
+
+    table td input[type="checkbox"] {
+      transform: scale(1.1);
+    }
+
+    table td.actions {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: #ff7a00;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #e66b00;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #444;
+      border: 1px solid #ccc;
+    }
+
+    .btn-secondary:hover {
+      background: #f5f5f5;
+    }
+
+    .btn-danger {
+      background: #d93025;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #b3241b;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .summary-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fafafa;
+      border: 1px solid #e5e5e5;
+    }
+
+    .summary-item .label {
+      font-size: 11px;
+      color: #777;
+      margin-bottom: 2px;
+    }
+
+    .summary-item .value {
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .summary-item.positive .value {
+      color: #1a8f3c;
+    }
+
+    .summary-item.negative .value {
+      color: #d93025;
+    }
+
+    .summary-item.neutral .value {
+      color: #222;
+    }
+
+    .badge-pill {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+
+    .text-right { text-align: right; }
+    .text-muted { color: #777; font-size: 12px; }
+
+    #view-list { display: block; }
+    #view-detail { display: none; }
+
+    @media (max-width: 700px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .status-ok {
+      background: #e6f4ea;
+      color: #137333;
+      border-color: #c2e7c9;
+    }
+    .status-open {
+      background: #fef7e0;
+      color: #b06000;
+      border-color: #f7d468;
+    }
+    .status-negative {
+      background: #fce8e6;
+      color: #c5221f;
+      border-color: #fad2cf;
+    }
+
+    #pdfContent {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      width: 800px;
+      background: #ffffff;
+      padding: 16px;
+      font-size: 12px;
+    }
+
+    #pdfContent h2 {
+      margin-top: 0;
+      font-size: 16px;
+    }
+
+    #pdfContent h3 {
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    #pdfContent p {
+      margin: 2px 0;
+    }
+
+    #pdfContent table {
+      font-size: 11px;
+    }
+
+    .mini-cost-wrap {
+      margin-top: 4px;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .mini-cost-wrap input[type="number"] {
+      flex: 1 1 60px;
+    }
+    .mini-cost-info {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>STAVION – vyčíslení zakázek</h1>
+      <span>Interní přehled nákladů, příjmů a rozdělení zisku (Tomáš / Štěpán / firma)</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Seznam zakázek -->
+    <section id="view-list">
+      <div class="card">
+        <div class="section-header">
+          <h2>Nová zakázka</h2>
+        </div>
+        <form id="newJobForm">
+          <div class="row">
+            <div class="field">
+              <label for="newJmeno">Jméno</label>
+              <input id="newJmeno" type="text" required />
+            </div>
+            <div class="field">
+              <label for="newPrijmeni">Příjmení</label>
+              <input id="newPrijmeni" type="text" required />
+            </div>
+            <div class="field">
+              <label for="newMisto">Místo realizace</label>
+              <input id="newMisto" type="text" required />
+              <small>Např. „Liberec – Rochlice, byt 3+kk“</small>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary mt-8">➕ Vytvořit zakázku</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2>Seznam zakázek</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="text-muted" id="jobsCount"></span>
+            <button type="button" id="btnListPdf" class="btn btn-secondary btn-sm">📄 PDF – neuzavřené zakázky</button>
+          </div>
+        </div>
+        <div class="mt-8" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Zakázka</th>
+                <th>Místo</th>
+                <th>Stav</th>
+                <th>Hodnota zakázky</th>
+                <th>Úhrada</th>
+                <th>Vyplacení / zbývá doplatit</th>
+                <th>Hotově odevzdat</th>
+                <th>Z účtu pro Tomáše</th>
+                <th>Poslední úprava</th>
+                <th class="text-right">Akce</th>
+              </tr>
+            </thead>
+            <tbody id="jobsTableBody">
+              <!-- řádky doplní JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Globální souhrn všech zakázek -->
+        <div id="jobsGlobalSummary" class="mt-8"></div>
+
+        <p class="text-muted mt-8">
+          Data se ukládají pouze do tohoto prohlížeče pomocí <strong>localStorage</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Detail zakázky -->
+    <section id="view-detail">
+      <div class="card">
+        <div class="flex-between">
+          <div>
+            <h2 id="detailTitle">Detail zakázky</h2>
+            <p class="text-muted" id="detailSubtitle"></p>
+          </div>
+          <div>
+            <button type="button" id="btnBackToList" class="btn btn-secondary">⬅ Zpět na seznam</button>
+          </div>
+        </div>
+
+        <!-- Základní údaje -->
+        <h3 class="mt-16">Základní údaje</h3>
+        <div class="row">
+          <div class="field">
+            <label for="detailHodnota">Hodnota zakázky</label>
+            <input id="detailHodnota" type="text" />
+            <small>Pokud nejsou zadány příjmy, použije se tato hodnota jako základ.</small>
+          </div>
+          <div class="field">
+            <label for="detailPrijem">Příjem financí (jedna částka)</label>
+            <input id="detailPrijem" type="text" />
+            <small>Pokud zadáš více plateb níže, použije se součet těchto plateb.</small>
+          </div>
+          <div class="field">
+            <label for="detailZpusobUhrady">Způsob úhrady zakázky</label>
+            <select id="detailZpusobUhrady">
+              <option value="">Nezadáno</option>
+              <option value="hotovost">Hotově</option>
+              <option value="ucet">Na účet</option>
+            </select>
+            <small>Informativně – pro rozdělování hotovosti / peněz z účtu.</small>
+          </div>
+        </div>
+
+        <!-- Příjmy od zákazníků -->
+        <h3 class="mt-16">Příjmy od zákazníků</h3>
+        <div class="flex-between mt-8">
+          <span class="text-muted">Zadej jednotlivé platby od zákazníků (zálohy, doplatky...).</span>
+          <button type="button" id="btnAddIncome" class="btn btn-secondary btn-sm">➕ Přidat příjem</button>
+        </div>
+        <div class="mt-8" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Popis / poznámka</th>
+                <th>Částka</th>
+                <th class="actions">Smazat</th>
+              </tr>
+            </thead>
+            <tbody id="incomeTableBody">
+              <!-- řádky doplní JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Vyplacené zálohy -->
+        <h3 class="mt-16">Vyplacené zálohy (Tomáš / Štěpán)</h3>
+        <div class="row">
+          <div class="field">
+            <label for="detailZalohaTomas">Vyplacené zálohy – Tomáš</label>
+            <input id="detailZalohaTomas" type="text" />
+            <small>Součet všech záloh vyplacených Tomášovi na tuto zakázku.</small>
+          </div>
+          <div class="field">
+            <label for="detailZalohaStepan">Vyplacené zálohy – Štěpán</label>
+            <input id="detailZalohaStepan" type="text" />
+            <small>Součet všech záloh vyplacených Štěpánovi na tuto zakázku.</small>
+          </div>
+        </div>
+
+        <!-- Náklady -->
+        <h3 class="mt-16">Náklady</h3>
+        <div class="flex-between mt-8">
+          <span class="text-muted">Vyber typ nákladu, doplň dodací list / číslo faktury a částku. U materiálu můžeš použít jednotkovou cenu, množství a dopravu.</span>
+          <button type="button" id="btnAddCost" class="btn btn-secondary btn-sm">➕ Přidat náklad</button>
+        </div>
+
+        <div class="mt-8" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Typ nákladu</th>
+                <th>Dodací list / číslo FA / popis</th>
+                <th>Částka</th>
+                <th>Zaplaceno</th>
+                <th>Platil</th>
+                <th class="actions">Smazat</th>
+              </tr>
+            </thead>
+            <tbody id="costsTableBody">
+              <!-- řádky doplní JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- spodní tlačítko Přidat náklad -->
+        <div class="mt-8" style="text-align:right;">
+          <button type="button" id="btnAddCostBottom" class="btn btn-secondary btn-sm">➕ Přidat náklad</button>
+        </div>
+
+        <!-- Souhrn -->
+        <h3 class="mt-16">Souhrn</h3>
+        <div class="summary-grid" id="summaryGrid">
+          <!-- Naplní JS -->
+        </div>
+
+        <div class="row mt-8">
+          <div class="field">
+            <label>
+              <input type="checkbox" id="detailUkoncit" />
+              Ukončit zakázku (rozúčtování považovat za finální)
+            </label>
+            <small>Po zaškrtnutí se zakázka v seznamu označí jako ukončená.</small>
+          </div>
+        </div>
+
+        <div class="flex-between mt-16">
+          <div class="text-muted">
+            <span class="badge-pill" id="lastSavedInfo">Zatím neuloženo</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnSaveJob" class="btn btn-primary">💾 Uložit zakázku</button>
+            <button type="button" id="btnGeneratePdf" class="btn btn-secondary">📄 Uložit do PDF</button>
+          </div>
+        </div>
+
+        <!-- spodní tlačítko Zpět na seznam -->
+        <div class="mt-16" style="text-align:left;">
+          <button type="button" id="btnBackToListBottom" class="btn btn-secondary">⬅ Zpět na seznam</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skrytý obsah pro PDF -->
+    <div id="pdfContent"></div>
+  </main>
+
+  <script>
+    (function() {
+      const STORAGE_KEY = "stavion_vycisleni_zakazky_v1";
+
+      let jobs = [];
+      let currentJob = null;
+
+      const viewList = document.getElementById("view-list");
+      const viewDetail = document.getElementById("view-detail");
+
+      const jobsTableBody = document.getElementById("jobsTableBody");
+      const jobsCount = document.getElementById("jobsCount");
+      const jobsGlobalSummary = document.getElementById("jobsGlobalSummary");
+      const newJobForm = document.getElementById("newJobForm");
+
+      const detailTitle = document.getElementById("detailTitle");
+      const detailSubtitle = document.getElementById("detailSubtitle");
+      const detailHodnota = document.getElementById("detailHodnota");
+      const detailPrijem = document.getElementById("detailPrijem");
+      const detailZpusobUhrady = document.getElementById("detailZpusobUhrady");
+      const detailZalohaTomas = document.getElementById("detailZalohaTomas");
+      const detailZalohaStepan = document.getElementById("detailZalohaStepan");
+      const detailUkoncit = document.getElementById("detailUkoncit");
+
+      const costsTableBody = document.getElementById("costsTableBody");
+      const incomeTableBody = document.getElementById("incomeTableBody");
+      const summaryGrid = document.getElementById("summaryGrid");
+      const lastSavedInfo = document.getElementById("lastSavedInfo");
+
+      const btnBackToList = document.getElementById("btnBackToList");
+      const btnBackToListBottom = document.getElementById("btnBackToListBottom");
+      const btnAddCost = document.getElementById("btnAddCost");
+      const btnAddCostBottom = document.getElementById("btnAddCostBottom");
+      const btnAddIncome = document.getElementById("btnAddIncome");
+      const btnSaveJob = document.getElementById("btnSaveJob");
+      const btnGeneratePdf = document.getElementById("btnGeneratePdf");
+      const btnListPdf = document.getElementById("btnListPdf");
+
+      const pdfContent = document.getElementById("pdfContent");
+
+      // --- localStorage / migrace starých dat ---
+      function loadJobs() {
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+
+          // Pokud pod novým klíčem nic není, zkusíme najít stará data podle struktury
+          if (!raw) {
+            for (let i = 0; i < localStorage.length; i++) {
+              const key = localStorage.key(i);
+              if (!key) continue;
+              try {
+                const val = localStorage.getItem(key);
+                if (!val) continue;
+                const parsed = JSON.parse(val);
+                if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === "object") {
+                  // hrubá kontrola, že to vypadá jako naše zakázky
+                  if (
+                    parsed[0].hasOwnProperty("misto") ||
+                    parsed[0].hasOwnProperty("naklady") ||
+                    parsed[0].hasOwnProperty("prijmy")
+                  ) {
+                    raw = val;
+                    localStorage.setItem(STORAGE_KEY, val);
+                    console.log("Načtena stará data ze storage klíče:", key);
+                    break;
+                  }
+                }
+              } catch (e2) {
+                // ignoruj neparsovatelné položky
+              }
+            }
+          }
+
+          jobs = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          console.error("Chyba při načítání jobs:", e);
+          jobs = [];
+        }
+      }
+
+      function saveJobs() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+      }
+
+      function formatMoney(value) {
+        const num = Number(value) || 0;
+        return num
+          .toLocaleString("cs-CZ", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          })
+          .replace(/\u00A0/g, " ") + " Kč";
+      }
+
+      function parseNumberInput(val) {
+        if (val === null || val === undefined) return 0;
+        const cleaned = String(val).replace(/\s/g, "").replace(",", ".");
+        const num = parseFloat(cleaned);
+        return isNaN(num) ? 0 : num;
+      }
+
+      function formatNumberForInput(val) {
+        const num = Number(val);
+        if (!num) return "";
+        return num
+          .toLocaleString("cs-CZ", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+          })
+          .replace(/\u00A0/g, " ");
+      }
+
+      function formatInputElement(el) {
+        const num = parseNumberInput(el.value);
+        el.value = num ? formatNumberForInput(num) : "";
+      }
+
+      function onFocusRaw(el) {
+        el.value = String(el.value).replace(/\s/g, "");
+      }
+
+      function formatDateTime(timestamp) {
+        if (!timestamp) return "-";
+        const d = new Date(timestamp);
+        return d.toLocaleString("cs-CZ");
+      }
+
+      function mapZpusobUhradyText(value) {
+        if (value === "hotovost") return "Hotově";
+        if (value === "ucet") return "Na účet";
+        return "-";
+      }
+
+      // --- render seznamu zakázek + globální souhrn ---
+      function renderJobList() {
+        viewList.style.display = "block";
+        viewDetail.style.display = "none";
+
+        jobsTableBody.innerHTML = "";
+        jobsGlobalSummary.innerHTML = "";
+
+        if (!jobs.length) {
+          jobsCount.textContent = "Žádné zakázky zatím nejsou.";
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 10;
+          td.textContent = "Zatím zde nic není. Přidej první zakázku nahoře.";
+          td.style.fontSize = "13px";
+          td.style.color = "#777";
+          tr.appendChild(td);
+          jobsTableBody.appendChild(tr);
+          return;
+        }
+
+        jobsCount.textContent = `Počet zakázek: ${jobs.length}`;
+
+        let sumCashOdevzdat = 0;
+        let sumAccProTom = 0;
+
+        let totalFinalTom = 0;
+        let totalFinalStep = 0;
+        let totalFinalFirma = 0;
+        let restTom = 0;
+        let restStep = 0;
+        let allBalanced = true;
+
+        // hotovost / peněženka
+        let hotovostVybrano = 0;
+        let hotovostVyplacenoZalohy = 0;
+        let hotovostVyplacenoNakladyTom = 0;
+
+        // náklady z neuzavřených zakázek
+        let openCostTotal = 0;
+        let openCostTom = 0;
+        let openCostStep = 0;
+        let openCostFirma = 0;
+
+        jobs
+          .slice()
+          .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
+          .forEach(job => {
+            const tr = document.createElement("tr");
+
+            const tdName = document.createElement("td");
+            tdName.textContent = `${job.jmeno || ""} ${job.prijmeni || ""}`.trim() || "Bez názvu";
+            tr.appendChild(tdName);
+
+            const tdPlace = document.createElement("td");
+            tdPlace.textContent = job.misto || "";
+            tr.appendChild(tdPlace);
+
+            const tdStatus = document.createElement("td");
+            const span = document.createElement("span");
+            let label = "Nevypořádáno";
+            let cls = "status-pill status-open";
+            const plusMinus = job.zakazkaPlusMinus || 0;
+            const vyrovnano = !!job.vyrovnano;
+            const ukoncena = !!job.ukoncena;
+
+            if (ukoncena) {
+              label = "Ukončeno";
+              cls = "status-pill status-ok";
+            } else if (vyrovnano) {
+              label = "Vypořádáno";
+              cls = "status-pill status-ok";
+            } else if (plusMinus < -0.5) {
+              label = "Mínus " + formatMoney(Math.abs(plusMinus));
+              cls = "status-pill status-negative";
+            } else if (plusMinus > 0.5) {
+              label = "Plus " + formatMoney(plusMinus);
+              cls = "status-pill status-open";
+            }
+
+            span.className = cls;
+            span.textContent = label;
+            tdStatus.appendChild(span);
+            tr.appendChild(tdStatus);
+
+            const tdValue = document.createElement("td");
+            tdValue.textContent = job.hodnotaZakazky ? formatMoney(job.hodnotaZakazky) : "-";
+            tr.appendChild(tdValue);
+
+            const tdUhrada = document.createElement("td");
+            tdUhrada.textContent = mapZpusobUhradyText(job.zpusobUhrady);
+            tr.appendChild(tdUhrada);
+
+            const tdVyplaceni = document.createElement("td");
+            let vyplaceniText = "-";
+
+            const kTom = typeof job.kDoplaceniTom === "number" ? job.kDoplaceniTom : null;
+            const kStep = typeof job.kDoplaceniStep === "number" ? job.kDoplaceniStep : null;
+            const finalTom = typeof job.finalTom === "number" ? job.finalTom : null;
+            const finalStep = typeof job.finalStep === "number" ? job.finalStep : null;
+            const finalFirma = typeof job.finalFirma === "number" ? job.finalFirma : null;
+
+            if (ukoncena) {
+              const parts = [];
+              if (finalTom !== null) parts.push("Tomáš: " + formatMoney(finalTom));
+              if (finalStep !== null) parts.push("Štěpán: " + formatMoney(finalStep));
+              if (finalFirma !== null) parts.push("Firma: " + formatMoney(finalFirma));
+
+              if (parts.length) {
+                vyplaceniText = parts.join(" | ");
+                vyplaceniText += vyrovnano ? " – vše vyplaceno" : " – NENÍ vyplaceno";
+              }
+            } else {
+              const parts = [];
+              if (kTom !== null) {
+                if (Math.abs(kTom) < 0.5) {
+                  parts.push("Tomáš: 0 Kč");
+                } else if (kTom >= 0) {
+                  parts.push("Tomáš doplatit: " + formatMoney(kTom));
+                } else {
+                  parts.push("Tomáš přeplaceno: " + formatMoney(Math.abs(kTom)));
+                }
+              }
+              if (kStep !== null) {
+                if (Math.abs(kStep) < 0.5) {
+                  parts.push("Štěpán: 0 Kč");
+                } else if (kStep >= 0) {
+                  parts.push("Štěpán doplatit: " + formatMoney(kStep));
+                } else {
+                  parts.push("Štěpán přeplaceno: " + formatMoney(Math.abs(kStep)));
+                }
+              }
+              if (parts.length) vyplaceniText = parts.join(" | ");
+            }
+
+            tdVyplaceni.textContent = vyplaceniText;
+            tr.appendChild(tdVyplaceni);
+
+            // Hotově odevzdat / z účtu pro Tomáše
+            const incomeBase = Number(job.incomeBase) || 0;
+            const fTom = Number(job.finalTom) || 0;
+
+            let jobCashOdevzdat = null;
+            let jobAccProTom = null;
+
+            if (job.zpusobUhrady === "hotovost") {
+              jobCashOdevzdat = incomeBase - fTom;
+              if (jobCashOdevzdat < 0) jobCashOdevzdat = 0;
+              sumCashOdevzdat += jobCashOdevzdat;
+            } else if (job.zpusobUhrady === "ucet") {
+              jobAccProTom = fTom > 0 ? fTom : 0;
+              sumAccProTom += jobAccProTom;
+            }
+
+            const tdCash = document.createElement("td");
+            tdCash.textContent = jobCashOdevzdat !== null ? formatMoney(jobCashOdevzdat) : "-";
+            tr.appendChild(tdCash);
+
+            const tdAcc = document.createElement("td");
+            tdAcc.textContent = jobAccProTom !== null ? formatMoney(jobAccProTom) : "-";
+            tr.appendChild(tdAcc);
+
+            const tdUpdated = document.createElement("td");
+            tdUpdated.textContent = formatDateTime(job.updatedAt || job.createdAt);
+            tr.appendChild(tdUpdated);
+
+            const tdActions = document.createElement("td");
+            tdActions.className = "text-right";
+            const btnOpen = document.createElement("button");
+            btnOpen.type = "button";
+            btnOpen.className = "btn btn-secondary btn-sm";
+            btnOpen.textContent = "Otevřít";
+            btnOpen.addEventListener("click", () => openJob(job.id));
+
+            const btnDelete = document.createElement("button");
+            btnDelete.type = "button";
+            btnDelete.className = "btn btn-danger btn-sm";
+            btnDelete.style.marginLeft = "4px";
+            btnDelete.textContent = "Smazat";
+            btnDelete.addEventListener("click", () => deleteJob(job.id));
+
+            tdActions.appendChild(btnOpen);
+            tdActions.appendChild(btnDelete);
+            tr.appendChild(tdActions);
+
+            jobsTableBody.appendChild(tr);
+
+            // součty pro globální souhrn
+            totalFinalTom += Number(job.finalTom) || 0;
+            totalFinalStep += Number(job.finalStep) || 0;
+            totalFinalFirma += Number(job.finalFirma) || 0;
+
+            const kTomVal = Number(job.kDoplaceniTom) || 0;
+            const kStepVal = Number(job.kDoplaceniStep) || 0;
+
+            if (!job.vyrovnano) {
+              restTom += kTomVal;
+              restStep += kStepVal;
+              if (Math.abs(kTomVal) >= 1 || Math.abs(kStepVal) >= 1) {
+                allBalanced = false;
+              }
+            }
+
+            // Hotovost – kolik má být u Tomáše v peněžence (jen hotovostní zakázky)
+            if (job.zpusobUhrady === "hotovost") {
+              hotovostVybrano += incomeBase;
+
+              const zTom = Number(job.zalohaTomas) || 0;
+              const zStep = Number(job.zalohaStepan) || 0;
+              hotovostVyplacenoZalohy += zTom + zStep;
+
+              if (Array.isArray(job.naklady)) {
+                job.naklady.forEach(n => {
+                  const c = Number(n.castka) || 0;
+                  if (n.zaplaceno && n.platil === "tomas") {
+                    hotovostVyplacenoNakladyTom += c;
+                  }
+                });
+              }
+            }
+
+            // náklady z neuzavřených zakázek
+            if (!ukoncena && Array.isArray(job.naklady)) {
+              job.naklady.forEach(n => {
+                const c = Number(n.castka) || 0;
+                openCostTotal += c;
+                if (n.platil === "tomas") openCostTom += c;
+                else if (n.platil === "stepan") openCostStep += c;
+                else if (n.platil === "firma") openCostFirma += c;
+              });
+            }
+          });
+
+        const netto = sumCashOdevzdat - sumAccProTom;
+
+        const grid = document.createElement("div");
+        grid.className = "summary-grid";
+
+        function addGlobalItem(label, value, type) {
+          const div = document.createElement("div");
+          div.className = "summary-item " + (type || "neutral");
+          const lab = document.createElement("div");
+          lab.className = "label";
+          lab.textContent = label;
+          const val = document.createElement("div");
+          val.className = "value";
+          val.textContent = value;
+          div.appendChild(lab);
+          div.appendChild(val);
+          grid.appendChild(div);
+        }
+
+        addGlobalItem("Tomáš – celkový zisk ze všech zakázek", formatMoney(totalFinalTom), totalFinalTom >= 0 ? "positive" : "negative");
+        addGlobalItem("Štěpán – celkový zisk ze všech zakázek", formatMoney(totalFinalStep), totalFinalStep >= 0 ? "positive" : "negative");
+        addGlobalItem("Firma – celkový zisk ze všech zakázek", formatMoney(totalFinalFirma), totalFinalFirma >= 0 ? "positive" : "negative");
+
+        addGlobalItem("Zbývá doplatit Tomášovi (součet)", formatMoney(restTom), restTom >= 0 ? "positive" : "negative");
+        addGlobalItem("Zbývá doplatit Štěpánovi (součet)", formatMoney(restStep), restStep >= 0 ? "positive" : "negative");
+
+        addGlobalItem(
+          "Všechny zakázky kompletně zaplacené",
+          allBalanced ? "Ano – vše vyplaceno" : "Ne – někde ještě zbývá doplatit",
+          allBalanced ? "positive" : "negative"
+        );
+
+        addGlobalItem(
+          "Z hotovosti má Tomáš celkem odevzdat Štěpánovi a firmě",
+          formatMoney(sumCashOdevzdat),
+          sumCashOdevzdat >= 0 ? "negative" : "neutral"
+        );
+
+        addGlobalItem(
+          "Z účtu má Štěpán celkem poslat Tomášovi",
+          formatMoney(sumAccProTom),
+          sumAccProTom >= 0 ? "positive" : "neutral"
+        );
+
+        let nettoText = "";
+        let nettoType = "neutral";
+        if (Math.abs(netto) < 1) {
+          nettoText = "Po zápočtu je hotovost mezi Tomášem a Štěpánem vyrovnána";
+        } else if (netto > 0) {
+          nettoText = "Po zápočtu má Tomáš ještě odevzdat Štěpánovi/firmě " + formatMoney(netto);
+          nettoType = "negative";
+        } else {
+          nettoText = "Po zápočtu má Štěpán ještě poslat Tomášovi " + formatMoney(Math.abs(netto));
+          nettoType = "positive";
+        }
+
+        addGlobalItem("Stav po zápočtu (hotovost vs účet)", nettoText, nettoType);
+
+        // hotovost – kolik má být u Tomáše v peněžence
+        const hotovostVyplacenoCelkem = hotovostVyplacenoZalohy + hotovostVyplacenoNakladyTom;
+        const hotovostUTomase = hotovostVybrano - hotovostVyplacenoCelkem;
+
+        addGlobalItem(
+          "Hotovostní zakázky – vybráno od zákazníků",
+          formatMoney(hotovostVybrano),
+          "neutral"
+        );
+        addGlobalItem(
+          "Hotovostní zakázky – vyplaceno (náklady Tomáš + zálohy Tomáš + Štěpán)",
+          formatMoney(hotovostVyplacenoCelkem),
+          "negative"
+        );
+        addGlobalItem(
+          "Teoreticky má být u Tomáše v hotovosti",
+          formatMoney(hotovostUTomase),
+          hotovostUTomase >= 0 ? "positive" : "negative"
+        );
+
+        // náklady z neuzavřených zakázek
+        addGlobalItem(
+          "Neuzavřené zakázky – celkové náklady",
+          formatMoney(openCostTotal),
+          openCostTotal >= 0 ? "negative" : "neutral"
+        );
+        addGlobalItem(
+          "Neuzavřené zakázky – náklady Tomáš",
+          formatMoney(openCostTom),
+          openCostTom >= 0 ? "negative" : "neutral"
+        );
+        addGlobalItem(
+          "Neuzavřené zakázky – náklady Štěpán",
+          formatMoney(openCostStep),
+          openCostStep >= 0 ? "negative" : "neutral"
+        );
+        addGlobalItem(
+          "Neuzavřené zakázky – náklady firmy",
+          formatMoney(openCostFirma),
+          openCostFirma >= 0 ? "negative" : "neutral"
+        );
+
+        jobsGlobalSummary.appendChild(grid);
+      }
+
+      function openJob(id) {
+        const job = jobs.find(j => j.id === id);
+        if (!job) return;
+
+        currentJob = JSON.parse(JSON.stringify(job));
+
+        viewList.style.display = "none";
+        viewDetail.style.display = "block";
+
+        const namePart = `${currentJob.jmeno || ""} ${currentJob.prijmeni || ""}`.trim();
+        detailTitle.textContent = namePart || "Zakázka";
+        detailSubtitle.textContent = currentJob.misto
+          ? `Místo realizace: ${currentJob.misto}`
+          : "";
+
+        detailHodnota.value = currentJob.hodnotaZakazky
+          ? formatNumberForInput(currentJob.hodnotaZakazky)
+          : "";
+        detailPrijem.value = currentJob.prijemFinanci
+          ? formatNumberForInput(currentJob.prijemFinanci)
+          : "";
+        detailZpusobUhrady.value = currentJob.zpusobUhrady || "";
+        detailZalohaTomas.value = currentJob.zalohaTomas
+          ? formatNumberForInput(currentJob.zalohaTomas)
+          : "";
+        detailZalohaStepan.value = currentJob.zalohaStepan
+          ? formatNumberForInput(currentJob.zalohaStepan)
+          : "";
+        detailUkoncit.checked = !!currentJob.ukoncena;
+
+        if (!Array.isArray(currentJob.naklady)) {
+          currentJob.naklady = [];
+        }
+        if (!Array.isArray(currentJob.prijmy)) {
+          currentJob.prijmy = [];
+        }
+
+        renderIncomeTable();
+        renderCostsTable();
+        recalcSummary();
+        updateLastSavedInfo();
+      }
+
+      function deleteJob(id) {
+        if (!confirm("Opravdu chceš tuto zakázku smazat?")) return;
+        jobs = jobs.filter(j => j.id !== id);
+        saveJobs();
+        if (viewDetail.style.display === "block" && currentJob && currentJob.id === id) {
+          currentJob = null;
+          renderJobList();
+        } else {
+          renderJobList();
+        }
+      }
+
+      // --- příjmy tabulka ---
+      function renderIncomeTable() {
+        incomeTableBody.innerHTML = "";
+        if (!currentJob || !Array.isArray(currentJob.prijmy)) return;
+
+        currentJob.prijmy.forEach((item, index) => {
+          const tr = document.createElement("tr");
+
+          const tdPopis = document.createElement("td");
+          const inpPopis = document.createElement("input");
+          inpPopis.type = "text";
+          inpPopis.dataset.index = index;
+          inpPopis.dataset.field = "popis";
+          inpPopis.value = item.popis || "";
+          tdPopis.appendChild(inpPopis);
+          tr.appendChild(tdPopis);
+
+          const tdCastka = document.createElement("td");
+          const inpCastka = document.createElement("input");
+          inpCastka.type = "number";
+          inpCastka.min = "0";
+          inpCastka.step = "0.01";
+          inpCastka.dataset.index = index;
+          inpCastka.dataset.field = "castka";
+          inpCastka.value = (item.castka !== null && item.castka !== undefined && item.castka !== "") ? item.castka : "";
+          tdCastka.appendChild(inpCastka);
+          tr.appendChild(tdCastka);
+
+          const tdActions = document.createElement("td");
+          tdActions.className = "actions";
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "btn btn-danger btn-sm";
+          btnDel.textContent = "✖";
+          btnDel.addEventListener("click", () => {
+            currentJob.prijmy.splice(index, 1);
+            renderIncomeTable();
+            recalcSummary();
+          });
+          tdActions.appendChild(btnDel);
+          tr.appendChild(tdActions);
+
+          incomeTableBody.appendChild(tr);
+        });
+
+        incomeTableBody.querySelectorAll("input").forEach(el => {
+          el.addEventListener("change", handleIncomeFieldChange);
+          el.addEventListener("input", handleIncomeFieldChange);
+        });
+      }
+
+      function handleIncomeFieldChange(event) {
+        const el = event.target;
+        const idx = Number(el.dataset.index);
+        const field = el.dataset.field;
+        if (!currentJob || !Array.isArray(currentJob.prijmy)) return;
+        const item = currentJob.prijmy[idx];
+        if (!item) return;
+
+        if (field === "castka") {
+          if (el.value === "") {
+            item.castka = "";
+          } else {
+            const val = parseFloat(el.value.replace(",", "."));
+            item.castka = isNaN(val) ? 0 : val;
+          }
+        } else if (field === "popis") {
+          item.popis = el.value;
+        }
+
+        recalcSummary();
+      }
+
+      // --- náklady tabulka ---
+      function renderCostsTable() {
+        costsTableBody.innerHTML = "";
+        if (!currentJob || !Array.isArray(currentJob.naklady)) return;
+
+        currentJob.naklady.forEach((item, index) => {
+          const tr = document.createElement("tr");
+
+          const tdTyp = document.createElement("td");
+          const selTyp = document.createElement("select");
+          selTyp.dataset.index = index;
+          selTyp.dataset.field = "typ";
+          [
+            { value: "morfico_cemex", label: "Materiál – Morfico / Cemex" },
+            { value: "ostatni_material", label: "Ostatní materiál" },
+            { value: "doprava", label: "Doprava" },
+            { value: "pracovnik", label: "Pracovník" },
+            { value: "ostatni", label: "Ostatní" }
+          ].forEach(optData => {
+            const opt = document.createElement("option");
+            opt.value = optData.value;
+            opt.textContent = optData.label;
+            selTyp.appendChild(opt);
+          });
+          selTyp.value = item.typ || "morfico_cemex";
+          tdTyp.appendChild(selTyp);
+          tr.appendChild(tdTyp);
+
+          const tdPopis = document.createElement("td");
+          const inpPopis = document.createElement("input");
+          inpPopis.type = "text";
+          inpPopis.dataset.index = index;
+          inpPopis.dataset.field = "popis";
+          inpPopis.value = item.popis || "";
+          tdPopis.appendChild(inpPopis);
+          tr.appendChild(tdPopis);
+
+          const tdCastka = document.createElement("td");
+          const inpCastka = document.createElement("input");
+          inpCastka.type = "text";
+          inpCastka.className = "money-input";
+          inpCastka.dataset.index = index;
+          inpCastka.dataset.field = "castka";
+          inpCastka.value =
+            (item.castka !== null && item.castka !== undefined && item.castka !== "")
+              ? formatNumberForInput(item.castka)
+              : "";
+          tdCastka.appendChild(inpCastka);
+
+          const typ = item.typ || "morfico_cemex";
+          if (typ === "morfico_cemex" || typ === "ostatni_material") {
+            if (item.jednotkovaCena === undefined) item.jednotkovaCena = "";
+            if (item.mnozstvi === undefined) item.mnozstvi = "";
+            if (item.dopravaMat === undefined) item.dopravaMat = "";
+
+            const miniWrap = document.createElement("div");
+            miniWrap.className = "mini-cost-wrap";
+
+            const inpJedn = document.createElement("input");
+            inpJedn.type = "number";
+            inpJedn.min = "0";
+            inpJedn.step = "0.01";
+            inpJedn.placeholder = "Jedn. cena";
+            inpJedn.dataset.index = index;
+            inpJedn.dataset.field = "jednotkovaCena";
+            inpJedn.value = (item.jednotkovaCena !== null && item.jednotkovaCena !== undefined && item.jednotkovaCena !== "") ? item.jednotkovaCena : "";
+            miniWrap.appendChild(inpJedn);
+
+            const inpMnoz = document.createElement("input");
+            inpMnoz.type = "number";
+            inpMnoz.min = "0";
+            inpMnoz.step = "0.01";
+            inpMnoz.placeholder = "Množství";
+            inpMnoz.dataset.index = index;
+            inpMnoz.dataset.field = "mnozstvi";
+            inpMnoz.value = (item.mnozstvi !== null && item.mnozstvi !== undefined && item.mnozstvi !== "") ? item.mnozstvi : "";
+            miniWrap.appendChild(inpMnoz);
+
+            const inpDopr = document.createElement("input");
+            inpDopr.type = "number";
+            inpDopr.min = "0";
+            inpDopr.step = "0.01";
+            inpDopr.placeholder = "Doprava";
+            inpDopr.dataset.index = index;
+            inpDopr.dataset.field = "dopravaMat";
+            inpDopr.value = (item.dopravaMat !== null && item.dopravaMat !== undefined && item.dopravaMat !== "") ? item.dopravaMat : "";
+            miniWrap.appendChild(inpDopr);
+
+            tdCastka.appendChild(miniWrap);
+
+            const info = document.createElement("small");
+            info.className = "mini-cost-info";
+            info.textContent = "= jednotková × množství + doprava";
+            tdCastka.appendChild(info);
+          }
+
+          tr.appendChild(tdCastka);
+
+          const tdZaplaceno = document.createElement("td");
+          const chkZaplaceno = document.createElement("input");
+          chkZaplaceno.type = "checkbox";
+          chkZaplaceno.dataset.index = index;
+          chkZaplaceno.dataset.field = "zaplaceno";
+          chkZaplaceno.checked = !!item.zaplaceno;
+          tdZaplaceno.style.textAlign = "center";
+          tdZaplaceno.appendChild(chkZaplaceno);
+          tr.appendChild(tdZaplaceno);
+
+          const tdPlatil = document.createElement("td");
+          const selPlatil = document.createElement("select");
+          selPlatil.dataset.index = index;
+          selPlatil.dataset.field = "platil";
+          [
+            { value: "tomas", label: "Tomáš" },
+            { value: "stepan", label: "Štěpán" },
+            { value: "firma", label: "Firma" }
+          ].forEach(optData => {
+            const opt = document.createElement("option");
+            opt.value = optData.value;
+            opt.textContent = optData.label;
+            selPlatil.appendChild(opt);
+          });
+          selPlatil.value = item.platil || "tomas";
+          tdPlatil.appendChild(selPlatil);
+          tr.appendChild(tdPlatil);
+
+          const tdActions = document.createElement("td");
+          tdActions.className = "actions";
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "btn btn-danger btn-sm";
+          btnDel.textContent = "✖";
+          btnDel.addEventListener("click", () => {
+            currentJob.naklady.splice(index, 1);
+            renderCostsTable();
+            recalcSummary();
+          });
+          tdActions.appendChild(btnDel);
+          tr.appendChild(tdActions);
+
+          costsTableBody.appendChild(tr);
+        });
+
+        costsTableBody.querySelectorAll("select, input").forEach(el => {
+          el.addEventListener("change", handleCostFieldChange);
+          el.addEventListener("input", handleCostFieldChange);
+        });
+
+        costsTableBody.querySelectorAll('input[data-field="castka"]').forEach(el => {
+          el.addEventListener("focus", () => onFocusRaw(el));
+          el.addEventListener("blur", () => {
+            formatInputElement(el);
+            handleCostFieldChange({ target: el });
+          });
+        });
+      }
+
+      function handleCostFieldChange(event) {
+        const el = event.target;
+        const idx = Number(el.dataset.index);
+        const field = el.dataset.field;
+        if (!currentJob || !Array.isArray(currentJob.naklady)) return;
+        const item = currentJob.naklady[idx];
+        if (!item) return;
+
+        if (field === "zaplaceno") {
+          item.zaplaceno = el.checked;
+        } else if (field === "castka") {
+          if (el.value === "") {
+            item.castka = "";
+          } else {
+            const val = parseNumberInput(el.value);
+            item.castka = isNaN(val) ? 0 : val;
+          }
+        } else if (field === "typ") {
+          item.typ = el.value;
+          renderCostsTable();
+          recalcSummary();
+          return;
+        } else if (field === "platil" || field === "popis") {
+          item[field] = el.value;
+        } else if (field === "jednotkovaCena" || field === "mnozstvi" || field === "dopravaMat") {
+          let val = parseFloat(el.value.replace(",", "."));
+          if (isNaN(val)) val = "";
+          item[field] = val === "" ? "" : val;
+
+          const jc = Number(item.jednotkovaCena) || 0;
+          const mn = Number(item.mnozstvi) || 0;
+          const dp = Number(item.dopravaMat) || 0;
+          const total = jc * mn + dp;
+          item.castka = total;
+
+          const tr = el.closest("tr");
+          if (tr) {
+            const castkaInput = tr.querySelector('input[data-field="castka"]');
+            if (castkaInput) {
+              castkaInput.value = total ? formatNumberForInput(total) : "";
+            }
+          }
+        }
+
+        recalcSummary();
+      }
+
+      // --- přepočet souhrnu jedné zakázky ---
+      function recalcSummary() {
+        if (!currentJob) return;
+
+        const hodnota = parseNumberInput(detailHodnota.value);
+        const prijemJedna = parseNumberInput(detailPrijem.value);
+        const zalohaTom = parseNumberInput(detailZalohaTomas.value);
+        const zalohaStep = parseNumberInput(detailZalohaStepan.value);
+        const ukoncena = detailUkoncit.checked;
+        const zpusob = detailZpusobUhrady.value;
+
+        currentJob.hodnotaZakazky = hodnota;
+        currentJob.prijemFinanci = prijemJedna;
+        currentJob.zalohaTomas = zalohaTom;
+        currentJob.zalohaStepan = zalohaStep;
+        currentJob.ukoncena = ukoncena;
+        currentJob.zpusobUhrady = zpusob;
+
+        let totalIncomeItems = 0;
+        if (Array.isArray(currentJob.prijmy)) {
+          currentJob.prijmy.forEach(item => {
+            const c = Number(item.castka) || 0;
+            totalIncomeItems += c;
+          });
+        }
+        currentJob.prijemSouhrn = totalIncomeItems;
+
+        let incomeBase = 0;
+        if (totalIncomeItems > 0) {
+          incomeBase = totalIncomeItems;
+        } else if (prijemJedna > 0) {
+          incomeBase = prijemJedna;
+        } else {
+          incomeBase = hodnota;
+        }
+
+        let totalCosts = 0;
+        let tomasPaid = 0;
+        let stepanPaid = 0;
+
+        if (Array.isArray(currentJob.naklady)) {
+          currentJob.naklady.forEach(item => {
+            const c = Number(item.castka) || 0;
+            totalCosts += c;
+
+            if (item.zaplaceno) {
+              if (item.platil === "tomas") {
+                tomasPaid += c;
+              } else if (item.platil === "stepan") {
+                stepanPaid += c;
+              }
+            }
+          });
+        }
+
+        const profit = incomeBase - totalCosts;
+        let baseTom = profit / 2;
+        let baseStep = profit / 2;
+
+        const finalTom = baseTom + tomasPaid;
+        const finalStep = baseStep + stepanPaid;
+
+        const finalFirma = incomeBase - finalTom - finalStep;
+
+        const kDoplaceniTom = finalTom - zalohaTom;
+        const kDoplaceniStep = finalStep - zalohaStep;
+
+        const vyrovnano =
+          incomeBase > 0 &&
+          Math.abs(kDoplaceniTom) < 1 &&
+          Math.abs(kDoplaceniStep) < 1;
+
+        currentJob.kDoplaceniTom = kDoplaceniTom;
+        currentJob.kDoplaceniStep = kDoplaceniStep;
+        currentJob.vyrovnano = vyrovnano;
+        currentJob.zakazkaPlusMinus = profit;
+
+        currentJob.finalTom = finalTom;
+        currentJob.finalStep = finalStep;
+        currentJob.finalFirma = finalFirma;
+        currentJob.totalCosts = totalCosts;
+        currentJob.incomeBase = incomeBase;
+
+        summaryGrid.innerHTML = "";
+
+        function addSummaryItem(label, value, type) {
+          const div = document.createElement("div");
+          div.className = "summary-item " + (type || "neutral");
+          const lab = document.createElement("div");
+          lab.className = "label";
+          lab.textContent = label;
+          const val = document.createElement("div");
+          val.className = "value";
+          val.textContent = value;
+          div.appendChild(lab);
+          div.appendChild(val);
+          summaryGrid.appendChild(div);
+        }
+
+        addSummaryItem("Příjmy od zákazníků (součet)", formatMoney(totalIncomeItems), "neutral");
+        addSummaryItem("Obdržená částka (základ výpočtu)", formatMoney(incomeBase), "neutral");
+        addSummaryItem("Celkové náklady", formatMoney(totalCosts), totalCosts > 0 ? "negative" : "neutral");
+
+        const plusMinusLabel = (profit >= 0)
+          ? "Zakázka je v plusu"
+          : "Zakázka je v mínusu";
+        addSummaryItem(plusMinusLabel, formatMoney(profit), profit >= 0 ? "positive" : "negative");
+
+        addSummaryItem("Tomáš zaplatil z nákladů", formatMoney(tomasPaid), "neutral");
+        addSummaryItem("Štěpán zaplatil z nákladů", formatMoney(stepanPaid), "neutral");
+
+        addSummaryItem("Tomáš – celkem má dostat", formatMoney(finalTom), finalTom >= 0 ? "positive" : "negative");
+        addSummaryItem("Tomáš – již vyplaceno (zálohy)", formatMoney(zalohaTom), "neutral");
+        addSummaryItem("Tomáš – zbývá doplatit", formatMoney(kDoplaceniTom), kDoplaceniTom >= 0 ? "positive" : "negative");
+
+        addSummaryItem("Štěpán – celkem má dostat", formatMoney(finalStep), finalStep >= 0 ? "positive" : "negative");
+        addSummaryItem("Štěpán – již vyplaceno (zálohy)", formatMoney(zalohaStep), "neutral");
+        addSummaryItem("Štěpán – zbývá doplatit", formatMoney(kDoplaceniStep), kDoplaceniStep >= 0 ? "positive" : "negative");
+
+        addSummaryItem("Firmě zůstane z obdržené částky", formatMoney(finalFirma), finalFirma >= 0 ? "positive" : "negative");
+
+        if (ukoncena) {
+          addSummaryItem("Stav zakázky", "Zakázka ukončena – rozúčtování finální", "positive");
+        } else if (vyrovnano) {
+          addSummaryItem("Stav zakázky", "Všechno vyplaceno – zakázka vypořádána", "positive");
+        } else {
+          addSummaryItem("Stav zakázky", "Ještě není vše vyplaceno", "negative");
+        }
+
+        if (zpusob) {
+          addSummaryItem("Způsob úhrady zakázky", mapZpusobUhradyText(zpusob), "neutral");
+        }
+      }
+
+      function updateLastSavedInfo() {
+        if (!currentJob || !currentJob.updatedAt) {
+          lastSavedInfo.textContent = "Zatím neuloženo";
+        } else {
+          lastSavedInfo.textContent = "Naposledy uloženo: " + formatDateTime(currentJob.updatedAt);
+        }
+      }
+
+      function createNewJob(jmeno, prijmeni, misto) {
+        const now = Date.now();
+        const job = {
+          id: "z_" + now,
+          jmeno,
+          prijmeni,
+          misto,
+          hodnotaZakazky: 0,
+          prijemFinanci: 0,
+          prijemSouhrn: 0,
+          zalohaTomas: 0,
+          zalohaStepan: 0,
+          naklady: [],
+          prijmy: [],
+          kDoplaceniTom: 0,
+          kDoplaceniStep: 0,
+          zakazkaPlusMinus: 0,
+          vyrovnano: false,
+          ukoncena: false,
+          finalTom: 0,
+          finalStep: 0,
+          finalFirma: 0,
+          totalCosts: 0,
+          incomeBase: 0,
+          zpusobUhrady: "",
+          createdAt: now,
+          updatedAt: now
+        };
+        jobs.push(job);
+        saveJobs();
+        return job.id;
+      }
+
+      newJobForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const jmeno = document.getElementById("newJmeno").value.trim();
+        const prijmeni = document.getElementById("newPrijmeni").value.trim();
+        const misto = document.getElementById("newMisto").value.trim();
+        if (!jmeno && !prijmeni) {
+          alert("Zadej alespoň jméno nebo příjmení.");
+          return;
+        }
+        const id = createNewJob(jmeno, prijmeni, misto);
+        newJobForm.reset();
+        openJob(id);
+      });
+
+      btnBackToList.addEventListener("click", () => {
+        currentJob = null;
+        renderJobList();
+      });
+      btnBackToListBottom.addEventListener("click", () => {
+        currentJob = null;
+        renderJobList();
+      });
+
+      function addCostRow() {
+        if (!currentJob) return;
+        if (!Array.isArray(currentJob.naklady)) {
+          currentJob.naklady = [];
+        }
+        currentJob.naklady.push({
+          typ: "morfico_cemex",
+          popis: "",
+          castka: "",
+          zaplaceno: false,
+          platil: "tomas",
+          jednotkovaCena: "",
+          mnozstvi: "",
+          dopravaMat: ""
+        });
+        renderCostsTable();
+        recalcSummary();
+      }
+
+      btnAddCost.addEventListener("click", addCostRow);
+      btnAddCostBottom.addEventListener("click", addCostRow);
+
+      btnAddIncome.addEventListener("click", () => {
+        if (!currentJob) return;
+        if (!Array.isArray(currentJob.prijmy)) {
+          currentJob.prijmy = [];
+        }
+        currentJob.prijmy.push({
+          popis: "",
+          castka: ""
+        });
+        renderIncomeTable();
+        recalcSummary();
+      });
+
+      btnSaveJob.addEventListener("click", () => {
+        if (!currentJob) return;
+        recalcSummary();
+        currentJob.updatedAt = Date.now();
+        const index = jobs.findIndex(j => j.id === currentJob.id);
+        if (index >= 0) {
+          jobs[index] = JSON.parse(JSON.stringify(currentJob));
+          saveJobs();
+        }
+        updateLastSavedInfo();
+        alert("Zakázka byla uložena.");
+        renderJobList();
+        openJob(currentJob.id);
+      });
+
+      // --- PDF detail zakázky ---
+      async function generatePdfJob() {
+        if (!currentJob) return;
+
+        recalcSummary();
+
+        pdfContent.innerHTML = "";
+
+        const h2 = document.createElement("h2");
+        const namePart = `${currentJob.jmeno || ""} ${currentJob.prijmeni || ""}`.trim() || "Zakázka";
+        h2.textContent = "Vyčíslení zakázky – " + namePart;
+        pdfContent.appendChild(h2);
+
+        const pMisto = document.createElement("p");
+        pMisto.textContent = "Místo realizace: " + (currentJob.misto || "-");
+        pdfContent.appendChild(pMisto);
+
+        const zpusobText = mapZpusobUhradyText(currentJob.zpusobUhrady);
+        const pZp = document.createElement("p");
+        pZp.textContent = "Způsob úhrady zakázky: " + (zpusobText === "-" ? "Nezadáno" : zpusobText);
+        pdfContent.appendChild(pZp);
+
+        const hodnotaZ = currentJob.hodnotaZakazky || 0;
+        const prijemZ = currentJob.prijemFinanci || 0;
+
+        let totalIncomeItems = 0;
+        if (Array.isArray(currentJob.prijmy)) {
+          currentJob.prijmy.forEach(item => {
+            const c = Number(item.castka) || 0;
+            totalIncomeItems += c;
+          });
+        }
+        const incomeBase = totalIncomeItems > 0
+          ? totalIncomeItems
+          : (prijemZ > 0 ? prijemZ : hodnotaZ);
+
+        const pHodnota = document.createElement("p");
+        pHodnota.textContent = "Hodnota zakázky: " + formatMoney(hodnotaZ);
+        pdfContent.appendChild(pHodnota);
+
+        const pPrijmy = document.createElement("p");
+        pPrijmy.textContent = "Příjmy od zákazníků (součet): " + formatMoney(totalIncomeItems);
+        pdfContent.appendChild(pPrijmy);
+
+        const pPrijem = document.createElement("p");
+        pPrijem.textContent = "Příjem financí (jedna částka): " + formatMoney(prijemZ);
+        pdfContent.appendChild(pPrijem);
+
+        const pZaklad = document.createElement("p");
+        pZaklad.textContent = "Použitá částka pro rozdělení: " + formatMoney(incomeBase);
+        pdfContent.appendChild(pZaklad);
+
+        let totalCosts = 0;
+        let tomasPaid = 0;
+        let stepanPaid = 0;
+
+        if (Array.isArray(currentJob.naklady)) {
+          currentJob.naklady.forEach(item => {
+            const c = Number(item.castka) || 0;
+            totalCosts += c;
+            if (item.zaplaceno) {
+              if (item.platil === "tomas") tomasPaid += c;
+              if (item.platil === "stepan") stepanPaid += c;
+            }
+          });
+        }
+
+        const profit = incomeBase - totalCosts;
+        let baseTom = profit / 2;
+        let baseStep = profit / 2;
+        const finalTom = baseTom + tomasPaid;
+        const finalStep = baseStep + stepanPaid;
+        const finalFirma = incomeBase - finalTom - finalStep;
+
+        const zalohaTom = currentJob.zalohaTomas || 0;
+        const zalohaStep = currentJob.zalohaStepan || 0;
+        const kDoplaceniTom = finalTom - zalohaTom;
+        const kDoplaceniStep = finalStep - zalohaStep;
+        const vyrovnano = !!currentJob.vyrovnano;
+
+        const h3 = document.createElement("h3");
+        h3.textContent = "Souhrn";
+        h3.style.marginTop = "10px";
+        pdfContent.appendChild(h3);
+
+        const pCosts = document.createElement("p");
+        pCosts.textContent = "Celkové náklady: " + formatMoney(totalCosts);
+        pdfContent.appendChild(pCosts);
+
+        const pProfit = document.createElement("p");
+        pProfit.textContent = "Zakázka (plus/minus): " + formatMoney(profit);
+        pdfContent.appendChild(pProfit);
+
+        const tableSum = document.createElement("table");
+        tableSum.style.marginTop = "6px";
+
+        const theadSum = document.createElement("thead");
+        const trHeadSum = document.createElement("tr");
+        ["", "Tomáš", "Štěpán", "Firma"].forEach(txt => {
+          const th = document.createElement("th");
+          th.textContent = txt;
+          trHeadSum.appendChild(th);
+        });
+        theadSum.appendChild(trHeadSum);
+        tableSum.appendChild(theadSum);
+
+        const tbodySum = document.createElement("tbody");
+
+        const trRow1 = document.createElement("tr");
+        let td = document.createElement("td");
+        td.textContent = "Celkem má dostat";
+        trRow1.appendChild(td);
+        td = document.createElement("td");
+        td.textContent = formatMoney(finalTom);
+        trRow1.appendChild(td);
+        td = document.createElement("td");
+        td.textContent = formatMoney(finalStep);
+        trRow1.appendChild(td);
+        td = document.createElement("td");
+        td.textContent = formatMoney(finalFirma);
+        trRow1.appendChild(td);
+        tbodySum.appendChild(trRow1);
+
+        const trRow2 = document.createElement("tr");
+        td = document.createElement("td");
+        td.textContent = "Vyplaceno (zálohy)";
+        trRow2.appendChild(td);
+        td = document.createElement("td");
+        td.textContent = formatMoney(zalohaTom);
+        trRow2.appendChild(td);
+        td = document.createElement("td");
+        td.textContent = formatMoney(zalohaStep);
+        trRow2.appendChild(td);
+        td = document.createElement("td");
+        td.textContent = "-";
+        trRow2.appendChild(td);
+        tbodySum.appendChild(trRow2);
+
+        const trRow3 = document.createElement("tr");
+        td = document.createElement("td");
+        td.textContent = "Zbývá doplatit";
+        trRow3.appendChild(td);
+        td = document.createElement("td");
+        td.textContent = formatMoney(kDoplaceniTom);
+        trRow3.appendChild(td);
+        td = document.createElement("td");
+        td.textContent = formatMoney(kDoplaceniStep);
+        trRow3.appendChild(td);
+        td = document.createElement("td");
+        td.textContent = "-";
+        trRow3.appendChild(td);
+        tbodySum.appendChild(trRow3);
+
+        const trRow4 = document.createElement("tr");
+        td = document.createElement("td");
+        td.textContent = "Stav vyplacení";
+        trRow4.appendChild(td);
+        const tdSpan = document.createElement("td");
+        tdSpan.colSpan = 3;
+        tdSpan.textContent = vyrovnano
+          ? "Všechno vyplaceno (zakázka vypořádána)"
+          : "Ještě zbývá něco doplatit";
+        trRow4.appendChild(tdSpan);
+        tbodySum.appendChild(trRow4);
+
+        tableSum.appendChild(tbodySum);
+        pdfContent.appendChild(tableSum);
+
+        const h3In = document.createElement("h3");
+        h3In.textContent = "Detail příjmů od zákazníků";
+        h3In.style.marginTop = "10px";
+        pdfContent.appendChild(h3In);
+
+        const tableIn = document.createElement("table");
+        const theadIn = document.createElement("thead");
+        const trHeadIn = document.createElement("tr");
+        ["Popis / poznámka", "Částka"].forEach(txt => {
+          const th = document.createElement("th");
+          th.textContent = txt;
+          trHeadIn.appendChild(th);
+        });
+        theadIn.appendChild(trHeadIn);
+        tableIn.appendChild(theadIn);
+
+        const tbodyIn = document.createElement("tbody");
+        if (Array.isArray(currentJob.prijmy) && currentJob.prijmy.length > 0) {
+          currentJob.prijmy.forEach(item => {
+            const tr = document.createElement("tr");
+            const tdPop = document.createElement("td");
+            tdPop.textContent = item.popis || "";
+            tr.appendChild(tdPop);
+
+            const tdCast = document.createElement("td");
+            tdCast.textContent = formatMoney(item.castka || 0);
+            tr.appendChild(tdCast);
+
+            tbodyIn.appendChild(tr);
+          });
+        } else {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 2;
+          td.textContent = "Žádné příjmy nejsou zadány.";
+          tr.appendChild(td);
+          tbodyIn.appendChild(tr);
+        }
+        tableIn.appendChild(tbodyIn);
+        pdfContent.appendChild(tableIn);
+
+        const h3Costs = document.createElement("h3");
+        h3Costs.textContent = "Detail nákladů";
+        h3Costs.style.marginTop = "10px";
+        pdfContent.appendChild(h3Costs);
+
+        const table = document.createElement("table");
+        const thead = document.createElement("thead");
+        const trHead = document.createElement("tr");
+        ["Typ nákladu", "Popis / DL / FA", "Částka", "Zaplaceno", "Platil"].forEach(txt => {
+          const th = document.createElement("th");
+          th.textContent = txt;
+          trHead.appendChild(th);
+        });
+        thead.appendChild(trHead);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        if (Array.isArray(currentJob.naklady) && currentJob.naklady.length > 0) {
+          const typMap = {
+            "morfico_cemex": "Materiál – Morfico / Cemex",
+            "ostatni_material": "Ostatní materiál",
+            "doprava": "Doprava",
+            "pracovnik": "Pracovník",
+            "ostatni": "Ostatní"
+          };
+
+          currentJob.naklady.forEach(item => {
+            const tr = document.createElement("tr");
+
+            const tdTyp = document.createElement("td");
+            tdTyp.textContent = typMap[item.typ] || item.typ || "";
+            tr.appendChild(tdTyp);
+
+            const tdPopis = document.createElement("td");
+            tdPopis.textContent = item.popis || "";
+            tr.appendChild(tdPopis);
+
+            const tdCastka = document.createElement("td");
+            tdCastka.textContent = formatMoney(item.castka || 0);
+            tr.appendChild(tdCastka);
+
+            const tdZaplaceno = document.createElement("td");
+            tdZaplaceno.textContent = item.zaplaceno ? "Ano" : "Ne";
+            tr.appendChild(tdZaplaceno);
+
+            const tdPlatil = document.createElement("td");
+            let platilText = "";
+            if (item.platil === "tomas") platilText = "Tomáš";
+            else if (item.platil === "stepan") platilText = "Štěpán";
+            else if (item.platil === "firma") platilText = "Firma";
+            tdPlatil.textContent = platilText;
+            tr.appendChild(tdPlatil);
+
+            tbody.appendChild(tr);
+          });
+        } else {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 5;
+          td.textContent = "Žádné náklady nejsou zadány.";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        }
+
+        table.appendChild(tbody);
+        pdfContent.appendChild(table);
+
+        const { jsPDF } = window.jspdf;
+        const canvas = await html2canvas(pdfContent, { scale: 2 });
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jsPDF("p", "mm", "a4");
+        const imgWidth = 210;
+        const pageHeight = 297;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        const safeName = namePart.replace(/\s+/g, "_") || "zakazka";
+        pdf.save(`vycisleni_${safeName}.pdf`);
+      }
+
+      btnGeneratePdf.addEventListener("click", () => {
+        if (!currentJob) return;
+        generatePdfJob();
+      });
+
+      // --- PDF seznam neuzavřených zakázek ---
+      async function generateListPdf() {
+        if (!jobs || !jobs.length) {
+          alert("Žádné zakázky k exportu.");
+          return;
+        }
+
+        const openJobs = jobs.filter(j => !j.ukoncena);
+        if (!openJobs.length) {
+          alert("Žádné neuzavřené zakázky k exportu.");
+          return;
+        }
+
+        pdfContent.innerHTML = "";
+
+        const h2 = document.createElement("h2");
+        h2.textContent = "Seznam neuzavřených zakázek – přehled vyčíslení";
+        pdfContent.appendChild(h2);
+
+        const pInfo = document.createElement("p");
+        pInfo.textContent = "Přehled obsahuje pouze zakázky, které nejsou označené jako ukončené.";
+        pdfContent.appendChild(pInfo);
+
+        const table = document.createElement("table");
+        const thead = document.createElement("thead");
+        const trHead = document.createElement("tr");
+        [
+          "Zakázka",
+          "Místo",
+          "Obdržená částka",
+          "Celkové náklady",
+          "Tomáš má dostat",
+          "Štěpán má dostat",
+          "Firmě zůstane",
+          "Tomáš zbývá doplatit",
+          "Štěpán zbývá doplatit"
+        ].forEach(txt => {
+          const th = document.createElement("th");
+          th.textContent = txt;
+          trHead.appendChild(th);
+        });
+        thead.appendChild(trHead);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+
+        let sumIncome = 0;
+        let sumCosts = 0;
+        let sumTom = 0;
+        let sumStep = 0;
+        let sumFirm = 0;
+        let sumKTom = 0;
+        let sumKStep = 0;
+
+        openJobs.forEach(job => {
+          const tr = document.createElement("tr");
+
+          const namePart = `${job.jmeno || ""} ${job.prijmeni || ""}`.trim() || "Bez názvu";
+
+          const incomeBase = Number(job.incomeBase) || 0;
+          const totalCosts = Number(job.totalCosts) || 0;
+          const finalTom = Number(job.finalTom) || 0;
+          const finalStep = Number(job.finalStep) || 0;
+          const finalFirma = Number(job.finalFirma) || 0;
+          const kTom = Number(job.kDoplaceniTom) || 0;
+          const kStep = Number(job.kDoplaceniStep) || 0;
+
+          sumIncome += incomeBase;
+          sumCosts += totalCosts;
+          sumTom += finalTom;
+          sumStep += finalStep;
+          sumFirm += finalFirma;
+          sumKTom += kTom;
+          sumKStep += kStep;
+
+          let td = document.createElement("td");
+          td.textContent = namePart;
+          tr.appendChild(td);
+
+          td = document.createElement("td");
+          td.textContent = job.misto || "";
+          tr.appendChild(td);
+
+          td = document.createElement("td");
+          td.textContent = formatMoney(incomeBase);
+          tr.appendChild(td);
+
+          td = document.createElement("td");
+          td.textContent = formatMoney(totalCosts);
+          tr.appendChild(td);
+
+          td = document.createElement("td");
+          td.textContent = formatMoney(finalTom);
+          tr.appendChild(td);
+
+          td = document.createElement("td");
+          td.textContent = formatMoney(finalStep);
+          tr.appendChild(td);
+
+          td = document.createElement("td");
+          td.textContent = formatMoney(finalFirma);
+          tr.appendChild(td);
+
+          td = document.createElement("td");
+          td.textContent = formatMoney(kTom);
+          tr.appendChild(td);
+
+          td = document.createElement("td");
+          td.textContent = formatMoney(kStep);
+          tr.appendChild(td);
+
+          tbody.appendChild(tr);
+        });
+
+        // součtový řádek
+        const trSum = document.createElement("tr");
+        let td = document.createElement("td");
+        td.textContent = "Součet";
+        td.colSpan = 2;
+        trSum.appendChild(td);
+
+        td = document.createElement("td");
+        td.textContent = formatMoney(sumIncome);
+        trSum.appendChild(td);
+
+        td = document.createElement("td");
+        td.textContent = formatMoney(sumCosts);
+        trSum.appendChild(td);
+
+        td = document.createElement("td");
+        td.textContent = formatMoney(sumTom);
+        trSum.appendChild(td);
+
+        td = document.createElement("td");
+        td.textContent = formatMoney(sumStep);
+        trSum.appendChild(td);
+
+        td = document.createElement("td");
+        td.textContent = formatMoney(sumFirm);
+        trSum.appendChild(td);
+
+        td = document.createElement("td");
+        td.textContent = formatMoney(sumKTom);
+        trSum.appendChild(td);
+
+        td = document.createElement("td");
+        td.textContent = formatMoney(sumKStep);
+        trSum.appendChild(td);
+
+        tbody.appendChild(trSum);
+
+        table.appendChild(tbody);
+        pdfContent.appendChild(table);
+
+        // >>> NOVÝ SOUHRN NEUZAVŘENÝCH ZAKÁZEK <<<
+        const h3Sum = document.createElement("h3");
+        h3Sum.textContent = "Souhrn neuzavřených zakázek";
+        h3Sum.style.marginTop = "10px";
+        pdfContent.appendChild(h3Sum);
+
+        const pCelkovyPrijem = document.createElement("p");
+        pCelkovyPrijem.textContent = "Celkový příjem z neuzavřených zakázek: " + formatMoney(sumIncome);
+        pdfContent.appendChild(pCelkovyPrijem);
+
+        const pTom = document.createElement("p");
+        pTom.textContent = "Tomáš – celkem má dostat z neuzavřených zakázek: " + formatMoney(sumTom);
+        pdfContent.appendChild(pTom);
+
+        const pStep = document.createElement("p");
+        pStep.textContent = "Štěpán – celkem má dostat z neuzavřených zakázek: " + formatMoney(sumStep);
+        pdfContent.appendChild(pStep);
+
+        const pFirm = document.createElement("p");
+        pFirm.textContent = "Firmě má zůstat z neuzavřených zakázek: " + formatMoney(sumFirm);
+        pdfContent.appendChild(pFirm);
+        // <<< KONEC NOVÉHO SOUHRNU >>>
+
+        const { jsPDF } = window.jspdf;
+        const canvas = await html2canvas(pdfContent, { scale: 2 });
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jsPDF("p", "mm", "a4");
+        const imgWidth = 210;
+        const pageHeight = 297;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        pdf.save("neuzavrene_zakazky.pdf");
+      }
+
+      btnListPdf.addEventListener("click", () => {
+        generateListPdf();
+      });
+
+      // --- formátování vstupů ---
+      detailHodnota.addEventListener("focus", () => onFocusRaw(detailHodnota));
+      detailPrijem.addEventListener("focus", () => onFocusRaw(detailPrijem));
+      detailZalohaTomas.addEventListener("focus", () => onFocusRaw(detailZalohaTomas));
+      detailZalohaStepan.addEventListener("focus", () => onFocusRaw(detailZalohaStepan));
+
+      detailHodnota.addEventListener("blur", () => { formatInputElement(detailHodnota); recalcSummary(); });
+      detailPrijem.addEventListener("blur", () => { formatInputElement(detailPrijem); recalcSummary(); });
+      detailZalohaTomas.addEventListener("blur", () => { formatInputElement(detailZalohaTomas); recalcSummary(); });
+      detailZalohaStepan.addEventListener("blur", () => { formatInputElement(detailZalohaStepan); recalcSummary(); });
+
+      detailHodnota.addEventListener("input", recalcSummary);
+      detailPrijem.addEventListener("input", recalcSummary);
+      detailZpusobUhrady.addEventListener("change", recalcSummary);
+      detailZalohaTomas.addEventListener("input", recalcSummary);
+      detailZalohaStepan.addEventListener("input", recalcSummary);
+      detailUkoncit.addEventListener("change", recalcSummary);
+
+      // init
+      loadJobs();
+      renderJobList();
+    })();
+  </script>
+</body>
+</html>

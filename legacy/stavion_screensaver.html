@@ -1,0 +1,134 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>STAVION 3D</title>
+<style>
+html,body{
+  margin:0;
+  height:100%;
+  background:#000;
+  overflow:hidden;
+}
+canvas{display:block;}
+</style>
+</head>
+<body>
+
+<script src="https://unpkg.com/three@0.159.0/build/three.min.js"></script>
+
+<script>
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  45,
+  window.innerWidth/window.innerHeight,
+  0.1,
+  100
+);
+camera.position.z = 4;
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:true,
+  powerPreference:"high-performance"
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000,1);
+document.body.appendChild(renderer.domElement);
+
+// světla
+scene.add(new THREE.AmbientLight(0xffffff,0.4));
+
+const light = new THREE.DirectionalLight(0xffffff,1);
+light.position.set(3,3,3);
+scene.add(light);
+
+// === 3D bloky loga ===
+
+// oranžové segmenty
+const orangeMat = new THREE.MeshStandardMaterial({
+  color:0xff7a00,
+  metalness:0.2,
+  roughness:0.3
+});
+
+function makeBlock(x,y){
+  const geo = new THREE.BoxGeometry(1.2,0.25,0.2);
+  const mesh = new THREE.Mesh(geo,orangeMat);
+  mesh.position.set(x,y,0);
+  return mesh;
+}
+
+const group = new THREE.Group();
+
+group.add(makeBlock(-0.5,0.8));
+group.add(makeBlock(-0.2,0.4));
+group.add(makeBlock(0.1,0.0));
+
+// šedý check
+const grayMat = new THREE.MeshStandardMaterial({
+  color:0x333333,
+  metalness:0.5,
+  roughness:0.4
+});
+
+const check1 = new THREE.Mesh(
+  new THREE.BoxGeometry(0.25,1.2,0.25),
+  grayMat
+);
+check1.position.set(1.2,0.4,0);
+check1.rotation.z = -0.6;
+
+const check2 = new THREE.Mesh(
+  new THREE.BoxGeometry(0.25,0.8,0.25),
+  grayMat
+);
+check2.position.set(1.6,0.9,0);
+check2.rotation.z = 0.6;
+
+group.add(check1);
+group.add(check2);
+
+// text jako 3D kvádry (jednoduchá verze)
+const textMat = new THREE.MeshStandardMaterial({
+  color:0x222222,
+  metalness:0.6,
+  roughness:0.4
+});
+
+function letter(x){
+  const geo = new THREE.BoxGeometry(0.3,0.5,0.2);
+  const mesh = new THREE.Mesh(geo,textMat);
+  mesh.position.set(x,-0.8,0);
+  return mesh;
+}
+
+for(let i=0;i<7;i++){
+  group.add(letter(-1.2 + i*0.4));
+}
+
+scene.add(group);
+
+// animace
+function animate(){
+  requestAnimationFrame(animate);
+  group.rotation.y += 0.01;
+  group.rotation.x = Math.sin(Date.now()*0.001)*0.2;
+  renderer.render(scene,camera);
+}
+animate();
+
+// resize
+window.addEventListener("resize",()=>{
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+});
+
+// zavřít při pohybu
+document.addEventListener("mousemove",()=>window.close());
+document.addEventListener("keydown",()=>window.close());
+</script>
+
+</body>
+</html>

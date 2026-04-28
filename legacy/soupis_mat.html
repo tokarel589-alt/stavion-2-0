@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <title>STAVION – Soupis materiálu (skupiny, predikce, kalkulačka, PDF)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <!-- PDF knihovny -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#eef1f5;
+      --card:#f9fafb;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e2e8f0;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 8px 24px rgba(15,23,42,.06);
+      --radius:16px;
+
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+
+      --chip:#f8fafc;
+      --soft:#f9fafb;
+      --soft2:#f1f5f9;
+      --field:#ffffff;
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      padding:18px;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .layout{max-width:1200px;margin:0 auto;}
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:22px 22px 26px;
+      border:1px solid var(--border);
+    }
+
+    h1{
+      margin:0 0 4px;
+      font-size:22px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      text-align:center;
+      color:#111827;
+    }
+    .subtitle{
+      text-align:center;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:16px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--chip);
+      font-size:11px;
+      color:var(--muted);
+    }
+    .badge-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);}
+
+    h2{
+      font-size:15px;
+      margin:20px 0 8px;
+      padding-bottom:6px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:#111827;
+    }
+    h2::before{
+      content:"";
+      width:3px;height:16px;
+      border-radius:999px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      opacity:.7;
+    }
+
+    p.helper{margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.4}
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 22px;}
+    @media (max-width:980px){
+      .grid3{grid-template-columns:1fr;}
+    }
+    @media (max-width:760px){
+      body{padding:10px;}
+      .card{padding:16px;}
+      .grid2{grid-template-columns:1fr;}
+    }
+
+    .row{margin-bottom:10px;}
+    label{display:block;font-size:12px;margin-bottom:4px;color:var(--muted);}
+    input,textarea,select{
+      width:100%;
+      padding:7px 9px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:var(--field);
+      font-size:13px;
+      color:var(--text);
+    }
+    input:focus,textarea:focus,select:focus{
+      outline:none;
+      border-color:rgba(59,130,246,.6);
+      box-shadow:0 0 0 3px rgba(59,130,246,.2);
+    }
+    textarea{min-height:70px;resize:vertical;}
+    input::placeholder,textarea::placeholder{color:#9ca3af;}
+    input[type="number"]{-moz-appearance:textfield;text-align:right;}
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+
+    .inline{
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    }
+    .status{
+      margin-top:4px;
+      font-size:11px;
+      color:var(--muted);
+    }
+    .status.ok{color:var(--ok);}
+    .status.err{color:var(--danger);}
+
+    .btn-row{
+      margin-top:12px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:flex-end;
+    }
+    button{
+      border:none;
+      cursor:pointer;
+      border-radius:999px;
+      padding:8px 16px;
+      font-size:13px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      user-select:none;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;
+      box-shadow:0 8px 18px rgba(148,81,0,.28);
+    }
+    .btn-secondary{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+    .btn-danger{
+      background:#fff;
+      color:var(--danger);
+      border:1px solid #fecaca;
+    }
+    .btn-mini{
+      padding:7px 12px;
+      font-size:11px;
+      border-radius:10px;
+      text-transform:none;
+      letter-spacing:0;
+      font-weight:800;
+    }
+
+    /* QUICK ADD */
+    .quick{
+      margin-top:8px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px dashed var(--border);
+      background:var(--soft2);
+    }
+    .quick-grid{
+      display:grid;
+      grid-template-columns:150px 1fr 140px 160px 140px;
+      gap:10px;
+      align-items:end;
+    }
+    @media (max-width:980px){
+      .quick-grid{grid-template-columns:1fr 1fr;}
+      .quick-grid .span2{grid-column:1/-1;}
+    }
+    .hint-mini{margin-top:4px;font-size:11px;color:var(--muted);}
+
+    /* TABLE */
+    .toolbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .toolbar .left{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .items-table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      font-size:12px;
+      border-radius:12px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      background:var(--soft);
+    }
+    .items-table th,.items-table td{
+      border-bottom:1px solid var(--border);
+      padding:6px 8px;
+      vertical-align:top;
+      background:#fff;
+    }
+    .items-table th{
+      background:#f9fafb;
+      font-weight:900;
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      color:#475569;
+      white-space:nowrap;
+    }
+    .items-table tr:last-child td{border-bottom:none;}
+    .num{text-align:right;white-space:nowrap;}
+    .small{width:1%;white-space:nowrap;text-align:center;}
+
+    .btn-icon{
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:900;
+      background:#fee2e2;
+      color:#b91c1c;
+      border:1px solid #fecaca;
+      text-transform:none;
+      letter-spacing:0;
+    }
+
+    .totals{
+      margin-top:12px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#fff;
+    }
+    .totals-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px 20px;
+    }
+    @media (max-width:760px){
+      .totals-grid{grid-template-columns:1fr;}
+    }
+    .tot-line{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      font-size:12px;
+      color:#111827;
+    }
+    .tot-line span{color:var(--muted)}
+    .tot-line b{font-size:12px}
+
+    .note-area{
+      margin-top:10px;
+      background:var(--soft2);
+      border-radius:12px;
+      padding:10px 12px;
+      border:1px dashed var(--border);
+    }
+
+    .footer-note{
+      margin-top:14px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed var(--border);
+      background:var(--soft2);
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .footer-note img{height:18px;opacity:.92}
+
+    /* hidden PDF */
+    #pdfContent{
+      width:210mm;
+      position:absolute;
+      top:0;left:-9999px;
+      background:#fff;
+      font-family:"Segoe UI",sans-serif;
+      font-size:11px;
+      color:#111827;
+    }
+    .pdf-page{
+      width:210mm;
+      min-height:297mm;
+      padding:18mm 18mm 20mm;
+      box-sizing:border-box;
+      background:#fff;
+      position:relative;
+      overflow:hidden;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .pdf-watermark{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:135mm;
+      opacity:0.06;
+      pointer-events:none;
+      z-index:1;
+      filter:grayscale(100%);
+    }
+    .pdf-header{
+      position:relative;
+      z-index:2;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      margin-bottom:6mm;
+    }
+    .pdf-title{
+      margin:0 0 2mm;
+      font-size:15px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+    }
+    .pdf-meta{
+      font-size:10px;
+      color:#4b5563;
+      line-height:1.35;
+    }
+    .pdf-logo{
+      max-height:18mm;
+      max-width:44mm;
+      opacity:.95;
+    }
+    .pdf-section{
+      position:relative;
+      z-index:2;
+      margin-top:4mm;
+      margin-bottom:1mm;
+      font-weight:900;
+      font-size:11px;
+      border-bottom:1px solid #d1d5db;
+    }
+    .pdf-table{
+      position:relative;
+      z-index:2;
+      width:100%;
+      border-collapse:collapse;
+      margin-top:2mm;
+      font-size:10px;
+    }
+    .pdf-table th,.pdf-table td{
+      border:1px solid #d1d5db;
+      padding:2px 4px;
+      background:#fff;
+      vertical-align:top;
+    }
+    .pdf-table th{
+      font-weight:900;
+      background:#f9fafb;
+    }
+    .pdf-notes{
+      position:relative;
+      z-index:2;
+      font-size:10px;
+      margin-top:2mm;
+      background:#f9fafb;
+      padding:3mm;
+      border-radius:2mm;
+      border:1px solid #e5e7eb;
+      min-height:24mm;
+      white-space:pre-wrap;
+    }
+    .pdf-footer{
+      position:absolute;
+      bottom:8mm;
+      left:0;
+      right:0;
+      text-align:center;
+      font-size:9px;
+      color:#6b7280;
+      z-index:2;
+    }
+    .pdf-footer-logo{
+      max-width:16mm;
+      display:block;
+      margin:0 auto 1mm;
+      opacity:.95;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <div class="card">
+      <h1>SOUPIS MATERIÁLU</h1>
+      <div class="subtitle">Vytvořeno v systému STAVION.cz • Ukládá se do localStorage</div>
+
+      <div class="topbar">
+        <span class="badge"><span class="badge-dot"></span>Auto-save: <b id="saveState">OK</b></span>
+        <span class="badge">Logo STAVION: <b>media/stavion_logo.png</b></span>
+      </div>
+
+      <!-- ZHOTOVITEL -->
+      <h2>Zhotovitel</h2>
+      <p class="helper">
+        Vyplň IČO a načti údaje z ARESu. Ukládá se do localStorage. Logo zhotovitele se použije v PDF hlavičce.
+      </p>
+
+      <div class="grid2">
+        <div class="row">
+          <label for="zhotovitelIco">IČO zhotovitele *</label>
+          <div class="inline">
+            <input id="zhotovitelIco" type="text" placeholder="např. 12345678" style="flex:1;min-width:180px" />
+            <button type="button" class="btn-secondary btn-mini" id="aresZhotBtn">Načíst z ARESu</button>
+          </div>
+          <div id="aresZhotStatus" class="status"></div>
+        </div>
+        <div class="row">
+          <label for="zhotovitelDic">DIČ</label>
+          <input id="zhotovitelDic" type="text" placeholder="např. CZ12345678" />
+        </div>
+        <div class="row">
+          <label for="zhotovitelNazev">Název zhotovitele / firmy *</label>
+          <input id="zhotovitelNazev" type="text" placeholder="Název firmy" />
+        </div>
+        <div class="row">
+          <label for="zhotovitelAdresa">Adresa sídla</label>
+          <input id="zhotovitelAdresa" type="text" placeholder="Ulice 1, 123 45 Město" />
+        </div>
+        <div class="row">
+          <label for="zhotovitelKontakt">Kontakt</label>
+          <input id="zhotovitelKontakt" type="text" placeholder="+420..., e-mail" />
+        </div>
+        <div class="row">
+          <label for="logoInput">Logo zhotovitele (PNG/JPG)</label>
+          <input id="logoInput" type="file" accept="image/*" />
+          <div class="hint-mini">Pokud nic nenahraješ, v PDF bude jen watermark STAVION.</div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content:flex-start;">
+        <button type="button" class="btn-secondary" onclick="saveContractor()">Uložit zhotovitele</button>
+        <button type="button" class="btn-secondary" onclick="clearContractor()">Smazat zhotovitele</button>
+      </div>
+
+      <!-- OBJEDNATEL -->
+      <h2>Objednatel</h2>
+      <p class="helper">
+        Objednatele můžeš vyplnit ručně nebo načíst z ARESu. Ukládá se do localStorage.
+      </p>
+
+      <div class="grid2">
+        <div class="row">
+          <label for="objednatelIco">IČO objednatele (nepovinné)</label>
+          <div class="inline">
+            <input id="objednatelIco" type="text" placeholder="např. 12345678" style="flex:1;min-width:180px" />
+            <button type="button" class="btn-secondary btn-mini" id="aresObjBtn">Načíst z ARESu</button>
+          </div>
+          <div id="aresObjStatus" class="status"></div>
+        </div>
+        <div class="row">
+          <label for="objednatelDic">DIČ objednatele</label>
+          <input id="objednatelDic" type="text" placeholder="např. CZ12345678" />
+        </div>
+        <div class="row">
+          <label for="objednatelNazev">Objednatel (jméno / firma) *</label>
+          <input id="objednatelNazev" type="text" placeholder="Jméno / název investora" />
+        </div>
+        <div class="row">
+          <label for="objednatelAdresa">Adresa objednatele</label>
+          <input id="objednatelAdresa" type="text" placeholder="Ulice, město" />
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content:flex-start;">
+        <button type="button" class="btn-secondary" onclick="saveOrderer()">Uložit objednatele</button>
+        <button type="button" class="btn-secondary" onclick="clearOrderer()">Smazat objednatele</button>
+      </div>
+
+      <!-- STAVBA -->
+      <h2>Stavba</h2>
+      <div class="grid2">
+        <div class="row">
+          <label for="adresaStavby">Adresa stavby *</label>
+          <input id="adresaStavby" type="text" placeholder="Ulice, číslo, město" />
+        </div>
+        <div class="row">
+          <label for="datumSoupisu">Datum soupisu *</label>
+          <input id="datumSoupisu" type="date" />
+        </div>
+      </div>
+
+      <!-- QUICK ADD -->
+      <h2>Rychlé přidání položky</h2>
+      <p class="helper">
+        Přidej položku jako: Skupina + Typ materiálu + MJ + Množství.
+        Pokud už existuje položka se stejnou shodou (skupina + název + MJ), množství se automaticky přičte.
+        Množství může být i výraz (kalkulačka): <b>1+1+3+4</b> (Enter = spočítat + přidat).
+      </p>
+
+      <div class="quick">
+        <div class="quick-grid">
+          <div class="row">
+            <label for="qaGroup">Skupina</label>
+            <select id="qaGroup">
+              <option value="PPR">PPR</option>
+              <option value="ALPEX">ALPEX</option>
+              <option value="HT">HT</option>
+              <option value="KG">KG</option>
+              <option value="PEX">PEX</option>
+              <option value="CU">MĚĎ</option>
+              <option value="PVC">PVC</option>
+              <option value="EL">ELEKTRO</option>
+              <option value="JINE">JINÉ</option>
+            </select>
+          </div>
+
+          <div class="row span2">
+            <label for="qaName">Typ materiálu</label>
+            <input id="qaName" type="text" placeholder="např. PPR DN 20 koleno 90" list="materialSuggestions" />
+            <div class="hint-mini">Predikce je z aktivního seznamu (tvoří se z tvých položek a ukládá se).</div>
+          </div>
+
+          <div class="row">
+            <label for="qaUnit">Měrná jednotka (MJ)</label>
+            <input id="qaUnit" type="text" placeholder="např. m / ks / bal" list="unitSuggestions" />
+            <div class="hint-mini" id="unitHint"></div>
+          </div>
+
+          <div class="row">
+            <label for="qaQty">Množství</label>
+            <input id="qaQty" type="text" inputmode="decimal" placeholder="např. 5 nebo 1+1+3" />
+            <div class="hint-mini">Enter = vyhodnotit + přidat (kalkulačka).</div>
+          </div>
+
+          <div class="row">
+            <button type="button" class="btn-primary" id="qaAddBtn" style="width:100%;justify-content:center;">+ Přidat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLE TOOLBAR -->
+      <div class="toolbar">
+        <div class="left">
+          <span class="badge">Položek: <b id="itemsCount">0</b></span>
+          <span class="badge">Skupin: <b id="groupsCount">0</b></span>
+          <input id="filterInput" type="text" placeholder="Filtrovat… (materiál / skupina / MJ)" style="min-width:260px;max-width:420px" />
+        </div>
+        <div class="right inline">
+          <button type="button" class="btn-secondary" onclick="exportJson()">Export JSON</button>
+          <button type="button" class="btn-secondary" onclick="triggerImport()">Import JSON</button>
+          <button type="button" class="btn-secondary" onclick="clearSuggestions()">Vymazat predikce</button>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width:60px;">#</th>
+            <th style="width:130px;">Skupina</th>
+            <th>Materiál</th>
+            <th style="width:120px;">MJ</th>
+            <th style="width:150px;text-align:right;">Množství</th>
+            <th class="small">×</th>
+          </tr>
+        </thead>
+        <tbody id="itemsTbody"></tbody>
+      </table>
+
+      <!-- TOTALS -->
+      <div class="totals">
+        <div class="totals-grid">
+          <div>
+            <div class="tot-line"><span>Celkem položek</span><b id="totItems">0</b></div>
+            <div class="tot-line"><span>Celkem unikátních materiálů</span><b id="totUnique">0</b></div>
+          </div>
+          <div id="groupTotals">
+            <!-- doplní se skriptem -->
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTE -->
+      <div class="note-area">
+        <label for="poznamkaCelkem">Poznámka k celkovému soupisu</label>
+        <textarea id="poznamkaCelkem" placeholder="Např. chybí tvarovky, objednáno dne..., doplnit 2 balení..."></textarea>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="btn-row">
+        <button type="button" class="btn-danger" onclick="resetSheet()">Vymazat soupis</button>
+        <button type="button" class="btn-secondary" onclick="saveAll()">Uložit vše</button>
+        <button type="button" class="btn-primary" onclick="generatePdf()">Vytvořit PDF</button>
+      </div>
+
+      <div class="footer-note">
+        <div class="inline" style="gap:8px;">
+          <img src="media/stavion_logo.png" alt="STAVION">
+          <div><b>Vytvořeno v systému STAVION.cz</b> • Watermark i v PDF</div>
+        </div>
+        <span class="badge">Ukládání: <b id="saveState2">OK</b></span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DATALISTS -->
+  <datalist id="materialSuggestions"></datalist>
+  <datalist id="unitSuggestions"></datalist>
+
+  <!-- Import -->
+  <input id="importFile" type="file" accept="application/json" style="display:none" />
+
+  <!-- Hidden PDF -->
+  <div id="pdfContent"></div>
+
+  <script>
+    window.jsPDF = window.jspdf.jsPDF;
+
+    // ===== keys =====
+    const LS_CONTRACTOR = "stavion_soupis_zhotovitel_v2";
+    const LS_ORDERER    = "stavion_soupis_objednatel_v2";
+    const LS_SHEET      = "stavion_soupis_materialu_v2";
+    const LS_PREDICT    = "stavion_soupis_predikce_v2"; // materiály + jednotky
+
+    // ===== state =====
+    let sheet = {
+      stavbaAdresa: "",
+      datum: "",
+      poznamka: "",
+      items: [] // {id, group, name, unit, qty, _key}
+    };
+
+    // predikce:
+    // materials: ["PPR – ppr dn 20 ...", ...]
+    // unitsGlobal: ["m","ks",...]
+    // unitsByMaterialKey: { "PPR||ppr dn 20 koleno 90": ["ks","bal"] }
+    let predict = {
+      materials: [],
+      unitsGlobal: [],
+      unitsByMaterialKey: {}
+    };
+
+    // ===== utils =====
+    function $(id){ return document.getElementById(id); }
+
+    function setSaveState(text, mode){
+      const el1 = $("saveState");
+      const el2 = $("saveState2");
+      el1.textContent = text;
+      el2.textContent = text;
+      const color = (mode==="err") ? "var(--danger)" : (mode==="warn" ? "var(--warn)" : "var(--ok)");
+      el1.style.color = color;
+      el2.style.color = color;
+    }
+
+    function safeJsonParse(s){ try{ return JSON.parse(s); }catch(_){ return null; } }
+
+    function escapeHtml(str){
+      if(!str) return "";
+      return String(str).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function pad2(n){ return String(n).padStart(2,"0"); }
+    function formatDateCz(d){ return pad2(d.getDate())+"."+pad2(d.getMonth()+1)+"."+d.getFullYear(); }
+    function formatDateTimeCz(d){ return formatDateCz(d)+" "+pad2(d.getHours())+":"+pad2(d.getMinutes()); }
+
+    function sanitizeFileName(str){
+      if(!str) return "stavba";
+      return String(str)
+        .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+        .replace(/[^a-zA-Z0-9-_ ]/g,'')
+        .replace(/\s+/g,'_')
+        .slice(0,80);
+    }
+
+    function cryptoRandomId(){
+      try{
+        return ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+          (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+        );
+      }catch(_){
+        return "id_" + Math.random().toString(16).slice(2) + "_" + Date.now();
+      }
+    }
+
+    // ===== kalkulačka (safe eval) =====
+    function evalSafeExpression(exprRaw){
+      let expr = String(exprRaw || "").trim();
+      if(!expr) return null;
+      expr = expr.replace(/,/g,".");
+      if(!/^[0-9+\-*/().\s]+$/.test(expr)) return null;
+      if(/[+\-*/.]$/.test(expr.trim())) return null;
+
+      let val;
+      try{
+        val = Function('"use strict"; return (' + expr + ');')();
+      }catch(_){ return null; }
+
+      if(typeof val !== "number" || !isFinite(val)) return null;
+      return Math.round((val + Number.EPSILON) * 1000000) / 1000000;
+    }
+
+    function normKey(group, name){
+      return (String(group||"").trim().toUpperCase() + "||" + String(name||"").trim().toLowerCase());
+    }
+    function normFullKey(group, name, unit){
+      return normKey(group,name) + "||" + String(unit||"").trim().toLowerCase();
+    }
+
+    // ===== ARES =====
+    function setAresStatus(el, text, kind){
+      el.textContent = text || "";
+      el.className = "status" + (kind==="err" ? " err" : (kind==="ok" ? " ok" : ""));
+    }
+
+    async function loadFromAres(icoValue, target){
+      const statusEl = target.statusEl;
+      const rawIco = String(icoValue||"").replace(/\D+/g,"");
+
+      if(!rawIco || rawIco.length < 7 || rawIco.length > 8){
+        setAresStatus(statusEl, "Nezadali jste platné IČO.", "err");
+        return false;
+      }
+
+      try{
+        setAresStatus(statusEl, "Načítám údaje z ARESu…", "");
+        const resp = await fetch("/ares_proxy.php?ico=" + encodeURIComponent(rawIco));
+        if(!resp.ok){
+          setAresStatus(statusEl, "Nezadali jste platné IČO.", "err");
+          return false;
+        }
+        const data = await resp.json();
+        if(!data || !data.ok){
+          setAresStatus(statusEl, "Nezadali jste platné IČO.", "err");
+          return false;
+        }
+
+        let a = data.ares || {};
+        if(Array.isArray(a)) a = a[0] || {};
+
+        if(a.obchodniJmeno && target.nameEl) target.nameEl.value = a.obchodniJmeno;
+
+        const dicFromAres =
+          a.dic || a.dicDPH ||
+          (a.dph && (a.dph.dic || a.dph.dicDPH)) ||
+          a.vatId || "";
+        if(dicFromAres && target.dicEl) target.dicEl.value = dicFromAres;
+
+        let sidlo = a.sidlo || a.adresaSidla || a.adresa || a.sidloRes || null;
+        if(Array.isArray(sidlo)) sidlo = sidlo[0] || null;
+
+        if(sidlo && typeof sidlo === "object"){
+          const street = sidlo.ulice || sidlo.nazevUlice || sidlo.nazevUliceText || sidlo.textovaAdresa || "";
+          const cp = sidlo.cisloDomovni || sidlo.cisloOrientacni || sidlo.cisloPopisne || "";
+          const cityName = sidlo.nazevObce || sidlo.nazevCastObce || sidlo.nazevMestskeCastObce || sidlo.obec || "";
+          const psc = sidlo.psc || "";
+
+          const parts = [];
+          if(street || cp) parts.push(`${street} ${cp}`.trim());
+          if(psc || cityName) parts.push(`${psc} ${cityName}`.trim());
+          const fullAddr = parts.join(", ");
+          if(fullAddr && target.addrEl) target.addrEl.value = fullAddr;
+        }
+
+        if(target.icoEl) target.icoEl.value = rawIco;
+
+        setAresStatus(statusEl, "Údaje z ARESu byly načteny. Zkontroluj je prosím před uložením.", "ok");
+        return true;
+      }catch(e){
+        console.error(e);
+        setAresStatus(statusEl, "Nezadali jste platné IČO.", "err");
+        return false;
+      }
+    }
+
+    // ===== local save contractor/orderer =====
+    function saveContractor(){
+      const data = {
+        ico: $("zhotovitelIco").value.trim(),
+        dic: $("zhotovitelDic").value.trim(),
+        nazev: $("zhotovitelNazev").value.trim(),
+        adresa: $("zhotovitelAdresa").value.trim(),
+        kontakt: $("zhotovitelKontakt").value.trim(),
+        logoDataUrl: $("logoInput").dataset.logoDataUrl || ""
+      };
+      localStorage.setItem(LS_CONTRACTOR, JSON.stringify(data));
+      alert("Zhotovitel uložen.");
+    }
+    function clearContractor(){
+      if(!confirm("Smazat uloženého zhotovitele?")) return;
+      localStorage.removeItem(LS_CONTRACTOR);
+      location.reload();
+    }
+    function loadContractor(){
+      const raw = localStorage.getItem(LS_CONTRACTOR);
+      if(!raw) return;
+      const d = safeJsonParse(raw);
+      if(!d) return;
+      $("zhotovitelIco").value = d.ico || "";
+      $("zhotovitelDic").value = d.dic || "";
+      $("zhotovitelNazev").value = d.nazev || "";
+      $("zhotovitelAdresa").value = d.adresa || "";
+      $("zhotovitelKontakt").value = d.kontakt || "";
+      if(d.logoDataUrl) $("logoInput").dataset.logoDataUrl = d.logoDataUrl;
+    }
+
+    function saveOrderer(){
+      const data = {
+        ico: $("objednatelIco").value.trim(),
+        dic: $("objednatelDic").value.trim(),
+        nazev: $("objednatelNazev").value.trim(),
+        adresa: $("objednatelAdresa").value.trim()
+      };
+      localStorage.setItem(LS_ORDERER, JSON.stringify(data));
+      alert("Objednatel uložen.");
+    }
+    function clearOrderer(){
+      if(!confirm("Smazat uloženého objednatele?")) return;
+      localStorage.removeItem(LS_ORDERER);
+      location.reload();
+    }
+    function loadOrderer(){
+      const raw = localStorage.getItem(LS_ORDERER);
+      if(!raw) return;
+      const d = safeJsonParse(raw);
+      if(!d) return;
+      $("objednatelIco").value = d.ico || "";
+      $("objednatelDic").value = d.dic || "";
+      $("objednatelNazev").value = d.nazev || "";
+      $("objednatelAdresa").value = d.adresa || "";
+    }
+
+    // ===== logo =====
+    $("logoInput").addEventListener("change", (e)=>{
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      const r = new FileReader();
+      r.onload = (evt)=>{
+        $("logoInput").dataset.logoDataUrl = evt.target.result;
+        setSaveState("OK","ok");
+      };
+      r.readAsDataURL(file);
+    });
+
+    // ===== sheet load/save =====
+    function loadSheet(){
+      const raw = localStorage.getItem(LS_SHEET);
+      if(raw){
+        const d = safeJsonParse(raw);
+        if(d){
+          sheet = {
+            stavbaAdresa: d.stavbaAdresa || "",
+            datum: d.datum || "",
+            poznamka: d.poznamka || "",
+            items: Array.isArray(d.items) ? d.items : []
+          };
+        }
+      }
+      $("adresaStavby").value = sheet.stavbaAdresa || "";
+      $("datumSoupisu").value = sheet.datum || "";
+      $("poznamkaCelkem").value = sheet.poznamka || "";
+    }
+
+    function saveSheet(){
+      try{
+        sheet.stavbaAdresa = $("adresaStavby").value.trim();
+        sheet.datum = $("datumSoupisu").value;
+        sheet.poznamka = $("poznamkaCelkem").value || "";
+        localStorage.setItem(LS_SHEET, JSON.stringify(sheet));
+        setSaveState("OK","ok");
+      }catch(e){
+        console.error(e);
+        setSaveState("CHYBA","err");
+      }
+    }
+
+    function debounce(fn, ms){
+      let t=null;
+      return (...args)=>{
+        clearTimeout(t);
+        t=setTimeout(()=>fn(...args), ms);
+      };
+    }
+    const saveSheetDeb = debounce(saveSheet, 250);
+
+    ["adresaStavby","datumSoupisu","poznamkaCelkem"].forEach(id=>{
+      $(id).addEventListener("input", saveSheetDeb);
+      $(id).addEventListener("change", saveSheetDeb);
+    });
+
+    // ===== prediction load/save =====
+    function loadPredict(){
+      const raw = localStorage.getItem(LS_PREDICT);
+      if(raw){
+        const d = safeJsonParse(raw);
+        if(d){
+          predict.materials = Array.isArray(d.materials) ? d.materials : [];
+          predict.unitsGlobal = Array.isArray(d.unitsGlobal) ? d.unitsGlobal : [];
+          predict.unitsByMaterialKey = (d.unitsByMaterialKey && typeof d.unitsByMaterialKey==="object") ? d.unitsByMaterialKey : {};
+        }
+      }
+    }
+    function savePredict(){
+      try{
+        localStorage.setItem(LS_PREDICT, JSON.stringify(predict));
+      }catch(e){
+        console.error(e);
+      }
+    }
+
+    function addPredictMaterial(group, name){
+      const label = `${String(group).toUpperCase()} – ${String(name).trim()}`;
+      if(!name) return;
+      const exists = predict.materials.some(x => String(x).toLowerCase() === label.toLowerCase());
+      if(!exists){
+        predict.materials.push(label);
+        predict.materials.sort((a,b)=>a.localeCompare(b,'cs'));
+        savePredict();
+      }
+    }
+
+    function addPredictUnitGlobal(unit){
+      const u = String(unit||"").trim();
+      if(!u) return;
+      const exists = predict.unitsGlobal.some(x => String(x).toLowerCase() === u.toLowerCase());
+      if(!exists){
+        predict.unitsGlobal.push(u);
+        predict.unitsGlobal.sort((a,b)=>a.localeCompare(b,'cs'));
+        savePredict();
+      }
+    }
+
+    function addPredictUnitForMaterial(group, name, unit){
+      const k = normKey(group,name);
+      const u = String(unit||"").trim();
+      if(!u || !name) return;
+
+      if(!predict.unitsByMaterialKey[k]) predict.unitsByMaterialKey[k] = [];
+      const arr = predict.unitsByMaterialKey[k];
+      const exists = arr.some(x => String(x).toLowerCase() === u.toLowerCase());
+      if(!exists){
+        arr.push(u);
+        arr.sort((a,b)=>a.localeCompare(b,'cs'));
+        savePredict();
+      }
+    }
+
+    function refreshMaterialSuggestions(){
+      const dl = $("materialSuggestions");
+      dl.innerHTML = "";
+      // bereme primárně predikce + doplníme z aktuálních položek
+      const set = new Set();
+      (predict.materials || []).forEach(x=>set.add(x));
+      (sheet.items || []).forEach(it=>{
+        if(it && it.name){
+          set.add(`${String(it.group||"").toUpperCase()} – ${String(it.name).trim()}`);
+        }
+      });
+      Array.from(set).sort((a,b)=>a.localeCompare(b,'cs')).forEach(v=>{
+        const o = document.createElement("option");
+        o.value = v;
+        dl.appendChild(o);
+      });
+    }
+
+    function refreshUnitSuggestions(){
+      const dl = $("unitSuggestions");
+      dl.innerHTML = "";
+
+      const set = new Set();
+      (predict.unitsGlobal || []).forEach(u=>set.add(u));
+      (sheet.items || []).forEach(it=>{
+        if(it && it.unit) set.add(String(it.unit).trim());
+      });
+
+      Array.from(set).sort((a,b)=>a.localeCompare(b,'cs')).forEach(u=>{
+        const o = document.createElement("option");
+        o.value = u;
+        dl.appendChild(o);
+      });
+    }
+
+    function parseMaterialSuggestion(val){
+      const s = String(val||"").trim();
+      const parts = s.split("–");
+      if(parts.length >= 2){
+        return {
+          group: parts[0].trim().toUpperCase(),
+          name: parts.slice(1).join("–").trim(),
+          isParsed: true
+        };
+      }
+      return { group: $("qaGroup").value, name: s, isParsed: false };
+    }
+
+    function updateUnitHint(){
+      const parsed = parseMaterialSuggestion($("qaName").value);
+      const g = parsed.group || $("qaGroup").value;
+      const n = parsed.name || "";
+      const hint = $("unitHint");
+
+      if(!n){
+        hint.textContent = "";
+        return;
+      }
+
+      const k = normKey(g,n);
+      const arr = (predict.unitsByMaterialKey && predict.unitsByMaterialKey[k]) ? predict.unitsByMaterialKey[k] : [];
+      if(arr && arr.length){
+        hint.textContent = "Použité MJ pro tento materiál: " + arr.join(", ");
+      }else{
+        hint.textContent = "";
+      }
+    }
+
+    // ===== items logic =====
+    function sortItems(){
+      sheet.items.sort((a,b)=>{
+        const ga = (a.group||"").toUpperCase();
+        const gb = (b.group||"").toUpperCase();
+        if(ga!==gb) return ga.localeCompare(gb,'cs');
+        const na = (a.name||"").toLowerCase();
+        const nb = (b.name||"").toLowerCase();
+        if(na!==nb) return na.localeCompare(nb,'cs');
+        const ua = (a.unit||"").toLowerCase();
+        const ub = (b.unit||"").toLowerCase();
+        return ua.localeCompare(ub,'cs');
+      });
+    }
+
+    function addOrUpdateItem(group, name, unit, qty){
+      const g = String(group||"").trim().toUpperCase();
+      const n = String(name||"").trim();
+      const u = String(unit||"").trim();
+      const q = Number(qty);
+
+      if(!g || !n || !u || !isFinite(q)) return false;
+
+      const key = normFullKey(g,n,u);
+      const found = sheet.items.find(it => it._key === key);
+
+      if(found){
+        found.qty = Math.round((Number(found.qty) + q + Number.EPSILON) * 1000000) / 1000000;
+      }else{
+        sheet.items.push({
+          id: cryptoRandomId(),
+          group: g,
+          name: n,
+          unit: u,
+          qty: Math.round((q + Number.EPSILON) * 1000000) / 1000000,
+          _key: key
+        });
+      }
+
+      // predikce
+      addPredictMaterial(g,n);
+      addPredictUnitGlobal(u);
+      addPredictUnitForMaterial(g,n,u);
+
+      sortItems();
+      renderItems();
+      refreshMaterialSuggestions();
+      refreshUnitSuggestions();
+      updateUnitHint();
+      saveSheet();
+      return true;
+    }
+
+    function removeItem(id){
+      sheet.items = sheet.items.filter(x => x.id !== id);
+      renderItems();
+      saveSheet();
+      refreshMaterialSuggestions();
+      refreshUnitSuggestions();
+      updateTotals();
+    }
+
+    function renderItems(){
+      const tbody = $("itemsTbody");
+      tbody.innerHTML = "";
+
+      const filter = $("filterInput").value.trim().toLowerCase();
+
+      const visible = sheet.items.filter(it=>{
+        if(!filter) return true;
+        const hay = `${it.group} ${it.name} ${it.unit}`.toLowerCase();
+        return hay.includes(filter);
+      });
+
+      visible.forEach((it, idx)=>{
+        const tr = document.createElement("tr");
+
+        const tdIdx = document.createElement("td");
+        tdIdx.textContent = (idx+1);
+        tr.appendChild(tdIdx);
+
+        const tdGroup = document.createElement("td");
+        const sel = document.createElement("select");
+        ["PPR","ALPEX","HT","KG","PEX","CU","PVC","EL","JINE"].forEach(v=>{
+          const o = document.createElement("option");
+          o.value = v;
+          o.textContent = v;
+          if(v === it.group) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", ()=>{
+          it.group = sel.value;
+          it._key = normFullKey(it.group,it.name,it.unit);
+          addPredictMaterial(it.group,it.name);
+          addPredictUnitForMaterial(it.group,it.name,it.unit);
+          sortItems();
+          renderItems();
+          updateTotals();
+          saveSheet();
+          refreshMaterialSuggestions();
+          updateUnitHint();
+        });
+        tdGroup.appendChild(sel);
+        tr.appendChild(tdGroup);
+
+        const tdName = document.createElement("td");
+        const inName = document.createElement("input");
+        inName.type = "text";
+        inName.value = it.name || "";
+        inName.setAttribute("list","materialSuggestions");
+        inName.addEventListener("change", ()=>{
+          const parsed = parseMaterialSuggestion(inName.value);
+          if(parsed.isParsed){
+            it.group = parsed.group;
+            it.name = parsed.name;
+          }else{
+            it.name = inName.value.trim();
+          }
+          it._key = normFullKey(it.group,it.name,it.unit);
+
+          addPredictMaterial(it.group,it.name);
+          addPredictUnitForMaterial(it.group,it.name,it.unit);
+
+          sortItems();
+          renderItems();
+          updateTotals();
+          saveSheet();
+          refreshMaterialSuggestions();
+          updateUnitHint();
+        });
+        tdName.appendChild(inName);
+        tr.appendChild(tdName);
+
+        const tdUnit = document.createElement("td");
+        const inUnit = document.createElement("input");
+        inUnit.type = "text";
+        inUnit.value = it.unit || "";
+        inUnit.setAttribute("list","unitSuggestions");
+        inUnit.addEventListener("change", ()=>{
+          it.unit = inUnit.value.trim();
+          it._key = normFullKey(it.group,it.name,it.unit);
+
+          addPredictUnitGlobal(it.unit);
+          addPredictUnitForMaterial(it.group,it.name,it.unit);
+
+          sortItems();
+          renderItems();
+          updateTotals();
+          saveSheet();
+          refreshUnitSuggestions();
+          updateUnitHint();
+        });
+        tdUnit.appendChild(inUnit);
+        tr.appendChild(tdUnit);
+
+        const tdQty = document.createElement("td");
+        tdQty.className = "num";
+        const inQty = document.createElement("input");
+        inQty.type = "text";
+        inQty.inputMode = "decimal";
+        inQty.value = String(it.qty ?? "");
+        inQty.style.textAlign = "right";
+
+        inQty.addEventListener("keydown", (e)=>{
+          if(e.key === "Enter"){
+            e.preventDefault();
+            const v = evalSafeExpression(inQty.value);
+            if(v === null){
+              alert("Neplatný výraz. Povoleno: čísla, + - * / ( )");
+              inQty.value = String(it.qty ?? "");
+              return;
+            }
+            it.qty = v;
+            inQty.value = String(v);
+            updateTotals();
+            saveSheet();
+          }
+        });
+        inQty.addEventListener("change", ()=>{
+          const v = evalSafeExpression(inQty.value);
+          if(v === null){
+            alert("Neplatný výraz. Povoleno: čísla, + - * / ( )");
+            inQty.value = String(it.qty ?? "");
+            return;
+          }
+          it.qty = v;
+          inQty.value = String(v);
+          updateTotals();
+          saveSheet();
+        });
+
+        tdQty.appendChild(inQty);
+        tr.appendChild(tdQty);
+
+        const tdDel = document.createElement("td");
+        tdDel.className = "small";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-icon";
+        btn.textContent = "Smazat";
+        btn.addEventListener("click", ()=>removeItem(it.id));
+        tdDel.appendChild(btn);
+        tr.appendChild(tdDel);
+
+        tbody.appendChild(tr);
+      });
+
+      updateTotals(visible);
+    }
+
+    // ===== totals / summaries =====
+    function updateTotals(visibleItems = null){
+      const items = visibleItems || sheet.items;
+
+      $("itemsCount").textContent = String(items.length);
+      $("totItems").textContent = String(sheet.items.length);
+
+      // unikátní (group+name+unit)
+      const uniq = new Set(sheet.items.map(it => it._key));
+      $("totUnique").textContent = String(uniq.size);
+
+      // skupiny
+      const groupsSet = new Set(sheet.items.map(it => it.group));
+      $("groupsCount").textContent = String(groupsSet.size);
+
+      // group totals (sum qty per group, but quantities may have mixed units -> we show count of lines and sum qty per unit per group)
+      const groupMap = {}; // group -> {count, byUnit:{unit:sum}}
+      sheet.items.forEach(it=>{
+        const g = it.group || "JINE";
+        const u = it.unit || "";
+        if(!groupMap[g]) groupMap[g] = {count:0, byUnit:{}};
+        groupMap[g].count += 1;
+        if(!groupMap[g].byUnit[u]) groupMap[g].byUnit[u] = 0;
+        groupMap[g].byUnit[u] = Math.round((groupMap[g].byUnit[u] + Number(it.qty||0) + Number.EPSILON) * 1000000) / 1000000;
+      });
+
+      const wrap = $("groupTotals");
+      wrap.innerHTML = "";
+      const groups = Object.keys(groupMap).sort((a,b)=>a.localeCompare(b,'cs'));
+      groups.forEach(g=>{
+        const line = document.createElement("div");
+        line.className = "tot-line";
+
+        // compact display: group: X položek | unit sums
+        const left = document.createElement("span");
+        left.textContent = `${g} (${groupMap[g].count}×)`;
+
+        const right = document.createElement("b");
+        const unitPairs = Object.keys(groupMap[g].byUnit)
+          .filter(u=>u!=="" && u!=null)
+          .sort((a,b)=>a.localeCompare(b,'cs'))
+          .map(u=>`${groupMap[g].byUnit[u]} ${u}`);
+
+        right.textContent = unitPairs.length ? unitPairs.join(" • ") : `${groupMap[g].count} položek`;
+
+        line.appendChild(left);
+        line.appendChild(right);
+        wrap.appendChild(line);
+      });
+    }
+
+    // ===== quick add handlers =====
+    function quickAdd(){
+      const parsed = parseMaterialSuggestion($("qaName").value);
+      if(parsed.isParsed){
+        $("qaGroup").value = parsed.group;
+      }
+      const g = String(parsed.group || $("qaGroup").value).trim().toUpperCase();
+      const n = String(parsed.name || "").trim();
+      const u = String($("qaUnit").value || "").trim();
+      const qtyVal = evalSafeExpression($("qaQty").value);
+
+      if(!g || !n || !u || qtyVal === null){
+        alert("Vyplň: Skupinu, Typ materiálu, MJ a Množství (množství může být výraz).");
+        return;
+      }
+
+      const ok = addOrUpdateItem(g,n,u,qtyVal);
+      if(!ok){
+        alert("Nepodařilo se přidat položku.");
+        return;
+      }
+
+      $("qaQty").value = "";
+      $("qaName").focus();
+    }
+
+    $("qaAddBtn").addEventListener("click", quickAdd);
+
+    $("qaQty").addEventListener("keydown", (e)=>{
+      if(e.key === "Enter"){
+        e.preventDefault();
+        const v = evalSafeExpression($("qaQty").value);
+        if(v === null){
+          alert("Neplatný výraz. Povoleno: čísla, + - * / ( )");
+          return;
+        }
+        $("qaQty").value = String(v);
+        quickAdd();
+      }
+    });
+
+    $("qaName").addEventListener("input", ()=>{
+      const parsed = parseMaterialSuggestion($("qaName").value);
+      if(parsed.isParsed){
+        $("qaGroup").value = parsed.group;
+      }
+      updateUnitHint();
+    });
+    $("qaGroup").addEventListener("change", updateUnitHint);
+    $("qaUnit").addEventListener("input", updateUnitHint);
+
+    // ===== filter =====
+    $("filterInput").addEventListener("input", debounce(()=>renderItems(), 150));
+
+    // ===== export/import =====
+    function buildExportPayload(){
+      const contractor = safeJsonParse(localStorage.getItem(LS_CONTRACTOR)) || {};
+      const orderer = safeJsonParse(localStorage.getItem(LS_ORDERER)) || {};
+
+      return {
+        meta: {
+          system: "STAVION.cz",
+          createdAt: new Date().toISOString(),
+          createdAtCz: formatDateTimeCz(new Date())
+        },
+        zhotovitel: contractor,
+        objednatel: orderer,
+        stavba: {
+          adresa: $("adresaStavby").value.trim(),
+          datumSoupisu: $("datumSoupisu").value ? formatDateCz(new Date($("datumSoupisu").value)) : ""
+        },
+        soupis: {
+          poznamka: $("poznamkaCelkem").value || "",
+          polozky: sheet.items.map((it, idx)=>({
+            cislo: idx+1,
+            skupina: it.group,
+            material: it.name,
+            mj: it.unit,
+            mnozstvi: it.qty
+          }))
+        },
+        predikce: predict
+      };
+    }
+
+    function exportJson(){
+      saveAll();
+      const payload = buildExportPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "stavion_soupis_" + sanitizeFileName(payload.stavba.adresa || "stavba") + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImport(){
+      $("importFile").value = "";
+      $("importFile").click();
+    }
+
+    $("importFile").addEventListener("change", async (e)=>{
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+
+      try{
+        const text = await file.text();
+        const data = JSON.parse(text);
+
+        if(data && data.soupis && Array.isArray(data.soupis.polozky)){
+          if(!confirm("Import přepíše aktuální soupis. Pokračovat?")) return;
+
+          sheet.items = data.soupis.polozky.map(p=>({
+            id: cryptoRandomId(),
+            group: String(p.skupina||"").toUpperCase(),
+            name: String(p.material||""),
+            unit: String(p.mj||""),
+            qty: Number(p.mnozstvi||0),
+            _key: normFullKey(String(p.skupina||"").toUpperCase(), String(p.material||""), String(p.mj||""))
+          }));
+          sortItems();
+
+          // predikce
+          if(data.predikce){
+            predict = data.predikce;
+            savePredict();
+          }
+
+          // poznámka a stavba
+          $("poznamkaCelkem").value = (data.soupis.poznamka || "");
+          if(data.stavba && data.stavba.adresa) $("adresaStavby").value = data.stavba.adresa;
+
+          // datum (pokud je v CZ formátu, necháme; pokud je ISO, necháme)
+          // zde nebudeme agresivně parsovat.
+
+          renderItems();
+          refreshMaterialSuggestions();
+          refreshUnitSuggestions();
+          updateUnitHint();
+          saveSheet();
+          setSaveState("OK","ok");
+          alert("Import hotov.");
+        }else{
+          alert("Neplatný formát JSON.");
+        }
+      }catch(err){
+        console.error(err);
+        alert("Import selhal – zkontroluj JSON.");
+      }
+    });
+
+    function clearSuggestions(){
+      if(!confirm("Vymazat uložené predikce (seznamy materiálů a MJ)?")) return;
+      predict = { materials: [], unitsGlobal: [], unitsByMaterialKey: {} };
+      localStorage.setItem(LS_PREDICT, JSON.stringify(predict));
+      refreshMaterialSuggestions();
+      refreshUnitSuggestions();
+      updateUnitHint();
+      alert("Predikce vymazány.");
+    }
+
+    // ===== reset =====
+    function resetSheet(){
+      if(!confirm("Opravdu vymazat celý soupis materiálu?")) return;
+      sheet.items = [];
+      $("poznamkaCelkem").value = "";
+      renderItems();
+      updateTotals();
+      saveSheet();
+    }
+
+    function saveAll(){
+      saveSheet();
+      savePredict();
+      setSaveState("OK","ok");
+    }
+
+    // ===== PDF =====
+    function validateRequired(){
+      const zIco = $("zhotovitelIco").value.trim();
+      const zNaz = $("zhotovitelNazev").value.trim();
+      const oNaz = $("objednatelNazev").value.trim();
+      const adr  = $("adresaStavby").value.trim();
+      const dat  = $("datumSoupisu").value;
+
+      if(!zIco || !zNaz || !oNaz || !adr || !dat){
+        alert("Vyplň povinná pole: zhotovitel (IČO + název), objednatel, adresa stavby, datum soupisu.");
+        return false;
+      }
+      if(!sheet.items.length){
+        alert("Soupis je prázdný. Přidej alespoň jednu položku.");
+        return false;
+      }
+      return true;
+    }
+
+    function buildPdfDom(){
+      const pdfWrap = $("pdfContent");
+      const contractor = safeJsonParse(localStorage.getItem(LS_CONTRACTOR)) || {};
+      const orderer = safeJsonParse(localStorage.getItem(LS_ORDERER)) || {};
+
+      const stavbaAdresa = $("adresaStavby").value.trim();
+      const datum = $("datumSoupisu").value ? formatDateCz(new Date($("datumSoupisu").value)) : "";
+      const poznamka = $("poznamkaCelkem").value || "";
+
+      const logoZhot = contractor.logoDataUrl || $("logoInput").dataset.logoDataUrl || "";
+      const now = new Date();
+      const created = formatDateTimeCz(now);
+
+      const rows = sheet.items.map((it, idx)=>`
+        <tr>
+          <td>${idx+1}</td>
+          <td>${escapeHtml(it.group||"")}</td>
+          <td>${escapeHtml(it.name||"")}</td>
+          <td>${escapeHtml(it.unit||"")}</td>
+          <td style="text-align:right;white-space:nowrap;">${escapeHtml(it.qty ?? "")}</td>
+        </tr>
+      `).join("");
+
+      pdfWrap.innerHTML = `
+        <div class="pdf-page" id="pdfPage">
+          <img src="media/stavion_logo.png" class="pdf-watermark" alt="STAVION watermark">
+
+          <div class="pdf-header">
+            <div>
+              <h1 class="pdf-title">SOUPIS MATERIÁLU</h1>
+              <div class="pdf-meta">
+                Stavba: <b>${escapeHtml(stavbaAdresa)}</b><br>
+                Datum soupisu: <b>${escapeHtml(datum)}</b><br>
+                Vyhotoveno: ${escapeHtml(created)}<br>
+                <b>Vytvořeno v systému STAVION.cz</b>
+              </div>
+            </div>
+            <div>
+              ${logoZhot ? `<img src="${logoZhot}" class="pdf-logo" alt="Logo zhotovitele">` : ``}
+            </div>
+          </div>
+
+          <div class="pdf-section">1. Zhotovitel</div>
+          <table class="pdf-table">
+            <tr><th>Firma</th><td>${escapeHtml(contractor.nazev || $("zhotovitelNazev").value.trim())}</td></tr>
+            <tr><th>IČO</th><td>${escapeHtml(contractor.ico || $("zhotovitelIco").value.trim())}</td></tr>
+            ${(contractor.dic || $("zhotovitelDic").value.trim()) ? `<tr><th>DIČ</th><td>${escapeHtml(contractor.dic || $("zhotovitelDic").value.trim())}</td></tr>` : ``}
+            ${(contractor.adresa || $("zhotovitelAdresa").value.trim()) ? `<tr><th>Adresa</th><td>${escapeHtml(contractor.adresa || $("zhotovitelAdresa").value.trim())}</td></tr>` : ``}
+            ${(contractor.kontakt || $("zhotovitelKontakt").value.trim()) ? `<tr><th>Kontakt</th><td>${escapeHtml(contractor.kontakt || $("zhotovitelKontakt").value.trim())}</td></tr>` : ``}
+          </table>
+
+          <div class="pdf-section">2. Objednatel</div>
+          <table class="pdf-table">
+            <tr><th>Objednatel</th><td>${escapeHtml(orderer.nazev || $("objednatelNazev").value.trim())}</td></tr>
+            ${(orderer.ico || $("objednatelIco").value.trim()) ? `<tr><th>IČO</th><td>${escapeHtml(orderer.ico || $("objednatelIco").value.trim())}</td></tr>` : ``}
+            ${(orderer.dic || $("objednatelDic").value.trim()) ? `<tr><th>DIČ</th><td>${escapeHtml(orderer.dic || $("objednatelDic").value.trim())}</td></tr>` : ``}
+            ${(orderer.adresa || $("objednatelAdresa").value.trim()) ? `<tr><th>Adresa</th><td>${escapeHtml(orderer.adresa || $("objednatelAdresa").value.trim())}</td></tr>` : ``}
+          </table>
+
+          <div class="pdf-section">3. Soupis materiálu</div>
+          <table class="pdf-table">
+            <thead>
+              <tr>
+                <th style="width:10mm;">#</th>
+                <th style="width:18mm;">Skupina</th>
+                <th>Materiál</th>
+                <th style="width:16mm;">MJ</th>
+                <th style="width:22mm;text-align:right;">Množství</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+
+          <div class="pdf-section">4. Poznámka</div>
+          <div class="pdf-notes">${escapeHtml(poznamka) || "&nbsp;"}</div>
+
+          <div class="pdf-footer">
+            <img src="media/stavion_logo.png" alt="STAVION" class="pdf-footer-logo">
+            <div>Vytvořeno v systému STAVION.cz</div>
+          </div>
+        </div>
+      `;
+      return $("pdfPage");
+    }
+
+    async function generatePdf(){
+      if(!validateRequired()) return;
+
+      saveAll();
+      const pdfPage = buildPdfDom();
+
+      const dpr = window.devicePixelRatio || 1;
+      const renderScale = Math.min(4.0, Math.max(3.0, dpr*2.0));
+
+      try{
+        const canvas = await html2canvas(pdfPage, {
+          scale: renderScale,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false
+        });
+
+        const imgData = canvas.toDataURL("image/jpeg", 0.98);
+        const pdf = new jsPDF({orientation:"p", unit:"mm", format:"a4", compressPdf:true});
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        let imgWidth = pageWidth;
+        let imgHeight = canvas.height * imgWidth / canvas.width;
+        let x = 0, y = 0;
+
+        if(imgHeight > pageHeight){
+          const sc = pageHeight / imgHeight;
+          imgWidth *= sc;
+          imgHeight *= sc;
+          x = (pageWidth - imgWidth) / 2;
+          y = (pageHeight - imgHeight) / 2;
+        }
+
+        pdf.addImage(imgData, "JPEG", x, y, imgWidth, imgHeight, undefined, "FAST");
+        pdf.setFontSize(9);
+        pdf.setTextColor(90,90,90);
+        pdf.text("Stránka 1/1", pageWidth-28, pageHeight-5);
+
+        const safeAdr = sanitizeFileName($("adresaStavby").value.trim());
+        pdf.save("soupis_materialu_" + safeAdr + ".pdf");
+      }catch(err){
+        console.error(err);
+        alert("Chyba při generování PDF – zkontroluj konzoli.");
+      }
+    }
+
+    // ===== init =====
+    window.addEventListener("DOMContentLoaded", ()=>{
+      // default date
+      if(!$("datumSoupisu").value){
+        $("datumSoupisu").value = new Date().toISOString().slice(0,10);
+      }
+
+      loadContractor();
+      loadOrderer();
+      loadSheet();
+      loadPredict();
+
+      // ARES
+      $("aresZhotBtn").addEventListener("click", async ()=>{
+        await loadFromAres($("zhotovitelIco").value, {
+          statusEl: $("aresZhotStatus"),
+          nameEl: $("zhotovitelNazev"),
+          dicEl: $("zhotovitelDic"),
+          addrEl: $("zhotovitelAdresa"),
+          icoEl: $("zhotovitelIco")
+        });
+      });
+      $("zhotovitelIco").addEventListener("blur", async ()=>{
+        if($("zhotovitelIco").value.trim()){
+          await loadFromAres($("zhotovitelIco").value, {
+            statusEl: $("aresZhotStatus"),
+            nameEl: $("zhotovitelNazev"),
+            dicEl: $("zhotovitelDic"),
+            addrEl: $("zhotovitelAdresa"),
+            icoEl: $("zhotovitelIco")
+          });
+        }
+      });
+
+      $("aresObjBtn").addEventListener("click", async ()=>{
+        await loadFromAres($("objednatelIco").value, {
+          statusEl: $("aresObjStatus"),
+          nameEl: $("objednatelNazev"),
+          dicEl: $("objednatelDic"),
+          addrEl: $("objednatelAdresa"),
+          icoEl: $("objednatelIco")
+        });
+      });
+      $("objednatelIco").addEventListener("blur", async ()=>{
+        if($("objednatelIco").value.trim()){
+          await loadFromAres($("objednatelIco").value, {
+            statusEl: $("aresObjStatus"),
+            nameEl: $("objednatelNazev"),
+            dicEl: $("objednatelDic"),
+            addrEl: $("objednatelAdresa"),
+            icoEl: $("objednatelIco")
+          });
+        }
+      });
+
+      refreshMaterialSuggestions();
+      refreshUnitSuggestions();
+      updateUnitHint();
+
+      sortItems();
+      renderItems();
+      updateTotals();
+
+      setSaveState("OK","ok");
+    });
+  </script>
+</body>
+</html>

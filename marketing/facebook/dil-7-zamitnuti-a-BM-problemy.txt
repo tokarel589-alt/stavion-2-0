@@ -1,0 +1,81 @@
+================================================================================
+STAVION — Meta: zamítnutá reklama, odvolání, časté problémy Business Manageru
+Doplněk k: marketing/facebook/reklama-stavion-facebook.txt
+
+Poznámka: Rozhraní Meta se mění; přesné menu hledej jako „Account quality“, „Appeal“,
+„Request review“ v nápovědě Meta for Business. Tento dokument je praktický checklist.
+================================================================================
+
+--------------------------------------------------------------------------------
+1) Stav inzerátu — co znamená
+
+   Disapproved (Zamítnuto)       — reklamu nelze zobrazovat; je třeba opravit nebo
+                                     požádat o přezkoumání, pokud je důvod mylný.
+   Pending review                — čekej; u nových účtů může trvat déle než 24 h.
+   Active (omezené doručování)   — někdy Meta omezí zobrazení kvůli kvalitě / politice;
+                                     čti detailní zprávu u inzerátu.
+
+--------------------------------------------------------------------------------
+2) Časté důvody zamítnutí (relevantní pro B2B software jako STAVION)
+
+   • Přehnaná nebo neověřitelná tvrzení („nejoblíbenější“, „#1 v ČR“, zaručené zisky)
+   • Osobní vlastnosti cílení formulované v textu („trápí vás dluhy?“ u nesouvisejícího)
+   • Nevyhovující nebo prázdná **cílová stránka** (chyba 404, placeholder, HTTPS mix)
+   • Porušení pravidel pro **obsah** (diskriminace, šokující obrázky — u stavebního
+     segmentu typicky méně, spíš texty o „bolestech“ mimo meze)
+   • Problematická **kvalita reklamního účtu** (minulé časté zamítnutí) — Meta zpřísní
+
+   U nového účtu bývá citlivější automatické hodnocení; drž kopii věcnou a landing v souladu
+   s tím, co slibuje banner.
+
+--------------------------------------------------------------------------------
+3) Postup po zamítnutí — pořadí kroků
+
+   Krok 1: V Ads Manageru otevři inzerát → přečti **přesné znění důvodu** (často anglicky).
+   Krok 2: Rozhodnutí:
+           A) Souhlasíš — **uprav** text / obrázek / landing podle pravidel, ulož znovu.
+           B) Nesouhlasíš — použij **Požádat o přezkoumání** (Request review / Appeal),
+              krátce vysvětli věcně (česky často projde v poznámce k odvolání).
+   Krok 3: Po opravě nech **jiný vizuál** v záloze — pokud stejný koncept padá opakovaně,
+           zkrať primární text nebo změň miniaturu (thumbnail).
+
+--------------------------------------------------------------------------------
+4) Odvolání (Appeal) — co napsat (šablona myšlenky)
+
+   Stručně: „Reklama propaguje softwarové řešení pro řízení zakázek a dokumentů na B2B
+   trhu. Cílová stránka popisuje produkt bez zaručených výsledků. Žádám o ruční přezkoumání.“
+   Bez emocí, bez CAPS LOCKu.
+
+--------------------------------------------------------------------------------
+5) Business Manager — časté technické blokery
+
+   • **Žádný platební profil / zamítnutá karta** — zkontroluj limit, měnu, potvrzení 3DS bankou.
+   • **Chybí oprávnění** — uživatel bez Admin přístupu k účtu reklamy / Pixelu.
+   • **Pixel nevidí události** — špatná doména v nastavení, blok pluginů, consent banner
+     blokuje script do doby souhlasu (řeší vývojář webu).
+   • **Ověření domény** — Meta někdy vyžaduje Domain verification pro konverze / iOS;
+     postup v Events Manageru → Domény.
+
+--------------------------------------------------------------------------------
+6) Zásah na úroveň účtu (Account restriction)
+
+   Při opakovaném porušení nebo rizikové aktivitě může Meta omezit reklamu na úrovni účtu.
+   Postup: **Account Quality** / Stav účtu, přečíst doporučení, přiložit dokumentaci firmy
+   pokud Meta žádá ověření podnikání (u některých vertikál běžné).
+
+--------------------------------------------------------------------------------
+7) Checklist před odesláním odvolání
+
+   [ ] Landing na HTTPS odpovídá produktu ve sdělení
+   [ ] Žádná čísla výnosů / „100 % úspěch“ bez podkladů
+   [ ] Obrázek nemá příliš textu v rozích (čitelnost na mobilu)
+   [ ] Značka STAVION / logo bez cizích ochranných známek
+
+--------------------------------------------------------------------------------
+8) Kdy kontaktovat Meta podporu
+
+   Pokud odvolání několikrát bez změny výsledku, nebo omezení účtu — přes Business Help
+   Center chat (dostupnost závisí na účtu a regionu). Připrav **ID inzerátu** (Ad ID)
+   a screenshot stavu.
+
+================================================================================

@@ -1,0 +1,51 @@
+================================================================================
+STAVION — výzvy k akci (CTA tlačítka) ve Facebook / Meta reklamách — výběr v češtině
+Doplněk k: reklama-stavion-facebook.txt (v hlavním copy už jsou obecná doporučení k CTA)
+
+Poznámka: přesné znění položky v rozhraní se může mírně lišit verzí jazykové mutace Meta;
+vždy ověř v editoru při vytváření inzerátu. Některé štítky vzniknou z anglického jádra systému.
+================================================================================
+
+1) Jak CTA používat
+
+   Tlačítko má sladit očekávání uživatele se stránkou po kliknutí — při rozporu uživatel často
+   hned odchází a zbytečně se horší i signál pro algoritmus. Pro STAVION typicky:
+
+   • Povědomí / návštěvnost webu: „Zjistit více“, „Další informace“
+   • Registrace / začátek v aplikaci: „Začít“, „Registrovat se“, „Vyzkoušet“, „Zaregistrovat se“ (podle dostupných variant)
+   • Kontakt / poptávka: „Kontaktovat“, „Zjistit více“ + landing s jasným kontaktním formulářem
+   • Lead formulář Meta: „Zjistit více“ často jako neutrální vstup na Instant Form — text vyladit přes dil-6
+
+--------------------------------------------------------------------------------
+2) Časté štítky (orientační český překlad výběru v Ads Manageru)
+
+   Obecná sdělení
+   • Zjistit více … univerzální, nejnižší riziko rozporu se stránkou
+   • Další informace … podobný význam jako výše
+
+   Konverze / akce
+   • Registrovat se / Zaregistrovat se … sedí jen pokud opravdu začíná onboarding
+   • Přihlásit se … existující účty
+   • Začít / Vyzkoušet … pokud se prodává začátek bez závazku
+
+   Kontakt (pokud platforma nabídne jako CTA u odkazu)
+   • Kontaktovat
+   • Kontaktovat nás / Napsat nám (záleží na dostupných předvolbách při vaší destinaci kampaně)
+
+   Méně časté u B2B SaaS ale možné
+   • Stáhnout … jen pokud opravdu stahujete PDF / aplikaci
+   • Zavolejte nám … jen při měření hovoru a jasném čísle
+
+--------------------------------------------------------------------------------
+3) Nevhodné kombinace (příklad)
+
+   CTA „Koupit nyní“ + landing popisuje ekosystém bez košíkové funkce bez vysvětlení —
+   použijte raději neutrální „Zjistit více“ nebo režim lead formuláře Meta.
+
+--------------------------------------------------------------------------------
+4) Soulad primárního textu s tlačítkem
+
+   Primární text může končit výzvou silnější než tlačítko — tlačítko však nesmí slibovat něco
+   v rozporu s prvními větami reklamy ani s landing stránkou (viz též dil-9).
+
+================================================================================

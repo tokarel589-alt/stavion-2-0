@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Certifikát ověřené firmy</title>
+
+  <!-- Google Fonts – podporují české znaky -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <!-- PDF knihovny -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --orange:#ff6b00;
+      --orange2:#e25e00;
+      --dark:#0f0f11;
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --shadow:0 14px 40px rgba(16,24,40,.10);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .wrap{
+      width:min(1200px,92%);
+      margin:22px auto 60px;
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:18px;
+      align-items:start;
+    }
+    @media(max-width:980px){
+      .wrap{grid-template-columns:1fr}
+    }
+
+    .hidden{display:none !important;}
+
+    /* PANEL */
+    .panel{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      position:sticky;
+      top:14px;
+    }
+    .panel h1{
+      margin:0 0 10px;
+      font-size:18px;
+      letter-spacing:.2px;
+      font-weight:700;
+    }
+    .small{color:var(--muted); font-size:12.5px; line-height:1.35}
+    .group{margin-top:14px; padding-top:14px; border-top:1px solid var(--border)}
+    .group h3{margin:0 0 10px; font-size:14px; color:var(--orange); font-weight:700}
+    .infoRow{font-size:13px; margin-bottom:4px;}
+    .infoRow span{color:var(--muted);}
+    .btnrow{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+    .btn{
+      border:none;
+      cursor:pointer;
+      padding:11px 14px;
+      border-radius:12px;
+      font-weight:800;
+      letter-spacing:.2px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    }
+    .btn.primary{background:var(--orange); color:#fff}
+    .btn.primary:hover{background:var(--orange2)}
+    .btn.light{background:#fff; border:1px solid var(--border)}
+    .btn.light:hover{background:#fafafa}
+    .hint{
+      background:#fff7ed;
+      border:1px solid #fed7aa;
+      color:#9a3412;
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:12.5px;
+      margin-top:12px;
+      line-height:1.35;
+    }
+    .errorBox{
+      background:#fef2f2;
+      border:1px solid #fecaca;
+      color:#7f1d1d;
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:13px;
+      margin-top:10px;
+    }
+    .badgeValid{
+      display:inline-flex;
+      align-items:center;
+      padding:4px 8px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:600;
+      background:#ecfdf3;
+      color:#166534;
+      border:1px solid #bbf7d0;
+      margin-top:6px;
+    }
+    .badgeExpired{
+      display:inline-flex;
+      align-items:center;
+      padding:4px 8px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:600;
+      background:#fef2f2;
+      color:#991b1b;
+      border:1px solid #fecaca;
+      margin-top:6px;
+    }
+
+    /* CERTIFIKÁT – A4 PREVIEW */
+    .stage{
+      display:flex;
+      justify-content:center;
+    }
+    .paper{
+      width: 794px;          /* přibližně A4 při 96dpi */
+      height: 1123px;        /* přibližně A4 při 96dpi */
+      background:#fff;
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+      overflow:hidden;
+      position:relative;
+    }
+    @media(max-width:980px){
+      .paper{
+        width: 100%;
+        height: auto;
+        aspect-ratio: 794 / 1123;
+      }
+    }
+
+    /* Elegantní dekorativní rám s vzorem */
+    .frame{
+      position:absolute;
+      inset:24px;
+      border-radius:22px;
+      border:6px solid transparent;
+      border-image: repeating-linear-gradient(
+        135deg,
+        rgba(255,107,0,.95) 0,
+        rgba(255,107,0,.95) 10px,
+        rgba(255,255,255,0) 10px,
+        rgba(255,255,255,0) 20px
+      ) 10;
+      pointer-events:none;
+      z-index:1;
+    }
+    .frame2{
+      position:absolute;
+      inset:42px;
+      border-radius:18px;
+      border:1.5px solid rgba(16,24,40,.25);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+      pointer-events:none;
+      z-index:1;
+    }
+
+    /* Barevný vodoznak – logo dole uprostřed, nad obsahem */
+    .watermark{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      pointer-events:none;
+      opacity:.22;
+      transform:none;
+      z-index:2;
+      padding-bottom:110px;
+    }
+    .watermark img{
+      width:420px;
+      max-width:70%;
+      height:auto;
+      display:block;
+    }
+
+    /* Content */
+    .cert{
+      position:relative;
+      height:100%;
+      padding:58px 70px 56px;
+      display:flex;
+      flex-direction:column;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      z-index:1;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:26px;
+    }
+    .brandLeft{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 260px;
+    }
+    .brandLeft .issuerLogo{
+      height:46px;
+      width:auto;
+      display:block;
+    }
+    .brandText{
+      font-weight:900;
+      letter-spacing:.4px;
+      font-size:20px;
+      font-family:'Playfair Display','Times New Roman',serif;
+    }
+    .metaRight{
+      text-align:right;
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.4;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    }
+    .metaRight strong{color:#111}
+
+    .validFlag{
+      display:inline-block;
+      margin-top:6px;
+      padding:3px 8px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:600;
+      background:#ecfdf3;
+      color:#166534;
+      border:1px solid #bbf7d0;
+    }
+    .validFlag.expired{
+      background:#fef2f2;
+      color:#991b1b;
+      border-color:#fecaca;
+    }
+
+    .title{
+      text-align:center;
+      margin-top:8px;
+      margin-bottom:18px;
+    }
+    .title h2{
+      margin:0;
+      font-size:44px;
+      letter-spacing:3px;
+      text-transform:uppercase;
+      color:#111;
+      font-family:'Playfair Display','Times New Roman',serif;
+      font-weight:900;
+    }
+    .title .sub{
+      margin-top:8px;
+      color:var(--muted);
+      font-weight:700;
+      letter-spacing:.4px;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    }
+
+    .divider{
+      height:1px;
+      background:linear-gradient(90deg, transparent, rgba(255,107,0,.8), transparent);
+      margin:22px 0 18px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:18px;
+      margin-top:10px;
+    }
+    .box{
+      border:1px solid rgba(16,24,40,.12);
+      border-radius:16px;
+      padding:16px 16px;
+      background: rgba(255,255,255,.92);
+    }
+    .box h4{
+      margin:0 0 10px;
+      color:var(--orange2);
+      font-size:14px;
+      letter-spacing:.4px;
+      text-transform:uppercase;
+      font-weight:700;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    }
+    .companyLogoBox{
+      max-width:160px;
+      margin-bottom:8px;
+      display:block;
+    }
+    .kv{
+      display:grid;
+      gap:6px;
+      font-size:13.5px;
+      color:#111;
+    }
+    .kv div span{color:var(--muted)}
+    .kv .big{
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:.4px;
+      margin-bottom:4px;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    }
+
+    .statement{
+      margin-top:18px;
+      border-radius:16px;
+      padding:16px 18px;
+      background: rgba(17,24,39,.04);
+      border:1px solid rgba(16,24,40,.12);
+      color:#111;
+      line-height:1.55;
+      font-size:14px;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    }
+    .statement strong{color:#111}
+
+    .foot{
+      margin-top:auto;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:18px;
+      align-items:end;
+    }
+
+    /* Signature block in cert */
+    .sigBlock{
+      border:1px solid rgba(16,24,40,.12);
+      border-radius:16px;
+      padding:14px 16px;
+      background: rgba(255,255,255,.92);
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    }
+    .sigBlock .lbl{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:8px;
+      font-weight:700;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+    }
+    .sigLine{
+      min-height:54px;
+      border-bottom:2px solid rgba(16,24,40,.35);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:4px 6px 10px;
+      text-align:center;
+      font-size:12.5px;
+      color:#111827;
+      font-weight:500;
+    }
+    .sigName{
+      margin-top:10px;
+      font-size:14px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .sigRole{
+      color:var(--muted);
+      font-size:12.5px;
+      margin-top:2px;
+    }
+    .sigLogo{
+      margin-top:10px;
+      display:flex;
+      justify-content:flex-start;
+    }
+    .sigLogo img{
+      height:26px;
+      width:auto;
+      display:block;
+    }
+
+    /* Bottom badge */
+    .badgeBottom{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .badgeBottom img{
+      width: 240px;
+      max-width: 100%;
+      height:auto;
+      display:block;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.12));
+    }
+
+    /* print optimization */
+    .paper, .cert, .watermark, .frame, .frame2 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <!-- Ovládací panel -->
+    <aside class="panel">
+      <h1>Certifikát ověřené firmy</h1>
+      <div class="small" id="panelIntro">
+        Certifikát se načítá z údajů v systému STAVION podle firmy.
+      </div>
+
+      <div class="group">
+        <h3>Informace o certifikátu</h3>
+        <div id="infoBox" class="small">
+          Načítám údaje...
+        </div>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="btnPDF" type="button" disabled>Exportovat PDF</button>
+      </div>
+
+      <div class="hint">
+        Tento náhled je pouze vizuální. Oficiální je vždy nejnovější verze vygenerovaná z administrace STAVION.cz.
+      </div>
+    </aside>
+
+    <!-- Náhled certifikátu -->
+    <main class="stage">
+      <div class="paper" id="paper">
+        <!-- barevný vodoznak – logo STAVION -->
+        <div class="watermark">
+          <img id="wmLogo" src="media/stavion_logo.png" alt="STAVION watermark">
+        </div>
+
+        <div class="frame"></div>
+        <div class="frame2"></div>
+
+        <div class="cert" id="certArea">
+          <!-- Top bar -->
+          <div class="topbar">
+            <div class="brandLeft">
+              <img class="issuerLogo" src="media/stavion_logo.png" alt="STAVION.cz logo" />
+              <div>
+                <div class="brandText" id="issuerBrandOut">STAVION.cz</div>
+                <div class="small" style="margin-top:2px;color:var(--muted)">
+                  Certifikát důvěryhodnosti / ověřená firma
+                </div>
+              </div>
+            </div>
+
+            <div class="metaRight">
+              <div><span>Číslo certifikátu:</span> <strong id="certNoOut">—</strong></div>
+              <div><span>Vydáno:</span> <strong id="issuedAtOut">—</strong></div>
+              <div><span>Platnost do:</span> <strong id="validToOut">—</strong></div>
+              <div style="margin-top:6px">
+                <span>Kontakt:</span>
+                <strong id="issuerEmailOut">info@stavion.cz</strong>
+                <span> · </span>
+                <strong id="issuerPhoneOut"></strong>
+              </div>
+              <div id="validFlag" class="validFlag hidden">Certifikát je platný</div>
+            </div>
+          </div>
+
+          <!-- Title -->
+          <div class="title">
+            <h2>CERTIFIKÁT</h2>
+            <div class="sub">OVĚŘENÁ FIRMA</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Data blocks -->
+          <div class="grid">
+            <div class="box">
+              <h4>Certifikovaná firma</h4>
+              <img id="companyLogo" class="companyLogoBox" src="" alt="" style="display:none" />
+              <div class="kv" id="companyKv">
+                <!-- plní JS -->
+              </div>
+            </div>
+
+            <div class="box">
+              <h4>Vydavatel certifikátu</h4>
+              <div class="kv" id="issuerKv">
+                <div class="big" id="issuerBrandBoxOut">STAVION.cz</div>
+                <div><span>Vydává:</span> <strong id="issuerNameOut">Tomáš Karel</strong></div>
+                <div><span>E-mail:</span> <strong id="issuerEmailBoxOut">info@stavion.cz</strong></div>
+                <div><span>Telefon:</span> <strong id="issuerPhoneBoxOut">—</strong></div>
+                <div><span>Datum vydání:</span> <strong id="issuedAtBoxOut">—</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="statement" id="scopeOut">
+            <strong>Rozsah certifikace:</strong>
+            <span>—</span>
+          </div>
+
+          <!-- Footer: text + logo + badge -->
+          <div class="foot">
+            <div class="sigBlock">
+              <div class="lbl">Ověření certifikátu</div>
+              <div class="sigLine" id="sigLineText">
+                Podepsáno a generováno v administrátorském prostředí STAVION.cz – OVĚŘENO.
+              </div>
+              <div class="sigName" id="sigNameOut">STAVION.cz</div>
+              <div class="sigRole">Systémové vystavení certifikátu</div>
+              <div class="sigLogo">
+                <img src="media/stavion_logo.png" alt="STAVION.cz">
+              </div>
+            </div>
+
+            <div class="badgeBottom">
+              <img src="media/certifikat.png" alt="STAVION – Ověřená firma" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- FIREBASE + LOGIKA -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+      authDomain: "stavion.firebaseapp.com",
+      projectId: "stavion",
+      storageBucket: "stavion.firebasestorage.app",
+      messagingSenderId: "216853535480",
+      appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const $ = (id) => document.getElementById(id);
+
+    function pad2(n){ return String(n).padStart(2,'0'); }
+    function formatCZ(dt){
+      return `${pad2(dt.getDate())}.${pad2(dt.getMonth()+1)}.${dt.getFullYear()} ${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`;
+    }
+    function formatCZDate(dt){
+      return `${pad2(dt.getDate())}.${pad2(dt.getMonth()+1)}.${dt.getFullYear()}`;
+    }
+    function addOneYear(date){
+      const d = new Date(date.getTime());
+      d.setFullYear(d.getFullYear()+1);
+      return d;
+    }
+    function safe(v){
+      v = (v ?? "").toString().trim();
+      return v.length ? v : "—";
+    }
+
+    // šablony textů podle řemesla
+    const craftTemplates = {
+      elektro: `{COMPANY} získala certifikát v oblasti elektroinstalačních prací. Firma dlouhodobě dodržuje platné technické normy (zejména příslušné ČSN pro elektrická zařízení), používá kvalitní a ověřené materiály, dbá na bezpečnost práce a předává řádnou dokumentaci včetně potřebných revizních zpráv.`,
+      revize_elektro: `{COMPANY} získala certifikát v oblasti revizí elektrických zařízení. Firma provádí revize v souladu s platnými právními předpisy a normami, vede řádnou dokumentaci a informuje zákazníky o zjištěných závadách.`,
+      voda_topeni_plyn: `{COMPANY} získala certifikát v oblasti instalací vody, topení a plynu. Firma používá ověřené systémové komponenty, dodržuje montážní postupy výrobců a příslušné normy a dbá na bezpečnost provozu.`,
+      zednicke: `{COMPANY} získala certifikát v oblasti zednických a stavebních prací. Firma dodržuje technologické postupy, používá vhodné materiály a klade důraz na přesnost a kvalitu provedení.`,
+      sadrokarton: `{COMPANY} získala certifikát v oblasti sádrokartonářských prací. Firma respektuje systémová řešení výrobců, dodržuje předepsané detaily a montážní postupy.`,
+      podlahy: `{COMPANY} získala certifikát v oblasti podlahářských prací. Firma dbá na správnou přípravu podkladu, používá vhodné materiály a dodržuje technologické přestávky.`,
+      strechy: `{COMPANY} získala certifikát v oblasti tesařských a střešních konstrukcí. Firma respektuje statické a technické požadavky a používá kvalitní konstrukční materiály.`,
+      malby_natery: `{COMPANY} získala certifikát v oblasti malířských a natěračských prací. Firma klade důraz na kvalitní přípravu podkladu a čistotu provedení.`,
+      okna_dvere: `{COMPANY} získala certifikát v oblasti montáže oken a dveří. Firma dodržuje montážní postupy výrobců a dbá na přesné usazení výplní otvorů.`,
+      fasady: `{COMPANY} získala certifikát v oblasti fasád a zateplovacích systémů. Firma používá ověřené certifikované systémy a dodržuje technologický postup skladeb.`,
+      truhlar: `{COMPANY} získala certifikát v oblasti truhlářských prací a výroby nábytku. Firma používá kvalitní materiály, přesné opracování a vhodné kování.`,
+      revize_kominy: `{COMPANY} získala certifikát v oblasti revizí a čištění komínů. Firma provádí kontroly v souladu s platnými předpisy a vede řádnou evidenci.`,
+      stav_dozor: `{COMPANY} získala certifikát v oblasti stavebního dozoru a koordinace realizací. Firma dohlíží na dodržování projektové dokumentace, technických norem a smluvních podmínek.`
+    };
+
+    function buildScope(companyName, org){
+      const cName = companyName || "certifikovaná firma";
+      const key = org.craft || org.mainCraft || "";
+      if(key && craftTemplates[key]){
+        return craftTemplates[key].replaceAll("{COMPANY}", cName);
+      }
+      // pokud v orgu bude uložen vlastní text
+      if(org.certificateScope){
+        return org.certificateScope.replaceAll("{COMPANY}", cName);
+      }
+      // obecný text
+      return `${cName} získala certifikát STAVION.cz na základě ověření základních údajů, komunikace a přístupu k zákazníkům. Tento certifikát potvrzuje, že firma dlouhodobě plní své závazky vůči klientům a dodržuje dohodnuté standardy kvality.`;
+    }
+
+    let certLoaded = false;
+    let certExpired = false;
+    let companyNameForFile = "firma";
+
+    async function loadCertificate(){
+      const infoBox = $("infoBox");
+      const btnPDF = $("btnPDF");
+      const validFlagEl = $("validFlag");
+
+      const params = new URLSearchParams(window.location.search);
+      const orgId = params.get("org");
+
+      if(!orgId){
+        infoBox.innerHTML = `<div class="errorBox">Chybí parametr <code>?org=...</code>. Certifikát nelze načíst.</div>`;
+        return;
+      }
+
+      try{
+        const snap = await getDoc(doc(db,"orgs",orgId));
+        if(!snap.exists()){
+          infoBox.innerHTML = `<div class="errorBox">Firma s ID <strong>${orgId}</strong> nebyla nalezena.</div>`;
+          return;
+        }
+
+        const org = snap.data() || {};
+        const now = new Date();
+
+        const companyName =
+          org.name ||
+          org.companyName ||
+          org.legalName ||
+          orgId;
+
+        companyNameForFile = companyName || "firma";
+
+        const ico = org.ico || org.ic || "";
+        const dic = org.dic || org.dph || "";
+        const street = org.street || org.adresa || "";
+        const city = org.city || "";
+        const psc = org.psc || org.zip || "";
+        const phone = org.phone || org.tel || "";
+        const email = org.email || org.mail || "";
+
+        const addrParts = [];
+        if(street) addrParts.push(street);
+        if(psc || city){
+          addrParts.push(([psc, city].filter(Boolean).join(" ")).trim());
+        }
+        const address = addrParts.join(", ");
+
+        // certifikát – číslo a platnost
+        let issuedAtDate = new Date();
+        if(org.certificateIssuedAt){
+          if(typeof org.certificateIssuedAt.toDate === "function"){
+            issuedAtDate = org.certificateIssuedAt.toDate();
+          }else{
+            issuedAtDate = new Date(org.certificateIssuedAt);
+          }
+        }
+
+        let validToDate = null;
+        if(org.certificateValidTo){
+          if(typeof org.certificateValidTo.toDate === "function"){
+            validToDate = org.certificateValidTo.toDate();
+          }else{
+            validToDate = new Date(org.certificateValidTo);
+          }
+        }else{
+          validToDate = addOneYear(issuedAtDate);
+        }
+
+        const y = issuedAtDate.getFullYear();
+        const m = issuedAtDate.getMonth()+1;
+        const d = issuedAtDate.getDate();
+        const hh = issuedAtDate.getHours();
+        const mm = issuedAtDate.getMinutes();
+
+        // unikátní číslo z data+času vydání + kousku orgId
+        const autoNumber = `STV-${y}${pad2(m)}${pad2(d)}-${pad2(hh)}${pad2(mm)}-${orgId.substring(0,4).toUpperCase()}`;
+        const certNumber = org.certificateNumber || autoNumber;
+
+        certExpired = validToDate && (now.getTime() > validToDate.getTime());
+
+        // doplnění do panelu vlevo
+        let html = "";
+        html += `<div class="infoRow"><span>Firma:</span> <strong>${companyName}</strong></div>`;
+        html += `<div class="infoRow"><span>ID firmy:</span> <code>${orgId}</code></div>`;
+        html += `<div class="infoRow"><span>Číslo certifikátu:</span> <strong>${certNumber}</strong></div>`;
+        html += `<div class="infoRow"><span>Vydáno:</span> <strong>${formatCZ(issuedAtDate)}</strong></div>`;
+        html += `<div class="infoRow"><span>Platnost do:</span> <strong>${formatCZDate(validToDate)}</strong></div>`;
+
+        if(certExpired){
+          html += `<div class="badgeExpired">Certifikát je neplatný (po datu platnosti).</div>`;
+          $("panelIntro").textContent = "Certifikát této firmy je po datu platnosti.";
+          if(validFlagEl){
+            validFlagEl.textContent = "Certifikát je neplatný (po datu platnosti)";
+            validFlagEl.classList.remove("hidden");
+            validFlagEl.classList.add("expired");
+          }
+        }else{
+          html += `<div class="badgeValid">Certifikát je aktuálně platný.</div>`;
+          if(validFlagEl){
+            validFlagEl.textContent = "Certifikát je platný";
+            validFlagEl.classList.remove("hidden");
+            validFlagEl.classList.remove("expired");
+          }
+        }
+
+        infoBox.innerHTML = html;
+
+        // doplnění do hlavního certifikátu
+        $("issuerBrandOut").textContent = "STAVION.cz";
+        $("issuerBrandBoxOut").textContent = "STAVION.cz";
+        $("issuerNameOut").textContent = "Tomáš Karel";
+        $("issuerEmailOut").textContent = "info@stavion.cz";
+        $("issuerEmailBoxOut").textContent = "info@stavion.cz";
+        $("issuerPhoneOut").textContent = "";
+        $("issuerPhoneBoxOut").textContent = "—";
+
+        $("certNoOut").textContent = certNumber;
+        $("issuedAtOut").textContent = formatCZ(issuedAtDate);
+        $("issuedAtBoxOut").textContent = formatCZ(issuedAtDate);
+        $("validToOut").textContent = formatCZDate(validToDate);
+
+        // firma – blok
+        let kvHtml = `<div class="big">${companyName || "—"}</div>`;
+        if(ico){
+          kvHtml += `<div><span>IČO:</span> <strong>${ico}</strong></div>`;
+        }
+        if(dic){
+          kvHtml += `<div><span>DIČ:</span> <strong>${dic}</strong></div>`;
+        }
+        if(address){
+          kvHtml += `<div><span>Adresa:</span> <strong>${address}</strong></div>`;
+        }
+        if(phone){
+          kvHtml += `<div><span>Telefon:</span> <strong>${phone}</strong></div>`;
+        }
+        if(email){
+          kvHtml += `<div><span>E-mail:</span> <strong>${email}</strong></div>`;
+        }
+        $("companyKv").innerHTML = kvHtml;
+
+        // rozsah certifikace
+        const scopeText = buildScope(companyName, org);
+        $("scopeOut").innerHTML =
+          `<strong>Rozsah certifikace:</strong> <span>${scopeText}</span>`;
+
+        // případné logo firmy – pokud bys někdy ukládal URL loga do org.logoUrl
+        if(org.logoUrl){
+          const img = $("companyLogo");
+          img.src = org.logoUrl;
+          img.style.display = "block";
+          img.alt = `Logo firmy ${companyName}`;
+        }
+
+        certLoaded = true;
+        $("btnPDF").disabled = false;
+
+      }catch(err){
+        console.error(err);
+        $("infoBox").innerHTML =
+          `<div class="errorBox">Chyba při načítání certifikátu: ${err.message || err}</div>`;
+      }
+    }
+
+    // PDF export
+    async function exportPDF(){
+      if(!certLoaded){
+        alert("Certifikát ještě není načtený.");
+        return;
+      }
+
+      const el = $("paper");
+      const scale = 2.2;
+      const canvasPdf = await html2canvas(el, {
+        scale,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false
+      });
+
+      const imgData = canvasPdf.toDataURL("image/jpeg", 0.95);
+      const { jsPDF } = window.jspdf;
+
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+
+      pdf.addImage(imgData, "JPEG", 0, 0, pageW, pageH, undefined, "FAST");
+
+      const safeName = companyNameForFile
+        .replace(/[\\/:*?"<>|]+/g, "-")
+        .replace(/\s+/g," ")
+        .trim();
+
+      pdf.save(`CERTIFIKAT_${safeName || "firma"}_STAVION.pdf`);
+    }
+
+    $("btnPDF").addEventListener("click", exportPDF);
+
+    // přístup – stačí, že je uživatel přihlášený / nebo i nepřihlášený, cert se načte podle org
+    onAuthStateChanged(auth, user=>{
+      loadCertificate();
+    });
+  </script>
+</body>
+</html>

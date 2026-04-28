@@ -1,0 +1,89 @@
+================================================================================
+STAVION — Meta: GDPR / lead formulář + interní jednostránkový brief pro vedení
+Doplněk k: marketing/facebook/reklama-stavion-facebook.txt
+
+DŮLEŽITÉ: Texty níže nejsou právní poradenství. Právník / DPO musí schválit znění
+souladu s českým právem, zásadami ochrany osobních údajů na stavion.cz a smluvní
+návazností na Meta.
+================================================================================
+
+--------------------------------------------------------------------------------
+ČÁST A — Lead reklamy a Instant Form (Meta)
+
+A1) Co mít připravené před publikací
+
+   [ ] Aktuální **zásady ochrany osobních údajů** na webu (URL veřejně dostupná).
+   [ ] Uvedený **účel** zpracování údajů z formuláře (např. kontakt ohledně produktu).
+   [ ] **Doba uchování** osobních údajů nebo pravidlo (např. do odvolání souhlasu /
+       po dobu jednání o smlouvě — dle politiky firmy).
+   [ ] Jasný **přenos do CRM** / e-mailu — kdo data zpracovává u vás interně.
+
+A2) Odkazy v nastavení lead formuláře Meta
+
+   Meta typicky vyžaduje **odkaz na zásady ochrany osobních údajů** u lead ads.
+   Nahrazuj v Ads Manageru dynamicky `https://stavion.cz/...` skutečnou stránkou.
+
+A3) Pole formuláře — praktická minimalizace
+
+   Sbírej jen to, co opravdu použiješ: **jméno**, **e-mail**, volitelně **telefon**,
+   **název firmy**. Každé navíc pole snižuje dokončení formuláře — u B2B často stačí
+   e-mail + firma.
+
+A4) Souhlas a marketing (rozlišení)
+
+   Pokud chceš z leadu dělat **newsletter**, obvykle potřebuješ **samostatný souhlas**
+   nebo jiný právní základ — nedomýšlej si, že souhlas s kontaktem ohledně poptávky =
+   souhlas s hromadnými e-maily. Vyřeš s právníkem jednou větou v zásadách + v
+   checkboxu ve formuláři Meta (pokud platforma nabízí vlastní souhlasové pole).
+
+A5) Stahování leadů
+
+   Leady lze stahovat ručně nebo propojením (CRM, Zapier, vlastní integrace). Měj
+   **interní postup**: kdo lead přijme, do kdy volá zákazníkovi, kde se údaj ukládají,
+   kdy se mažou.
+
+A6) Zpracovatelské smlouvy
+
+   Zvážit postavení **Meta** v řetězci zpracování (obvykle máte vy vlastní zpracování
+   pro své účely; Meta jako poskytovatel platformy — podrobnosti v dokumentaci Meta a
+   vaší politice). U firem se sídlem v EU se obvykle řeší DPA / Standardní smluvní
+   doložky dle vaší compliance politiky.
+
+================================================================================
+ČÁST B — Interní brief pro vedení (1 strana — vyplň a předej)
+
+--------------------------------------------------------------------------------
+
+Projekt:          Reklama STAVION (Facebook / Instagram / Meta)
+Období / fáze:    např. 2026-Q2 — test 4–6 týdnů
+Odpovědná osoba:  _________________________
+
+1) Obchodní cíl
+   [ ] Povědomí o značce STAVION v ČR (stavba, řemesla)
+   [ ] Návštěvnost webu stavion.cz (kvalifikovaný traffic)
+   [ ] Lead (poptávka / kontakt)
+
+2) Rozpočet (orientačně)
+   Měsíční limit k utracení: __________ Kč
+   Celkový rámec testu:     __________ Kč
+   Pozn.: Meta účtuje denní rozpočet — pozor na kurz a DPH dle fakturace Meta.
+
+3) Co budeme reportovat
+   • Týdenně: utrata, kliky na odkaz, CTR, CPC, (počet leadů je-li cíl)
+   • Měsíčně: srovnání kreativ A/B, doporučení škálování / stop
+
+4) Předpoklady úspěchu (musí být zelené před startem)
+   [ ] Funkční landing / web na mobilu
+   [ ] Měření (Pixel nebo ekvivalent) ověřené v Events Manageru
+   [ ] Odkaz na zásady osobních údajů u lead kampaní
+   [ ] Schválené texty reklam a rozpočet
+
+5) Rizika / omezení (stručně pro management)
+   • Výkon závisí na kvalitě kreativy a cílení; první týdny jsou fáze učení.
+   • Změny algoritmu Meta — není stoprocentně předvídatelný ROAS jako u vyhledávání.
+   • Nutnost pravidelné údržby reklam a moderace komentářů.
+
+6) Rozhodnutí
+   Start kampaně dne _________    Podpis / schválení: __________
+
+================================================================================

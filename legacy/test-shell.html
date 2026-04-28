@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAVION test</title>
+
+<link rel="stylesheet" href="layout.css">
+<script src="layout.js" defer></script>
+
+</head>
+
+<body data-page-title="Test stránka" data-page-section="dashboard">
+
+<div id="app-shell"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  document.getElementById("page-content").innerHTML = `
+    <div class="card">
+      <h2>Funguje to 🎉</h2>
+      <p>Toto je první stránka napojená na STAVION layout.</p>
+    </div>
+  `;
+
+});
+</script>
+
+</body>
+</html>

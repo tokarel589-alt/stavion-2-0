@@ -1,0 +1,44 @@
+================================================================================
+STAVION — slovníček zkratek a pojmů Meta Ads (česky, orientační)
+Doplněk k: dil-4 (podrobněji metriky), export z Ads Manageru používá anglické hlavičky sloupců.
+
+Názvy přesných sloupců se mohou měnit rozhraním Meta — ověř v nápovědě při rozporu.
+================================================================================
+
+Základní doručování a cena
+   **Impressions (Imprese)** — kolikrát byl reklamní výdej započten jako zobrazení.
+   **Reach (Dosah)** — odhad unikátních uživatelů za období výkazu (ne úplně „tvrdé číslo“ osob).
+   **Frequency (Frekvence)** — průměr počtu zobrazení na osobu za období výkazu.
+   **CPM** — Cost per mille = cena za **tisíc** impresí (užitečné porovnávat kreativy při podobném dosahu).
+
+Interakce a kliky
+   **Clicks (rozšířené)** — celkové klikání v reklamní jednotce (včetně rozbalení profilu stránky apod.).
+   **Link clicks** — kliki vedoucí ven na vámi zadaný **URL** (užitečnější pro traffic kampaně).
+   **CTR** — Click-through rate — podíl kliků vůči impresím (Meta často ukazuje CTR pro „všechny kliky“
+            i zvlášť pro **odkaz** — čti popisek sloupce).
+   **CPC** — Cost per click — cena za jeden klik (obecně nebo **pro odkaz**, podle řádku ve výkazu).
+   **CPE** — Cost per engagement — u kampaní zaměřených na zapojení (lajky, komentáře dle nastavení).
+
+Konverze a výsledky
+   **Result / Results** — „výsledek“ podle zvoleného **cíle kampaně** — může být klik, landing view,
+                              lead formulář, konverze z Pixelu atd.; vždy čti definici výsledku u kampaně.
+   **CPA** — Cost per acquisition / action — často cena za **jednu konverzi výsledku** (záleží na definici).
+   **ROAS** — Return on ad spend — tržby / náklady; typičtěji u e-shopu — u SaaS/B2B se často používá
+               **náklad na lead / demo** pokud měříš kvalifikovaný kontakt ručně.
+   **Landing page views** — zobrazení cílové stránky po kliknutí — závislé na měření a rychlosti webu.
+
+Správa a struktura účtu
+   **Campaign** — Kampaň — nejvyšší úroveň cíle a rozpočtového stropu často zde nebo níže.
+   **Ad set / Sada inzerátů** — segment cílení, rozpočet u ABO plánování — publikum a placement.
+   **Ad / Inzerát** — konkrétní kombinace kreativy a textů.
+   **ABO vs CBO / Advantage campaign budget** — různé způsoby rozdělení rozpočtu (Meta rozhraní se mění;
+        pro STAVION platí řídit se aktuální dokumentací a vlastní strukturou v dil-3.)
+
+Analytické a technické zkratky (vedle Ads)
+   **Pixel / Meta Pixel** — skript měřící události na webu (např. PageView).
+   **CAPI / Conversions API** — serverové odesílání konverzí z backendu doplňkově k Pixelu (přesnější díky cookie limitům).
+
+Hlubší rozbor
+   Viz **dil-4-metriky-a-reporting.txt** — metriky podrobněji včetně červených vlajek.
+
+================================================================================

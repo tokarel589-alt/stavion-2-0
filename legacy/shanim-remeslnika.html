@@ -1,0 +1,2353 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Poptávkový formulář</title>
+  <meta name="theme-color" content="#ff6b00" />
+  <meta name="description" content="STAVION – poptávkový formulář pro vyhledání ověřených firem podle řemesla, lokality, okruhu a hodnocení." />
+
+  <style>
+    :root{
+      --orange:#ff6b00;
+      --orange2:#e25e00;
+      --dark:#0f0f11;
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+
+      --chip:#f2f4f7;
+      --soft:#fafbfc;
+      --soft2:#f1f5f9;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{color:inherit}
+    img{max-width:100%;display:block}
+    .container{width:min(1400px,94%);margin:0 auto}
+    .mono{font-family:var(--mono)}
+
+    header{
+      position:sticky;top:0;z-index:50;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      backdrop-filter:saturate(140%) blur(6px);
+    }
+    nav{
+      display:flex;align-items:center;gap:14px;
+      padding:10px 0;
+    }
+    .nav-left{
+      display:flex;align-items:center;gap:10px;
+      min-width:max-content;
+    }
+    .logo{
+      width:46px;height:46px;border-radius:12px;
+      background:linear-gradient(135deg, rgba(255,107,0,.14), rgba(255,107,0,.05));
+      border:1px solid rgba(255,107,0,.25);
+      display:grid;place-items:center;
+      overflow:hidden;
+    }
+    .logo img{width:34px;height:34px;object-fit:contain}
+    .brand{
+      text-decoration:none;
+      font-weight:900;
+      letter-spacing:.02em;
+      font-size:1rem;
+      display:flex;flex-direction:column;
+      line-height:1.1;
+    }
+    .brand small{
+      font-weight:700;
+      color:var(--muted);
+      font-size:.78rem;
+      letter-spacing:.01em;
+      margin-top:2px;
+    }
+
+    .hamburger{
+      display:none;
+      margin-left:auto;
+      background:none;
+      border:0;
+      cursor:pointer;
+      padding:10px;
+      border-radius:12px;
+    }
+    .hamburger:focus-visible{
+      outline:3px solid rgba(255,107,0,.35);
+      outline-offset:2px;
+    }
+    .hamburger span{
+      display:block;width:26px;height:3px;
+      background:var(--text);
+      margin:5px 0;border-radius:3px;
+      transition:.25s ease;
+    }
+
+    .nav-right{
+      margin-left:auto;
+      display:flex;align-items:center;gap:14px;
+      flex-wrap:wrap;justify-content:flex-end;
+    }
+    .nav-links{
+      list-style:none;
+      display:flex;align-items:center;gap:14px;
+      flex-wrap:wrap;
+    }
+    .nav-links a{
+      text-decoration:none;
+      font-weight:700;
+      font-size:.92rem;
+      color:var(--text);
+      padding:6px 2px;
+      border-bottom:2px solid transparent;
+    }
+    .nav-links a:hover{
+      color:var(--orange);
+      border-bottom-color:rgba(255,107,0,.55);
+    }
+
+    .nav-cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      gap:.55rem;
+      padding:.62rem 1.05rem;
+      border-radius:999px;
+      border:1px solid transparent;
+      background:var(--orange);
+      color:#fff;
+      text-decoration:none;
+      font-weight:900;
+      font-size:.92rem;
+      cursor:pointer;
+      box-shadow:0 10px 24px rgba(255,107,0,.22);
+      transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+      white-space:nowrap;
+    }
+    .btn:hover{background:var(--orange2);transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn.secondary{background:#111827;box-shadow:none}
+    .btn.secondary:hover{background:#0b1220}
+    .btn.ghost{
+      background:#fff;color:var(--text);border:1px solid var(--border);box-shadow:none;
+    }
+    .btn.ghost:hover{
+      border-color:rgba(255,107,0,.35);
+      color:var(--orange2);
+      transform:translateY(-1px);
+    }
+
+    .hero{
+      background:
+        radial-gradient(900px 480px at 10% 0%, rgba(255,107,0,.14), transparent 60%),
+        radial-gradient(700px 420px at 92% 10%, rgba(0,0,0,.06), transparent 55%),
+        linear-gradient(135deg,#fff, #fbfbfd);
+      border-bottom:1px solid var(--border);
+      padding:42px 0 28px 0;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:18px;
+      align-items:stretch;
+    }
+    .badge{
+      display:inline-flex;align-items:center;gap:.55rem;
+      padding:.35rem .8rem;border-radius:999px;
+      background:#fff7f0;border:1px solid rgba(255,107,0,.25);
+      color:#7a4a1a;font-weight:900;font-size:.86rem;width:max-content;
+    }
+    .badge .dot{
+      width:9px;height:9px;border-radius:50%;
+      background:var(--orange);
+      box-shadow:0 0 0 4px rgba(255,107,0,.16);
+    }
+    .hero h1{
+      margin-top:.8rem;
+      font-size:2.15rem;
+      line-height:1.07;
+      letter-spacing:-.02em;
+      color:var(--text);
+    }
+    .hero h1 b{color:var(--orange)}
+    .hero p{
+      margin-top:.75rem;
+      color:var(--muted);
+      font-size:1.02rem;
+      max-width:760px;
+    }
+    .hero-chips{
+      margin-top:1.1rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .chip{
+      display:inline-flex;align-items:center;gap:.5rem;
+      padding:.42rem .72rem;border-radius:999px;
+      background:var(--chip);border:1px solid var(--border);
+      color:#344054;font-weight:800;font-size:.86rem;
+    }
+    .chip svg{width:16px;height:16px;opacity:.85}
+
+    .hero-actions{
+      margin-top:1.2rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .hero-card{
+      background:#0b1220;
+      color:#fff;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow:0 18px 60px rgba(16,24,40,.16);
+      overflow:hidden;
+      height:100%;
+    }
+    .hero-card-inner{
+      padding:18px 18px 16px 18px;
+      background:
+        radial-gradient(560px 220px at 0% 0%, rgba(255,107,0,.22), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0));
+      height:100%;
+      display:flex;
+      flex-direction:column;
+    }
+    .hero-card-title{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      font-weight:900;letter-spacing:.01em;font-size:1.02rem;
+    }
+    .hero-card-title small{
+      font-weight:800;opacity:.78;font-size:.82rem;
+    }
+    .hero-card-list{
+      margin-top:.8rem;
+      list-style:none;
+      padding-left:0;
+      display:grid;
+      gap:.5rem;
+    }
+    .hero-card-list li{
+      padding-left:1.65rem;
+      position:relative;
+      font-size:.95rem;
+      opacity:.94;
+    }
+    .hero-card-list li::before{
+      content:"✓";
+      position:absolute;
+      left:0;top:0;
+      color:var(--orange);
+      font-weight:1000;
+    }
+
+    .section{padding:26px 0 56px}
+    .page-grid{
+      display:grid;
+      grid-template-columns:minmax(420px,.92fr) minmax(560px,1.28fr);
+      gap:18px;
+      align-items:start;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+
+    .section-title{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .section-title h2{
+      font-size:1.3rem;
+      letter-spacing:-.01em;
+      color:var(--text);
+    }
+    .section-title p{
+      color:var(--muted);
+      max-width:760px;
+      font-size:.97rem;
+      margin-top:4px;
+    }
+
+    .mini-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      padding:.34rem .72rem;
+      border-radius:999px;
+      background:var(--soft);
+      border:1px solid var(--border);
+      color:#344054;
+      font-weight:900;
+      font-size:.8rem;
+      width:max-content;
+    }
+
+    .form-section{
+      margin-top:18px;
+      padding-top:18px;
+      border-top:1px solid #eef2f6;
+    }
+    .form-section:first-of-type{
+      margin-top:0;
+      padding-top:0;
+      border-top:0;
+    }
+
+    h3.form-head{
+      font-size:1rem;
+      margin-bottom:8px;
+      letter-spacing:-.01em;
+    }
+    .muted{color:var(--muted)}
+
+    label{
+      display:block;
+      margin:10px 0 6px;
+      font-size:13px;
+      font-weight:700;
+      color:#475467;
+    }
+
+    input, textarea, select{
+      width:100%;
+      padding:12px 13px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      font-size:14px;
+      background:#fff;
+      color:var(--text);
+      transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    input::placeholder, textarea::placeholder{color:#98a2b3}
+    input:focus, textarea:focus, select:focus{
+      border-color:rgba(255,122,0,.65);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12);
+      outline:none;
+    }
+    textarea{min-height:120px;resize:vertical}
+
+    .twoCols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .threeCols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+    .inlineRadios{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:8px;
+    }
+    .inlineRadios label{
+      margin:0;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+      color:var(--text);
+      font-weight:700;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:10px 14px;
+    }
+    .inlineRadios input{
+      width:auto;margin:0;padding:0;accent-color:var(--orange);
+    }
+
+    .inlineCheck{
+      display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;
+      margin:10px 0 6px;padding:12px;border:1px solid var(--border);
+      border-radius:14px;background:#fafafa;
+    }
+    .inlineCheck input[type="checkbox"]{
+      width:18px;height:18px;margin:2px 0 0;accent-color:var(--orange);flex:0 0 auto;
+    }
+    .inlineCheck label{
+      margin:0;font-size:14px;color:var(--text);cursor:pointer;
+    }
+    .inlineCheck small{
+      width:100%;color:var(--muted);font-size:12px
+    }
+
+    #companyFields{
+      margin-top:10px;
+      padding:14px;
+      border-radius:16px;
+      background:linear-gradient(180deg,#fff,#fbfcfe);
+      border:1px solid var(--border);
+    }
+
+    .panelNote{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#fff7f0;
+      border:1px solid rgba(255,107,0,.18);
+      color:#9a3412;
+      font-size:13px;
+      white-space:pre-wrap;
+    }
+
+    .okMsg{
+      margin-top:10px;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#ecfdf3;
+      border:1px solid #bbf7d0;
+      font-size:13px;
+      color:#166534;
+      line-height:1.45;
+    }
+
+    .smallNote{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:12px;
+      line-height:1.55;
+    }
+
+    #selectedFirmInfo{
+      font-size:13px;
+      color:var(--muted);
+      margin:14px 0 4px;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#f8fafc;
+      border:1px solid var(--border);
+      display:none;
+    }
+
+    .submitBar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+      align-items:center;
+    }
+
+    button.actionMain{
+      display:inline-flex;align-items:center;justify-content:center;
+      gap:.55rem;
+      padding:.8rem 1.1rem;
+      border-radius:999px;
+      border:1px solid transparent;
+      background:var(--orange);
+      color:#fff;
+      text-decoration:none;
+      font-weight:900;
+      font-size:.93rem;
+      cursor:pointer;
+      box-shadow:0 10px 24px rgba(255,107,0,.22);
+      transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    button.actionMain:hover{background:var(--orange2);transform:translateY(-1px)}
+    button.actionMain:disabled, button.actionGhost:disabled{opacity:.62;cursor:not-allowed;transform:none}
+
+    button.actionGhost{
+      display:inline-flex;align-items:center;justify-content:center;
+      gap:.55rem;
+      padding:.72rem 1rem;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      font-weight:900;
+      font-size:.88rem;
+      cursor:pointer;
+      box-shadow:none;
+      transition:transform .15s ease, border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    button.actionGhost:hover{
+      border-color:rgba(255,107,0,.35);
+      color:var(--orange2);
+      transform:translateY(-1px);
+      background:#fffdf8;
+    }
+
+    .resultsTop{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .resultsTop h2{
+      font-size:1.25rem;
+      letter-spacing:-.01em;
+    }
+    .resultsTop p{
+      color:var(--muted);
+      font-size:.94rem;
+      max-width:650px;
+      margin-top:4px;
+    }
+
+    .results{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .resultSummary{
+      display:none;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#f8fafc;
+      border:1px solid var(--border);
+      font-size:13px;
+      color:#334155;
+      margin-bottom:14px;
+    }
+    .resultsToolbar{
+      display:none;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#fff;
+      border:1px solid var(--border);
+      margin-bottom:14px;
+    }
+    .resultsToolbar .left{
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    }
+    .resultsToolbar .right{
+      font-size:13px;color:var(--muted);
+    }
+
+    .firmCard{
+      border-radius:20px;
+      border:1px solid #e7ebf0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,1), rgba(250,252,255,1));
+      padding:18px;
+      box-shadow:0 12px 28px rgba(15,23,42,.06);
+      position:relative;
+      overflow:hidden;
+    }
+    .firmCard::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(420px 160px at 0% 0%, rgba(255,107,0,.07), transparent 60%);
+      pointer-events:none;
+    }
+
+    .firmTop{
+      position:relative;
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 220px;
+      gap:18px;
+      align-items:start;
+    }
+
+    .firmIdentity{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      min-width:0;
+    }
+
+    .firmCheck{
+      width:22px;
+      height:22px;
+      margin-top:12px;
+      accent-color:var(--orange);
+      cursor:pointer;
+      flex:0 0 auto;
+    }
+
+    .firmLogo{
+      width:56px;height:56px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      background:#fff;
+      flex:0 0 auto;
+      box-shadow:0 6px 16px rgba(16,24,40,.06);
+    }
+    .firmLogo img{width:100%;height:100%;object-fit:cover;display:block}
+    .firmLogo .fallback{
+      font-weight:900;
+      color:#334155;
+      font-size:14px;
+    }
+
+    .firmNameBlock{
+      min-width:0;
+      flex:1;
+    }
+    .firmName{
+      font-weight:1000;
+      line-height:1.16;
+      font-size:1.08rem;
+      color:#0f172a;
+      word-break:break-word;
+    }
+    .firmLegalName{
+      margin-top:4px;
+      font-size:12px;
+      color:#475467;
+      font-weight:800;
+      line-height:1.35;
+    }
+    .firmLegalName b{
+      color:#344054;
+      font-weight:1000;
+    }
+    .firmSub{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.3;
+      margin-top:6px;
+    }
+    .firmRating{
+      margin-top:8px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      font-size:12px;
+      color:#475467;
+      font-weight:700;
+    }
+    .stars{
+      color:#f59e0b;
+      letter-spacing:1px;
+      font-size:13px;
+    }
+
+    .certMiniWrap{
+      margin-top:10px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#fff7f0;
+      border:1px solid rgba(255,107,0,.16);
+      width:max-content;
+      max-width:100%;
+    }
+    .certMiniImg{
+      width:34px;
+      height:auto;
+      border-radius:8px;
+      background:#fff;
+      flex:0 0 auto;
+      box-shadow:0 4px 10px rgba(16,24,40,.05);
+    }
+    .certMiniText{
+      font-size:11px;
+      color:#9a3412;
+      font-weight:1000;
+      line-height:1.2;
+    }
+
+    .firmSide{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:flex-end;
+    }
+    .metaLine{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-end;
+      gap:6px;
+      width:100%;
+    }
+    .cap{
+      font-size:11px;
+      color:#6b7280;
+      text-align:right;
+      line-height:1.3;
+      max-width:220px;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:1000;
+      border:1px solid var(--border);
+      background:#fff;
+      color:#334155;
+    }
+    .pill.ok{border-color:rgba(18,183,106,.25); background:#f0fdf4;}
+    .pill.warn{border-color:rgba(247,144,9,.25); background:#fffbeb;}
+    .pill.bad{border-color:rgba(217,45,32,.25); background:#fef2f2;}
+    .dotMini{width:7px;height:7px;border-radius:50%}
+    .dotMini.ok{background:var(--ok)}
+    .dotMini.warn{background:var(--warn)}
+    .dotMini.bad{background:var(--danger)}
+
+    .firmTags{
+      position:relative;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin:14px 0 12px;
+      font-size:11px;
+    }
+    .tagChip{
+      padding:6px 10px;
+      border-radius:999px;
+      background:var(--chip);
+      border:1px solid var(--border);
+      color:#344054;
+      font-weight:900;
+    }
+
+    .firmBottom{
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      border-top:1px solid #edf2f7;
+      padding-top:12px;
+    }
+
+    .firmActions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+    }
+
+    .contactBox{
+      position:relative;
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#f8fafc;
+      border:1px solid var(--border);
+      font-size:13px;
+      display:none;
+      line-height:1.55;
+    }
+
+    .emptyResults{
+      padding:18px;
+      border:1px dashed var(--border);
+      border-radius:16px;
+      background:#fff;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    footer{
+      margin-top:10px;
+      padding:34px 0;
+      background:var(--dark);
+      color:#cbd5e1;
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:18px;
+      align-items:start;
+    }
+    .footer-brand{
+      display:flex; align-items:center; gap:12px;
+      margin-bottom:10px;
+    }
+    .footer-brand .logo{
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.10);
+    }
+    .footer-brand .brand{color:#fff}
+    .footer-brand .brand small{color:rgba(255,255,255,.65)}
+    .footer-links{
+      list-style:none;
+      display:grid;
+      gap:8px;
+      justify-items:start;
+    }
+    footer a{color:#fff; text-decoration:none}
+    footer a:hover{color:var(--orange)}
+    .copyright{
+      margin-top:14px;
+      color:rgba(255,255,255,.65);
+      font-size:.9rem;
+    }
+
+    @media (max-width: 1280px){
+      .container{width:min(1500px,96%)}
+      .page-grid{
+        grid-template-columns:minmax(380px,.9fr) minmax(480px,1.1fr);
+      }
+    }
+
+    @media (max-width: 1080px){
+      .hamburger{display:block}
+      nav{flex-wrap:wrap}
+      .nav-right{
+        display:none;
+        width:100%;
+        margin-left:0;
+        flex-direction:column;
+        align-items:flex-start;
+        gap:14px;
+        padding:10px 0 14px 0;
+        border-top:1px solid var(--border);
+      }
+      .nav-right.open{display:flex}
+      .nav-links{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:8px;
+        width:100%;
+      }
+      .nav-links a{padding:8px 4px; border-bottom:0}
+      .nav-cta{width:100%}
+      .nav-cta .btn{width:100%}
+      .hero-grid,.page-grid,.footer-grid{grid-template-columns:1fr}
+      .hero h1{font-size:2rem}
+    }
+
+    @media (max-width: 760px){
+      .twoCols,.threeCols{grid-template-columns:1fr}
+      .firmTop{grid-template-columns:1fr}
+      .firmSide,.metaLine{align-items:flex-start}
+      .cap{text-align:left;max-width:none}
+      .firmBottom{flex-direction:column;align-items:flex-start}
+      .resultsToolbar{align-items:flex-start}
+      .container{width:min(100%,95%)}
+      .card{padding:16px}
+      .firmCard{padding:14px}
+      .firmIdentity{gap:10px}
+      .firmLogo{width:50px;height:50px}
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <nav aria-label="Hlavní navigace">
+        <div class="nav-left">
+          <a href="index.html" class="logo" aria-label="STAVION domů">
+            <img src="media/stavion_logo.png" alt="STAVION logo">
+          </a>
+          <a href="index.html" class="brand">
+            STAVION.cz
+            <small>Ekosystém pro řízení zakázek</small>
+          </a>
+        </div>
+
+        <button class="hamburger" type="button" aria-label="Otevřít menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+
+        <div class="nav-right" id="mainNav">
+          <ul class="nav-links">
+            <li><a href="index.html#proc">Proč STAVION</a></li>
+            <li><a href="registrovane_firmy.html">Registrované firmy</a></li>
+            <li><a href="shanim-remeslnika.html">Poptávky</a></li>
+            <li><a href="shanim-praci.html">Sháním práci</a></li>
+            <li><a href="cenik.html">Ceník licencí</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+          </ul>
+
+          <div class="nav-cta">
+            <a class="btn ghost" href="ome.html">O mně</a>
+            <a class="btn secondary" href="remeslnici.html">Klientská zóna</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="badge"><span class="dot"></span> STAVION • veřejný poptávkový formulář</span>
+
+          <h1>
+            Najdi správné <b>firmy</b> podle <b>řemesla</b>, <b>lokality</b>, <b>okruhu</b> a <b>hodnocení</b>.
+          </h1>
+
+          <p>
+            Vyplň poptávku, zvol lokalitu a dojezdový okruh. STAVION zobrazí pouze zveřejněné firmy,
+            které odpovídají řemeslu a dávají smysl podle vzdálenosti, hodnocení a kapacity.
+          </p>
+
+          <div class="hero-chips" aria-label="Klíčové přínosy">
+            <span class="chip">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7L10 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Pouze zveřejněné firmy
+            </span>
+            <span class="chip">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-4.35 7-11a7 7 0 10-14 0c0 6.65 7 11 7 11z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg>
+              Filtr podle km
+            </span>
+            <span class="chip">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h18M12 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Hromadné odeslání
+            </span>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn secondary" href="#formular">Vyplnit poptávku</a>
+            <a class="btn ghost" href="registrovane_firmy.html">Registrované firmy</a>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Jak to funguje">
+          <div class="hero-card-inner">
+            <div class="hero-card-title">
+              <span>Jak to funguje</span>
+              <small>rychlý postup</small>
+            </div>
+
+            <ul class="hero-card-list">
+              <li><strong>Vybereš řemeslo</strong>, místo a okruh</li>
+              <li><strong>Označíš firmy</strong> přes checkbox nebo všechny zobrazené</li>
+              <li><strong>Vyplníš investor a stavbu</strong> pro budoucí převod do zakázky</li>
+              <li><strong>Firmám přijde lead</strong> i notifikace do STAVIONu</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="formular">
+    <div class="container">
+      <div class="page-grid">
+        <div class="card">
+          <div class="section-title">
+            <div>
+              <h2>Poptávkový formulář</h2>
+              <p>
+                Veřejný formulář obsahuje jen údaje, které dávají smysl před přijetím. Interní věci jako číslo zakázky
+                nebo finální termíny si doplní až konkrétní firma ve STAVIONu.
+              </p>
+            </div>
+            <span class="mini-badge">STAVION • veřejný formulář</span>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-head">Co poptáváte</h3>
+
+            <label for="fieldInput">Jaké řemeslo / službu hledáš?</label>
+            <input id="fieldInput" list="tradesList" placeholder="Začni psát např. podlahy, fasáda, instalatér…" />
+            <datalist id="tradesList"></datalist>
+
+            <div class="threeCols">
+              <div>
+                <label for="cityInput">Město realizace</label>
+                <input id="cityInput" type="text" placeholder="Např. Liberec" />
+              </div>
+              <div>
+                <label for="realPsc">PSČ realizace</label>
+                <input id="realPsc" type="text" inputmode="numeric" placeholder="Např. 46001" />
+              </div>
+              <div>
+                <label for="radiusSelect">Okruh vyhledávání</label>
+                <select id="radiusSelect">
+                  <option value="25">Do 25 km</option>
+                  <option value="10">Do 10 km</option>
+                  <option value="50" selected>Do 50 km</option>
+                  <option value="100">Do 100 km</option>
+                  <option value="0">Bez omezení</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="twoCols">
+              <div>
+                <label for="projectTitle">Název zakázky</label>
+                <input id="projectTitle" placeholder="Např. Rekonstrukce koupelny RD" />
+              </div>
+              <div>
+                <label for="projectPlace">Místo stavby (krátce)</label>
+                <input id="projectPlace" placeholder="Např. Liberec – Rochlice" />
+              </div>
+            </div>
+
+            <label for="demandText">Co potřebujete udělat</label>
+            <textarea id="demandText" placeholder="Stručně popište práce, rozsah, typ objektu…"></textarea>
+
+            <label for="siteType">Typ stavby / zakázky</label>
+            <input id="siteType" placeholder="Např. rekonstrukce RD, podlahy, voda-topo..." />
+
+            <div class="submitBar">
+              <button id="searchBtn" class="actionMain" type="button">Najít vhodné firmy</button>
+            </div>
+
+            <div id="searchMsg" class="panelNote" style="display:none;"></div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-head">Investor</h3>
+
+            <label>Poptávající</label>
+            <div class="inlineRadios">
+              <label><input type="radio" name="applicantType" value="person" checked /> Soukromá osoba</label>
+              <label><input type="radio" name="applicantType" value="company" /> Firma</label>
+            </div>
+
+            <div id="companyFields" style="display:none;">
+              <label for="companyName">Název firmy</label>
+              <input id="companyName" type="text" placeholder="Např. STAVION s.r.o." />
+
+              <div class="twoCols">
+                <div>
+                  <label for="companyIco">IČO (povinné)</label>
+                  <input id="companyIco" type="text" inputmode="numeric" placeholder="Např. 12345678" />
+                </div>
+                <div>
+                  <label for="companyDic">DIČ (nepovinné)</label>
+                  <input id="companyDic" type="text" placeholder="Např. CZ12345678" />
+                </div>
+              </div>
+            </div>
+
+            <div class="twoCols">
+              <div>
+                <label for="custFirstName">Jméno</label>
+                <input id="custFirstName" type="text" placeholder="Např. Jan" />
+              </div>
+              <div>
+                <label for="custLastName">Příjmení</label>
+                <input id="custLastName" type="text" placeholder="Např. Novák" />
+              </div>
+            </div>
+
+            <div class="twoCols">
+              <div>
+                <label for="invContact">Kontaktní osoba</label>
+                <input id="invContact" type="text" placeholder="Např. Jan Novák" />
+              </div>
+              <div>
+                <label for="invCountry">Stát</label>
+                <input id="invCountry" type="text" placeholder="Česká republika" value="Česká republika" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-head">Fakturační adresa</h3>
+
+            <div class="twoCols">
+              <div>
+                <label for="invStreet">Ulice</label>
+                <input id="invStreet" type="text" placeholder="Např. Hodkovická" />
+              </div>
+              <div>
+                <label for="invCp">Číslo popisné/orientační</label>
+                <input id="invCp" type="text" placeholder="Např. 408 / 12" />
+              </div>
+            </div>
+
+            <div class="twoCols">
+              <div>
+                <label for="invCity">Město</label>
+                <input id="invCity" type="text" placeholder="Např. Liberec" />
+              </div>
+              <div>
+                <label for="invPsc">PSČ</label>
+                <input id="invPsc" type="text" inputmode="numeric" placeholder="Např. 46001" />
+              </div>
+            </div>
+
+            <div class="twoCols">
+              <div>
+                <label for="custPhone">Telefon</label>
+                <input id="custPhone" type="text" placeholder="+420…" />
+              </div>
+              <div>
+                <label for="custEmail">E-mail</label>
+                <input id="custEmail" type="email" placeholder="Např. jan.novak@email.cz" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-head">Stavba</h3>
+
+            <div class="inlineCheck">
+              <input type="checkbox" id="siteSameAsInvestor" />
+              <label for="siteSameAsInvestor">Stavba je shodná s údaji investora</label>
+              <small>Po zaškrtnutí se adresa stavby automaticky převezme z adresy investora.</small>
+            </div>
+
+            <div class="twoCols">
+              <div>
+                <label for="siteCadastral">Katastr / obec</label>
+                <input id="siteCadastral" placeholder="Např. Zaříčany" />
+              </div>
+              <div>
+                <label for="siteParcel">Parcela / parcely</label>
+                <input id="siteParcel" class="mono" placeholder="Např. 123/45, 123/46" />
+              </div>
+            </div>
+
+            <div class="twoCols">
+              <div>
+                <label for="siteStreet">Ulice</label>
+                <input id="siteStreet" placeholder="Ulice" />
+              </div>
+              <div>
+                <label for="siteNo">Číslo popisné/orientační</label>
+                <input id="siteNo" placeholder="12/3" />
+              </div>
+            </div>
+
+            <div class="twoCols">
+              <div>
+                <label for="siteCity">Město</label>
+                <input id="siteCity" placeholder="Město" />
+              </div>
+              <div>
+                <label for="siteZip">PSČ</label>
+                <input id="siteZip" class="mono" placeholder="10000" />
+              </div>
+            </div>
+
+            <label for="siteNote">Poznámka ke stavbě</label>
+            <textarea id="siteNote" placeholder="Specifika stavby, přístup, klíče, návaznosti…"></textarea>
+
+            <label for="internalNote">Doplňující poznámka</label>
+            <textarea id="internalNote" placeholder="Další informace k poptávce…"></textarea>
+          </div>
+
+          <div id="selectedFirmInfo">
+            Vybrané firmy: <b id="selectedFirmName">0</b>
+          </div>
+
+          <div class="submitBar">
+            <button id="sendInquiryBtn" class="actionMain" type="button" disabled>
+              Odeslat poptávku vybraným firmám přes STAVION
+            </button>
+          </div>
+
+          <div id="inquiryMsg" class="okMsg" style="display:none;"></div>
+
+          <div class="smallNote">
+            Při odeslání se každé vybrané firmě vytvoří samostatný lead v
+            <span class="mono">orgs/{orgId}/leads</span> a samostatná notifikace v
+            <span class="mono">orgs/{orgId}/notificationsOutbox</span>.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="resultsTop">
+            <div>
+              <h2>Firmy, které odpovídají zadání</h2>
+              <p>
+                Zobrazují se jen firmy, které mají zveřejnění webu povolené a odpovídají řemeslu i lokalitě.
+              </p>
+            </div>
+            <span class="mini-badge">Výběr podle lokality</span>
+          </div>
+
+          <div id="resultSummary" class="resultSummary"></div>
+
+          <div id="resultsToolbar" class="resultsToolbar">
+            <div class="left">
+              <div class="inlineCheck" style="margin:0;padding:8px 12px;">
+                <input type="checkbox" id="selectAllVisible" />
+                <label for="selectAllVisible">Vybrat všechny zobrazené firmy</label>
+              </div>
+            </div>
+            <div class="right">
+              Označené firmy se odešlou najednou.
+            </div>
+          </div>
+
+          <div id="results" class="results">
+            <div class="emptyResults">
+              Zatím nejsou vyhledané žádné firmy. Vyplň vlevo řemeslo, lokalitu a klikni na
+              <b>Najít vhodné firmy</b>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <div class="logo" aria-hidden="true">
+              <img src="media/stavion_logo.png" alt="">
+            </div>
+            <div class="brand">
+              STAVION.cz
+              <small>Ekosystém pro zakázky, dokumenty a řízení firmy</small>
+            </div>
+          </div>
+          <div class="muted" style="color:rgba(255,255,255,.70); max-width:720px;">
+            STAVION propojuje zakázky, dokumenty, firmy i poptávky do jednoho prostředí.
+          </div>
+          <div class="copyright">© <span id="y"></span> STAVION.cz</div>
+        </div>
+
+        <div>
+          <ul class="footer-links" aria-label="Odkazy">
+            <li><a href="index.html">Domů</a></li>
+            <li><a href="ome.html">O mně</a></li>
+            <li><a href="remeslnici.html">Klientská zóna</a></li>
+            <li><a href="registrovane_firmy.html">Registrované firmy</a></li>
+            <li><a href="shanim-remeslnika.html">Poptávky</a></li>
+            <li><a href="shanim-praci.html">Sháním práci</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    const burger = document.querySelector('.hamburger');
+    const navRight = document.querySelector('.nav-right');
+
+    burger.addEventListener('click', () => {
+      const opened = navRight.classList.toggle('open');
+      burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
+    });
+
+    navRight.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.matchMedia('(max-width: 1080px)').matches) {
+          navRight.classList.remove('open');
+          burger.setAttribute('aria-expanded','false');
+        }
+      });
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      doc,
+      getDoc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+      authDomain: "stavion.firebaseapp.com",
+      projectId: "stavion",
+      storageBucket: "stavion.firebasestorage.app",
+      messagingSenderId: "216853535480",
+      appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app);
+
+    const MAPY_API_KEY = "npaVYkfz-EhoA8iq9UkUfI2tf-4GjWMGhHf1Wmgs08w";
+    const CERT_BADGE_SRC = "media/certifikat.png";
+
+    function distanceKm(lat1, lon1, lat2, lon2){
+      const R = 6371;
+      const toRad = (x) => (x * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat/2)**2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function krajZRegionalStructure(regionalStructure){
+      const arr = Array.isArray(regionalStructure) ? regionalStructure : [];
+      const regions = arr.filter(x => x && x.type === "regional.region" && x.name);
+      if(!regions.length) return "";
+      return String(regions[regions.length - 1].name || "").trim();
+    }
+
+    async function geocodePlace(city, zip){
+      const q = [zip, city].filter(Boolean).join(" ").trim();
+      if(!q) throw new Error("Chybí dotaz pro geokódování.");
+
+      const url =
+        "https://api.mapy.com/v1/geocode"
+        + "?query=" + encodeURIComponent(q)
+        + "&lang=cs"
+        + "&limit=1"
+        + "&locality=cz"
+        + "&type=" + encodeURIComponent("regional.address")
+        + "&type=" + encodeURIComponent("regional.municipality")
+        + "&type=" + encodeURIComponent("regional.municipality_part")
+        + "&type=" + encodeURIComponent("regional.region")
+        + "&apikey=" + encodeURIComponent(MAPY_API_KEY);
+
+      const r = await fetch(url);
+      if(!r.ok) throw new Error("Mapy geocode chyba: HTTP " + r.status);
+      const data = await r.json();
+
+      const item = data?.items?.[0];
+      if(!item?.position) throw new Error("Mapy geocode: místo nenalezeno.");
+
+      const lat = Number(item.position.lat);
+      const lon = Number(item.position.lon);
+      if(!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error("Mapy geocode: neplatné souřadnice.");
+
+      return {
+        lat, lon,
+        kraj: krajZRegionalStructure(item.regionalStructure),
+        label: item.location || item.name || ""
+      };
+    }
+
+    function normalizeTradeName(s){
+      return String(s || "")
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+        .replace(/\s+/g," ")
+        .trim();
+    }
+
+    function normalizeText(s){
+      return String(s || "")
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+        .replace(/\s+/g," ")
+        .trim();
+    }
+
+    function normalizeZip(s){
+      return String(s || "").replace(/\s+/g,"").replace(/[^\d]/g,"").trim();
+    }
+
+    function safeStr(v){
+      return (v == null) ? "" : String(v).trim();
+    }
+
+    function getFirmNames(data){
+      const tradeName = safeStr(data?.tradeName);
+      const legalName = safeStr(data?.legalName);
+      const name = safeStr(data?.name);
+
+      const primary = tradeName || legalName || name || "Neznámá firma";
+
+      let secondary = "";
+      if(tradeName){
+        if(legalName && normalizeText(legalName) !== normalizeText(tradeName)) secondary = legalName;
+        else if(name && normalizeText(name) !== normalizeText(tradeName)) secondary = name;
+      }else if(legalName && name && normalizeText(name) !== normalizeText(legalName)){
+        secondary = name;
+      }
+
+      return { primary, secondary };
+    }
+
+    function getFirmLogoUrl(data){
+      return safeStr(data?.logoUrl) || safeStr(data?.logoURL) || safeStr(data?.logo) || safeStr(data?.brandLogoUrl);
+    }
+
+    function initialsFromName(n){
+      const parts = safeStr(n).split(/\s+/).filter(Boolean);
+      const a = parts[0]?.[0] || "S";
+      const b = parts[1]?.[0] || "";
+      return (a + b).toUpperCase();
+    }
+
+    function capacityPill(status){
+      if(status === "closed") return { cls:"bad", text:"Kapacita: plně obsazeno" };
+      if(status === "limited") return { cls:"warn", text:"Kapacita: omezená" };
+      return { cls:"ok", text:"Kapacita: přijímáme" };
+    }
+
+    function starText(avg){
+      const a = Math.max(0, Math.min(5, Number(avg || 0)));
+      const full = Math.round(a);
+      return "★★★★★".slice(0, full) + "☆☆☆☆☆".slice(0, 5 - full);
+    }
+
+    function isPublishedOnWeb(data){
+      const vals = [
+        data?.publish,
+        data?.published,
+        data?.webPublished,
+        data?.visibleOnWeb,
+        data?.showOnWeb,
+        data?.webVisible,
+        data?.isPublished,
+        data?.publicVisible,
+        data?.publicListing
+      ];
+      return vals.some(v => v === true);
+    }
+
+    function toJsDate(v){
+      try{
+        if(!v) return null;
+        if(typeof v?.toDate === "function") return v.toDate();
+        if(v instanceof Date) return v;
+        if(typeof v === "string" || typeof v === "number"){
+          const d = new Date(v);
+          return Number.isNaN(d.getTime()) ? null : d;
+        }
+        return null;
+      }catch(_){
+        return null;
+      }
+    }
+
+    function isTodayOrFuture(v){
+      const d = toJsDate(v);
+      if(!d) return true;
+      const target = new Date(d);
+      target.setHours(0,0,0,0);
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      return target >= today;
+    }
+
+    function hasActiveCertificate(data){
+      const certified = data?.certified === true;
+      const certNum = safeStr(data?.certificateNumber);
+      const certTitle = safeStr(data?.certificateTitle);
+      const validUntil = data?.certificateValidUntil || null;
+
+      if(certified) return isTodayOrFuture(validUntil);
+      if(certNum || certTitle) return isTodayOrFuture(validUntil);
+      return false;
+    }
+
+    const fieldInput       = document.getElementById("fieldInput");
+    const cityInput        = document.getElementById("cityInput");
+    const realPscInput     = document.getElementById("realPsc");
+    const radiusSelect     = document.getElementById("radiusSelect");
+    const projectTitle     = document.getElementById("projectTitle");
+    const projectPlace     = document.getElementById("projectPlace");
+    const demandTextInput  = document.getElementById("demandText");
+    const siteTypeInput    = document.getElementById("siteType");
+
+    const searchBtn        = document.getElementById("searchBtn");
+    const searchMsg        = document.getElementById("searchMsg");
+    const resultsEl        = document.getElementById("results");
+    const resultSummary    = document.getElementById("resultSummary");
+    const resultsToolbar   = document.getElementById("resultsToolbar");
+    const selectAllVisible = document.getElementById("selectAllVisible");
+    const tradesListEl     = document.getElementById("tradesList");
+
+    const applicantTypeInputs = document.querySelectorAll("input[name='applicantType']");
+    const companyFieldsBox = document.getElementById("companyFields");
+    const companyNameInput = document.getElementById("companyName");
+    const companyIcoInput  = document.getElementById("companyIco");
+    const companyDicInput  = document.getElementById("companyDic");
+
+    const custFirstName = document.getElementById("custFirstName");
+    const custLastName  = document.getElementById("custLastName");
+    const invContact    = document.getElementById("invContact");
+    const invCountry    = document.getElementById("invCountry");
+
+    const invStreetInput = document.getElementById("invStreet");
+    const invCpInput     = document.getElementById("invCp");
+    const invCityInput   = document.getElementById("invCity");
+    const invPscInput    = document.getElementById("invPsc");
+
+    const custPhone      = document.getElementById("custPhone");
+    const custEmail      = document.getElementById("custEmail");
+
+    const siteSameAsInvestor = document.getElementById("siteSameAsInvestor");
+    const siteCadastral  = document.getElementById("siteCadastral");
+    const siteStreet     = document.getElementById("siteStreet");
+    const siteNo         = document.getElementById("siteNo");
+    const siteCity       = document.getElementById("siteCity");
+    const siteZip        = document.getElementById("siteZip");
+    const siteParcel     = document.getElementById("siteParcel");
+    const siteNote       = document.getElementById("siteNote");
+    const internalNote   = document.getElementById("internalNote");
+
+    const selectedFirmInfo = document.getElementById("selectedFirmInfo");
+    const selectedFirmName = document.getElementById("selectedFirmName");
+    const sendInquiryBtn   = document.getElementById("sendInquiryBtn");
+    const inquiryMsg       = document.getElementById("inquiryMsg");
+
+    let currentResults = [];
+    const selectedOrgIds = new Set();
+
+    function getApplicantType(){
+      const el = document.querySelector("input[name='applicantType']:checked");
+      return el ? el.value : "person";
+    }
+
+    function syncSiteAddressIfChecked(){
+      if(!siteSameAsInvestor.checked) return;
+      siteStreet.value = invStreetInput.value.trim();
+      siteNo.value = invCpInput.value.trim();
+      siteCity.value = invCityInput.value.trim();
+      siteZip.value = invPscInput.value.trim();
+    }
+
+    [invStreetInput, invCpInput, invCityInput, invPscInput].forEach(el => {
+      el.addEventListener("input", syncSiteAddressIfChecked);
+      el.addEventListener("change", syncSiteAddressIfChecked);
+    });
+
+    siteSameAsInvestor.addEventListener("change", () => {
+      if(siteSameAsInvestor.checked) syncSiteAddressIfChecked();
+    });
+
+    applicantTypeInputs.forEach(radio => {
+      radio.addEventListener("change", () => {
+        const isCompany = getApplicantType() === "company";
+        companyFieldsBox.style.display = isCompany ? "block" : "none";
+        if(!isCompany){
+          companyNameInput.value = "";
+          companyIcoInput.value = "";
+          companyDicInput.value = "";
+        }
+      });
+    });
+
+    const DEFAULT_TRADES = [
+      "Kompletní stavební práce – dům na klíč",
+      "Hrubá stavba",
+      "Zednické práce",
+      "Sádrokartonářské práce",
+      "Fasády a zateplení",
+      "Podlahářské práce",
+      "Anhydritové potěry",
+      "Betonové podlahy",
+      "Obkladačské práce",
+      "Rekonstrukce bytů",
+      "Rekonstrukce domů",
+      "Rekonstrukce koupelen",
+      "Malířské a lakýrnické práce",
+      "Elektroinstalace",
+      "Revize elektro",
+      "Instalatér",
+      "Voda – topení – plyn",
+      "Montáž tepelných čerpadel",
+      "Montáž klimatizací",
+      "Tesařské práce",
+      "Pokrývačské práce",
+      "Klempířské práce",
+      "Montáž oken a dveří",
+      "Truhlářské práce",
+      "Zámečnické práce",
+      "Svářečské práce",
+      "Výkopové a zemní práce",
+      "Demoliční práce",
+      "Stavební dozor / technický dozor investora",
+      "Projektant – pozemní stavby",
+      "Geodetické práce",
+      "Instalace fotovoltaiky",
+      "Úklid staveb po realizaci"
+    ];
+
+    let allTrades = [...DEFAULT_TRADES];
+
+    function renderTradesDatalist(){
+      tradesListEl.innerHTML = "";
+      allTrades.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        tradesListEl.appendChild(opt);
+      });
+    }
+
+    async function loadTradesFromDb(){
+      try{
+        const snap = await getDoc(doc(db,"meta","trades"));
+        if(snap.exists()){
+          const data = snap.data();
+          if(Array.isArray(data.trades)){
+            const merged = [...DEFAULT_TRADES];
+            const seen = new Set(merged.map(normalizeTradeName));
+            data.trades.forEach(t => {
+              const text = safeStr(t);
+              if(!text) return;
+              const norm = normalizeTradeName(text);
+              if(!seen.has(norm)){
+                merged.push(text);
+                seen.add(norm);
+              }
+            });
+            allTrades = merged;
+          }
+        }
+      }catch(e){
+        console.warn("Nepodařilo se načíst meta/trades:", e);
+      }
+      renderTradesDatalist();
+    }
+
+    renderTradesDatalist();
+    loadTradesFromDb();
+
+    function showSearchMsg(msg){
+      if(!msg){
+        searchMsg.style.display = "none";
+        searchMsg.textContent = "";
+      }else{
+        searchMsg.style.display = "block";
+        searchMsg.textContent = msg;
+      }
+    }
+
+    function showInquiryMsg(msg, ok = true){
+      inquiryMsg.style.display = "block";
+      inquiryMsg.style.background = ok ? "#ecfdf3" : "#fef2f2";
+      inquiryMsg.style.borderColor = ok ? "#bbf7d0" : "rgba(217,45,32,.25)";
+      inquiryMsg.style.color = ok ? "#166534" : "#7f1d1d";
+      inquiryMsg.textContent = msg;
+    }
+
+    function updateSelectedSummary(){
+      const count = selectedOrgIds.size;
+
+      if(count > 0){
+        selectedFirmName.textContent = String(count);
+        selectedFirmInfo.style.display = "block";
+        sendInquiryBtn.disabled = false;
+      }else{
+        selectedFirmName.textContent = "0";
+        selectedFirmInfo.style.display = "none";
+        sendInquiryBtn.disabled = true;
+      }
+
+      if(currentResults.length){
+        const visibleIds = currentResults.map(f => f.orgId);
+        const allSelected = visibleIds.length > 0 && visibleIds.every(id => selectedOrgIds.has(id));
+        selectAllVisible.checked = allSelected;
+      }else{
+        selectAllVisible.checked = false;
+      }
+    }
+
+    selectAllVisible.addEventListener("change", () => {
+      if(selectAllVisible.checked){
+        currentResults.forEach(f => selectedOrgIds.add(f.orgId));
+      }else{
+        currentResults.forEach(f => selectedOrgIds.delete(f.orgId));
+      }
+
+      document.querySelectorAll(".firmCheck").forEach(ch => {
+        ch.checked = selectAllVisible.checked;
+      });
+
+      updateSelectedSummary();
+    });
+
+    function renderResults(firms, searchMeta = {}){
+      resultsEl.innerHTML = "";
+      currentResults = firms.slice();
+      selectedOrgIds.clear();
+      updateSelectedSummary();
+      inquiryMsg.style.display = "none";
+
+      if(searchMeta.summary){
+        resultSummary.style.display = "block";
+        resultSummary.textContent = searchMeta.summary;
+      }else{
+        resultSummary.style.display = "none";
+        resultSummary.textContent = "";
+      }
+
+      resultsToolbar.style.display = firms.length ? "flex" : "none";
+
+      if(!firms.length){
+        const div = document.createElement("div");
+        div.className = "emptyResults";
+        div.textContent = "Pro zadané řemeslo a lokalitu jsme nenašli žádnou zveřejněnou firmu. Zkus rozšířit okruh nebo upravit řemeslo.";
+        resultsEl.appendChild(div);
+        return;
+      }
+
+      firms.forEach(firm => {
+        const card = document.createElement("div");
+        card.className = "firmCard";
+
+        const top = document.createElement("div");
+        top.className = "firmTop";
+
+        const identity = document.createElement("div");
+        identity.className = "firmIdentity";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "firmCheck";
+        checkbox.checked = selectedOrgIds.has(firm.orgId);
+        checkbox.addEventListener("change", () => {
+          if(checkbox.checked) selectedOrgIds.add(firm.orgId);
+          else selectedOrgIds.delete(firm.orgId);
+          updateSelectedSummary();
+        });
+
+        const logoBox = document.createElement("div");
+        logoBox.className = "firmLogo";
+        const logoUrl = firm.logoUrl;
+
+        if(logoUrl){
+          const img = document.createElement("img");
+          img.src = logoUrl;
+          img.alt = firm.primaryName;
+          img.referrerPolicy = "no-referrer";
+          img.onerror = () => {
+            logoBox.innerHTML = "";
+            const fb = document.createElement("div");
+            fb.className = "fallback";
+            fb.textContent = initialsFromName(firm.primaryName);
+            logoBox.appendChild(fb);
+          };
+          logoBox.appendChild(img);
+        }else{
+          const fb = document.createElement("div");
+          fb.className = "fallback";
+          fb.textContent = initialsFromName(firm.primaryName);
+          logoBox.appendChild(fb);
+        }
+
+        const textWrap = document.createElement("div");
+        textWrap.className = "firmNameBlock";
+
+        const name = document.createElement("div");
+        name.className = "firmName";
+        name.title = firm.primaryName;
+        name.textContent = firm.primaryName;
+        textWrap.appendChild(name);
+
+        if(firm.secondaryName){
+          const legal = document.createElement("div");
+          legal.className = "firmLegalName";
+          legal.innerHTML = `<b>Provozovatel:</b> ${firm.secondaryName}`;
+          textWrap.appendChild(legal);
+        }
+
+        const sub = document.createElement("div");
+        sub.className = "firmSub";
+        sub.textContent = firm.departureCity ? firm.departureCity : "Místo výjezdu neuvedeno";
+        textWrap.appendChild(sub);
+
+        const rating = document.createElement("div");
+        rating.className = "firmRating";
+        rating.innerHTML = `
+          <span class="stars">${starText(firm.ratingAverage)}</span>
+          <span>${firm.ratingAverage.toFixed(1)}</span>
+          <span>(${firm.ratingCount} hodnocení)</span>
+          <span>•</span>
+          <span>${firm.completedProjects} dokončených zakázek</span>
+        `;
+        textWrap.appendChild(rating);
+
+        if(firm.isCertified){
+          const certMiniWrap = document.createElement("div");
+          certMiniWrap.className = "certMiniWrap";
+
+          const certMiniImg = document.createElement("img");
+          certMiniImg.className = "certMiniImg";
+          certMiniImg.src = CERT_BADGE_SRC;
+          certMiniImg.alt = "Ověřená firma STAVION";
+
+          const certMiniText = document.createElement("div");
+          certMiniText.className = "certMiniText";
+          certMiniText.textContent = "Ověřená firma STAVION";
+
+          certMiniWrap.appendChild(certMiniImg);
+          certMiniWrap.appendChild(certMiniText);
+          textWrap.appendChild(certMiniWrap);
+        }
+
+        identity.appendChild(checkbox);
+        identity.appendChild(logoBox);
+        identity.appendChild(textWrap);
+
+        const side = document.createElement("div");
+        side.className = "firmSide";
+
+        const metaLine = document.createElement("div");
+        metaLine.className = "metaLine";
+
+        const capInfo = capacityPill(firm.capacityStatus);
+        const capPill = document.createElement("div");
+        capPill.className = "pill " + capInfo.cls;
+
+        const dot = document.createElement("span");
+        dot.className = "dotMini " + capInfo.cls;
+
+        const txt = document.createElement("span");
+        txt.textContent = capInfo.text;
+
+        capPill.appendChild(dot);
+        capPill.appendChild(txt);
+
+        const capText = document.createElement("div");
+        capText.className = "cap";
+        capText.textContent = firm.capacityStatus === "closed"
+          ? "Doporučení: zkus i jiné firmy, nebo změň lokalitu."
+          : firm.capacityStatus === "limited"
+            ? "Po domluvě – odpověď může být pomalejší."
+            : "Ideální pro rychlou poptávku.";
+
+        metaLine.appendChild(capPill);
+        metaLine.appendChild(capText);
+        side.appendChild(metaLine);
+
+        top.appendChild(identity);
+        top.appendChild(side);
+
+        const tagsDiv = document.createElement("div");
+        tagsDiv.className = "firmTags";
+
+        const t1 = document.createElement("div");
+        t1.className = "tagChip";
+        t1.textContent = "Řemeslo: " + firm.matchedField;
+        tagsDiv.appendChild(t1);
+
+        const t2 = document.createElement("div");
+        t2.className = "tagChip";
+        t2.textContent = "Působnost: " + firm.scopeLabel;
+        tagsDiv.appendChild(t2);
+
+        if(typeof firm.distanceKm === "number"){
+          const t3 = document.createElement("div");
+          t3.className = "tagChip";
+          t3.textContent = "Vzdálenost: ~" + Math.round(firm.distanceKm) + " km";
+          tagsDiv.appendChild(t3);
+        }
+
+        const bottom = document.createElement("div");
+        bottom.className = "firmBottom";
+
+        const actions = document.createElement("div");
+        actions.className = "firmActions";
+
+        const contactBtn = document.createElement("button");
+        contactBtn.type = "button";
+        contactBtn.className = "actionGhost";
+        contactBtn.textContent = "Zobrazit kontakt";
+
+        const quickSelectBtn = document.createElement("button");
+        quickSelectBtn.type = "button";
+        quickSelectBtn.className = "actionMain";
+        quickSelectBtn.textContent = "Vybrat firmu";
+        quickSelectBtn.addEventListener("click", () => {
+          checkbox.checked = true;
+          selectedOrgIds.add(firm.orgId);
+          updateSelectedSummary();
+          window.scrollTo({ top: document.getElementById("selectedFirmInfo").offsetTop - 120, behavior:"smooth" });
+        });
+
+        actions.appendChild(contactBtn);
+        actions.appendChild(quickSelectBtn);
+        bottom.appendChild(actions);
+
+        const contactBox = document.createElement("div");
+        contactBox.className = "contactBox";
+        contactBox.innerHTML =
+          (firm.phone ? "<div>Telefon: <b>" + firm.phone + "</b></div>" : "<div>Telefon: <span style='color:#6b7280'>neuvedeno</span></div>") +
+          (firm.contactEmail ? "<div>E-mail: <b>" + firm.contactEmail + "</b></div>" : "<div>E-mail: <span style='color:#6b7280'>neuvedeno</span></div>") +
+          "<div class='smallNote'>Při kontaktu se můžeš odkázat na STAVION.cz.</div>";
+
+        contactBtn.onclick = () => {
+          contactBox.style.display = contactBox.style.display === "none" || !contactBox.style.display ? "block" : "none";
+        };
+
+        card.appendChild(top);
+        card.appendChild(tagsDiv);
+        card.appendChild(bottom);
+        card.appendChild(contactBox);
+
+        resultsEl.appendChild(card);
+      });
+    }
+
+    async function searchFirms(){
+      showSearchMsg("");
+      resultsEl.innerHTML = "";
+      resultSummary.style.display = "none";
+      resultSummary.textContent = "";
+      resultsToolbar.style.display = "none";
+
+      const fieldVal = safeStr(fieldInput.value);
+      const cityVal  = safeStr(cityInput.value);
+      const zipVal   = normalizeZip(realPscInput.value);
+      const radiusKm = Number(radiusSelect.value || "50");
+
+      if(!fieldVal){
+        showSearchMsg("Vyber nebo napiš řemeslo, které poptáváš.");
+        return;
+      }
+      if(!cityVal){
+        showSearchMsg("Zadej město realizace, aby šlo vybrat správné firmy.");
+        return;
+      }
+
+      searchBtn.disabled = true;
+      showSearchMsg("Hledám firmy podle zadaných parametrů…");
+
+      const fieldNorm = normalizeTradeName(fieldVal);
+      const cityNorm  = normalizeText(cityVal);
+
+      let dest = null;
+      let geoWarn = false;
+
+      try{
+        dest = await geocodePlace(cityVal, zipVal);
+      }catch(e){
+        console.warn(e);
+        geoWarn = true;
+      }
+
+      try{
+        const snap = await getDocs(collection(db, "orgs"));
+        const firms = [];
+
+        snap.forEach(docSnap => {
+          const data = docSnap.data() || {};
+
+          if(!isPublishedOnWeb(data)) return;
+          if(data?.active !== true) return;
+          if(data?.adminVerified !== true) return;
+
+          const services = Array.isArray(data.services) ? data.services : [];
+          if(!services.length) return;
+
+          const depCity = safeStr(data?.departure?.city);
+          const depZip  = safeStr(data?.departure?.zip);
+          const depText = [depCity, depZip].filter(Boolean).join(" ");
+          const depCityNorm = normalizeText(depCity);
+
+          const depLat =
+            (typeof data?.departure?.lat === "number") ? data.departure.lat :
+            (typeof data?.location?.lat === "number") ? data.location.lat :
+            null;
+
+          const depLon =
+            (typeof data?.departure?.lon === "number") ? data.departure.lon :
+            (typeof data?.departure?.lng === "number") ? data.departure.lng :
+            (typeof data?.location?.lon === "number") ? data.location.lon :
+            (typeof data?.location?.lng === "number") ? data.location.lng :
+            null;
+
+          const firmNames = getFirmNames(data);
+          const logoUrl  = getFirmLogoUrl(data);
+
+          const phone = safeStr(data.phone);
+          const contactEmail = safeStr(data.contactEmail || data.email);
+
+          const ratingAverage = Number(data?.rating?.average ?? data?.ratingAverage ?? 0) || 0;
+          const ratingCount = Number(data?.rating?.count ?? data?.ratingCount ?? 0) || 0;
+          const completedProjects = Number(data?.stats?.completedProjects ?? data?.completedProjects ?? 0) || 0;
+          const certified = hasActiveCertificate(data);
+
+          let matched = null;
+
+          for(const s of services){
+            const serviceField = safeStr(s?.field);
+            const fNorm = normalizeTradeName(serviceField);
+            if(!fNorm || fNorm !== fieldNorm) continue;
+
+            const regions = Array.isArray(s?.regions)
+              ? s.regions.map(x => safeStr(x)).filter(Boolean)
+              : [];
+            const regionsNorm = regions.map(r => normalizeText(r));
+
+            const wholeCountry = !!s?.wholeCountry || s?.scopeMode === "country";
+            const rawScopeMode = safeStr(s?.scopeMode);
+
+            let scopeMode = rawScopeMode;
+            if(!scopeMode){
+              if(wholeCountry) scopeMode = "country";
+              else if(regions.length) scopeMode = "regions";
+              else scopeMode = "radius";
+            }
+
+            let distKm = null;
+            if(
+              dest &&
+              Number.isFinite(dest.lat) &&
+              Number.isFinite(dest.lon) &&
+              Number.isFinite(depLat) &&
+              Number.isFinite(depLon)
+            ){
+              distKm = distanceKm(depLat, depLon, dest.lat, dest.lon);
+            }
+
+            const sameCity = !!cityNorm && !!depCityNorm && cityNorm === depCityNorm;
+            const destKrajNorm = dest?.kraj ? normalizeText(dest.kraj) : "";
+            const regionMatch = !!destKrajNorm && regionsNorm.includes(destKrajNorm);
+
+            const serviceRadiusKm =
+              (s?.radiusKm || s?.radiusKm === 0) ? Number(s.radiusKm) : null;
+
+            let okLocation = false;
+            let scopeLabel = "";
+
+            if(scopeMode === "country"){
+              okLocation = true;
+              scopeLabel = "celá ČR";
+            }else if(scopeMode === "regions"){
+              okLocation = regionMatch;
+              scopeLabel = regions.length ? "kraje: " + regions.join(", ") : "vybrané kraje";
+            }else if(scopeMode === "radius"){
+              let effectiveRadius = null;
+
+              if(radiusKm > 0 && Number.isFinite(serviceRadiusKm) && serviceRadiusKm > 0){
+                effectiveRadius = Math.min(radiusKm, serviceRadiusKm);
+              }else if(radiusKm > 0){
+                effectiveRadius = radiusKm;
+              }else if(Number.isFinite(serviceRadiusKm) && serviceRadiusKm > 0){
+                effectiveRadius = serviceRadiusKm;
+              }
+
+              if(Number.isFinite(distKm) && Number.isFinite(effectiveRadius)){
+                okLocation = distKm <= effectiveRadius;
+              }else if(Number.isFinite(distKm) && radiusKm === 0){
+                okLocation = true;
+              }else if(sameCity){
+                okLocation = true;
+              }else{
+                okLocation = false;
+              }
+
+              if(Number.isFinite(effectiveRadius)){
+                scopeLabel = "okruh " + effectiveRadius + " km od " + (depText || "místa výjezdu");
+              }else{
+                scopeLabel = depText ? "místo výjezdu: " + depText : "lokalita dle profilu";
+              }
+            }else{
+              if(radiusKm > 0){
+                if(Number.isFinite(distKm)){
+                  okLocation = distKm <= radiusKm;
+                }else if(sameCity){
+                  okLocation = true;
+                }else{
+                  okLocation = false;
+                }
+                scopeLabel = "vyhledáno do " + radiusKm + " km";
+              }else{
+                okLocation = true;
+                scopeLabel = "lokalita dle profilu";
+              }
+            }
+
+            if(okLocation){
+              matched = {
+                orgId: docSnap.id,
+                primaryName: firmNames.primary,
+                secondaryName: firmNames.secondary,
+                name: firmNames.primary,
+                logoUrl,
+                phone,
+                contactEmail,
+                departureCity: depText || "",
+                capacityStatus: safeStr(data.capacityStatus) || "open",
+                matchedField: serviceField || fieldVal,
+                scopeLabel,
+                distanceKm: Number.isFinite(distKm) ? distKm : null,
+                ratingAverage,
+                ratingCount,
+                completedProjects,
+                isCertified: certified,
+                _capRank:
+                  (safeStr(data.capacityStatus) === "closed") ? 3 :
+                  (safeStr(data.capacityStatus) === "limited") ? 2 : 1
+              };
+              break;
+            }
+          }
+
+          if(matched) firms.push(matched);
+        });
+
+        firms.sort((a, b) => {
+          if(b.isCertified !== a.isCertified) return Number(b.isCertified) - Number(a.isCertified);
+          if(a._capRank !== b._capRank) return a._capRank - b._capRank;
+          if(b.ratingAverage !== a.ratingAverage) return b.ratingAverage - a.ratingAverage;
+          if(b.ratingCount !== a.ratingCount) return b.ratingCount - a.ratingCount;
+          if(b.completedProjects !== a.completedProjects) return b.completedProjects - a.completedProjects;
+
+          const ad = (typeof a.distanceKm === "number") ? a.distanceKm : Number.POSITIVE_INFINITY;
+          const bd = (typeof b.distanceKm === "number") ? b.distanceKm : Number.POSITIVE_INFINITY;
+          if(ad !== bd) return ad - bd;
+
+          return String(a.primaryName).localeCompare(String(b.primaryName), "cs");
+        });
+
+        if(geoWarn){
+          showSearchMsg("Nepodařilo se ověřit lokalitu přes Mapy API (zkus doplnit PSČ). Výsledky mohou být méně přesné.");
+        }else{
+          showSearchMsg("");
+        }
+
+        let summaryText = "";
+        if(radiusKm > 0){
+          summaryText = "Zobrazené firmy odpovídají vybranému řemeslu, mají zveřejnění povolené a odpovídají lokalitě podle dojezdu nebo nastavené působnosti firmy (celá ČR / kraje / okruh).";
+        }else{
+          summaryText = "Zobrazené firmy odpovídají vybranému řemeslu a mají zveřejnění povolené. Bez omezení okruhu se řídí vlastním profilem působnosti.";
+        }
+
+        renderResults(firms, { summary: summaryText });
+
+      }catch(e){
+        console.error(e);
+        showSearchMsg("Došlo k chybě při hledání firem. Zkus to prosím znovu.");
+      }finally{
+        searchBtn.disabled = false;
+      }
+    }
+
+    searchBtn.addEventListener("click", searchFirms);
+
+    sendInquiryBtn.addEventListener("click", async () => {
+      inquiryMsg.style.display = "none";
+
+      const targetOrgIds = Array.from(selectedOrgIds);
+
+      if(!targetOrgIds.length){
+        showInquiryMsg("Nejdříve označ alespoň jednu firmu přes checkbox v seznamu vpravo.", false);
+        return;
+      }
+
+      const applicantType = getApplicantType();
+
+      const firstName = safeStr(custFirstName.value);
+      const lastName  = safeStr(custLastName.value);
+      const contactPerson = safeStr(invContact.value);
+
+      const companyName = safeStr(companyNameInput.value);
+      const companyIco  = normalizeZip(companyIcoInput.value);
+      const companyDic  = safeStr(companyDicInput.value);
+
+      const invStreet = safeStr(invStreetInput.value);
+      const invNo     = safeStr(invCpInput.value);
+      const invCity   = safeStr(invCityInput.value);
+      const invPsc    = normalizeZip(invPscInput.value);
+      const country   = safeStr(invCountry.value) || "Česká republika";
+
+      const phone = safeStr(custPhone.value);
+      const email = safeStr(custEmail.value);
+
+      const title = safeStr(projectTitle.value);
+      const place = safeStr(projectPlace.value) || safeStr(cityInput.value);
+      const requestedField = safeStr(fieldInput.value);
+      const demandText = safeStr(demandTextInput.value);
+      const siteType = safeStr(siteTypeInput.value);
+
+      const siteSame = !!siteSameAsInvestor.checked;
+      const sStreet = safeStr(siteStreet.value);
+      const sNo = safeStr(siteNo.value);
+      const sCity = safeStr(siteCity.value);
+      const sZip = normalizeZip(siteZip.value);
+      const sCadastral = safeStr(siteCadastral.value);
+      const sParcel = safeStr(siteParcel.value);
+      const sNote = safeStr(siteNote.value);
+      const note = safeStr(internalNote.value);
+
+      if(applicantType === "person"){
+        if(!firstName || !lastName){
+          showInquiryMsg("Vyplň prosím své jméno a příjmení.", false);
+          return;
+        }
+      }else{
+        if(!companyName || !companyIco){
+          showInquiryMsg("U firmy je povinný název a IČO.", false);
+          return;
+        }
+        if(companyIco.length !== 8){
+          showInquiryMsg("IČO musí mít 8 číslic.", false);
+          return;
+        }
+      }
+
+      if(!invStreet || !invCity || !invPsc){
+        showInquiryMsg("Vyplň prosím fakturační adresu (ulice, město a PSČ).", false);
+        return;
+      }
+
+      if(invPsc.length < 5){
+        showInquiryMsg("Fakturační PSČ vypadá neúplně (např. 46001).", false);
+        return;
+      }
+
+      if(!phone || !email){
+        showInquiryMsg("Vyplň prosím telefon a e-mail, aby se ti firmy mohly ozvat.", false);
+        return;
+      }
+
+      if(!requestedField){
+        showInquiryMsg("Chybí vybrané řemeslo.", false);
+        return;
+      }
+
+      if(!demandText){
+        showInquiryMsg("Stručně popiš, co poptáváš.", false);
+        return;
+      }
+
+      sendInquiryBtn.disabled = true;
+
+      try{
+        const selectedFirms = currentResults.filter(f => selectedOrgIds.has(f.orgId));
+
+        for(const firm of selectedFirms){
+          const leadRef = doc(collection(db, "orgs", firm.orgId, "leads"));
+
+          const investorName = applicantType === "company"
+            ? companyName
+            : [firstName, lastName].filter(Boolean).join(" ").trim();
+
+          const fallbackSiteAddress = siteSame ? {
+            street: invStreet || "",
+            no: invNo || "",
+            city: invCity || "",
+            zip: invPsc || ""
+          } : {
+            street: sStreet || "",
+            no: sNo || "",
+            city: sCity || "",
+            zip: sZip || ""
+          };
+
+          const leadPayload = {
+            createdAt: serverTimestamp(),
+            status: "new",
+            source: "public_form",
+
+            title: title || `${requestedField} – ${place || invCity}`,
+            place: place || invCity || "",
+            note: note || "",
+
+            requestedField,
+            demandText,
+
+            investor: {
+              type: applicantType === "company" ? "company" : "person",
+              name: investorName || "",
+              contactPerson: contactPerson || investorName || "",
+              ico: applicantType === "company" ? (companyIco || "") : "",
+              dic: applicantType === "company" ? (companyDic || "") : "",
+              email: email || "",
+              phone: phone || "",
+              address: {
+                street: invStreet || "",
+                no: invNo || "",
+                city: invCity || "",
+                zip: invPsc || "",
+                country
+              }
+            },
+
+            site: {
+              sameAsInvestor: siteSame,
+              type: siteType || requestedField,
+              cadastral: sCadastral || "",
+              address: fallbackSiteAddress,
+              parcel: sParcel || "",
+              note: sNote || demandText || ""
+            },
+
+            applicantType,
+            person: applicantType === "person" ? {
+              firstName,
+              lastName
+            } : null,
+
+            company: applicantType === "company" ? {
+              name: companyName || null,
+              ico: companyIco || null,
+              dic: companyDic || null
+            } : null,
+
+            invoiceAddress: {
+              street: invStreet || null,
+              cp: invNo || null,
+              city: invCity || null,
+              psc: invPsc || null,
+              country: country || null
+            },
+
+            contact: {
+              phone,
+              email
+            },
+
+            targetOrgId: firm.orgId,
+            targetOrgName: firm.primaryName || null
+          };
+
+          await setDoc(leadRef, leadPayload);
+
+          const outboxRef = doc(collection(db, "orgs", firm.orgId, "notificationsOutbox"));
+          await setDoc(outboxRef, {
+            createdAt: serverTimestamp(),
+            type: "lead_new",
+            status: "new",
+            leadId: leadRef.id,
+            title: "Nová poptávka",
+            body: (requestedField ? `${requestedField} – ${place || invCity}` : `Nová poptávka – ${place || invCity}`),
+            targetOrgId: firm.orgId
+          });
+        }
+
+        showInquiryMsg(`Poptávka byla odeslána ${targetOrgIds.length} vybrané firmě / firmám. Ve STAVIONu se jim zobrazí lead i notifikace v reálném čase.`, true);
+
+        demandTextInput.value = "";
+        selectedOrgIds.clear();
+        updateSelectedSummary();
+        renderResults(currentResults, {
+          summary: resultSummary.textContent || ""
+        });
+
+      }catch(e){
+        console.error(e);
+        showInquiryMsg("Poptávku se nepodařilo uložit. Zkus to, prosím, znovu.", false);
+      }finally{
+        sendInquiryBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+================================================================================
+STAVION — Meta: vlastní publika, Lookalike, vyloučení, Advantage+ kreativa (asset skupiny)
+Doplněk k: marketing/facebook/reklama-stavion-facebook.txt
+================================================================================
+
+--------------------------------------------------------------------------------
+A) Vlastní publika (Custom audiences) — co zřídit jako první
+
+1) Návštěvníci webu (Pixel / Conversions API)
+   • Časové okno: např. posledních 30 / 90 dní podle trafficu.
+   • Události: PageView, případně přihlášení / dokončení formuláře pokud měříš stabilně.
+   • Použití: **remarketing** (warm), zdroj pro **Lookalike** (až bude dost lidí).
+
+2) Zapojení (Engagement)
+   • Kdo reagoval na FB/IG — fanpage, příspěvek, video.
+   • Nižší závazek než web — dobré jako levnější warm vrstva nebo test kreativy.
+
+3) Seznam zákazníků / leadů (Customer list)
+   • Email / telefon podle formátu Meta — **jen osoby se souhlasem k marketingu** (GDPR).
+   • Nejvyšší signál kvality pro Lookalike, pokud jsou data čistá.
+
+--------------------------------------------------------------------------------
+B) Lookalike Audience (podobné publikum)
+
+   Princip: Meta najde uživatele podobné „zdrojové sadě“. Velikost LAL se volí jako %
+   populace země (např. 1 % — užší; 5 % — širší).
+
+   • Start typicky od **zdroje** s dostatečným počtem osob — Meta při založení ukáže
+     minimální počet a odhad dostupnosti; řádově potřebuješ **stovky až nízké tisíce**
+     platných záznamů podle regionu.
+   • Praxe pro B2B v ČR: začni **1–3 %** jedné země (ČR) a porovnej výkon s 3–5 %
+     v samostatné sadě — stejná kreativa a budget, ať je srovnání férové.
+   • Zdrojem buď kvalitní seznam (lead/customer) nebo návštěvníci klíčové stránky,
+     ne „všichni kdo otevřeli web na 1 s“.
+
+--------------------------------------------------------------------------------
+C) Vyloučení publik (Exclusions) — často přehlížené
+
+   U cold kampaní vyluč např.:
+   • existující zákazníky / platící org (seznam CRM, pokud ho máš),
+   • lidi, kteří dokončili registraci (custom audience z Pixelu),
+   • interní tým (e-mail doména @tvafirma.cz v custom listu jako exclude).
+
+   Cíl: nesypat budget na lidi, kteří už konverzi udělali (pokud není remarketing účel).
+
+--------------------------------------------------------------------------------
+D) Advantage+ creative / více variant v jedné sadě
+
+   Meta často nabídne kombinovat **texty a obrázky** a sama skládá varianty.
+
+   Minimum pro test (na zákaldě již vyrobených assetů STAVION):
+   • 2–3 **primární texty** (varianty A, B z reklama-stavion-facebook.txt),
+   • 1 **nadpis** + 1 **popisek** (description),
+   • 3 formáty vizuálu: **feed 1,91:1**, **čtverec 1:1**, **Stories 9:16**,
+   • volitelně krátké **video** (Reels) — jiný „hook“ než statický obrázek.
+
+   Pravidla:
+   • Prvních pár dnů nedělej příliš mnoho změn najednou — nechať učit.
+   • Po učení vyhodnoť, kterou **kombinaci asset + text** reálně sázka boduje (report
+     rozpad podle inzerátu / dynamické kombinace, záleží na rozhraní).
+
+--------------------------------------------------------------------------------
+E) Pixel / consent na webu (krátce)
+
+   Bez funkčního měření a bez souladu cookie lišty / consentu může být retargeting
+   a měření konverzí **nekonzistentní**. Před škálováním budgetu ověř v Events Manageru,
+   že klíčové události přicházejí a že domény sedí.
+
+--------------------------------------------------------------------------------
+F) Checklist před spuštěním Lookalike kampaně
+
+   [ ] Zdrojové publikum má rozumnou velikost a kvalitu (ne prázdné CSV).
+   [ ] Vyloučení nastaveno tam, kde dává smysl.
+   [ ] Stejná UTM politika jako u ostatních kampaní (sekce 11 hlavního dokumentu).
+   [ ] Rozpočet zvlášť pro LAL vs. pure interest — pozor na překryv v jedné kampani.
+
+================================================================================

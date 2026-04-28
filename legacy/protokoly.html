@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>STAVION – Protokoly</title>
+
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --text:#101828; --muted:#667085; --border:#e4e7ec;
+  --accent:#ff7a00; --accent2:#e36400; --shadow:0 10px 30px rgba(16,24,40,.08);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand img{height:34px;width:auto}
+.tag{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{background:#fff;border:1px solid var(--border);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px}
+.mono{font-family:ui-monospace,monospace}
+.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:900;cursor:pointer}
+.btn:hover{background:var(--accent2)}
+.btn.secondary{background:#eef1f5;color:#111}
+.btn.secondary:hover{background:#e4e7ec}
+
+main{max-width:1100px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+h1{margin:0 0 6px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.protocolList{display:grid;gap:12px}
+.protocolItem{
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#fff;
+}
+.protocolInfo{font-size:14px}
+.notice{margin-top:12px;padding:12px;border-radius:12px;background:#fff;border:1px dashed var(--border);color:var(--muted)}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" id="brandLink" href="#">
+      <img src="/media/stavion_logo.png" onerror="this.style.display='none'">
+      <div>
+        <b>STAVION.cz</b>
+        <div class="tag">Protokoly</div>
+      </div>
+    </a>
+
+    <div class="actions">
+      <span class="pill">Firma: <span id="orgPill" class="mono">—</span></span>
+      <span class="pill">Zakázka: <span id="projPill" class="mono">—</span></span>
+      <button class="btn secondary" id="backBtn">Zpět do zakázky</button>
+      <button class="btn secondary" id="logoutBtn">Odhlásit</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h1>Protokoly</h1>
+    <p class="sub">Seznam protokolů k této zakázce</p>
+
+    <div style="margin-bottom:14px;">
+      <button class="btn" id="newTlakBtn">➕ Nový – Tlaková zkouška</button>
+    </div>
+
+    <div id="protocolList" class="protocolList"></div>
+
+    <div id="out" class="notice">Načítám…</div>
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc,
+  collection, getDocs, query, orderBy
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+  authDomain: "stavion.firebaseapp.com",
+  projectId: "stavion",
+  storageBucket: "stavion.firebasestorage.app",
+  messagingSenderId: "216853535480",
+  appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const qs = new URLSearchParams(location.search);
+const orgId = qs.get("org");
+const projectId = qs.get("project");
+
+const el = id=>document.getElementById(id);
+const out = el("out");
+const list = el("protocolList");
+
+function nav(url){
+  const u = new URL(url, location.href);
+  u.searchParams.set("org", orgId);
+  u.searchParams.set("project", projectId);
+  return u.pathname + "?" + u.searchParams.toString();
+}
+
+el("backBtn").onclick = ()=> location.href = nav("zakazka.html");
+el("logoutBtn").onclick = async ()=>{ await signOut(auth); location.href="login.html"; };
+el("brandLink").onclick = e=>{ e.preventDefault(); location.href = nav("zakazka.html"); };
+
+el("newTlakBtn").onclick = ()=>{
+  location.href = nav("protokol_tlak.html");
+};
+
+async function loadProtocols(){
+  list.innerHTML = "";
+  const colRef = collection(db,"orgs",orgId,"projects",projectId,"protocols");
+  const q = query(colRef, orderBy("updatedAt","desc"));
+  const snap = await getDocs(q);
+
+  if(snap.empty){
+    list.innerHTML = "<div class='notice'>Zatím žádné protokoly.</div>";
+    out.textContent = "Hotovo.";
+    return;
+  }
+
+  snap.forEach(docSnap=>{
+    const data = docSnap.data();
+    const div = document.createElement("div");
+    div.className = "protocolItem";
+    div.innerHTML = `
+      <div class="protocolInfo">
+        <b>${data.name || "Tlaková zkouška"}</b><br>
+        <small>${data.type || "tlak"} • ${data.status || "draft"}</small>
+      </div>
+      <div>
+        <button class="btn secondary">Otevřít</button>
+      </div>
+    `;
+    div.querySelector("button").onclick = ()=>{
+      location.href = nav("protokol_tlak.html") + "&protocol=" + docSnap.id;
+    };
+    list.appendChild(div);
+  });
+
+  out.textContent = "Hotovo.";
+}
+
+onAuthStateChanged(auth, async user=>{
+  if(!user){ location.href="login.html"; return; }
+
+  if(!orgId || !projectId){
+    out.textContent = "Chybí org nebo project v URL.";
+    return;
+  }
+
+  el("orgPill").textContent = orgId;
+  el("projPill").textContent = projectId;
+
+  try{
+    await loadProtocols();
+  }catch(e){
+    console.error(e);
+    out.textContent = "Chyba: " + e.message;
+  }
+});
+</script>
+</body>
+</html>

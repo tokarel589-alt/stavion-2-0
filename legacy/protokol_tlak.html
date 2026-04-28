@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>STAVION – Protokol o tlakové zkoušce</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ff6b00" />
+
+  <!-- PDF knihovny -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Firebase (compat kvůli jednoduchosti v single HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+  <style>
+    :root{
+      --orange:#ff6b00;
+      --orange2:#e25e00;
+      --dark:#0f0f11;
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --soft:#f2f4f7;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      position:sticky; top:0; z-index:10;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+    }
+    .topbar{
+      max-width:1100px;
+      margin:0 auto;
+      padding:12px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width:220px;
+    }
+    .brand img{
+      width:34px;height:34px;border-radius:10px;object-fit:contain;
+      background:#fff;border:1px solid var(--border);
+    }
+    .brand .t{
+      display:flex; flex-direction:column; line-height:1.1;
+    }
+    .brand .t strong{font-size:13px}
+    .brand .t span{font-size:12px;color:var(--muted)}
+    .actions{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .btn{
+      border:1px solid var(--border);
+      background:#fff;
+      padding:9px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:13px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      box-shadow:0 1px 0 rgba(16,24,40,.04);
+      user-select:none;
+    }
+    .btn:disabled{opacity:.55; cursor:not-allowed}
+    .btn.primary{
+      border-color:transparent;
+      background:linear-gradient(135deg,var(--orange),var(--orange2));
+      color:#fff;
+    }
+    .btn.ghost{
+      background:transparent;
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:18px 16px 44px;
+    }
+
+    .hero{
+      background:linear-gradient(135deg,#fff, #fff7f0);
+      border:1px solid var(--border);
+      border-radius:22px;
+      padding:18px 18px;
+      box-shadow:var(--shadow);
+    }
+    .hero h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.02em;
+    }
+    .hero p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.4;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr}
+      .brand{min-width:auto}
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:22px;
+      padding:16px;
+      box-shadow:var(--shadow);
+    }
+    .card h2{
+      margin:0 0 10px;
+      font-size:14px;
+      color:#111;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .badge{
+      font-size:12px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--soft);
+      color:#111;
+      font-weight:800;
+      display:inline-flex; align-items:center; gap:8px;
+      white-space:nowrap;
+    }
+    .dot{
+      width:9px;height:9px;border-radius:50%;
+      background:var(--warn);
+    }
+    .dot.ok{background:var(--ok)}
+    .dot.danger{background:var(--danger)}
+    .muted{color:var(--muted); font-size:12px}
+
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+    input,select,textarea{
+      width:100%;
+      padding:10px 11px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      font-size:13px;
+      outline:none;
+      background:#fff;
+      color:#111;
+    }
+    textarea{min-height:84px;resize:vertical}
+    input:disabled,select:disabled,textarea:disabled{background:var(--soft); color:#667085}
+
+    .row{margin-top:10px}
+    .row:first-child{margin-top:0}
+    .two{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width:700px){
+      .two{grid-template-columns:1fr}
+    }
+
+    .radio{
+      display:flex; gap:14px; flex-wrap:wrap;
+      font-size:13px;
+      margin-top:6px;
+    }
+    .radio label{
+      display:flex; gap:8px; align-items:center;
+      margin:0;
+      cursor:pointer;
+      color:#111;
+    }
+    .radio input{width:auto}
+    .sep{height:1px;background:var(--border);margin:14px 0}
+
+    .photoBox{
+      border:1px dashed var(--border);
+      border-radius:18px;
+      padding:12px;
+      background:#fff;
+    }
+    .photoBox h3{
+      margin:0 0 8px;
+      font-size:13px;
+    }
+    .photoActions{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      margin-top:8px;
+    }
+    .mini{
+      border:1px solid var(--border);
+      background:#fff;
+      padding:8px 10px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:12px;
+    }
+    .mini:disabled{opacity:.55; cursor:not-allowed}
+    .preview{
+      margin-top:10px;
+      width:100%;
+      max-height:220px;
+      object-fit:contain;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#000;
+      display:none;
+    }
+
+    .toastWrap{
+      position:fixed;
+      right:14px; bottom:14px;
+      display:flex; flex-direction:column; gap:10px;
+      z-index:99999;
+    }
+    .toast{
+      width:min(420px, calc(100vw - 28px));
+      background:#101828;
+      color:#fff;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:16px;
+      padding:12px 12px;
+      box-shadow:0 18px 50px rgba(0,0,0,.35);
+      display:flex; gap:10px; align-items:flex-start;
+    }
+    .toast .ico{
+      width:26px;height:26px;border-radius:10px;
+      background:rgba(255,255,255,.08);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:900;
+      flex:0 0 auto;
+    }
+    .toast .b{
+      display:flex; flex-direction:column; gap:3px;
+      min-width:0;
+    }
+    .toast .b strong{font-size:13px}
+    .toast .b span{font-size:12px; opacity:.9; line-height:1.35}
+    .loadingOverlay{
+      position:fixed; inset:0;
+      background:rgba(246,247,249,.88);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      backdrop-filter: blur(6px);
+    }
+    .loadingCard{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:22px;
+      padding:16px 16px;
+      width:min(520px, calc(100vw - 28px));
+      box-shadow:var(--shadow);
+    }
+    .bar{
+      height:10px;border-radius:999px;
+      background:var(--soft);
+      overflow:hidden;
+      border:1px solid var(--border);
+    }
+    .bar > div{
+      height:100%;
+      width:40%;
+      background:linear-gradient(135deg,var(--orange),var(--orange2));
+      border-radius:999px;
+      animation:load 1.1s infinite ease-in-out;
+    }
+    @keyframes load{
+      0%{transform:translateX(-120%)}
+      100%{transform:translateX(260%)}
+    }
+
+    /* PDF hidden area */
+    #pdfContent{
+      width:210mm;
+      position:absolute;
+      left:-9999px; top:0;
+      background:#fff;
+      color:#111;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    .pdf-page{
+      width:210mm;
+      min-height:297mm;
+      padding:18mm 16mm;
+      box-sizing:border-box;
+      position:relative;
+      background:#fff;
+      overflow:hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .pdf-watermark{
+      position:absolute;
+      top:50%;left:50%;
+      transform:translate(-50%,-50%);
+      width:150mm;
+      opacity:.08;
+      pointer-events:none;
+      z-index:0;
+    }
+    .pdf-head{
+      position:relative; z-index:2;
+      display:flex; justify-content:space-between; gap:12mm;
+      align-items:flex-start;
+      margin-bottom:6mm;
+    }
+    .pdf-title{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.02em;
+    }
+    .pdf-small{font-size:11px;color:#111;margin-top:2mm}
+    .pdf-logo{
+      max-height:22mm; max-width:50mm; object-fit:contain;
+    }
+    .pdf-section{
+      position:relative; z-index:2;
+      margin-top:4mm;
+    }
+    .pdf-section h3{
+      margin:0 0 2mm;
+      font-size:12px;
+      border-bottom:1px solid #e5e7eb;
+      padding-bottom:1mm;
+    }
+    .pdf-table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:11px;
+    }
+    .pdf-table th,.pdf-table td{
+      border:1px solid #d1d5db;
+      padding:3px 5px;
+      vertical-align:top;
+    }
+    .pdf-table th{
+      font-weight:800;
+      background:#f9fafb;
+    }
+    .pdf-photos{
+      display:flex; flex-wrap:wrap; gap:4mm;
+      margin-top:2mm;
+    }
+    .pdf-photo-item{
+      width:60mm;
+      font-size:10px;
+    }
+    .pdf-photo-item strong{
+      display:block; margin-bottom:1mm;
+    }
+    .pdf-photo{
+      width:100%;
+      height:45mm;
+      border:1px solid #d1d5db;
+      object-fit:contain;
+      background:#fff;
+    }
+    .pdf-signbox{
+      height:32mm;
+      text-align:center;
+      vertical-align:middle;
+      position:relative;
+      overflow:hidden;
+    }
+    .pdf-sign-underlogo{
+      position:absolute;
+      left:50%; top:52%;
+      transform:translate(-50%,-50%);
+      max-width:60mm;
+      max-height:26mm;
+      opacity:.10;
+      filter:grayscale(100%);
+      pointer-events:none;
+    }
+    .pdf-sign-over{
+      position:relative; z-index:2;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      height:32mm;
+    }
+    .pdf-sign-over img{
+      max-width:62mm;
+      max-height:28mm;
+    }
+    .pdf-footer{
+      position:absolute;
+      left:0; right:0; bottom:8mm;
+      text-align:center;
+      font-size:9px;
+      color:#6b7280;
+      z-index:2;
+    }
+    .pdf-footer img{
+      max-width:18mm;
+      display:block;
+      margin:0 auto 1mm;
+      opacity:.9;
+    }
+
+    /* Signature modal */
+    .sigBackdrop{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.78);
+      display:none;
+      z-index:999999;
+    }
+    .sigModal{
+      position:absolute; inset:0;
+      display:flex;
+      flex-direction:column;
+      padding:12px;
+      background:#0b0f16;
+      color:#fff;
+    }
+    .sigHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:6px 4px 10px;
+    }
+    .sigHead strong{font-size:14px}
+    .sigBox{
+      flex:1;
+      border-radius:16px;
+      background:#fff;
+      border:1px solid rgba(255,255,255,.14);
+      overflow:hidden;
+      position:relative;
+    }
+    .sigBox canvas{
+      width:100%;
+      height:100%;
+      display:block;
+      touch-action:none;
+    }
+    .sigActions{
+      padding-top:10px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .sbtn{
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+    }
+    .sbtn.ok{
+      border-color:rgba(18,183,106,.5);
+      background:rgba(18,183,106,.18);
+    }
+    .sbtn.danger{
+      border-color:rgba(217,45,32,.55);
+      background:rgba(217,45,32,.18);
+    }
+
+    .sigInline{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .sigPrev{
+      display:none;
+      max-height:60px; max-width:260px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:6px;
+    }
+
+    .countdown{
+      font-size:12px;
+      font-weight:800;
+      color:var(--muted);
+    }
+    .countdown strong{color:#111}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <img id="appLogo" src="media/stavion_logo.png" alt="STAVION">
+      <div class="t">
+        <strong>STAVION</strong>
+        <span id="topSub">Protokol o tlakové zkoušce</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost" id="btnBack">Zpět do zakázky</button>
+      <button class="btn" id="btnSaveDraft">Uložit rozpracovaný</button>
+      <button class="btn" id="btnMarkDone">Označit jako dokončený</button>
+      <button class="btn primary" id="btnPdf">Vytvořit PDF a uložit</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Protokol o tlakové zkoušce</h1>
+    <p>
+      Napojeno na STAVION (org/project). Načte údaje o firmě a zakázce, uloží protokol do Firestore a PDF do Storage.
+      Fotografie jsou povoleny pouze z kamery a ukládají se pouze uvnitř PDF (nikoli do galerie / souborů).
+    </p>
+
+    <!-- PDF panel (náhled + stažení) -->
+    <div class="sep" style="margin-top:14px"></div>
+
+    <div id="pdfEmpty" class="muted" style="display:block; margin-top:10px;">
+      PDF zatím není vytvořené. Klikni nahoře na <strong>„Vytvořit PDF a uložit“</strong>.
+    </div>
+
+    <div id="pdfBox" style="display:none; margin-top:10px;">
+      <div class="badge" style="display:inline-flex; gap:10px; align-items:center;">
+        <span class="dot ok"></span>
+        <span>PDF připravené</span>
+        <span class="muted" id="pdfMeta" style="font-weight:700;"></span>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+        <a id="pdfOpen" class="btn" target="_blank" rel="noopener">📄 Otevřít PDF</a>
+        <a id="pdfDownload" class="btn primary" download>⬇️ Stáhnout PDF</a>
+      </div>
+
+      <div style="margin-top:12px; border:1px solid var(--border); border-radius:18px; overflow:hidden; background:#fff;">
+        <iframe id="pdfFrame" title="Náhled PDF" style="width:100%; height:520px; border:0;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>
+        Kontext
+        <span class="badge" id="badgeStatus"><span class="dot" id="dotStatus"></span><span id="txtStatus">Načítám…</span></span>
+      </h2>
+      <div class="two">
+        <div class="row">
+          <label>Org ID</label>
+          <input id="orgId" disabled>
+        </div>
+        <div class="row">
+          <label>Project ID</label>
+          <input id="projectId" disabled>
+        </div>
+      </div>
+
+      <div class="two">
+        <div class="row">
+          <label>Kód zakázky</label>
+          <input id="projectCode" disabled>
+        </div>
+        <div class="row">
+          <label>Název zakázky</label>
+          <input id="projectName" disabled>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>Název protokolu *</label>
+        <input id="protoName" placeholder="např. Novák – Zdiby (0002) • tlaková zkouška" />
+        <div class="muted" id="autosaveInfo" style="margin-top:6px">Autosave: připraven</div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="row">
+        <label class="muted">Ukládání</label>
+        <div class="muted">
+          Firestore: <code>orgs/{orgId}/projects/{projectId}/protocols/{protocolId}</code><br/>
+          Storage: <code>orgs/{orgId}/projects/{projectId}/protocols/{protocolId}/pdf/...</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Údaje zhotovitele (org)</h2>
+
+      <div class="row">
+        <label>Název firmy *</label>
+        <input id="zhotovitelNazev" placeholder="Načte se z org" />
+      </div>
+      <div class="two">
+        <div class="row">
+          <label>IČO *</label>
+          <input id="zhotovitelIco" placeholder="Načte se z org" />
+        </div>
+        <div class="row">
+          <label>DIČ</label>
+          <input id="zhotovitelDic" placeholder="Načte se z org (pokud je)" />
+        </div>
+      </div>
+      <div class="row">
+        <label>Sídlo / adresa</label>
+        <input id="zhotovitelAdresa" placeholder="Načte se z org (pokud je)" />
+      </div>
+      <div class="row">
+        <label>Kontakt (telefon/e-mail)</label>
+        <input id="zhotovitelKontakt" placeholder="Načte se z org (pokud je)" />
+      </div>
+
+      <div class="row">
+        <label>Logo (z org – použije se do PDF)</label>
+        <input id="zhotLogoUrl" disabled placeholder="URL z Firebase Storage (org.logoUrl) / nebo prázdné" />
+        <div class="muted" style="margin-top:6px">
+          Logo se bere automaticky z orgu (pokud je uložené). V protokolu ho nepovolujeme vybírat ručně.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Údaje objednatele a stavby (project)</h2>
+
+      <div class="row">
+        <label>Objednatel *</label>
+        <input id="objednatel" placeholder="Načte se z project.investor / project.customer" />
+      </div>
+      <div class="two">
+        <div class="row">
+          <label>IČO objednatele</label>
+          <input id="objednatelIco" />
+        </div>
+        <div class="row">
+          <label>DIČ objednatele</label>
+          <input id="objednatelDic" />
+        </div>
+      </div>
+      <div class="row">
+        <label>Adresa objednatele</label>
+        <input id="objednatelAdresa" />
+      </div>
+
+      <div class="row">
+        <label>Adresa realizace / stavby *</label>
+        <input id="adresaStavby" placeholder="Načte se z project.site / project.address" />
+      </div>
+
+      <div class="two">
+        <div class="row">
+          <label>Datum tlakové zkoušky *</label>
+          <input id="datumZkousky" type="date" />
+        </div>
+        <div class="row">
+          <label>Médium *</label>
+          <div class="radio">
+            <label><input type="radio" name="medium" value="vzduch" checked> vzduch</label>
+            <label><input type="radio" name="medium" value="voda"> voda</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>Přítomnost investora *</label>
+        <div class="radio">
+          <label><input type="radio" name="investorPritomnost" value="ano" checked> Investor byl přítomen</label>
+          <label><input type="radio" name="investorPritomnost" value="ne"> Investor nebyl přítomen</label>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>Poznámka</label>
+        <textarea id="poznamka" placeholder="popis průběhu, poznámky, odchylky…"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Parametry tlakové zkoušky</h2>
+
+      <div class="row">
+        <label>Typ tlakované soustavy *</label>
+        <select id="typSoustavy">
+          <option value="">– vyberte –</option>
+          <option value="podlahovka">podlahové vytápění</option>
+          <option value="paterni">páteřní rozvody topení</option>
+          <option value="sv">rozvody studené vody</option>
+          <option value="tv">rozvody teplé vody</option>
+          <option value="pozarnivoda">rozvod požární vody</option>
+          <option value="other">jiné (nutno popsat v poznámce)</option>
+        </select>
+      </div>
+
+      <div class="two">
+        <div class="row">
+          <label>Provozní tlak [bar] *</label>
+          <input id="provozniTlak" type="number" min="0" step="0.1" placeholder="např. 4" />
+        </div>
+        <div class="row">
+          <label>Zkušební tlak [bar] *</label>
+          <input id="zkusebniTlak" type="number" min="0" step="0.1" value="4" />
+        </div>
+      </div>
+
+      <div class="row" id="rowMaterialPodlahovka" style="display:none;">
+        <label>Materiál potrubí podlahového vytápění *</label>
+        <select id="materialPodlahovka">
+          <option value="">– vyberte –</option>
+          <option value="PEX-AL-PEX">PEX-AL-PEX</option>
+          <option value="PE-RT">PE-RT</option>
+          <option value="PE-Xa">PE-Xa</option>
+          <option value="PE-Xb">PE-Xb</option>
+          <option value="měď">měď</option>
+          <option value="jiný materiál (viz poznámka)">jiný materiál (viz poznámka)</option>
+        </select>
+      </div>
+
+      <div class="row" id="rowPocetRozdelovacu" style="display:none;">
+        <label>Počet rozdělovačů *</label>
+        <input id="pocetRozdelovacu" type="number" min="1" placeholder="např. 2" />
+      </div>
+
+      <div class="row" id="rowMaterial" style="display:none;">
+        <label>Materiál potrubí *</label>
+        <select id="material">
+          <option value="">– vyberte –</option>
+          <option value="PPR">PPR</option>
+          <option value="měď">měď</option>
+          <option value="AL/PEX vícevrstvé">AL/PEX vícevrstvé</option>
+          <option value="ocel">ocel</option>
+          <option value="nerez lis">nerez lis</option>
+          <option value="jiný materiál (viz poznámka)">jiný materiál (viz poznámka)</option>
+        </select>
+      </div>
+
+      <div class="row" id="rowDelka" style="display:none;">
+        <label>Orientační délka potrubí [m] *</label>
+        <input id="delkaPotrubi" type="number" min="0" step="0.1" placeholder="např. 120" />
+      </div>
+
+      <div class="row" id="rowPozarniCount" style="display:none;">
+        <label>Počet zkoušených částí (požární voda) *</label>
+        <input id="pocetCastiPozarni" type="number" min="1" value="1" />
+      </div>
+
+      <div class="row" id="pozarniCastiContainer" style="display:none;"></div>
+
+      <div class="sep"></div>
+
+      <div class="row">
+        <label>Fotodokumentace</label>
+        <div class="muted">
+          Fotky jsou povoleny pouze z kamery. Neexistuje výběr z galerie ani ukládání do zařízení.
+          Ukončení zkoušky se odemkne až po <strong>15 minutách</strong> od zahájení.
+        </div>
+      </div>
+
+      <div class="row photoBox">
+        <h3>Fotografie zahájení</h3>
+        <input id="fotoStartInput" type="file" accept="image/*" capture="environment" />
+        <div class="photoActions">
+          <button class="mini" id="btnTakeStart" type="button">Vyfotit</button>
+          <span class="muted">Čas zahájení</span>
+          <input id="fotoStartTime" type="datetime-local" style="max-width:260px" />
+        </div>
+        <img id="fotoStartPreview" class="preview" alt="Náhled zahájení">
+      </div>
+
+      <div class="row photoBox" style="margin-top:12px">
+        <h3>Fotografie ukončení <span class="countdown" id="endLockInfo">— zamčeno</span></h3>
+        <input id="fotoEndInput" type="file" accept="image/*" capture="environment" disabled />
+        <div class="photoActions">
+          <button class="mini" id="btnTakeEnd" type="button" disabled>Vyfotit</button>
+          <span class="muted">Čas ukončení</span>
+          <input id="fotoEndTime" type="datetime-local" style="max-width:260px" disabled />
+        </div>
+        <img id="fotoEndPreview" class="preview" alt="Náhled ukončení">
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Rozdělovače (podlahovka)</h2>
+      <div class="muted">Zobrazí se pouze při „podlahové vytápění“. U požární vody se dělají části.</div>
+      <div class="row" id="rozdelovaceContainer"></div>
+    </div>
+
+    <div class="card">
+      <h2>Podpisy</h2>
+      <div class="muted">Podepisuje se zhotovitel a objednatel (jen pokud byl investor přítomen).</div>
+
+      <div class="row">
+        <label>Podpis zhotovitele</label>
+        <div class="sigInline">
+          <button class="btn" type="button" id="btnSignZhot">Podepsat zhotovitel</button>
+          <img id="signZhotPrev" class="sigPrev" alt="Podpis zhotovitele">
+        </div>
+      </div>
+
+      <div class="row" id="rowSignObj">
+        <label>Podpis objednatele</label>
+        <div class="sigInline">
+          <button class="btn" type="button" id="btnSignObj">Podepsat objednatel</button>
+          <img id="signObjPrev" class="sigPrev" alt="Podpis objednatele">
+        </div>
+      </div>
+
+      <div class="row muted" id="signObjNote" style="display:none">
+        Investor nebyl přítomen – podpis objednatele se neprovádí.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toastWrap" id="toastWrap"></div>
+
+<div class="loadingOverlay" id="loading">
+  <div class="loadingCard">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+      <strong id="loadingTitle">Načítám…</strong>
+      <span class="muted" id="loadingSub">Prosím vyčkej</span>
+    </div>
+    <div style="margin-top:10px" class="bar"><div></div></div>
+  </div>
+</div>
+
+<!-- Signature modal -->
+<div class="sigBackdrop" id="sigBackdrop">
+  <div class="sigModal">
+    <div class="sigHead">
+      <strong id="sigTitle">Podpis</strong>
+      <button class="sbtn danger" type="button" id="sigClose">Zavřít</button>
+    </div>
+    <div class="sigBox">
+      <canvas id="sigCanvas"></canvas>
+    </div>
+    <div class="sigActions">
+      <button class="sbtn" type="button" id="sigClear">Vymazat</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="sbtn danger" type="button" id="sigCancel">Zrušit</button>
+        <button class="sbtn ok" type="button" id="sigOk">Potvrdit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden A4 for PDF -->
+<div id="pdfContent"></div>
+
+<script>
+/* ===========================
+   0) PDF init
+=========================== */
+window.jsPDF = window.jspdf.jsPDF;
+
+/* ===========================
+   1) Firebase CONFIG
+=========================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+  authDomain: "stavion.firebaseapp.com",
+  projectId: "stavion",
+  storageBucket: "stavion.firebasestorage.app",
+  messagingSenderId: "216853535480",
+  appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+/* ===========================
+   2) Helpers
+=========================== */
+const $ = (id)=>document.getElementById(id);
+
+function toast(type, title, msg){
+  const wrap = $('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  const ico = document.createElement('div');
+  ico.className = 'ico';
+  ico.textContent = type === 'ok' ? '✓' : type === 'warn' ? '!' : '×';
+  const b = document.createElement('div');
+  b.className = 'b';
+  const st = document.createElement('strong');
+  st.textContent = title;
+  const sp = document.createElement('span');
+  sp.textContent = msg || '';
+  b.appendChild(st); b.appendChild(sp);
+  el.appendChild(ico); el.appendChild(b);
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity = '0'; el.style.transform='translateY(6px)'; }, 4200);
+  setTimeout(()=>{ el.remove(); }, 5200);
+}
+
+function renderPdfUI(pdf){
+  const has = !!(pdf && pdf.url);
+  const box = $('pdfBox');
+  const empty = $('pdfEmpty');
+
+  if(!box || !empty) return;
+
+  if(!has){
+    box.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+
+  const url = pdf.url;
+  const file = pdf.fileName || 'protokol.pdf';
+
+  $('pdfOpen').href = url;
+  $('pdfDownload').href = url;
+  $('pdfDownload').setAttribute('download', file);
+  $('pdfMeta').textContent = file;
+
+  $('pdfFrame').src = url;
+
+  empty.style.display = 'none';
+  box.style.display = 'block';
+}
+
+function showLoading(title, sub){
+  $('loadingTitle').textContent = title || 'Načítám…';
+  $('loadingSub').textContent = sub || 'Prosím vyčkej';
+  $('loading').style.display = 'flex';
+}
+function hideLoading(){ $('loading').style.display = 'none'; }
+
+function escapeHtml(str){
+  if(!str) return '';
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function formatDateCz(d){ return pad2(d.getDate()) + '.' + pad2(d.getMonth()+1) + '.' + d.getFullYear(); }
+function formatDateTimeCz(d){ return formatDateCz(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function sanitizeFileName(str){
+  if(!str) return 'stavba';
+  return String(str)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-zA-Z0-9-_ ]/g,'')
+    .replace(/\s+/g,'_');
+}
+function getLocalDateTimeValue(d){
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) +
+         'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function getRadioValue(name){
+  const nodes = document.querySelectorAll(`input[name="${name}"]`);
+  for(const n of nodes) if(n.checked) return n.value;
+  return '';
+}
+function setRadioValue(name, value){
+  const nodes = document.querySelectorAll(`input[name="${name}"]`);
+  nodes.forEach(n => n.checked = (n.value === value));
+}
+function uid(){
+  return 'pt_' + Math.random().toString(16).slice(2) + '_' + Date.now().toString(16);
+}
+
+/* ===========================
+   2.1) Normalizace adres + safe pickery
+=========================== */
+function formatAddress(value){
+  if(value == null) return '';
+
+  if(typeof value === 'string'){
+    const t = value.trim();
+    if(!t || t === '[object Object]') return '';
+    return t;
+  }
+
+  if(typeof value === 'number' || typeof value === 'boolean'){
+    return String(value);
+  }
+
+  if(typeof value === 'object'){
+    const direct = (value.full ?? value.text ?? value.addressLine ?? value.line1 ?? value.seatAddress ?? value.formatted ?? '');
+    if(typeof direct === 'string' && direct.trim()) return direct.trim();
+
+    const street = (value.street || value.road || value.streetName || '').toString().trim();
+    const houseNumber = (value.houseNumber || value.houseNo || value.no || value.number || '').toString().trim();
+    const city = (value.city || value.town || value.village || '').toString().trim();
+    const zip = (value.zip || value.postalCode || value.psc || '').toString().trim();
+    const country = (value.country || '').toString().trim();
+
+    const lineStreet = [street, houseNumber].filter(Boolean).join(' ').trim();
+
+    const parts = [];
+    if(lineStreet) parts.push(lineStreet);
+    if(city) parts.push(city);
+    if(zip) parts.push(zip);
+    if(country) parts.push(country);
+
+    return parts.join(', ');
+  }
+
+  return '';
+}
+
+function getByPath(obj, path){
+  if(!obj || !path) return undefined;
+  const parts = path.split('.');
+  let cur = obj;
+  for(const s of parts){
+    if(cur && Object.prototype.hasOwnProperty.call(cur, s)) cur = cur[s];
+    else return undefined;
+  }
+  return cur;
+}
+
+function pickString(obj, paths){
+  for(const p of paths){
+    const cur = getByPath(obj, p);
+    if(cur == null) continue;
+
+    if(typeof cur === 'string'){
+      const t = cur.trim();
+      if(t && t !== '[object Object]') return t;
+      continue;
+    }
+    if(typeof cur === 'number' || typeof cur === 'boolean'){
+      return String(cur);
+    }
+  }
+  return '';
+}
+
+function pickAddress(obj, paths){
+  for(const p of paths){
+    const cur = getByPath(obj, p);
+    if(cur == null) continue;
+    const out = formatAddress(cur);
+    if(out) return out;
+  }
+  return '';
+}
+
+/* ===========================
+   3) URL context + Access
+=========================== */
+const url = new URL(location.href);
+const ORG_ID = url.searchParams.get('org') || '';
+const PROJECT_ID = url.searchParams.get('project') || '';
+let PROTOCOL_ID = url.searchParams.get('protocol') || ''; // optional
+
+let currentUser = null;
+let orgDoc = null;
+let projectDoc = null;
+let protocolRef = null;
+let protocolData = null;
+
+function setStatus(kind, text){
+  $('txtStatus').textContent = text || '';
+  const dot = $('dotStatus');
+  dot.classList.remove('ok','danger');
+  if(kind === 'ok') dot.classList.add('ok');
+  else if(kind === 'danger') dot.classList.add('danger');
+}
+
+async function requireAuth(){
+  return new Promise((resolve, reject)=>{
+    const unsub = auth.onAuthStateChanged(u=>{
+      unsub();
+      if(!u) return reject(new Error('Nejsi přihlášen. Otevři stránku z klientské zóny STAVION (s přihlášením).'));
+      resolve(u);
+    }, err=>reject(err));
+  });
+}
+
+function isAssigned(project, uid){
+  const a = (project && project.assignedUids) ? project.assignedUids : [];
+  if(Array.isArray(a) && a.includes(uid)) return true;
+  if(project && project.createdBy && project.createdBy === uid) return true;
+  return false;
+}
+
+async function loadOrgProject(){
+  if(!ORG_ID || !PROJECT_ID){
+    throw new Error('Chybí org nebo project v URL. Otevři protokol ze zakázky (zakazka.html) s parametry ?org=...&project=...');
+  }
+
+  $('orgId').value = ORG_ID;
+  $('projectId').value = PROJECT_ID;
+
+  const orgSnap = await db.collection('orgs').doc(ORG_ID).get();
+  if(!orgSnap.exists) throw new Error('Org nebyl nalezen.');
+  orgDoc = { id: orgSnap.id, ...orgSnap.data() };
+
+  const projectSnap = await db.collection('orgs').doc(ORG_ID).collection('projects').doc(PROJECT_ID).get();
+  if(!projectSnap.exists) throw new Error('Project nebyl nalezen.');
+  projectDoc = { id: projectSnap.id, ...projectSnap.data() };
+
+  if(!isAssigned(projectDoc, currentUser.uid)){
+    throw new Error('Nemáš oprávnění k této zakázce (assignedUids).');
+  }
+
+  $('projectCode').value = projectDoc.code || '';
+  $('projectName').value = projectDoc.name || projectDoc.title || '';
+}
+
+/* ===========================
+   4) Prefill fields from org/project
+=========================== */
+function prefill(){
+  // ===== ORG (zhotovitel)
+  const orgLegal = pickString(orgDoc, ['company.legalName','legalName']); // u tebe je legalName na rootu
+  const orgName  = pickString(orgDoc, ['companyName','name','tradeName']); // tradeName fallback
+  const orgTrade = pickString(orgDoc, ['tradeName']);
+  const finalOrgName = orgLegal || orgName || orgTrade;
+
+  const orgIco  = pickString(orgDoc, ['ico','company.ico','billing.ico']);
+  const orgDic  = pickString(orgDoc, ['dic','company.dic','billing.dic']);
+
+  // u tebe: seat.seatAddress je string, někdy může být seat map
+  const orgAdr  = pickAddress(orgDoc, ['company.seat','seat','sidlo','address','billing.address','seat.seatAddress','company.seat.seatAddress']);
+
+  const orgTel  = pickString(orgDoc, ['phone','tel','contactPhone']);
+  const orgMail = pickString(orgDoc, ['contactEmail','email']);
+  const orgLogo = pickString(orgDoc, ['logoUrl','logo','branding.logoUrl']);
+
+  $('zhotovitelNazev').value = finalOrgName || $('zhotovitelNazev').value;
+  $('zhotovitelIco').value = orgIco || $('zhotovitelIco').value;
+  $('zhotovitelDic').value = orgDic || $('zhotovitelDic').value;
+  $('zhotovitelAdresa').value = orgAdr || $('zhotovitelAdresa').value;
+  $('zhotovitelKontakt').value = (orgTel || orgMail) ? [orgTel, orgMail].filter(Boolean).join(' / ') : $('zhotovitelKontakt').value;
+  $('zhotLogoUrl').value = orgLogo || '';
+
+  // ===== PROJECT (objednatel + stavba)
+  const investorName =
+    pickString(projectDoc, ['investor.name','investor.fullName','customer.name','customer.fullName','client.name']) ||
+    (typeof projectDoc?.investor === 'string' ? projectDoc.investor.trim() : '');
+
+  const investorIco  = pickString(projectDoc, ['investor.ico','customer.ico','client.ico']);
+  const investorDic  = pickString(projectDoc, ['investor.dic','customer.dic','client.dic']);
+
+  const investorAdr  = pickAddress(projectDoc, ['investor.address','customer.address','client.address']);
+  const siteAdr      = pickAddress(projectDoc, ['site.address','site','address','location.address','location','meta.siteAddress']);
+
+  $('objednatel').value = investorName || $('objednatel').value;
+  $('objednatelIco').value = investorIco || $('objednatelIco').value;
+  $('objednatelDic').value = investorDic || $('objednatelDic').value;
+  $('objednatelAdresa').value = investorAdr || $('objednatelAdresa').value;
+  $('adresaStavby').value = siteAdr || $('adresaStavby').value;
+
+  if(!$('datumZkousky').value){
+    $('datumZkousky').value = new Date().toISOString().slice(0,10);
+  }
+
+  if(!$('protoName').value){
+    const code = projectDoc.code ? ` (${projectDoc.code})` : '';
+    const shortName = (investorName || siteAdr || 'Zakázka') + code;
+    $('protoName').value = `${shortName} • tlaková zkouška`;
+  }
+}
+
+/* ===========================
+   5) Dynamic UI: typ soustavy
+=========================== */
+function updateSystemUI(){
+  const typ = $('typSoustavy').value;
+
+  $('rowMaterialPodlahovka').style.display = (typ === 'podlahovka') ? '' : 'none';
+  $('rowPocetRozdelovacu').style.display = (typ === 'podlahovka') ? '' : 'none';
+
+  $('rowMaterial').style.display = (typ === 'paterni' || typ === 'sv' || typ === 'tv') ? '' : 'none';
+  $('rowDelka').style.display = (typ === 'paterni' || typ === 'sv' || typ === 'tv') ? '' : 'none';
+
+  const isPoz = (typ === 'pozarnivoda');
+  $('rowPozarniCount').style.display = isPoz ? '' : 'none';
+  $('pozarniCastiContainer').style.display = isPoz ? '' : 'none';
+
+  if(typ !== 'podlahovka'){
+    $('rozdelovaceContainer').innerHTML = '<div class="muted">Rozdělovače jsou dostupné pouze pro „podlahové vytápění“.</div>';
+  } else {
+    buildRozdelovaceTable();
+  }
+
+  if(isPoz){
+    buildPozarniParts();
+  } else {
+    $('pozarniCastiContainer').innerHTML = '';
+  }
+}
+
+function buildRozdelovaceTable(){
+  const count = Math.max(1, parseInt($('pocetRozdelovacu').value || '1', 10));
+  let html = `
+    <table class="pdf-table" style="font-size:12px">
+      <thead>
+        <tr>
+          <th style="width:36px">#</th>
+          <th>Umístění rozdělovače</th>
+          <th style="width:140px">Zkušební tlak [bar]</th>
+          <th style="width:140px">Doba měření [min]</th>
+          <th style="width:140px">Výsledek</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+  for(let i=1;i<=count;i++){
+    const um = $('umisteni_'+i)?.value || '';
+    const tl = $('tlak_'+i)?.value || '';
+    const db = $('doba_'+i)?.value || '';
+    const vy = $('vysledek_'+i)?.value || 'vyhovuje';
+
+    html += `
+      <tr>
+        <td>${i}</td>
+        <td><input id="umisteni_${i}" value="${escapeHtml(um)}" placeholder="např. 1.NP – technická"/></td>
+        <td><input id="tlak_${i}" type="number" step="0.1" min="0" value="${escapeHtml(tl)}"/></td>
+        <td><input id="doba_${i}" type="number" step="1" min="0" value="${escapeHtml(db)}"/></td>
+        <td>
+          <select id="vysledek_${i}">
+            <option value="vyhovuje" ${vy==='vyhovuje'?'selected':''}>vyhovuje</option>
+            <option value="nevyhovuje" ${vy==='nevyhovuje'?'selected':''}>nevyhovuje</option>
+          </select>
+        </td>
+      </tr>
+    `;
+  }
+  html += `</tbody></table>`;
+  $('rozdelovaceContainer').innerHTML = html;
+
+  for(let i=1;i<=count;i++){
+    ['umisteni_','tlak_','doba_','vysledek_'].forEach(prefix=>{
+      const el = $(prefix+i);
+      if(el){
+        el.addEventListener('input', markDirty);
+        el.addEventListener('change', markDirty);
+      }
+    });
+  }
+}
+
+function buildPozarniParts(){
+  const count = Math.max(1, parseInt($('pocetCastiPozarni').value || '1', 10));
+  let html = `
+    <div class="row muted">Každá část je samostatná zkouška (požární voda).</div>
+    <table class="pdf-table" style="font-size:12px;margin-top:8px">
+      <thead>
+        <tr>
+          <th style="width:36px">#</th>
+          <th>Lokace části *</th>
+          <th>Materiál (mix) *</th>
+          <th style="width:120px">Délka [m] *</th>
+          <th style="width:120px">Provozní [bar] *</th>
+          <th style="width:120px">Zkušební [bar] *</th>
+          <th style="width:120px">Doba [min] *</th>
+          <th style="width:140px">Výsledek</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+  for(let i=1;i<=count;i++){
+    const lok = $('pv_lokace_'+i)?.value || '';
+    const mat = $('pv_material_'+i)?.value || '';
+    const del = $('pv_delka_'+i)?.value || '';
+    const pro = $('pv_provoz_'+i)?.value || '';
+    const zku = $('pv_zkusebni_'+i)?.value || '';
+    const dob = $('pv_doba_'+i)?.value || '';
+    const vy  = $('pv_vysledek_'+i)?.value || 'vyhovuje';
+
+    html += `
+      <tr>
+        <td>${i}</td>
+        <td><input id="pv_lokace_${i}" value="${escapeHtml(lok)}" placeholder="např. PB1 – větev A"/></td>
+        <td><input id="pv_material_${i}" value="${escapeHtml(mat)}" placeholder="např. ocel + nerez"/></td>
+        <td><input id="pv_delka_${i}" type="number" min="0" step="0.1" value="${escapeHtml(del)}"/></td>
+        <td><input id="pv_provoz_${i}" type="number" min="0" step="0.1" value="${escapeHtml(pro)}"/></td>
+        <td><input id="pv_zkusebni_${i}" type="number" min="0" step="0.1" value="${escapeHtml(zku)}"/></td>
+        <td><input id="pv_doba_${i}" type="number" min="0" step="1" value="${escapeHtml(dob)}"/></td>
+        <td>
+          <select id="pv_vysledek_${i}">
+            <option value="vyhovuje" ${vy==='vyhovuje'?'selected':''}>vyhovuje</option>
+            <option value="nevyhovuje" ${vy==='nevyhovuje'?'selected':''}>nevyhovuje</option>
+          </select>
+        </td>
+      </tr>
+    `;
+  }
+  html += `</tbody></table>`;
+  $('pozarniCastiContainer').innerHTML = html;
+
+  for(let i=1;i<=count;i++){
+    ['pv_lokace_','pv_material_','pv_delka_','pv_provoz_','pv_zkusebni_','pv_doba_','pv_vysledek_'].forEach(prefix=>{
+      const el = $(prefix+i);
+      if(el){
+        el.addEventListener('input', markDirty);
+        el.addEventListener('change', markDirty);
+      }
+    });
+  }
+}
+
+/* ===========================
+   6) Photos (camera only) + 15min lock
+=========================== */
+let fotoStartDataUrl = '';
+let fotoEndDataUrl = '';
+let lockTimer = null;
+
+function setEndLocked(locked, text){
+  $('fotoEndInput').disabled = locked;
+  $('btnTakeEnd').disabled = locked;
+  $('fotoEndTime').disabled = locked;
+  $('endLockInfo').innerHTML = locked ? `— <strong>zamčeno</strong> ${text?('• '+text):''}` : `— <strong>odemčeno</strong>`;
+}
+
+function startEndCountdown(startDate){
+  const unlockAt = new Date(startDate.getTime() + 15*60*1000);
+
+  if(lockTimer) clearInterval(lockTimer);
+  lockTimer = setInterval(()=>{
+    const now = new Date();
+    const diff = unlockAt - now;
+    if(diff <= 0){
+      clearInterval(lockTimer);
+      setEndLocked(false);
+      toast('ok','Fotografie ukončení odemčena','Můžeš pořídit foto ukončení tlakové zkoušky.');
+      return;
+    }
+    const mm = Math.floor(diff/60000);
+    const ss = Math.floor((diff%60000)/1000);
+    setEndLocked(true, `odemkne se za ${mm}:${pad2(ss)}`);
+  }, 500);
+
+  const now = new Date();
+  if(unlockAt <= now){
+    setEndLocked(false);
+  } else {
+    const diff = unlockAt - now;
+    const mm = Math.floor(diff/60000);
+    const ss = Math.floor((diff%60000)/1000);
+    setEndLocked(true, `odemkne se za ${mm}:${pad2(ss)}`);
+  }
+}
+
+async function fileToDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(r.result);
+    r.onerror = ()=>reject(r.error);
+    r.readAsDataURL(file);
+  });
+}
+
+async function onStartPhotoPicked(file){
+  const dataUrl = await fileToDataUrl(file);
+  fotoStartDataUrl = dataUrl;
+  $('fotoStartPreview').src = dataUrl;
+  $('fotoStartPreview').style.display = 'block';
+
+  if(!$('fotoStartTime').value){
+    $('fotoStartTime').value = getLocalDateTimeValue(new Date());
+  }
+  markDirty();
+
+  const dt = new Date($('fotoStartTime').value);
+  if(!isNaN(dt)){
+    startEndCountdown(dt);
+  } else {
+    startEndCountdown(new Date());
+  }
+}
+
+async function onEndPhotoPicked(file){
+  const dataUrl = await fileToDataUrl(file);
+  fotoEndDataUrl = dataUrl;
+  $('fotoEndPreview').src = dataUrl;
+  $('fotoEndPreview').style.display = 'block';
+
+  if(!$('fotoEndTime').value){
+    $('fotoEndTime').value = getLocalDateTimeValue(new Date());
+  }
+  markDirty();
+}
+
+function enforceEndLockFromTime(){
+  const v = $('fotoStartTime').value;
+  if(!v){
+    setEndLocked(true,'nejdřív vyfoť zahájení');
+    return;
+  }
+  const d = new Date(v);
+  if(isNaN(d)){
+    setEndLocked(true,'neplatný čas zahájení');
+    return;
+  }
+  startEndCountdown(d);
+}
+
+/* ===========================
+   7) Investor presence affects signature
+=========================== */
+function updateInvestorUI(){
+  const inv = getRadioValue('investorPritomnost') || 'ano';
+  if(inv === 'ne'){
+    $('rowSignObj').style.display = 'none';
+    $('signObjNote').style.display = 'block';
+    signatureObjednatelDataUrl = '';
+    $('signObjPrev').src = '';
+    $('signObjPrev').style.display = 'none';
+  } else {
+    $('rowSignObj').style.display = '';
+    $('signObjNote').style.display = 'none';
+  }
+}
+
+/* ===========================
+   8) Signature
+=========================== */
+let signatureTarget = null;
+let signatureZhotovitelDataUrl = '';
+let signatureObjednatelDataUrl = '';
+
+let sigCanvas = null, sigCtx = null, sigDrawing = false, sigDpr = 1;
+
+function initSignature(){
+  sigCanvas = $('sigCanvas');
+  sigCtx = sigCanvas.getContext('2d', { willReadFrequently:true });
+
+  sigCanvas.addEventListener('pointerdown', (e)=>{
+    e.preventDefault();
+    sigCanvas.setPointerCapture(e.pointerId);
+    sigDrawing = true;
+    const p = sigPoint(e);
+    sigCtx.beginPath();
+    sigCtx.moveTo(p.x, p.y);
+  });
+  sigCanvas.addEventListener('pointermove', (e)=>{
+    if(!sigDrawing) return;
+    e.preventDefault();
+    const p = sigPoint(e);
+    sigCtx.lineTo(p.x, p.y);
+    sigCtx.stroke();
+  });
+  const end = (e)=>{
+    if(!sigDrawing) return;
+    e.preventDefault();
+    sigDrawing = false;
+    try{ sigCanvas.releasePointerCapture(e.pointerId);}catch(_){}
+  };
+  sigCanvas.addEventListener('pointerup', end);
+  sigCanvas.addEventListener('pointercancel', end);
+  sigCanvas.addEventListener('pointerleave', end);
+}
+
+function resizeSig(){
+  const rect = sigCanvas.getBoundingClientRect();
+  sigDpr = window.devicePixelRatio || 1;
+  sigCanvas.width = Math.max(1, Math.floor(rect.width * sigDpr));
+  sigCanvas.height = Math.max(1, Math.floor(rect.height * sigDpr));
+  sigCtx.setTransform(sigDpr,0,0,sigDpr,0,0);
+  sigCtx.lineWidth = 2.6;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.strokeStyle = '#000';
+}
+function clearSig(){
+  const rect = sigCanvas.getBoundingClientRect();
+  sigCtx.clearRect(0,0,rect.width,rect.height);
+}
+function sigPoint(e){
+  const rect = sigCanvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function openSig(target){
+  const inv = getRadioValue('investorPritomnost') || 'ano';
+  if(target === 'obj' && inv === 'ne'){
+    toast('warn','Podpis objednatele','Investor nebyl přítomen – podpis objednatele se neprovádí.');
+    return;
+  }
+  signatureTarget = target;
+  $('sigTitle').textContent = (target === 'zhot') ? 'Podpis zhotovitele' : 'Podpis objednatele';
+  $('sigBackdrop').style.display = 'block';
+  requestAnimationFrame(()=>{ resizeSig(); clearSig(); });
+}
+function closeSig(){
+  $('sigBackdrop').style.display = 'none';
+  signatureTarget = null;
+}
+function confirmSig(){
+  const dataUrl = sigCanvas.toDataURL('image/png');
+  if(signatureTarget === 'zhot'){
+    signatureZhotovitelDataUrl = dataUrl;
+    $('signZhotPrev').src = dataUrl;
+    $('signZhotPrev').style.display = 'block';
+  } else if(signatureTarget === 'obj'){
+    signatureObjednatelDataUrl = dataUrl;
+    $('signObjPrev').src = dataUrl;
+    $('signObjPrev').style.display = 'block';
+  }
+  markDirty();
+  closeSig();
+}
+
+/* ===========================
+   9) Collect/apply state
+=========================== */
+function collectRozdelovace(){
+  if($('typSoustavy').value !== 'podlahovka') return [];
+  const count = Math.max(1, parseInt($('pocetRozdelovacu').value || '1', 10));
+  const rows = [];
+  for(let i=1;i<=count;i++){
+    rows.push({
+      i,
+      um: ($('umisteni_'+i)?.value || ''),
+      tl: ($('tlak_'+i)?.value || ''),
+      db: ($('doba_'+i)?.value || ''),
+      vy: ($('vysledek_'+i)?.value || 'vyhovuje')
+    });
+  }
+  return rows;
+}
+function collectPozarniParts(){
+  if($('typSoustavy').value !== 'pozarnivoda') return [];
+  const count = Math.max(1, parseInt($('pocetCastiPozarni').value || '1', 10));
+  const rows = [];
+  for(let i=1;i<=count;i++){
+    rows.push({
+      i,
+      lokace: ($('pv_lokace_'+i)?.value || ''),
+      material: ($('pv_material_'+i)?.value || ''),
+      delka: ($('pv_delka_'+i)?.value || ''),
+      provoz: ($('pv_provoz_'+i)?.value || ''),
+      zkusebni: ($('pv_zkusebni_'+i)?.value || ''),
+      doba: ($('pv_doba_'+i)?.value || ''),
+      vysledek: ($('pv_vysledek_'+i)?.value || 'vyhovuje')
+    });
+  }
+  return rows;
+}
+
+function collectState(){
+  return {
+    fields: {
+      protoName: $('protoName').value.trim(),
+
+      zhotovitelNazev: $('zhotovitelNazev').value.trim(),
+      zhotovitelIco: $('zhotovitelIco').value.trim(),
+      zhotovitelDic: $('zhotovitelDic').value.trim(),
+      zhotovitelAdresa: $('zhotovitelAdresa').value.trim(),
+      zhotovitelKontakt: $('zhotovitelKontakt').value.trim(),
+      zhotLogoUrl: $('zhotLogoUrl').value.trim(),
+
+      objednatel: $('objednatel').value.trim(),
+      objednatelIco: $('objednatelIco').value.trim(),
+      objednatelDic: $('objednatelDic').value.trim(),
+      objednatelAdresa: $('objednatelAdresa').value.trim(),
+      adresaStavby: $('adresaStavby').value.trim(),
+      datumZkousky: $('datumZkousky').value,
+
+      typSoustavy: $('typSoustavy').value,
+      provozniTlak: $('provozniTlak').value,
+      zkusebniTlak: $('zkusebniTlak').value,
+      materialPodlahovka: $('materialPodlahovka').value,
+      pocetRozdelovacu: $('pocetRozdelovacu').value,
+      material: $('material').value,
+      delkaPotrubi: $('delkaPotrubi').value,
+      pocetCastiPozarni: $('pocetCastiPozarni').value,
+
+      poznamka: $('poznamka').value,
+
+      fotoStartTime: $('fotoStartTime').value,
+      fotoEndTime: $('fotoEndTime').value
+    },
+    radios: {
+      investorPritomnost: getRadioValue('investorPritomnost') || 'ano',
+      medium: getRadioValue('medium') || 'vzduch'
+    },
+    rozd: collectRozdelovace(),
+    pozarniParts: collectPozarniParts(),
+    photos: {
+      fotoStartDataUrl,
+      fotoEndDataUrl
+    },
+    signatures: {
+      signatureZhotovitelDataUrl,
+      signatureObjednatelDataUrl
+    }
+  };
+}
+
+function applyState(s){
+  if(!s) return;
+  const f = s.fields || {};
+  $('protoName').value = f.protoName || $('protoName').value;
+
+  $('zhotovitelNazev').value = f.zhotovitelNazev || $('zhotovitelNazev').value;
+  $('zhotovitelIco').value = f.zhotovitelIco || $('zhotovitelIco').value;
+  $('zhotovitelDic').value = f.zhotovitelDic || $('zhotovitelDic').value;
+  $('zhotovitelAdresa').value = f.zhotovitelAdresa || $('zhotovitelAdresa').value;
+  $('zhotovitelKontakt').value = f.zhotovitelKontakt || $('zhotovitelKontakt').value;
+  $('zhotLogoUrl').value = f.zhotLogoUrl || $('zhotLogoUrl').value;
+
+  $('objednatel').value = f.objednatel || $('objednatel').value;
+  $('objednatelIco').value = f.objednatelIco || $('objednatelIco').value;
+  $('objednatelDic').value = f.objednatelDic || $('objednatelDic').value;
+  $('objednatelAdresa').value = f.objednatelAdresa || $('objednatelAdresa').value;
+  $('adresaStavby').value = f.adresaStavby || $('adresaStavby').value;
+  $('datumZkousky').value = f.datumZkousky || $('datumZkousky').value;
+
+  $('typSoustavy').value = f.typSoustavy || $('typSoustavy').value;
+  $('provozniTlak').value = f.provozniTlak || '';
+  $('zkusebniTlak').value = f.zkusebniTlak || $('zkusebniTlak').value || '4';
+  $('materialPodlahovka').value = f.materialPodlahovka || '';
+  $('pocetRozdelovacu').value = f.pocetRozdelovacu || '';
+  $('material').value = f.material || '';
+  $('delkaPotrubi').value = f.delkaPotrubi || '';
+  $('pocetCastiPozarni').value = f.pocetCastiPozarni || '1';
+
+  $('poznamka').value = f.poznamka || '';
+
+  $('fotoStartTime').value = f.fotoStartTime || '';
+  $('fotoEndTime').value = f.fotoEndTime || '';
+
+  const r = s.radios || {};
+  setRadioValue('investorPritomnost', r.investorPritomnost || 'ano');
+  setRadioValue('medium', r.medium || 'vzduch');
+
+  const ph = s.photos || {};
+  fotoStartDataUrl = ph.fotoStartDataUrl || '';
+  fotoEndDataUrl = ph.fotoEndDataUrl || '';
+
+  if(fotoStartDataUrl){
+    $('fotoStartPreview').src = fotoStartDataUrl;
+    $('fotoStartPreview').style.display = 'block';
+  }
+  if(fotoEndDataUrl){
+    $('fotoEndPreview').src = fotoEndDataUrl;
+    $('fotoEndPreview').style.display = 'block';
+  }
+
+  const sig = s.signatures || {};
+  signatureZhotovitelDataUrl = sig.signatureZhotovitelDataUrl || '';
+  signatureObjednatelDataUrl = sig.signatureObjednatelDataUrl || '';
+
+  if(signatureZhotovitelDataUrl){
+    $('signZhotPrev').src = signatureZhotovitelDataUrl;
+    $('signZhotPrev').style.display = 'block';
+  }
+  if(signatureObjednatelDataUrl){
+    $('signObjPrev').src = signatureObjednatelDataUrl;
+    $('signObjPrev').style.display = 'block';
+  }
+
+  updateInvestorUI();
+  updateSystemUI();
+
+  if(Array.isArray(s.rozd) && s.rozd.length){
+    const c = Math.max(...s.rozd.map(x=>x.i||1));
+    $('pocetRozdelovacu').value = String(c);
+    updateSystemUI();
+    s.rozd.forEach(row=>{
+      const i = row.i;
+      if($('umisteni_'+i)) $('umisteni_'+i).value = row.um || '';
+      if($('tlak_'+i)) $('tlak_'+i).value = row.tl || '';
+      if($('doba_'+i)) $('doba_'+i).value = row.db || '';
+      if($('vysledek_'+i)) $('vysledek_'+i).value = row.vy || 'vyhovuje';
+    });
+  }
+
+  if(Array.isArray(s.pozarniParts) && s.pozarniParts.length){
+    const c = Math.max(...s.pozarniParts.map(x=>x.i||1));
+    $('pocetCastiPozarni').value = String(c);
+    updateSystemUI();
+    s.pozarniParts.forEach(row=>{
+      const i = row.i;
+      if($('pv_lokace_'+i)) $('pv_lokace_'+i).value = row.lokace || '';
+      if($('pv_material_'+i)) $('pv_material_'+i).value = row.material || '';
+      if($('pv_delka_'+i)) $('pv_delka_'+i).value = row.delka || '';
+      if($('pv_provoz_'+i)) $('pv_provoz_'+i).value = row.provoz || '';
+      if($('pv_zkusebni_'+i)) $('pv_zkusebni_'+i).value = row.zkusebni || '';
+      if($('pv_doba_'+i)) $('pv_doba_'+i).value = row.doba || '';
+      if($('pv_vysledek_'+i)) $('pv_vysledek_'+i).value = row.vysledek || 'vyhovuje';
+    });
+  }
+
+  enforceEndLockFromTime();
+}
+
+/* ===========================
+   10) Autosave to Firestore
+=========================== */
+let dirty = false;
+let autosaveTimer = null;
+
+function markDirty(){
+  dirty = true;
+  $('autosaveInfo').textContent = 'Autosave: změny čekají…';
+}
+
+function setButtonsDisabled(disabled){
+  $('btnSaveDraft').disabled = disabled;
+  $('btnMarkDone').disabled = disabled;
+  $('btnPdf').disabled = disabled;
+}
+
+function protocolBaseRef(){
+  return db.collection('orgs').doc(ORG_ID)
+    .collection('projects').doc(PROJECT_ID)
+    .collection('protocols');
+}
+
+async function ensureProtocolRef(){
+  if(!PROTOCOL_ID) PROTOCOL_ID = uid();
+  protocolRef = protocolBaseRef().doc(PROTOCOL_ID);
+  return protocolRef;
+}
+
+async function saveToFirestore(status){
+  await ensureProtocolRef();
+
+  const state = collectState();
+  if(!state.fields.protoName){
+    throw new Error('Vyplň název protokolu.');
+  }
+  if(!state.fields.zhotovitelNazev || !state.fields.zhotovitelIco){
+    throw new Error('Chybí údaje zhotovitele (název / IČO).');
+  }
+  if(!state.fields.objednatel || !state.fields.adresaStavby || !state.fields.datumZkousky){
+    throw new Error('Chybí údaje objednatele / adresa stavby / datum zkoušky.');
+  }
+  if(!state.fields.typSoustavy){
+    throw new Error('Vyber typ tlakované soustavy.');
+  }
+
+  const now = firebase.firestore.FieldValue.serverTimestamp();
+
+  const payload = {
+    type: 'tlakovaZkouska',
+    protocolType: 'tlakovaZkouska',
+    name: state.fields.protoName,
+    status: status || 'draft',
+    orgId: ORG_ID,
+    projectId: PROJECT_ID,
+    projectCode: projectDoc?.code || '',
+    updatedAt: now,
+    updatedBy: currentUser.uid,
+    createdAt: protocolData?.createdAt || now,
+    createdBy: protocolData?.createdBy || currentUser.uid,
+
+    data: state
+  };
+
+  await protocolRef.set(payload, { merge:true });
+
+  protocolData = payload;
+  dirty = false;
+  $('autosaveInfo').textContent = 'Autosave: uloženo ' + formatDateTimeCz(new Date());
+  return payload;
+}
+
+function startAutosave(){
+  if(autosaveTimer) clearInterval(autosaveTimer);
+  autosaveTimer = setInterval(async ()=>{
+    if(!dirty) return;
+    try{
+      await saveToFirestore('draft');
+    }catch(e){
+      toast('warn','Autosave', e.message || String(e));
+    }
+  }, 2500);
+}
+
+/* ===========================
+   11) Load existing protocol (if protocol= in URL)
+=========================== */
+async function loadProtocolIfAny(){
+  if(!PROTOCOL_ID) return;
+  await ensureProtocolRef();
+
+  const snap = await protocolRef.get();
+  if(!snap.exists) {
+    renderPdfUI(null);
+    return;
+  }
+
+  const doc = snap.data();
+  protocolData = doc;
+
+  if(doc && doc.data){
+    applyState(doc.data);
+    $('autosaveInfo').textContent = 'Autosave: načteno';
+    toast('ok','Protokol načten','Byla načtena uložená verze protokolu.');
+  }
+
+  renderPdfUI(doc.pdf);
+
+  if(doc.status === 'done'){
+    setStatus('ok','Dokončený');
+  } else {
+    setStatus('ok','Rozpracovaný');
+  }
+}
+
+/* ===========================
+   12) PDF generation + upload to Storage
+=========================== */
+function validateForPdf(){
+  const typ = $('typSoustavy').value;
+  const state = collectState();
+
+  if(!state.fields.protoName) throw new Error('Vyplň název protokolu.');
+  if(!state.fields.zhotovitelNazev || !state.fields.zhotovitelIco) throw new Error('Vyplň zhotovitele + IČO.');
+  if(!state.fields.objednatel || !state.fields.adresaStavby || !state.fields.datumZkousky) throw new Error('Vyplň objednatele, adresu stavby a datum.');
+  if(!typ) throw new Error('Vyber typ soustavy.');
+
+  if(typ === 'podlahovka'){
+    const pr = parseInt($('pocetRozdelovacu').value || '0', 10);
+    if(!pr || pr < 1) throw new Error('U podlahovky zadej počet rozdělovačů.');
+    if(!$('materialPodlahovka').value) throw new Error('U podlahovky zadej materiál potrubí.');
+  }
+  if(typ === 'paterni' || typ === 'sv' || typ === 'tv'){
+    if(!$('material').value) throw new Error('Zadej materiál potrubí.');
+    if(!$('delkaPotrubi').value) throw new Error('Zadej délku potrubí.');
+  }
+  if(typ === 'other'){
+    if(!($('poznamka').value || '').trim()) throw new Error('U „jiné“ soustavy je povinná poznámka.');
+  }
+  if(typ === 'pozarnivoda'){
+    const parts = collectPozarniParts();
+    for(const p of parts){
+      if(!p.lokace.trim() || !p.material.trim() || !String(p.delka).trim() || !String(p.provoz).trim() || !String(p.zkusebni).trim() || !String(p.doba).trim()){
+        throw new Error(`Požární voda: vyplň u části #${p.i} lokaci, materiál, délku, tlaky a dobu.`);
+      }
+    }
+  }
+
+  if(fotoEndDataUrl && $('fotoStartTime').value){
+    const s = new Date($('fotoStartTime').value);
+    const e = $('fotoEndTime').value ? new Date($('fotoEndTime').value) : null;
+    if(!isNaN(s) && e && !isNaN(e)){
+      const min = (e - s) / 60000;
+      if(min < 15){
+        throw new Error('Foto ukončení je dříve než 15 minut po zahájení. Počkej na odemčení a vyfoť znovu.');
+      }
+    }
+  }
+}
+
+async function fetchImageAsDataUrl(url){
+  if(!url) return '';
+  const res = await fetch(url, { mode:'cors' });
+  const blob = await res.blob();
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(r.result);
+    r.onerror = ()=>reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+
+function typLabel(typ){
+  return ({
+    podlahovka:'podlahové vytápění',
+    paterni:'páteřní rozvody topení',
+    sv:'rozvody studené vody',
+    tv:'rozvody teplé vody',
+    pozarnivoda:'rozvod požární vody',
+    other:'jiná soustava (viz poznámka)'
+  }[typ] || typ || '');
+}
+
+async function buildPdfHtml(){
+  const state = collectState();
+  const f = state.fields;
+
+  // финální sanitizace (tady odstraníme i případný "[object Object]")
+  const zhotAdr = formatAddress(f.zhotovitelAdresa);
+  const objAdr  = formatAddress(f.objednatelAdresa);
+  const siteAdr = formatAddress(f.adresaStavby);
+
+  const now = new Date();
+  const vyhotovenoText = formatDateTimeCz(now);
+  const datumZkText = f.datumZkousky ? formatDateCz(new Date(f.datumZkousky)) : '';
+
+  let logoDataUrl = '';
+  try{
+    if(f.zhotLogoUrl) logoDataUrl = await fetchImageAsDataUrl(f.zhotLogoUrl);
+  }catch(_){}
+
+  const watermarkSrc = 'media/stavion_logo.png';
+
+  let section5 = '';
+  if(f.typSoustavy === 'podlahovka'){
+    const rows = state.rozd || [];
+    section5 += `<div class="pdf-section"><h3>5. Přehled tlakovaných rozdělovačů</h3>`;
+    section5 += `<table class="pdf-table"><thead><tr>
+        <th>#</th><th>Umístění</th><th>Zkušební [bar]</th><th>Doba [min]</th><th>Výsledek</th>
+      </tr></thead><tbody>`;
+    for(const r of rows){
+      section5 += `<tr>
+        <td>${r.i}</td>
+        <td>${escapeHtml(r.um)}</td>
+        <td>${escapeHtml(r.tl)}</td>
+        <td>${escapeHtml(r.db)}</td>
+        <td>${r.vy === 'nevyhovuje' ? 'nevyhovuje' : 'vyhovuje'}</td>
+      </tr>`;
+    }
+    section5 += `</tbody></table></div>`;
+  }
+
+  if(f.typSoustavy === 'pozarnivoda'){
+    const parts = state.pozarniParts || [];
+    section5 += `<div class="pdf-section"><h3>5. Přehled tlakových zkoušek – požární voda (po částech)</h3>`;
+    section5 += `<table class="pdf-table"><thead><tr>
+        <th>#</th><th>Lokace</th><th>Materiál</th><th>Délka [m]</th><th>Provozní</th><th>Zkušební</th><th>Doba [min]</th><th>Výsledek</th>
+      </tr></thead><tbody>`;
+    for(const p of parts){
+      section5 += `<tr>
+        <td>${p.i}</td>
+        <td>${escapeHtml(p.lokace)}</td>
+        <td>${escapeHtml(p.material)}</td>
+        <td>${escapeHtml(p.delka)}</td>
+        <td>${escapeHtml(p.provoz)}</td>
+        <td>${escapeHtml(p.zkusebni)}</td>
+        <td>${escapeHtml(p.doba)}</td>
+        <td>${p.vysledek === 'nevyhovuje' ? 'nevyhovuje' : 'vyhovuje'}</td>
+      </tr>`;
+    }
+    section5 += `</tbody></table></div>`;
+  }
+
+  const photoItems = [];
+  const stTime = f.fotoStartTime ? (()=>{ const d=new Date(f.fotoStartTime); return isNaN(d)?f.fotoStartTime:formatDateTimeCz(d); })() : '';
+  const enTime = f.fotoEndTime ? (()=>{ const d=new Date(f.fotoEndTime); return isNaN(d)?f.fotoEndTime:formatDateTimeCz(d); })() : '';
+
+  if(state.photos?.fotoStartDataUrl){
+    photoItems.push({ caption: `Zahájení tlakové zkoušky${stTime?(' – '+stTime):''}`, dataUrl: state.photos.fotoStartDataUrl });
+  }
+  if(state.photos?.fotoEndDataUrl){
+    photoItems.push({ caption: `Ukončení tlakové zkoušky${enTime?(' – '+enTime):''}`, dataUrl: state.photos.fotoEndDataUrl });
+  }
+
+  let section6 = `
+    <div class="pdf-section">
+      <h3>6. Účast investora a fotodokumentace</h3>
+      <table class="pdf-table">
+        <tr><th>Účast investora</th><td>${state.radios.investorPritomnost === 'ne' ? 'Investor nebyl přítomen' : 'Investor byl přítomen'}</td></tr>
+      </table>
+  `;
+  if(photoItems.length){
+    section6 += `<div class="pdf-photos">`;
+    for(const it of photoItems){
+      section6 += `
+        <div class="pdf-photo-item">
+          <strong>${escapeHtml(it.caption)}</strong>
+          <img class="pdf-photo" src="${it.dataUrl}" alt="Foto">
+        </div>
+      `;
+    }
+    section6 += `</div>`;
+  } else {
+    section6 += `<div class="pdf-small">Fotodokumentace nebyla pořízena.</div>`;
+  }
+  section6 += `</div>`;
+
+  const signZ = state.signatures?.signatureZhotovitelDataUrl || '';
+  const signO = state.signatures?.signatureObjednatelDataUrl || '';
+  const inv = state.radios?.investorPritomnost || 'ano';
+
+  const podpisSectionNumber = 7;
+  const podpisObjCell = (inv === 'ne')
+    ? `<div class="pdf-small">Investor nebyl přítomen – podpis objednatele neproběhl.</div>`
+    : (signO ? `<div class="pdf-sign-over"><img src="${signO}" alt="Podpis objednatele"></div>` : `<div class="pdf-sign-over">&nbsp;</div>`);
+
+  const podpisZhotCell = `
+    <div class="pdf-signbox">
+      ${logoDataUrl ? `<img class="pdf-sign-underlogo" src="${logoDataUrl}" alt="Logo">` : ``}
+      <div class="pdf-sign-over">${signZ ? `<img src="${signZ}" alt="Podpis zhotovitele">` : `&nbsp;`}</div>
+    </div>
+  `;
+
+  const conclusionText = (() => {
+    let ok = true;
+    if(f.typSoustavy === 'podlahovka'){
+      for(const r of (state.rozd||[])) if(r.vy === 'nevyhovuje') ok = false;
+    }
+    if(f.typSoustavy === 'pozarnivoda'){
+      for(const p of (state.pozarniParts||[])) if(p.vysledek === 'nevyhovuje') ok = false;
+    }
+    return ok ? 'VYHOVUJE' : 'NEVYHOVUJE';
+  })();
+
+  const base = (f.typSoustavy === 'podlahovka')
+    ? 'celková soustava podlahového vytápění (bez páteřních rozvodů)'
+    : (f.typSoustavy === 'pozarnivoda' ? 'zkoušené části rozvodu požární vody' : 'zkoušená soustava');
+
+  const params = [];
+  params.push(`<tr><th>Typ soustavy</th><td>${escapeHtml(typLabel(f.typSoustavy))}</td></tr>`);
+  params.push(`<tr><th>Médium</th><td>${state.radios.medium === 'voda' ? 'voda' : 'vzduch'}</td></tr>`);
+  params.push(`<tr><th>Datum tlakové zkoušky</th><td>${escapeHtml(datumZkText)}</td></tr>`);
+
+  if(f.typSoustavy !== 'pozarnivoda'){
+    params.push(`<tr><th>Provozní tlak</th><td>${escapeHtml(f.provozniTlak)} bar</td></tr>`);
+    params.push(`<tr><th>Zkušební tlak</th><td>${escapeHtml(f.zkusebniTlak)} bar</td></tr>`);
+  } else {
+    params.push(`<tr><th>Provozní/Zkušební tlak</th><td>vyplněno po částech (viz přehled)</td></tr>`);
+    params.push(`<tr><th>Počet částí</th><td>${escapeHtml(f.pocetCastiPozarni || '1')}</td></tr>`);
+  }
+
+  if(f.typSoustavy === 'podlahovka'){
+    params.push(`<tr><th>Počet rozdělovačů</th><td>${escapeHtml(f.pocetRozdelovacu)}</td></tr>`);
+    params.push(`<tr><th>Materiál potrubí</th><td>${escapeHtml(f.materialPodlahovka)}</td></tr>`);
+  }
+  if(f.typSoustavy === 'paterni' || f.typSoustavy === 'sv' || f.typSoustavy === 'tv'){
+    params.push(`<tr><th>Materiál potrubí</th><td>${escapeHtml(f.material)}</td></tr>`);
+    params.push(`<tr><th>Délka potrubí</th><td>${escapeHtml(f.delkaPotrubi)} m</td></tr>`);
+  }
+
+  const pdf = $('pdfContent');
+  pdf.innerHTML = `
+    <div class="pdf-page" id="pdfPage">
+      <img class="pdf-watermark" src="${watermarkSrc}" alt="STAVION">
+      <div class="pdf-head">
+        <div>
+          <h1 class="pdf-title">PROTOKOL O TLAKOVÉ ZKOUŠCE</h1>
+          <div class="pdf-small">Vyhotoveno: ${escapeHtml(vyhotovenoText)}</div>
+          <div class="pdf-small">Zakázka: ${escapeHtml(projectDoc?.code || '')} ${escapeHtml(projectDoc?.name || projectDoc?.title || '')}</div>
+        </div>
+        <div>
+          ${logoDataUrl ? `<img class="pdf-logo" src="${logoDataUrl}" alt="Logo zhotovitele">` : ``}
+        </div>
+      </div>
+
+      <div class="pdf-section">
+        <h3>1. Zhotovitel</h3>
+        <table class="pdf-table">
+          <tr><th>Firma</th><td>${escapeHtml(f.zhotovitelNazev)}</td></tr>
+          <tr><th>IČO</th><td>${escapeHtml(f.zhotovitelIco)}</td></tr>
+          ${f.zhotovitelDic ? `<tr><th>DIČ</th><td>${escapeHtml(f.zhotovitelDic)}</td></tr>` : ``}
+          ${zhotAdr ? `<tr><th>Adresa</th><td>${escapeHtml(zhotAdr)}</td></tr>` : ``}
+          ${f.zhotovitelKontakt ? `<tr><th>Kontakt</th><td>${escapeHtml(f.zhotovitelKontakt)}</td></tr>` : ``}
+        </table>
+      </div>
+
+      <div class="pdf-section">
+        <h3>2. Objednatel</h3>
+        <table class="pdf-table">
+          <tr><th>Objednatel</th><td>${escapeHtml(f.objednatel)}</td></tr>
+          ${f.objednatelIco ? `<tr><th>IČO</th><td>${escapeHtml(f.objednatelIco)}</td></tr>` : ``}
+          ${f.objednatelDic ? `<tr><th>DIČ</th><td>${escapeHtml(f.objednatelDic)}</td></tr>` : ``}
+          ${objAdr ? `<tr><th>Adresa</th><td>${escapeHtml(objAdr)}</td></tr>` : ``}
+        </table>
+      </div>
+
+      <div class="pdf-section">
+        <h3>3. Adresa stavby</h3>
+        <table class="pdf-table">
+          <tr><th>Adresa realizace</th><td>${escapeHtml(siteAdr)}</td></tr>
+        </table>
+      </div>
+
+      <div class="pdf-section">
+        <h3>4. Parametry tlakové zkoušky</h3>
+        <table class="pdf-table">${params.join('')}</table>
+      </div>
+
+      ${section5}
+
+      ${section6}
+
+      <div class="pdf-section">
+        <h3>${podpisSectionNumber}. Podpisy</h3>
+        <table class="pdf-table">
+          <tr><th>Podpis zhotovitele</th><th>Podpis objednatele</th></tr>
+          <tr>
+            <td class="pdf-signbox">${podpisZhotCell}</td>
+            <td class="pdf-signbox">${podpisObjCell}</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="pdf-section">
+        <div class="pdf-small" style="font-weight:900;font-size:12px;margin-top:2mm;">
+          Dle proběhnutých tlakování a měření ${escapeHtml(base)} <span style="text-transform:uppercase">${escapeHtml(conclusionText)}</span>.
+        </div>
+        ${f.poznamka ? `<div class="pdf-small" style="margin-top:2mm"><strong>Poznámka:</strong> ${escapeHtml(f.poznamka)}</div>` : ``}
+        <div class="pdf-small" style="margin-top:2mm">
+          Protokol byl vytvořen elektronicky v systému STAVION.cz.
+        </div>
+      </div>
+
+      <div class="pdf-footer">
+        <img src="${watermarkSrc}" alt="STAVION">
+        <div>STAVION.cz • Protokoly a dokumenty k zakázkám</div>
+      </div>
+    </div>
+  `;
+
+  return { logoDataUrl };
+}
+
+async function renderPdfBlob(){
+  const page = document.getElementById('pdfPage');
+  const dpr = window.devicePixelRatio || 1;
+  const renderScale = Math.min(4.0, Math.max(3.0, dpr * 2.0));
+
+  const canvas = await html2canvas(page, {
+    scale: renderScale,
+    useCORS: true,
+    backgroundColor: "#ffffff",
+    logging: false
+  });
+
+  const pdf = new jsPDF({ orientation:'p', unit:'mm', format:'a4', compressPdf:true });
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+
+  const imgData = canvas.toDataURL('image/jpeg', 0.98);
+
+  let imgWidth = pageWidth;
+  let imgHeight = canvas.height * imgWidth / canvas.width;
+
+  let x = 0, y = 0;
+  if(imgHeight > pageHeight){
+    const sc = pageHeight / imgHeight;
+    imgWidth = imgWidth * sc;
+    imgHeight = imgHeight * sc;
+    x = (pageWidth - imgWidth) / 2;
+    y = (pageHeight - imgHeight) / 2;
+  }
+
+  pdf.addImage(imgData, 'JPEG', x, y, imgWidth, imgHeight, undefined, 'FAST');
+  pdf.setFontSize(9);
+  pdf.setTextColor(80,80,80);
+  pdf.text('Stránka 1/1', pageWidth - 30, pageHeight - 5);
+
+  const blob = pdf.output('blob');
+  return blob;
+}
+
+async function uploadPdfAndSaveRefs(pdfBlob){
+  await ensureProtocolRef();
+
+  const f = collectState().fields;
+  const safeAdr = sanitizeFileName(formatAddress(f.adresaStavby) || projectDoc?.code || 'stavba');
+  const fileName = `protokol_tlakova_zkouska_${safeAdr}.pdf`;
+
+  const path = `orgs/${ORG_ID}/projects/${PROJECT_ID}/protocols/${PROTOCOL_ID}/pdf/${fileName}`;
+  const ref = storage.ref().child(path);
+
+  const meta = {
+    contentType: 'application/pdf',
+    customMetadata: {
+      orgId: ORG_ID,
+      projectId: PROJECT_ID,
+      protocolId: PROTOCOL_ID,
+      protocolType: 'tlakovaZkouska'
+    }
+  };
+
+  const snap = await ref.put(pdfBlob, meta);
+  const url = await snap.ref.getDownloadURL();
+
+  await protocolRef.set({
+    pdf: {
+      url,
+      path,
+      fileName,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }
+  }, { merge:true });
+
+  renderPdfUI({ url, path, fileName });
+  return { url, path, fileName };
+}
+
+/* ===========================
+   13) Bind inputs
+=========================== */
+function bindDirty(){
+  document.querySelectorAll('input,select,textarea').forEach(el=>{
+    el.addEventListener('input', markDirty);
+    el.addEventListener('change', markDirty);
+  });
+}
+
+/* ===========================
+   14) Buttons
+=========================== */
+$('btnBack').addEventListener('click', ()=>{
+  location.href = `zakazka.html?org=${encodeURIComponent(ORG_ID)}&project=${encodeURIComponent(PROJECT_ID)}`;
+});
+
+$('typSoustavy').addEventListener('change', ()=>{ updateSystemUI(); markDirty(); });
+$('pocetRozdelovacu').addEventListener('change', ()=>{ if($('typSoustavy').value==='podlahovka') buildRozdelovaceTable(); markDirty(); });
+$('pocetCastiPozarni').addEventListener('change', ()=>{ if($('typSoustavy').value==='pozarnivoda') buildPozarniParts(); markDirty(); });
+
+document.querySelectorAll('input[name="investorPritomnost"]').forEach(r=>{
+  r.addEventListener('change', ()=>{ updateInvestorUI(); markDirty(); });
+});
+
+$('btnTakeStart').addEventListener('click', ()=> $('fotoStartInput').click());
+$('btnTakeEnd').addEventListener('click', ()=> $('fotoEndInput').click());
+
+$('fotoStartInput').addEventListener('change', async ()=>{
+  const file = $('fotoStartInput').files?.[0];
+  if(!file) return;
+  try{
+    await onStartPhotoPicked(file);
+    toast('ok','Foto zahájení uloženo','Fotografie je uložena pouze pro PDF.');
+  }catch(e){
+    toast('danger','Foto zahájení', e.message || String(e));
+  }finally{
+    $('fotoStartInput').value = '';
+  }
+});
+$('fotoEndInput').addEventListener('change', async ()=>{
+  const file = $('fotoEndInput').files?.[0];
+  if(!file) return;
+  try{
+    if($('fotoEndInput').disabled){
+      toast('warn','Ukončení zamčeno','Počkej na odemčení po 15 minutách.');
+      return;
+    }
+    await onEndPhotoPicked(file);
+    toast('ok','Foto ukončení uloženo','Fotografie je uložena pouze pro PDF.');
+  }catch(e){
+    toast('danger','Foto ukončení', e.message || String(e));
+  }finally{
+    $('fotoEndInput').value = '';
+  }
+});
+
+$('fotoStartTime').addEventListener('change', ()=>{ enforceEndLockFromTime(); markDirty(); });
+$('fotoEndTime').addEventListener('change', markDirty);
+
+$('btnSignZhot').addEventListener('click', ()=>openSig('zhot'));
+$('btnSignObj').addEventListener('click', ()=>openSig('obj'));
+$('sigClose').addEventListener('click', closeSig);
+$('sigCancel').addEventListener('click', closeSig);
+$('sigClear').addEventListener('click', clearSig);
+$('sigOk').addEventListener('click', confirmSig);
+
+$('btnSaveDraft').addEventListener('click', async ()=>{
+  setButtonsDisabled(true);
+  try{
+    showLoading('Ukládám…','FireStore (draft)');
+    await saveToFirestore('draft');
+    setStatus('ok','Rozpracovaný');
+    toast('ok','Uloženo','Rozpracovaný protokol byl uložen do databáze.');
+  }catch(e){
+    setStatus('danger','Chyba');
+    toast('danger','Uložení selhalo', e.message || String(e));
+  }finally{
+    hideLoading();
+    setButtonsDisabled(false);
+  }
+});
+
+$('btnMarkDone').addEventListener('click', async ()=>{
+  setButtonsDisabled(true);
+  try{
+    showLoading('Ukládám…','FireStore (done)');
+    await saveToFirestore('done');
+    setStatus('ok','Dokončený');
+    toast('ok','Dokončeno','Protokol byl označen jako dokončený.');
+  }catch(e){
+    setStatus('danger','Chyba');
+    toast('danger','Uložení selhalo', e.message || String(e));
+  }finally{
+    hideLoading();
+    setButtonsDisabled(false);
+  }
+});
+
+$('btnPdf').addEventListener('click', async ()=>{
+  setButtonsDisabled(true);
+  try{
+    validateForPdf();
+
+    showLoading('Ukládám protokol…','Draft + generování PDF');
+    await saveToFirestore('draft');
+
+    showLoading('Generuji PDF…','Prosím vyčkej');
+    await buildPdfHtml();
+    const blob = await renderPdfBlob();
+
+    showLoading('Nahrávám PDF…','Firebase Storage');
+    await uploadPdfAndSaveRefs(blob);
+
+    showLoading('Finalizuji…','FireStore (done)');
+    await saveToFirestore('done');
+
+    setStatus('ok','Dokončený');
+    toast('ok','PDF uloženo', 'PDF je nahrané do Storage a protokol je uložen v databázi.');
+  }catch(e){
+    setStatus('danger','Chyba');
+    toast('danger','PDF/uložení selhalo', e.message || String(e));
+  }finally{
+    hideLoading();
+    setButtonsDisabled(false);
+  }
+});
+
+/* ===========================
+   15) Init
+=========================== */
+(async function init(){
+  try{
+    showLoading('Načítám…','Přihlášení a data zakázky');
+    setStatus('warn','Načítám…');
+
+    currentUser = await requireAuth();
+    await loadOrgProject();
+    prefill();
+
+    if(!PROTOCOL_ID){
+      PROTOCOL_ID = uid();
+      const u = new URL(location.href);
+      u.searchParams.set('protocol', PROTOCOL_ID);
+      history.replaceState(null,'',u.toString());
+    }
+    await ensureProtocolRef();
+    await loadProtocolIfAny();
+
+    updateInvestorUI();
+    updateSystemUI();
+    enforceEndLockFromTime();
+
+    bindDirty();
+    initSignature();
+    startAutosave();
+
+    setStatus('ok', protocolData?.status === 'done' ? 'Dokončený' : 'Rozpracovaný');
+    toast('ok','Připraveno','Protokol je napojený na zakázku a připraven k ukládání.');
+  }catch(e){
+    setStatus('danger','Chyba');
+    toast('danger','Nelze spustit', e.message || String(e));
+  }finally{
+    hideLoading();
+  }
+})();
+</script>
+</body>
+</html>

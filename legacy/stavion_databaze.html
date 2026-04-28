@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STAVION – Databáze / Ceník</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #111822;
+      --accent: #2b7cff;
+      --accent-soft: rgba(43, 124, 255, 0.12);
+      --border: #1f2933;
+      --text: #e5e7eb;
+      --text-soft: #9ca3af;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2933 0, #020617 55%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      background: rgba(10, 16, 24, 0.96);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+      padding: 20px 20px 28px;
+      backdrop-filter: blur(16px);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      margin: 0;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    header .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(43, 124, 255, 0.9);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      margin: 12px 0 8px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title span.note {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      font-weight: 400;
+    }
+
+    .table-wrapper {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #050b11, #111827);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1150px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    thead th {
+      padding: 10px 8px;
+      text-align: left;
+      font-weight: 500;
+      color: var(--text-soft);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.25);
+    }
+
+    tbody td {
+      padding: 6px 6px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.9);
+      vertical-align: middle;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(43, 124, 255, 0.25);
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .value-cell {
+      font-variant-numeric: tabular-nums;
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.9rem;
+      text-align: right;
+      padding-right: 4px;
+    }
+
+    .value-muted { color: var(--text-soft); }
+
+    .discount-positive { color: #22c55e; }
+    .discount-negative { color: #f97316; }
+
+    .row-actions {
+      text-align: center;
+      width: 40px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 500;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+
+    .btn span.icon {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.45);
+      background: #2563eb;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 0 0 rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-soft);
+      border-color: var(--border);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 9px;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.1);
+      box-shadow: none;
+      transform: translateY(-1px);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0 16px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .small-label {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .pill input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      text-align: right;
+      font-size: 0.8rem;
+      width: 60px;
+      outline: none;
+    }
+
+    .summary-row {
+      padding: 10px 0 4px;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .summary-row span strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .extra-costs {
+      margin-top: 18px;
+      padding: 12px 12px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.15), transparent 55%);
+    }
+
+    .extra-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .extra-field label {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .extra-field input[type="number"] {
+      width: 100%;
+    }
+
+    .extra-note {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      margin-top: 6px;
+    }
+
+    #saveStatus {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      min-width: 90px;
+    }
+
+    #saveStatus.saved { color: #22c55e; }
+
+    @media (max-width: 720px) {
+      header h1 { font-size: 1.15rem; }
+      .container { padding: 14px 12px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>STAVION – Databáze / ceník</h1>
+        <div class="subtitle">Výchozí kalkulace pro cenové nabídky</div>
+      </div>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        ruční kódy, živý výpočet
+      </div>
+    </header>
+
+    <div class="section-title">
+      Položky ceníku
+      <span class="note">Kód si určíš sám (např. EPS100-20, GLASTEK40MIN atd.).</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button type="button" class="btn" id="addRowBtn">
+          <span class="icon">＋</span>
+          Přidat položku
+        </button>
+        <button type="button" class="btn btn-secondary" id="clearAllBtn">
+          Vymazat všechny položky
+        </button>
+      </div>
+      <div class="toolbar-right">
+        <span class="small-label">Výchozí marže pro nové řádky:</span>
+        <span class="pill">
+          <input type="number" id="defaultMargin" value="15" step="0.1"> %
+        </span>
+        <button type="button" class="btn btn-secondary" id="saveBtn" title="Uložit do prohlížeče">
+          <span class="icon">💾</span>
+          Uložit
+        </button>
+        <span id="saveStatus">Neuloženo</span>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Kód položky</th>
+            <th>Název položky</th>
+            <th>Doporučená cena<br><small>(bez DPH)</small></th>
+            <th>Nákupní cena<br><small>(bez DPH)</small></th>
+            <th>Marže<br><small>(%)</small></th>
+            <th>Prodejní cena<br><small>(bez DPH)</small></th>
+            <th>Sleva vs doporučená<br><small>(%)</small></th>
+            <th>Cena za balení?</th>
+            <th>Jednotek v balení</th>
+            <th>MJ</th>
+            <th class="row-actions">Akce</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody">
+          <!-- dynamické řádky -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="summary-row">
+      <span>Počet položek: <strong id="itemCount">0</strong></span>
+      <span>Součet prodejních cen: <strong id="totalSelling">0,00 Kč</strong></span>
+    </div>
+
+    <div class="extra-costs">
+      <div class="section-title">
+        Režijní náklady
+        <span class="note">Ubytování, doprava a plynová lahev – pro kompletní cenovou nabídku.</span>
+      </div>
+      <div class="extra-grid">
+        <div class="extra-field">
+          <label for="ubytovani">Ubytování (celkem bez DPH)</label>
+          <input type="number" id="ubytovani" step="0.01" placeholder="např. 3000">
+        </div>
+        <div class="extra-field">
+          <label for="doprava">Doprava (celkem bez DPH)</label>
+          <input type="number" id="doprava" step="0.01" placeholder="např. 4500">
+        </div>
+        <div class="extra-field">
+          <label for="plynovaLahev">Plynová lahev (celkem bez DPH)</label>
+          <input type="number" id="plynovaLahev" step="0.01" placeholder="např. 800">
+        </div>
+      </div>
+      <div class="extra-note">
+        Tyto částky se započítají do celkové nabídky (podle toho, jak si ji později sestavíš v kalkulačce / nabídce).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'stavion_cenik_v3';
+
+    const itemsBody = document.getElementById('itemsBody');
+    const addRowBtn = document.getElementById('addRowBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const defaultMarginInput = document.getElementById('defaultMargin');
+    const itemCountSpan = document.getElementById('itemCount');
+    const totalSellingSpan = document.getElementById('totalSelling');
+    const saveBtn = document.getElementById('saveBtn');
+    const saveStatus = document.getElementById('saveStatus');
+
+    const ubytovaniInput = document.getElementById('ubytovani');
+    const dopravaInput = document.getElementById('doprava');
+    const plynovaLahevInput = document.getElementById('plynovaLahev');
+
+    function formatCurrency(value) {
+      if (isNaN(value)) return '0,00 Kč';
+      return value.toLocaleString('cs-CZ', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' Kč';
+    }
+
+    function formatPercent(value) {
+      if (isNaN(value)) return '—';
+      return value.toLocaleString('cs-CZ', {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }) + ' %';
+    }
+
+    function recalcRow(row) {
+      const recInput = row.querySelector('.recommended');
+      const purInput = row.querySelector('.purchase');
+      const marInput = row.querySelector('.margin');
+      const sellingCell = row.querySelector('.selling');
+      const discountCell = row.querySelector('.discount');
+
+      const rec = parseFloat(recInput.value.replace(',', '.'));
+      const pur = parseFloat(purInput.value.replace(',', '.'));
+      const mar = parseFloat(marInput.value.replace(',', '.'));
+
+      let selling = NaN;
+      if (!isNaN(pur) && !isNaN(mar)) {
+        selling = pur * (1 + mar / 100);
+      }
+
+      if (!isNaN(selling)) {
+        sellingCell.textContent = formatCurrency(selling);
+        sellingCell.classList.remove('value-muted');
+      } else {
+        sellingCell.textContent = '—';
+        sellingCell.classList.add('value-muted');
+      }
+
+      let discount = NaN;
+      if (!isNaN(rec) && !isNaN(selling) && rec > 0) {
+        discount = (1 - (selling / rec)) * 100;
+      }
+
+      discountCell.classList.remove('discount-positive', 'discount-negative');
+      if (!isNaN(discount)) {
+        discountCell.textContent = formatPercent(discount);
+        if (discount > 0) {
+          discountCell.classList.add('discount-positive');
+        } else if (discount < 0) {
+          discountCell.classList.add('discount-negative');
+        }
+      } else {
+        discountCell.textContent = '—';
+      }
+
+      updateSummary();
+      markUnsaved();
+    }
+
+    function updateSummary() {
+      let rows = itemsBody.querySelectorAll('tr');
+      let count = rows.length;
+      let totalSelling = 0;
+
+      rows.forEach(row => {
+        const sellingCell = row.querySelector('.selling');
+        if (!sellingCell) return;
+        const text = sellingCell.textContent
+          .replace(/\s*Kč/g, '')
+          .replace(/\./g, '')
+          .replace(',', '.');
+        const val = parseFloat(text);
+        if (!isNaN(val)) {
+          totalSelling += val;
+        }
+      });
+
+      itemCountSpan.textContent = count;
+      totalSellingSpan.textContent = formatCurrency(totalSelling);
+    }
+
+    function addRow(data = null) {
+      const defaultMargin = parseFloat(defaultMarginInput.value.replace(',', '.')) || 0;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <input type="text" class="code" placeholder="např. EPS100-20">
+        </td>
+        <td>
+          <input type="text" class="name" placeholder="např. EPS 100 20 mm, Glastek 40 Spec.">
+        </td>
+        <td>
+          <input type="number" class="recommended" step="0.01" placeholder="0,00">
+        </td>
+        <td>
+          <input type="number" class="purchase" step="0.01" placeholder="0,00">
+        </td>
+        <td>
+          <input type="number" class="margin" step="0.1" value="${defaultMargin.toString().replace('.', ',')}">
+        </td>
+        <td class="value-cell value-muted selling">—</td>
+        <td class="value-cell discount">—</td>
+        <td style="text-align:center;">
+          <input type="checkbox" class="isPackage" title="Je prodejní cena za balení?">
+        </td>
+        <td>
+          <input type="number" class="unitsPerPack" step="0.01" placeholder="např. 6">
+        </td>
+        <td>
+          <input type="text" class="unit" placeholder="např. m², ks">
+        </td>
+        <td class="row-actions">
+          <button type="button" class="btn btn-danger btn-remove" title="Odstranit řádek">×</button>
+        </td>
+      `;
+      itemsBody.appendChild(tr);
+
+      if (data) {
+        tr.querySelector('.code').value = data.code || '';
+        tr.querySelector('.name').value = data.name || '';
+        tr.querySelector('.recommended').value = data.recommended ?? '';
+        tr.querySelector('.purchase').value = data.purchase ?? '';
+        tr.querySelector('.margin').value = data.margin ?? defaultMargin;
+        tr.querySelector('.isPackage').checked = !!data.isPackage;
+        tr.querySelector('.unitsPerPack').value = data.unitsPerPack ?? '';
+        tr.querySelector('.unit').value = data.unit || '';
+        recalcRow(tr);
+      }
+
+      updateSummary();
+    }
+
+    addRowBtn.addEventListener('click', () => {
+      addRow();
+      const lastRow = itemsBody.lastElementChild;
+      if (lastRow) {
+        const codeInput = lastRow.querySelector('.code');
+        if (codeInput) codeInput.focus();
+      }
+      markUnsaved();
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      if (!confirm('Opravdu vymazat všechny položky?')) return;
+      itemsBody.innerHTML = '';
+      updateSummary();
+      markUnsaved();
+    });
+
+    itemsBody.addEventListener('input', (e) => {
+      const target = e.target;
+      const row = target.closest('tr');
+
+      if (target.matches('.recommended, .purchase, .margin')) {
+        if (row) recalcRow(row);
+      } else if (target.matches('.code, .name, .unitsPerPack, .unit')) {
+        markUnsaved();
+      }
+    });
+
+    itemsBody.addEventListener('change', (e) => {
+      const target = e.target;
+      if (target.matches('.isPackage')) {
+        markUnsaved();
+      }
+    });
+
+    itemsBody.addEventListener('click', (e) => {
+      const target = e.target;
+      if (target.classList.contains('btn-remove')) {
+        const row = target.closest('tr');
+        if (row) {
+          row.remove();
+          updateSummary();
+          markUnsaved();
+        }
+      }
+    });
+
+    function markUnsaved() {
+      saveStatus.textContent = 'Neuloženo';
+      saveStatus.classList.remove('saved');
+    }
+
+    function saveData() {
+      const rows = Array.from(itemsBody.querySelectorAll('tr'));
+      const items = rows.map(row => {
+        return {
+          code: row.querySelector('.code').value.trim(),
+          name: row.querySelector('.name').value.trim(),
+          recommended: row.querySelector('.recommended').value,
+          purchase: row.querySelector('.purchase').value,
+          margin: row.querySelector('.margin').value,
+          isPackage: row.querySelector('.isPackage').checked,
+          unitsPerPack: row.querySelector('.unitsPerPack').value,
+          unit: row.querySelector('.unit').value.trim()
+        };
+      });
+
+      const data = {
+        defaultMargin: defaultMarginInput.value,
+        items,
+        extra: {
+          ubytovani: ubytovaniInput.value,
+          doprava: dopravaInput.value,
+          plynovaLahev: plynovaLahevInput.value
+        }
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        saveStatus.textContent = 'Uloženo ✓';
+        saveStatus.classList.add('saved');
+      } catch (e) {
+        console.error('Chyba při ukládání:', e);
+        saveStatus.textContent = 'Chyba při uložení';
+        saveStatus.classList.remove('saved');
+      }
+    }
+
+    saveBtn.addEventListener('click', saveData);
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        itemsBody.innerHTML = '';
+        addRow();
+        return;
+      }
+
+      try {
+        const data = JSON.parse(raw);
+
+        if (data.defaultMargin !== undefined) {
+          defaultMarginInput.value = data.defaultMargin;
+        }
+
+        itemsBody.innerHTML = '';
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          data.items.forEach(item => addRow(item));
+        } else {
+          addRow();
+        }
+
+        if (data.extra) {
+          ubytovaniInput.value = data.extra.ubytovani ?? '';
+          dopravaInput.value = data.extra.doprava ?? '';
+          plynovaLahevInput.value = data.extra.plynovaLahev ?? '';
+        }
+
+        updateSummary();
+        saveStatus.textContent = 'Načteno z paměti';
+        saveStatus.classList.add('saved');
+      } catch (e) {
+        console.error('Chyba při načítání dat:', e);
+        itemsBody.innerHTML = '';
+        addRow();
+        saveStatus.textContent = 'Chyba načtení';
+        saveStatus.classList.remove('saved');
+      }
+    }
+
+    // inicializace
+    loadData();
+  </script>
+</body>
+</html>

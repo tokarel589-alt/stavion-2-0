@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>STAVION.cz — O mně | Poctivá práce bez kompromisů</title>
+<meta name="description" content="Tomáš Karel – STAVION.cz. 15+ let praxe, pojištění odpovědnosti, ověřená firma. Kontroly staveb, podlahy a férový přístup." />
+<meta name="theme-color" content="#ff6b00" />
+
+<style>
+:root{
+  --orange:#ff6b00;
+  --orange2:#e25e00;
+  --dark:#0f0f11;
+  --light:#f4f4f4;
+  --text:#1c1c1c;
+  --muted:#666;
+  --card:#ffffff;
+  --border:#e6e6e6;
+  --shadow:0 8px 22px rgba(0,0,0,.10);
+  --radius:16px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+  line-height:1.6;
+}
+.container{width:min(1200px,92%);margin:0 auto}
+a{text-decoration:none;color:inherit}
+
+/* HEADER */
+header{
+  background:#fff;
+  border-bottom:3px solid var(--orange);
+  position:sticky;top:0;z-index:50;
+}
+nav{display:flex;align-items:center;gap:20px;padding:14px 0}
+.nav-left{display:flex;align-items:center;gap:14px}
+nav img{height:62px;display:block}
+.brand{font-weight:900;font-size:1.05rem;letter-spacing:.2px}
+.nav-right{margin-left:auto;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+nav ul{list-style:none;display:flex;gap:18px;flex-wrap:wrap}
+nav a{font-weight:800}
+nav a:hover{color:var(--orange)}
+.btn{
+  background:var(--orange);
+  color:#fff;
+  padding:.78rem 1.18rem;
+  border-radius:12px;
+  font-weight:900;
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+}
+.btn:hover{background:var(--orange2)}
+.btn.secondary{background:#2f2f2f}
+.btn.secondary:hover{background:#1f1f1f}
+
+/* HAMBURGER */
+.hamburger{
+  display:none;
+  margin-left:auto;
+  background:none;
+  border:0;
+  cursor:pointer;
+  padding:10px;
+  border-radius:12px;
+}
+.hamburger:focus-visible{
+  outline:3px solid rgba(255,107,0,.35);
+  outline-offset:2px;
+}
+.hamburger span{
+  display:block;
+  width:26px;
+  height:3px;
+  background:var(--text);
+  margin:5px 0;
+  border-radius:3px;
+  transition:.25s ease;
+}
+
+/* HERO */
+.hero{
+  padding:78px 0;
+  background:linear-gradient(135deg,#ffffff,#f1f1f1);
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:3rem;
+  align-items:center;
+}
+.hero h1{
+  font-size:2.6rem;
+  color:var(--orange);
+  margin-bottom:.8rem;
+}
+.hero p{color:var(--muted);max-width:780px;font-size:1.03rem}
+.hero-actions{margin-top:1.6rem;display:flex;gap:1rem;flex-wrap:wrap}
+
+/* FOTO */
+.photo-card{
+  background:#fff;
+  border-radius:22px;
+  box-shadow:var(--shadow);
+  padding:1.6rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.photo{
+  width:260px;
+  max-width:100%;
+  height:auto;
+  object-fit:contain;
+  background:transparent;
+  display:block;
+}
+
+/* SECTIONS */
+.section{padding:80px 0}
+.section.alt{background:#fff}
+.section h2{font-size:2rem;margin-bottom:1rem}
+.section p.lead{
+  max-width:980px;
+  color:var(--muted);
+  margin-bottom:2rem;
+  font-size:1.06rem;
+}
+
+/* CARDS */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:1.6rem;
+}
+.card{
+  background:#fff;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:1.8rem;
+  border:1px solid var(--border);
+}
+.card h3{color:var(--orange);margin-bottom:.55rem}
+.card p{color:var(--muted)}
+
+/* BADGE */
+.badge-row{
+  display:grid;
+  grid-template-columns:420px 1fr;
+  gap:2rem;
+  align-items:center;
+  margin-top:3rem;
+}
+.badge-card{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:1.6rem;
+  display:flex;
+  justify-content:center;
+}
+.badge-img{
+  width:100%;
+  max-width:380px;
+  height:auto;
+  display:block;
+}
+
+/* CHECKLIST */
+.checklist{display:grid;gap:1.2rem}
+.item{
+  background:#fff;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  padding:1.4rem 1.6rem;
+}
+.item strong{display:block;margin-bottom:.35rem}
+.item p{color:var(--muted)}
+
+/* bullets */
+.bullets{
+  margin-top:.75rem;
+  padding-left:1.1rem;
+  color:var(--muted);
+}
+.bullets li{margin:.35rem 0}
+
+/* two-column grid */
+.grid-2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.6rem;
+}
+
+/* FOOTER */
+footer{
+  background:var(--dark);
+  color:#ccc;
+  padding:52px 0;
+  text-align:center;
+}
+footer img{height:44px;margin-bottom:.85rem;display:block;margin-left:auto;margin-right:auto}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero h1{font-size:2.15rem}
+  .badge-row{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+}
+
+/* MOBILE NAV (hamburger) */
+@media(max-width:980px){
+  nav{flex-wrap:wrap}
+
+  /* zobraz hamburger */
+  .hamburger{display:block}
+
+  /* menu defaultně skryté */
+  .nav-right{
+    display:none;
+    width:100%;
+    margin-left:0;
+    flex-direction:column;
+    gap:14px;
+    background:#fff;
+    padding:14px 0 16px 0;
+    border-top:1px solid var(--border);
+    justify-content:flex-start;
+  }
+  .nav-right.open{display:flex}
+
+  nav ul{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:14px;
+    padding:0 16px;
+  }
+
+  .nav-right .btn{
+    margin:0 16px;
+    text-align:center;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container">
+    <nav>
+      <div class="nav-left">
+        <a href="index.html" aria-label="STAVION.cz domů">
+          <img src="media/stavion_logo.png" alt="STAVION" />
+        </a>
+        <span class="brand">STAVION.cz</span>
+      </div>
+
+      <!-- HAMBURGER (mobil) -->
+      <button class="hamburger" type="button" aria-label="Otevřít menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-right" id="mainNav">
+        <ul>
+          <li><a href="index.html#sluzby">Služby</a></li>
+          <li><a href="index.html#reference">Reference</a></li>
+          <li><a href="kalkulacka.html">Kalkulačka</a></li>
+          <li><a href="eshop.html">E-shop</a></li>
+          <li><a href="ome.html">O mně</a></li>
+          <li><a href="index.html#kontakt">Kontakt</a></li>
+        </ul>
+        <a href="mailto:info@stavion.cz" class="btn">Nezávazná poptávka</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <h1>O mně</h1>
+        <p>
+          Jmenuji se <strong>Tomáš Karel</strong>. Na stavbách se pohybuji více než <strong>15 let</strong>
+          a STAVION stojí na jednoduchém principu: poctivá práce, jasná pravidla a kvalita
+          – jako kdyby šlo o můj vlastní dům.
+        </p>
+
+        <p style="margin-top:1rem">
+          Pomáhám investorům i firmám, kteří chtějí mít kontrolu nad stavbou, rozpočtem i kvalitou
+          – bez chaosu, výmluv a pozdějších problémů.
+        </p>
+
+        <!-- NOVĚ: PROČ VZNIKL STAVION (tvůj text, profesionálně upravený) -->
+        <div class="card" style="margin-top:1.6rem">
+          <h3>Proč vznikl STAVION</h3>
+
+          <p>
+            STAVION nevznikl „od stolu“. Vznikl z praxe – a bohužel i ze zkušeností, které nechce zažít žádný investor ani řemeslník.
+            Viděl jsem, jak často se u nás zneužívá systém: jednatel založí s.r.o., nasbírá zakázky, poškodí klienty,
+            firmu pošle do insolvence a následně si založí nové s.r.o. a jede dál. Pro lidi je to často zdlouhavé a drahé
+            řešit, protože zákonné možnosti a vymahatelnost jsou v praxi často pomalé.
+          </p>
+
+          <p style="margin-top:.9rem">
+            Zároveň jsem si prošel i druhou stranou – jako řemeslník. Několikrát jsem nedostal zaplaceno, a to bezdůvodně.
+            Práce proběhla bez komplikací, při předání bylo vše v naprostém pořádku, existoval podepsaný předávací protokol.
+            Po vystavení poslední faktury se ale protistrana přestala ozývat a poslední fakturu nezaplatila. Některé věci řešíme soudně dodnes.
+          </p>
+
+          <p style="margin-top:.9rem">
+            Právě z těchto zkušeností jsem začal stavět systém, který chrání obě strany: investora i zhotovitele.
+            V praxi jsem zjistil, co je dobré mít na stavbě i v kanceláři opravdu po ruce – jasné etapy, kontrolní body,
+            fotodokumentaci, předávací protokoly, řízení změn (vícepráce/méněpráce), podklady pro fakturaci a přehled,
+            který se dá kdykoli zpětně dohledat.
+          </p>
+
+          <p style="margin-top:.9rem">
+            Vznikalo to postupně, krok za krokem, až jsem to dotáhl do podoby, se kterou jsem spokojený. A protože každá firma
+            i každá zakázka funguje trochu jinak, je možné, že někomu bude chybět konkrétní funkce nebo typ protokolu.
+            Pokud to bude dávat smysl a půjde to technicky udělat, jsem schopný systém doplnit a upravit tak,
+            aby seděl konkrétním potřebám a „obrazu“ dané firmy nebo zakázky.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <a href="index.html" class="btn">Zpět na hlavní stránku</a>
+          <a href="mailto:info@stavion.cz" class="btn secondary">Napsat e-mail</a>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="media/profil.png" alt="Tomáš Karel – STAVION" class="photo" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>Důvěryhodnost a jistota</h2>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Pojištění odpovědnosti</h3>
+        <p>
+          Jsem řádně pojištěn pro výkon své činnosti. Pokud vznikne chyba, klient není bez ochrany.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Ověřená firma</h3>
+        <p>
+          STAVION je reálná značka postavená na praxi – ne na slibech. Důležitý je výsledek a kontrola kvality.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Nezávislý přístup</h3>
+        <p>
+          Nejsem navázaný na jednoho dodavatele. Řešení doporučuji podle smyslu, ne podle provize.
+        </p>
+      </div>
+    </div>
+
+    <div class="badge-row">
+      <div class="badge-card">
+        <img src="media/certifikat.png" alt="STAVION – Ověřená firma" class="badge-img" />
+      </div>
+
+      <div>
+        <p class="lead" style="margin-bottom:.9rem">
+          Důvěra nevzniká sliby, ale systémem. Proto pracuji s jasnými pravidly, dokumentací,
+          etapami a kontrolami. U větších zakázek je možné nastavit i bezpečnější režim plateb přes
+          <strong>advokátní úschovu</strong>.
+        </p>
+        <p style="color:var(--muted);max-width:980px">
+          Cíl je jednoduchý: chránit investora před zbytečnými riziky, šetřit čas i peníze a mít výsledek,
+          za kterým se dá stát.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- NOVÁ SEKCE: férové i pro zhotovitele + zázemí pro firmy -->
+<section class="section alt">
+  <div class="container">
+    <h2>Fér přístup i pro zhotovitele — zázemí pro řemeslníky a firmy</h2>
+    <p class="lead">
+      STAVION není jen „kontrola investora“. Je to systém, který je férový pro obě strany.
+      Investoru dává jistotu a zhotoviteli dává profesionální zázemí, aby měl pořádek,
+      okamžitý přehled a minimum zbytečné administrativy.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Kompletní zázemí v jedné aplikaci</h3>
+        <p>
+          Všechno je dostupné ihned. Stačí vyplnit, vyfotit, uložit — a máš hotovo.
+          Správce stavby vidí přehled okamžitě, bez dohledávání a bez přepisování.
+        </p>
+        <ul class="bullets">
+          <li>Stavební deník (zápisy, úkoly, fotky, exporty)</li>
+          <li>Seznam zakázek a okamžitý přehled stavu</li>
+          <li>Harmonogram (Ganttův diagram)</li>
+          <li>Všechny protokoly potřebné na stavbě (zaměření, izolace, tlakové zkoušky, předání, atd.)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Obchodní a provozní jistota pro firmu</h3>
+        <p>
+          Řemeslník / firma není „jen na telefonu“. Dostane systém, který podporuje smluvní jistotu,
+          cenotvorbu a reálné řízení lidí a nákladů.
+        </p>
+        <ul class="bullets">
+          <li>Vytváření smluv a podkladů (rychle, jednotně, bez chyb)</li>
+          <li>Vytváření cenových nabídek (položky, jednotky, ceny, export)</li>
+          <li>Kompletní přehled skladu (materiál, pohyby, stav)</li>
+          <li>Kontrola hodin a oprávnění zaměstnanců dle rolí</li>
+          <li>Evidování dopravy / cestovních nákladů (km, sazby, přehledy)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cards" style="margin-top:1.6rem">
+      <div class="card">
+        <h3>Oprávnění a role</h3>
+        <p>
+          Každému pracovníkovi nastavíš jen to, co má vidět a vyplňovat.
+          Zaměstnanec má vše po ruce – vyplní na stavbě a uloží. Správce má okamžitě data pohromadě.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Okamžitý přehled o stavbě</h3>
+        <p>
+          Když je potřeba dohledat, co se kdy dělalo, kdo to dělal a v jakém stavu to je,
+          dohledáš to během minut – ne za dva dny v papírech a WhatsAppu.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Férovost = jasná pravidla</h3>
+        <p>
+          Když jsou jasná pravidla, je méně konfliktů: pro investora i pro firmu.
+          Etapy, protokoly, změny a předání — vše je dohledatelné a zbytečně se nehádá.
+        </p>
+      </div>
+    </div>
+
+    <div style="margin-top:2.2rem;display:flex;gap:1rem;flex-wrap:wrap">
+      <a href="mailto:info@stavion.cz" class="btn">Chci zázemí pro firmu</a>
+      <a href="index.html#remeslnici" class="btn secondary">Klientská zóna</a>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <h2>Bezpečné plánování a ochrana proti podvodům</h2>
+    <p class="lead">
+      Na trhu se bohužel často stává, že se věci „domluví ústně“, pak se změní cena, termín nebo kvalita.
+      Proto používám postupy, které minimalizují riziko sporů a chrání obě strany.
+    </p>
+
+    <div class="checklist">
+      <div class="item">
+        <strong>1) Jasný rozsah a písemná dohoda</strong>
+        <p>Co je dohodnuto, to platí. Co není dohodnuto, není automaticky součástí.</p>
+      </div>
+
+      <div class="item">
+        <strong>2) Etapizace a kontrolní body</strong>
+        <p>Zakázku rozdělíme na etapy. Každá etapa má kontrolu a předání – chyby se řeší hned.</p>
+      </div>
+
+      <div class="item">
+        <strong>3) Řízení změn (vícepráce / méněpráce)</strong>
+        <p>Změny jsou transparentní: proč se mění, za kolik, a jaký to má dopad na termín.</p>
+      </div>
+
+      <div class="item">
+        <strong>4) Možnost advokátní úschovy</strong>
+        <p>Peníze jsou bezpečně uložené a uvolňují se až po splnění etap dle dohody.</p>
+      </div>
+
+      <div class="item">
+        <strong>5) Předávací protokol a fotodokumentace</strong>
+        <p>Předání není formalita. Je to jasný záznam o stavu a kvalitě provedené práce.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap">
+      <a href="mailto:info@stavion.cz" class="btn">Nezávazná konzultace</a>
+      <a href="index.html#kontakt" class="btn secondary">Kontakt</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <img src="media/stavion_logo.png" alt="STAVION" />
+    <div>© <span id="y"></span> STAVION.cz</div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('y').textContent = new Date().getFullYear();
+
+  // Hamburger toggle
+  const burger = document.querySelector('.hamburger');
+  const navRight = document.querySelector('.nav-right');
+
+  burger.addEventListener('click', () => {
+    const opened = navRight.classList.toggle('open');
+    burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
+  });
+
+  // Po kliknutí na položku v menu na mobilu menu zavři
+  navRight.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      if (window.matchMedia('(max-width: 980px)').matches) {
+        navRight.classList.remove('open');
+        burger.setAttribute('aria-expanded','false');
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

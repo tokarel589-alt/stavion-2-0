@@ -1,0 +1,1832 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Cenová nabídka</title>
+
+  <!-- PDF knihovny -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+
+      --danger:#dc2626;
+      --ok:#16a34a;
+      --soft:#f2f4f7;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{background:#fff;border-bottom:1px solid var(--border)}
+    .wrap{
+      width:100%;
+      margin:0 auto;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .brand{display:flex;align-items:center;gap:12px;}
+    .brand img{height:28px;width:auto}
+    .brand .t1{font-weight:900;letter-spacing:.02em}
+    .brand .t2{font-size:12px;color:var(--muted);margin-top:1px}
+
+    .right-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:13px;
+      box-shadow:var(--shadow);
+      white-space:nowrap;
+    }
+    .pill strong{color:var(--text)}
+    .btn{
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      border-radius:999px;
+      padding:9px 14px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:13px;
+    }
+    .btn.primary{
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border-color:transparent;
+      color:#fff;
+    }
+    .btn.danger{
+      background:#fff;
+      border-color:rgba(220,38,38,.35);
+      color:var(--danger);
+    }
+    .btn.small{padding:7px 12px;font-weight:800}
+    .btn:active{transform:translateY(1px)}
+
+    main{width:100%;margin:0 auto;padding:18px}
+    @media (max-width:980px){ main{padding:14px} }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      width:100%;
+    }
+    .card h1{margin:0 0 6px;font-size:20px;letter-spacing:.02em;}
+    .helper{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.35;}
+
+    .section-title{
+      margin:16px 0 8px;
+      padding-top:12px;
+      border-top:1px solid var(--border);
+      display:flex;align-items:center;gap:10px;
+      font-weight:900;
+    }
+    .section-title::before{
+      content:"";
+      width:10px;height:10px;border-radius:999px;
+      background:var(--accent);
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px 12px;
+    }
+    @media (max-width:820px){ .form-grid{grid-template-columns:1fr} }
+
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+    input,select,textarea{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fff;
+      color:var(--text);
+      outline:none;
+      font-size:13px;
+    }
+    textarea{min-height:90px;resize:vertical}
+    input:focus,select:focus,textarea:focus{border-color:rgba(255,122,0,.55);box-shadow:0 0 0 4px rgba(255,122,0,.12)}
+
+    .inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+    .status{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;
+      border:1px solid var(--border);
+      background:var(--soft);
+      border-radius:999px;
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .dot{width:9px;height:9px;border-radius:99px;background:#f59e0b}
+    .dot.done{background:var(--ok)}
+    .dot.arch{background:#94a3b8}
+
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;}
+
+    .logo-preview{
+      margin-top:8px;
+      max-height:64px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      padding:6px;
+      background:#fff;
+    }
+
+    table.form-table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      margin-top:10px;
+      font-size:13px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      overflow:hidden;
+    }
+    table.form-table thead th{
+      background:#fff7ed;
+      color:#7c2d12;
+      border-bottom:1px solid var(--border);
+      font-weight:900;
+      text-align:left;
+      padding:10px 10px;
+      white-space:nowrap;
+    }
+    table.form-table tbody td{
+      border-bottom:1px solid var(--border);
+      padding:8px 10px;
+      vertical-align:middle;
+      background:#fff;
+    }
+    table.form-table tbody tr:last-child td{border-bottom:none}
+    .cell-right{text-align:right}
+    .nowrap{white-space:nowrap}
+    .mini-btn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:999px;
+      padding:6px 10px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:12px;
+    }
+
+    .totals{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns:1fr 360px;
+      gap:14px;
+      align-items:start;
+    }
+    @media (max-width:980px){ .totals{grid-template-columns:1fr} }
+    .totals-card{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+      box-shadow:var(--shadow);
+    }
+    .totals-line{
+      display:flex;justify-content:space-between;gap:10px;
+      padding:8px 0;
+      border-bottom:1px dashed #e4e7ec;
+      font-size:13px;
+    }
+    .totals-line:last-child{border-bottom:none}
+    .totals-strong{font-weight:950;color:#7c2d12}
+
+    .warn{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(245,158,11,.35);
+      background:rgba(245,158,11,.12);
+      color:#7c2d12;
+      font-size:13px;
+      display:none;
+    }
+    .err{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(220,38,38,.35);
+      background:rgba(220,38,38,.08);
+      color:#7f1d1d;
+      font-size:13px;
+      display:none;
+    }
+
+    /* PDF (A4) */
+    #pdfContent{
+      width:210mm;
+      font-family:"Segoe UI",sans-serif;
+      font-size:11px;
+      color:#111;
+      position:absolute;
+      top:0;left:-9999px;
+      background:#fff;
+    }
+    .pdf-page{
+      width:210mm;min-height:297mm;
+      padding:18mm 16mm;
+      box-sizing:border-box;
+      position:relative;
+      overflow:hidden;
+      background:#fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .pdf-watermark{
+      position:absolute;top:50%;left:50%;
+      transform:translate(-50%,-50%);
+      width:150mm;
+      opacity:0.08;
+      pointer-events:none;
+      z-index:1;
+    }
+    .pdf-header{
+      position:relative;z-index:2;
+      display:flex;justify-content:space-between;gap:10mm;align-items:flex-start;
+      margin-bottom:5mm;
+    }
+    .pdf-title{font-size:18px;font-weight:950;margin:0 0 2mm;letter-spacing:.02em}
+    .pdf-sub{font-size:10px;color:#333;display:flex;gap:10px;flex-wrap:wrap}
+    .pdf-logo{max-height:20mm;max-width:52mm;object-fit:contain}
+    .pdf-blocks{position:relative;z-index:2;display:flex;gap:8mm;align-items:flex-start;margin-bottom:4mm}
+    .pdf-block{flex:1}
+    .pdf-block-title{font-weight:950;margin-bottom:1mm}
+    .pdf-table{
+      width:100%;
+      border-collapse:collapse;
+      position:relative;z-index:2;
+      margin-bottom:4mm;
+    }
+    .pdf-table th,.pdf-table td{
+      border:1px solid #d1d5db;
+      padding:3px 5px;
+      vertical-align:top;
+    }
+    .pdf-table th{background:#fff7ed;font-weight:950}
+    .pdf-meta{position:relative;z-index:2;font-size:10px;color:#333;margin-top:2mm}
+    .pdf-footer{
+      position:absolute;bottom:7mm;left:0;right:0;
+      text-align:center;font-size:9px;color:#666;z-index:2;
+    }
+    .pdf-footer-logo{max-width:15mm;display:block;margin:0 auto 1mm;opacity:0.9}
+    .pdf-totals{width:85mm;margin-left:auto;margin-top:2mm;}
+    .pdf-totals .line{
+      display:flex;justify-content:space-between;gap:10px;
+      padding:3px 0;border-bottom:1px dashed #cbd5e1;
+      font-size:11px;
+    }
+    .pdf-totals .line:last-child{border-bottom:none}
+    .pdf-totals .strong{font-weight:950}
+    .pdf-totals .grand{font-weight:950;font-size:12px}
+
+    .pdf-paystages{
+      position:relative;z-index:2;
+      margin-top:3mm;
+    }
+    .pdf-paystages-title{font-weight:950;margin:2mm 0 1mm;}
+    .pdf-paystages table{width:100%;border-collapse:collapse}
+    .pdf-paystages th,.pdf-paystages td{border:1px solid #d1d5db;padding:3px 5px;font-size:10px}
+    .pdf-paystages th{background:#fff7ed;font-weight:950}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <img src="/media/stavion_logo.png" alt="STAVION" onerror="this.style.display='none'">
+      <div>
+        <div class="t1">STAVION.cz</div>
+        <div class="t2">Cenová nabídka</div>
+      </div>
+    </div>
+
+    <div class="right-actions">
+      <span class="pill">Stav: <strong id="authState">—</strong></span>
+      <span class="pill" id="orgPill" style="display:none;">Firma: <strong id="orgNameTop">—</strong></span>
+      <button class="btn" type="button" onclick="goBack()">Zpět</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h1>Cenová nabídka</h1>
+    <p class="helper" id="loadInfo">Načítám…</p>
+
+    <div class="warn" id="warnBox"></div>
+    <div class="err" id="errBox"></div>
+
+    <div class="section-title">Zakázka a nabídky</div>
+    <div class="form-grid">
+      <div>
+        <label for="projectSelect">Aktivní zakázka (z Firestore)</label>
+        <select id="projectSelect"></select>
+        <p class="helper" style="margin-top:6px">Zakázka určuje předvyplnění investora a místa realizace.</p>
+      </div>
+
+      <div>
+        <label for="offerSelect">Uložené nabídky (Firestore)</label>
+        <select id="offerSelect"></select>
+        <div class="inline" style="margin-top:10px;justify-content:space-between">
+          <label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--muted);font-size:13px;">
+            <input type="checkbox" id="showArchived" style="width:auto;">
+            Zobrazit archivované
+          </label>
+          <button class="btn small" type="button" onclick="loadSelectedOffer()">Načíst</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" type="button" onclick="saveDraft()">Uložit rozpracovanou</button>
+      <button class="btn" type="button" onclick="markCompleted()">Označit jako dokončenou</button>
+      <button class="btn" type="button" onclick="newOffer()">Nová nabídka</button>
+      <button class="btn" type="button" onclick="duplicateSelectedOffer()">Duplikovat</button>
+      <button class="btn danger" type="button" onclick="archiveSelectedOffer()">Archivovat</button>
+    </div>
+
+    <div class="section-title">Název nabídky</div>
+    <div class="form-grid">
+      <div>
+        <label for="offerName">Název nabídky *</label>
+        <input id="offerName" type="text" placeholder="např. 1/2025 – Liberec, Žerotínova 12" />
+        <div class="inline" style="margin-top:8px">
+          <span class="status" id="offerStatusPill">
+            <span class="dot" id="offerStatusDot"></span>
+            <span id="offerStatusText">Rozpracovaná</span>
+          </span>
+          <span class="status" style="background:#fff" id="autosaveInfo">Autosave: připraven</span>
+        </div>
+      </div>
+      <div>
+        <label for="offerNumber">Nabídka č. *</label>
+        <input id="offerNumber" type="text" placeholder="např. 1/2025" />
+      </div>
+    </div>
+
+    <div class="section-title">Údaje zhotovitele (firma)</div>
+    <p class="helper" style="margin-top:-2px">Načítá se automaticky z Firestore podle přihlášení.</p>
+
+    <div class="form-grid">
+      <div><label for="zhNazev">Název firmy *</label><input id="zhNazev" type="text" /></div>
+      <div><label for="zhIco">IČO *</label><input id="zhIco" type="text" /></div>
+      <div><label for="zhDic">DIČ (nepovinné)</label><input id="zhDic" type="text" /></div>
+      <div><label for="zhAdresa">Adresa</label><input id="zhAdresa" type="text" /></div>
+      <div><label for="zhKontakt">Kontakt (tel / e-mail)</label><input id="zhKontakt" type="text" /></div>
+      <div><label for="zhWeb">Web (nepovinné)</label><input id="zhWeb" type="text" placeholder="např. stavion.cz" /></div>
+    </div>
+
+    <div style="margin-top:10px">
+      <label for="logoInput">Logo firmy (bude v PDF hlavičce)</label>
+      <input id="logoInput" type="file" accept="image/*" />
+      <img id="logoPreview" class="logo-preview" alt="Náhled loga" style="display:none;">
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn" type="button" onclick="saveLogoToFirestore()">Uložit logo do Firestore</button>
+        <button class="btn danger" type="button" onclick="removeLogo()">Odebrat logo</button>
+      </div>
+    </div>
+
+    <div class="section-title">Investor / objednatel a stavba</div>
+    <p class="helper" style="margin-top:-2px">Předvyplní se z vybrané zakázky (Firestore).</p>
+
+    <div class="form-grid">
+      <div><label for="invNazev">Investor / objednatel *</label><input id="invNazev" type="text" /></div>
+      <div><label for="invKontakt">Kontakt (tel / e-mail) *</label><input id="invKontakt" type="text" /></div>
+      <div><label for="invIco">IČO (nepovinné)</label><input id="invIco" type="text" /></div>
+      <div><label for="invAdresa">Adresa investora (nepovinné)</label><input id="invAdresa" type="text" /></div>
+      <div><label for="stavbaAdresa">Adresa realizace / stavby *</label><input id="stavbaAdresa" type="text" /></div>
+      <div><label for="stavbaNazev">Název akce (nepovinné)</label><input id="stavbaNazev" type="text" placeholder="např. RD Liberec – podlahy" /></div>
+    </div>
+
+    <div class="section-title">Nastavení nabídky</div>
+    <div class="form-grid">
+      <div><label for="offerDate">Datum nabídky *</label><input id="offerDate" type="date" /></div>
+      <div><label for="validUntil">Platnost do *</label><input id="validUntil" type="date" /></div>
+
+      <div>
+        <label for="currency">Měna</label>
+        <select id="currency"><option value="CZK" selected>CZK</option><option value="EUR">EUR</option></select>
+      </div>
+
+      <div>
+        <label for="vatMode">Režim DPH</label>
+        <select id="vatMode">
+          <option value="payer" selected>Jsem plátce DPH</option>
+          <option value="nonpayer">Nejsem plátce DPH (DPH se nepočítá)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="vatRate">Výchozí sazba DPH</label>
+        <select id="vatRate">
+          <option value="0">0 %</option>
+          <option value="12">12 %</option>
+          <option value="21" selected>21 %</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="priceInputMode">Ceny zadávám jako</label>
+        <select id="priceInputMode">
+          <option value="net" selected>bez DPH (základ)</option>
+          <option value="gross">včetně DPH</option>
+        </select>
+      </div>
+
+      <div><label for="globalDiscount">Sleva na celou nabídku (%)</label><input id="globalDiscount" type="number" min="0" step="0.1" value="0" /></div>
+      <div><label for="paymentTerms">Platební podmínky (nepovinné)</label><input id="paymentTerms" type="text" placeholder="např. záloha 50 %, doplatek po dokončení" /></div>
+      <div><label for="deliveryTerms">Termín realizace (nepovinné)</label><input id="deliveryTerms" type="text" placeholder="např. dle dohody / 2–3 týdny od objednávky" /></div>
+
+      <div>
+        <label for="pdfShowUnitPrices">PDF – zobrazit jednotkové ceny</label>
+        <select id="pdfShowUnitPrices"><option value="yes" selected>ANO</option><option value="no">NE</option></select>
+      </div>
+      <div>
+        <label for="pdfTotalView">PDF – zobrazit cenu</label>
+        <select id="pdfTotalView"><option value="split" selected>bez DPH + DPH + celkem</option><option value="final">jen finální cena</option></select>
+      </div>
+    </div>
+
+    <div class="section-title">Platební etapy</div>
+    <p class="helper" style="margin-top:-2px">
+      Zadej procenta a vyber způsob platby (Hotově / Bankovní účet). Částky se spočítají a zobrazí v PDF.
+    </p>
+    <div class="toolbar">
+      <button class="btn small" type="button" onclick="addPayStage()">+ Přidat etapu</button>
+      <button class="btn small danger" type="button" onclick="clearPayStages()">Vymazat etapy</button>
+    </div>
+    <div id="payStagesWrap"></div>
+
+    <div class="section-title">Položky nabídky</div>
+    <p class="helper" style="margin-top:-2px">
+      DPH můžeš nastavit u každé položky (dědit / 0 / 12 / 21). Pokud nejsi plátce, DPH se ignoruje.
+    </p>
+    <div class="toolbar">
+      <button class="btn small" type="button" onclick="addItemRow()">+ Přidat položku</button>
+      <button class="btn small" type="button" onclick="addItemRow(5)">+ Přidat 5 položek</button>
+      <button class="btn small danger" type="button" onclick="clearItems()">Vymazat položky</button>
+    </div>
+    <div id="itemsTableWrap"></div>
+
+    <div class="totals">
+      <div>
+        <label for="note">Poznámka k nabídce (nepovinné)</label>
+        <textarea id="note" placeholder="např. Nabídka nezahrnuje… / Podmínky…"></textarea>
+      </div>
+
+      <div class="totals-card">
+        <div class="totals-line"><div>Mezisoučet (po položkových slevách)</div><div class="nowrap" id="sumNetAfterLineDiscounts">0</div></div>
+        <div class="totals-line"><div>Sleva celkem (globální)</div><div class="nowrap" id="sumGlobalDiscount">0</div></div>
+        <div class="totals-line"><div>Základ (bez DPH)</div><div class="nowrap" id="sumBaseNet">0</div></div>
+        <div class="totals-line"><div>DPH</div><div class="nowrap" id="sumVat">0</div></div>
+        <div class="totals-line totals-strong"><div>Celkem</div><div class="nowrap" id="sumTotal">0</div></div>
+      </div>
+    </div>
+
+    <div class="toolbar" style="justify-content:space-between;margin-top:14px">
+      <button class="btn" type="button" onclick="saveDraft()">Uložit rozpracovanou</button>
+      <button class="btn primary" type="button" onclick="generatePdf()">Vytvořit PDF nabídku</button>
+    </div>
+  </div>
+</main>
+
+<div id="pdfContent"></div>
+
+<script type="module">
+  window.jsPDF = window.jspdf.jsPDF;
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc, getDoc, setDoc, addDoc, updateDoc,
+    collection, query, where, getDocs, orderBy, limit, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  window.__AUTH__ = auth; // DEBUG (konzole)
+  const db = getFirestore(app);
+
+  function $(id){ return document.getElementById(id); }
+
+  function showWarn(msg){
+    const el = $('warnBox'); el.style.display = msg ? 'block' : 'none'; el.textContent = msg || '';
+  }
+  function showErr(msg){
+    const el = $('errBox'); el.style.display = msg ? 'block' : 'none'; el.textContent = msg || '';
+  }
+  function escapeHtml(str){
+    if(!str) return '';
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[m]));
+  }
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function sanitizeFileName(str){
+    if(!str) return 'nabidka';
+    return String(str)
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^a-zA-Z0-9-_ ]/g,'')
+      .replace(/\s+/g,'_');
+  }
+
+  // =========================
+  // KLÍČOVÉ PRAVIDLO STAVU:
+  // orgId a activeProjectId se NESMÍ brát z URL ani z localStorage.
+  // Jediný zdroj pravdy je users/{uid}/prefs/ui (orgId, activeProjectId).
+  // =========================
+  function uiPrefsRef(uid){
+    return doc(db, "users", uid, "prefs", "ui");
+  }
+  async function getUiPrefs(user){
+    const ref = uiPrefsRef(user.uid);
+    const snap = await getDoc(ref);
+    if(!snap.exists()) return {};
+    return snap.data() || {};
+  }
+  async function setUiPrefs(user, patch){
+    const ref = uiPrefsRef(user.uid);
+    await setDoc(ref, patch, { merge:true });
+  }
+
+  // ======= Kontext přihlášení / firmy / zakázky =======
+  let currentUser = null;
+  let currentOrgId = null;
+  let currentOrgData = null;
+  let activeProjectId = null;
+
+  // nabídka
+  let currentOfferId = null;     // Firestore doc id
+  let currentOfferStatus = 'draft';
+
+  // logo (base64)
+  let contractorLogoDataUrl = '';
+
+  // data formuláře
+  let items = [];
+  let payStages = []; // {pct:number, method:'cash'|'bank', note:string}
+
+  const UNIT_OPTIONS = [
+    { v:'ks', t:'ks' },
+    { v:'m',  t:'m'  },
+    { v:'m2', t:'m²' },
+    { v:'m3', t:'m³' },
+    { v:'h',  t:'hod' },
+    { v:'den',t:'den' },
+    { v:'set',t:'set' },
+    { v:'paušál',t:'paušál' },
+    { v:'vlastní', t:'vlastní…' }
+  ];
+
+  // ======= Peníze / DPH =======
+  function formatMoney(n){
+    const cur = $('currency').value || 'CZK';
+    const val = (isFinite(n) ? n : 0);
+    const s = val.toLocaleString('cs-CZ', { minimumFractionDigits:2, maximumFractionDigits:2 });
+    return s + ' ' + cur;
+  }
+  function isVatEnabled(){ return ($('vatMode')?.value || 'payer') === 'payer'; }
+  function getGlobalVatRate(){ return parseFloat($('vatRate')?.value || '21') || 0; }
+  function getItemVatRate(it){
+    if(!isVatEnabled()) return 0;
+    const v = (it && it.vatRate != null) ? String(it.vatRate) : 'inherit';
+    if(v === 'inherit') return getGlobalVatRate();
+    return parseFloat(v) || 0;
+  }
+  function priceInputMode(){ return $('priceInputMode')?.value || 'net'; }
+
+  function calcLineNet(it){
+    const qty = isFinite(it.qty) ? it.qty : 0;
+    const disc = Math.max(0, Math.min(100, isFinite(it.discountPct) ? it.discountPct : 0));
+    let unitPrice = isFinite(it.unitPrice) ? it.unitPrice : 0;
+
+    // když zadáváš ceny vč DPH, převedeme na základ
+    if(priceInputMode() === 'gross'){
+      const r = getItemVatRate(it);
+      const div = 1 + (r/100);
+      unitPrice = div > 0 ? (unitPrice / div) : unitPrice;
+    }
+
+    const base = qty * unitPrice;
+    return base * (1 - disc/100);
+  }
+  function calcLineVat(it){
+    const net = calcLineNet(it);
+    const r = getItemVatRate(it);
+    return net * (r/100);
+  }
+
+  function calcTotalsNumbers(){
+    const lineNetAfterDiscounts = items.reduce((a,it)=> a + calcLineNet(it), 0);
+    const gd = Math.max(0, Math.min(100, parseFloat(($('globalDiscount').value||'0').toString().replace(',','.')) || 0));
+    const baseNet = lineNetAfterDiscounts * (1 - gd/100);
+    const globalDiscountAmount = lineNetAfterDiscounts - baseNet;
+
+    const ratio = (lineNetAfterDiscounts > 0) ? (baseNet / lineNetAfterDiscounts) : 1;
+    const vat = items.reduce((a,it)=> a + (calcLineVat(it) * ratio), 0);
+
+    const vatValue = isVatEnabled() ? vat : 0;
+    const total = baseNet + vatValue;
+
+    return { lineNetAfterDiscounts, globalDiscountAmount, baseNet, vat: vatValue, total };
+  }
+
+  function recalcTotals(){
+    const t = calcTotalsNumbers();
+    $('sumNetAfterLineDiscounts').textContent = formatMoney(t.lineNetAfterDiscounts);
+    $('sumGlobalDiscount').textContent = formatMoney(t.globalDiscountAmount);
+    $('sumBaseNet').textContent = formatMoney(t.baseNet);
+    $('sumVat').textContent = formatMoney(isVatEnabled() ? t.vat : 0);
+    $('sumTotal').textContent = formatMoney(t.total);
+    renderPayStages(false);
+    for(let i=0;i<items.length;i++){
+      const el = $(`it_sum_${i}`);
+      if(el) el.textContent = formatMoney(calcLineNet(items[i]));
+    }
+  }
+
+  // ======= UI status =======
+  function setStatusPill(status){
+    const dot = $('offerStatusDot');
+    const txt = $('offerStatusText');
+    dot.classList.remove('done','arch');
+    if(status === 'done'){ dot.classList.add('done'); txt.textContent = 'Dokončená'; }
+    else if(status === 'archived'){ dot.classList.add('arch'); txt.textContent = 'Archivovaná'; }
+    else { txt.textContent = 'Rozpracovaná'; }
+  }
+
+  // ======= Auto název nabídky (číslo + stavba) =======
+  let offerNameTouched = false;
+  let lastAutoOfferName = '';
+  function composeAutoOfferName(){
+    const num = ($('offerNumber')?.value || '').trim();
+    const place = ($('stavbaAdresa')?.value || '').trim();
+    const parts = [];
+    if(num) parts.push(num);
+    if(place) parts.push(place);
+    return parts.join(' – ').trim();
+  }
+  function maybeAutoFillOfferName(force=false){
+    const cur = ($('offerName')?.value || '').trim();
+    const auto = composeAutoOfferName();
+    if(!force && offerNameTouched) return;
+    if(!auto) return;
+    if(force || !cur || cur === lastAutoOfferName){
+      $('offerName').value = auto;
+      lastAutoOfferName = auto;
+    }
+  }
+  $('offerName').addEventListener('input', ()=>{
+    const cur = ($('offerName')?.value || '').trim();
+    offerNameTouched = (cur && cur !== composeAutoOfferName());
+  });
+
+  // ======= Položky =======
+  function ensureItems(min=1){
+    while(items.length < min){
+      items.push({ name:'', qty:1, unitSel:'ks', unitCustom:'', unitPrice:0, discountPct:0, vatRate:'inherit' });
+    }
+  }
+  function buildItemsTable(){
+    ensureItems(1);
+
+    let html = `
+      <table class="form-table">
+        <thead>
+          <tr>
+            <th style="width:42px;">#</th>
+            <th>Položka</th>
+            <th class="cell-right" style="width:92px;">Množství</th>
+            <th style="width:140px;">Jednotka</th>
+            <th class="cell-right" style="width:140px;">Cena / j.</th>
+            <th class="cell-right" style="width:92px;">Sleva %</th>
+            <th style="width:110px;">DPH</th>
+            <th class="cell-right" style="width:150px;">Mezisoučet</th>
+            <th style="width:126px;">Akce</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    for(let i=0;i<items.length;i++){
+      const it = items[i];
+      const unitSel = it.unitSel || 'ks';
+      const vatSel = (it.vatRate != null) ? String(it.vatRate) : 'inherit';
+      const unitOptionsHtml = UNIT_OPTIONS.map(u =>
+        `<option value="${u.v}" ${u.v===unitSel?'selected':''}>${u.t}</option>`
+      ).join('');
+
+      html += `
+        <tr>
+          <td class="cell-right">${i+1}</td>
+          <td><input id="it_name_${i}" type="text" value="${escapeHtml(it.name)}" placeholder="např. Pokládka EPS 100 (tl. 100 mm)"></td>
+          <td class="cell-right"><input id="it_qty_${i}" type="number" min="0" step="0.01" value="${escapeHtml(it.qty)}"></td>
+          <td>
+            <select id="it_unit_${i}">${unitOptionsHtml}</select>
+            <div id="it_unit_custom_wrap_${i}" style="margin-top:6px;display:${unitSel==='vlastní'?'block':'none'};">
+              <input id="it_unit_custom_${i}" type="text" value="${escapeHtml(it.unitCustom||'')}" placeholder="např. bm / komplet / m²">
+            </div>
+          </td>
+          <td class="cell-right"><input id="it_price_${i}" type="number" min="0" step="0.01" value="${escapeHtml(it.unitPrice)}"></td>
+          <td class="cell-right"><input id="it_disc_${i}" type="number" min="0" step="0.1" value="${escapeHtml(it.discountPct)}"></td>
+          <td>
+            <select id="it_vat_${i}">
+              <option value="inherit" ${vatSel==='inherit'?'selected':''}>dědit</option>
+              <option value="0" ${vatSel==='0'?'selected':''}>0 %</option>
+              <option value="12" ${vatSel==='12'?'selected':''}>12 %</option>
+              <option value="21" ${vatSel==='21'?'selected':''}>21 %</option>
+            </select>
+          </td>
+          <td class="cell-right nowrap" id="it_sum_${i}">${formatMoney(calcLineNet(it))}</td>
+          <td class="nowrap">
+            <button type="button" class="mini-btn" onclick="moveRow(${i},-1)">↑</button>
+            <button type="button" class="mini-btn" onclick="moveRow(${i},+1)">↓</button>
+            <button type="button" class="mini-btn" onclick="removeRow(${i})">Smazat</button>
+          </td>
+        </tr>
+      `;
+    }
+
+    html += `</tbody></table>`;
+    $('itemsTableWrap').innerHTML = html;
+
+    for(let i=0;i<items.length;i++){
+      const els = [
+        $(`it_name_${i}`),
+        $(`it_qty_${i}`),
+        $(`it_unit_${i}`),
+        $(`it_unit_custom_${i}`),
+        $(`it_price_${i}`),
+        $(`it_disc_${i}`),
+        $(`it_vat_${i}`)
+      ].filter(Boolean);
+
+      els.forEach(el=>{
+        el.addEventListener('input', ()=>onItemChanged(i));
+        el.addEventListener('change', ()=>onItemChanged(i));
+      });
+    }
+
+    recalcTotals();
+  }
+
+  function onItemChanged(i){
+    const it = items[i];
+    it.name = ($(`it_name_${i}`)?.value || '').trim();
+    it.qty = parseFloat(($(`it_qty_${i}`)?.value || '0').toString().replace(',','.')) || 0;
+    it.unitSel = $(`it_unit_${i}`)?.value || 'ks';
+    it.unitCustom = ($(`it_unit_custom_${i}`)?.value || '').trim();
+    it.unitPrice = parseFloat(($(`it_price_${i}`)?.value || '0').toString().replace(',','.')) || 0;
+    it.discountPct = parseFloat(($(`it_disc_${i}`)?.value || '0').toString().replace(',','.')) || 0;
+    it.vatRate = $(`it_vat_${i}`)?.value || 'inherit';
+
+    const wrap = $(`it_unit_custom_wrap_${i}`);
+    if(wrap) wrap.style.display = (it.unitSel === 'vlastní') ? 'block' : 'none';
+
+    recalcTotals();
+    markDirty();
+  }
+
+  window.addItemRow = (n=1)=>{
+    for(let k=0;k<n;k++){
+      items.push({ name:'', qty:1, unitSel:'ks', unitCustom:'', unitPrice:0, discountPct:0, vatRate:'inherit' });
+    }
+    buildItemsTable();
+    markDirty();
+  };
+  window.removeRow = (i)=>{
+    if(items.length<=1){
+      items[0] = { name:'', qty:1, unitSel:'ks', unitCustom:'', unitPrice:0, discountPct:0, vatRate:'inherit' };
+    }else items.splice(i,1);
+    buildItemsTable();
+    markDirty();
+  };
+  window.moveRow = (i,dir)=>{
+    const j=i+dir; if(j<0||j>=items.length) return;
+    const tmp=items[i]; items[i]=items[j]; items[j]=tmp;
+    buildItemsTable(); markDirty();
+  };
+  window.clearItems = ()=>{
+    if(!confirm('Opravdu vymazat všechny položky?')) return;
+    items = [{ name:'', qty:1, unitSel:'ks', unitCustom:'', unitPrice:0, discountPct:0, vatRate:'inherit' }];
+    buildItemsTable(); markDirty();
+  };
+
+  // ======= Platební etapy =======
+  function getTotalNumber(){ return calcTotalsNumbers().total; }
+
+  function renderPayStages(rebind){
+    const wrap = $('payStagesWrap');
+    const total = getTotalNumber();
+
+    let html = `
+      <table class="form-table">
+        <thead>
+          <tr>
+            <th style="width:42px;">#</th>
+            <th class="cell-right" style="width:120px;">Etapa (%)</th>
+            <th style="width:180px;">Způsob platby</th>
+            <th>Poznámka</th>
+            <th class="cell-right" style="width:170px;">Částka</th>
+            <th style="width:120px;">Akce</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    if(payStages.length === 0){
+      html += `<tr><td colspan="6">— žádné etapy —</td></tr>`;
+    }else{
+      for(let i=0;i<payStages.length;i++){
+        const st = payStages[i];
+        const pct = Math.max(0, Math.min(100, parseFloat(st.pct)||0));
+        const amt = total * (pct/100);
+
+        html += `
+          <tr>
+            <td class="cell-right">${i+1}</td>
+            <td class="cell-right"><input id="ps_pct_${i}" type="number" min="0" step="0.1" value="${escapeHtml(pct)}"></td>
+            <td>
+              <select id="ps_method_${i}">
+                <option value="bank" ${st.method==='bank'?'selected':''}>Bankovní účet</option>
+                <option value="cash" ${st.method==='cash'?'selected':''}>Hotově</option>
+              </select>
+            </td>
+            <td><input id="ps_note_${i}" type="text" value="${escapeHtml(st.note||'')}" placeholder="např. po podpisu / po dodání materiálu"></td>
+            <td class="cell-right nowrap" id="ps_amt_${i}">${formatMoney(amt)}</td>
+            <td class="nowrap">
+              <button type="button" class="mini-btn" onclick="movePayStage(${i},-1)">↑</button>
+              <button type="button" class="mini-btn" onclick="movePayStage(${i},+1)">↓</button>
+              <button type="button" class="mini-btn" onclick="removePayStage(${i})">Smazat</button>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    html += `</tbody></table>`;
+    wrap.innerHTML = html;
+
+    if(rebind){
+      for(let i=0;i<payStages.length;i++){
+        const pctEl = $(`ps_pct_${i}`);
+        const mEl = $(`ps_method_${i}`);
+        const nEl = $(`ps_note_${i}`);
+        [pctEl,mEl,nEl].filter(Boolean).forEach(el=>{
+          el.addEventListener('input', ()=>onPayStageChanged(i));
+          el.addEventListener('change', ()=>onPayStageChanged(i));
+        });
+      }
+    }
+  }
+
+  function onPayStageChanged(i){
+    const st = payStages[i];
+    st.pct = parseFloat(($(`ps_pct_${i}`)?.value || '0').toString().replace(',','.')) || 0;
+    st.method = $(`ps_method_${i}`)?.value || 'bank';
+    st.note = ($(`ps_note_${i}`)?.value || '').trim();
+    renderPayStages(true);
+    markDirty();
+  }
+
+  window.addPayStage = ()=>{
+    payStages.push({ pct:0, method:'bank', note:'' });
+    renderPayStages(true);
+    markDirty();
+  };
+  window.clearPayStages = ()=>{
+    if(!confirm('Opravdu vymazat všechny platební etapy?')) return;
+    payStages = [];
+    renderPayStages(true);
+    markDirty();
+  };
+  window.removePayStage = (i)=>{
+    payStages.splice(i,1);
+    renderPayStages(true);
+    markDirty();
+  };
+  window.movePayStage = (i,dir)=>{
+    const j=i+dir; if(j<0||j>=payStages.length) return;
+    const tmp=payStages[i]; payStages[i]=payStages[j]; payStages[j]=tmp;
+    renderPayStages(true);
+    markDirty();
+  };
+
+  // ======= Form state =======
+  function collectFormState(){
+    return {
+      fields:{
+        offerName: $('offerName').value.trim(),
+
+        zhNazev: $('zhNazev').value.trim(),
+        zhIco: $('zhIco').value.trim(),
+        zhDic: $('zhDic').value.trim(),
+        zhAdresa: $('zhAdresa').value.trim(),
+        zhKontakt: $('zhKontakt').value.trim(),
+        zhWeb: $('zhWeb').value.trim(),
+
+        invNazev: $('invNazev').value.trim(),
+        invKontakt: $('invKontakt').value.trim(),
+        invIco: $('invIco').value.trim(),
+        invAdresa: $('invAdresa').value.trim(),
+        stavbaAdresa: $('stavbaAdresa').value.trim(),
+        stavbaNazev: $('stavbaNazev').value.trim(),
+
+        offerNumber: $('offerNumber').value.trim(),
+        offerDate: $('offerDate').value,
+        validUntil: $('validUntil').value,
+
+        currency: $('currency').value,
+        vatMode: $('vatMode').value,
+        vatRate: $('vatRate').value,
+        priceInputMode: $('priceInputMode').value,
+        globalDiscount: $('globalDiscount').value,
+
+        paymentTerms: $('paymentTerms').value.trim(),
+        deliveryTerms: $('deliveryTerms').value.trim(),
+        pdfShowUnitPrices: $('pdfShowUnitPrices').value,
+        pdfTotalView: $('pdfTotalView').value,
+        note: $('note').value.trim()
+      },
+      contractorLogoDataUrl: contractorLogoDataUrl || '',
+      items,
+      payStages,
+      activeProjectId: activeProjectId || null
+    };
+  }
+
+  function applyFormState(state){
+    const f = (state && state.fields) ? state.fields : {};
+    $('offerName').value = f.offerName || '';
+    lastAutoOfferName = $('offerName').value.trim();
+    offerNameTouched = !!lastAutoOfferName;
+
+    $('zhNazev').value = f.zhNazev || $('zhNazev').value || '';
+    $('zhIco').value = f.zhIco || $('zhIco').value || '';
+    $('zhDic').value = f.zhDic || '';
+    $('zhAdresa').value = f.zhAdresa || '';
+    $('zhKontakt').value = f.zhKontakt || '';
+    $('zhWeb').value = f.zhWeb || '';
+
+    $('invNazev').value = f.invNazev || '';
+    $('invKontakt').value = f.invKontakt || '';
+    $('invIco').value = f.invIco || '';
+    $('invAdresa').value = f.invAdresa || '';
+    $('stavbaAdresa').value = f.stavbaAdresa || '';
+    $('stavbaNazev').value = f.stavbaNazev || '';
+
+    $('offerNumber').value = f.offerNumber || '';
+    $('offerDate').value = f.offerDate || '';
+    $('validUntil').value = f.validUntil || '';
+
+    $('currency').value = f.currency || 'CZK';
+    $('vatMode').value = f.vatMode || 'payer';
+    $('vatRate').value = (f.vatRate != null ? String(f.vatRate) : '21');
+    $('priceInputMode').value = f.priceInputMode || 'net';
+    $('globalDiscount').value = (f.globalDiscount != null ? String(f.globalDiscount) : '0');
+
+    $('paymentTerms').value = f.paymentTerms || '';
+    $('deliveryTerms').value = f.deliveryTerms || '';
+    $('pdfShowUnitPrices').value = f.pdfShowUnitPrices || 'yes';
+    $('pdfTotalView').value = f.pdfTotalView || 'split';
+    $('note').value = f.note || '';
+
+    contractorLogoDataUrl = state.contractorLogoDataUrl || '';
+    if(contractorLogoDataUrl){
+      $('logoPreview').src = contractorLogoDataUrl;
+      $('logoPreview').style.display = 'block';
+    }else{
+      $('logoPreview').src = '';
+      $('logoPreview').style.display = 'none';
+    }
+
+    items = Array.isArray(state.items) && state.items.length ? state.items : [{ name:'', qty:1, unitSel:'ks', unitCustom:'', unitPrice:0, discountPct:0, vatRate:'inherit' }];
+    payStages = Array.isArray(state.payStages) ? state.payStages : [];
+    buildItemsTable();
+    renderPayStages(true);
+    recalcTotals();
+  }
+
+  async function loadOrgProfile(){
+    if(!currentOrgId) return;
+    const ref = doc(db, "orgs", currentOrgId);
+    const snap = await getDoc(ref);
+    if(!snap.exists()) return;
+
+    const d = snap.data() || {};
+    currentOrgData = d;
+
+    const name = d.name || d.companyName || d.nazev || d.firma || '';
+    const ico  = d.ico || d.ic || d["IČO"] || '';
+    const dic  = d.dic || d.di || d["DIČ"] || '';
+    const addr = d.address || d.adresa || '';
+    const phone = d.phone || d.telefon || '';
+    const email = d.email || '';
+    const web = d.web || d.website || d.www || '';
+
+    const logo = d.brandingLogoDataUrl || d.logoDataUrl || '';
+    if(logo){
+      contractorLogoDataUrl = logo;
+      $('logoPreview').src = contractorLogoDataUrl;
+      $('logoPreview').style.display = 'block';
+    }
+
+    if(name) $('zhNazev').value = name;
+    if(ico)  $('zhIco').value = ico;
+    if(dic)  $('zhDic').value = dic;
+    if(addr) $('zhAdresa').value = addr;
+
+    const contactParts = [];
+    if(phone) contactParts.push(phone);
+    if(email) contactParts.push(email);
+    const contact = contactParts.join(' / ');
+    if(contact) $('zhKontakt').value = contact;
+    if(web) $('zhWeb').value = web;
+
+    $('orgPill').style.display = 'inline-flex';
+    $('orgNameTop').textContent = name || currentOrgId;
+  }
+
+  // ======= Projekty dropdown =======
+  async function loadProjectsToSelect(){
+    const sel = $('projectSelect');
+    sel.innerHTML = `<option value="">— načítám —</option>`;
+    if(!currentOrgId){
+      sel.innerHTML = `<option value="">— není firma —</option>`;
+      return;
+    }
+    const qy = query(collection(db, "orgs", currentOrgId, "projects"), orderBy("projectNo","desc"));
+    const snaps = await getDocs(qy);
+    const list = snaps.docs.map(d=>({ id:d.id, ...d.data() }));
+
+    sel.innerHTML = '';
+    if(list.length === 0){
+      sel.innerHTML = `<option value="">— žádné zakázky —</option>`;
+      return;
+    }
+
+    for(const p of list){
+      const no = p.projectNo || p.no || p.number || '';
+      const title = p.title || p.name || p.projectName || p.nazev || p.akce || '';
+      const place = p.place || p.siteAddress || p.stavbaAdresa || p.address || p.mistoRealizace || '';
+      const label = [no, title, place].filter(Boolean).join(' — ').trim() || p.id;
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = label;
+      sel.appendChild(opt);
+    }
+
+    if(activeProjectId && list.some(x=>x.id===activeProjectId)) sel.value = activeProjectId;
+    else {
+      activeProjectId = sel.value || list[0].id;
+      sel.value = activeProjectId;
+      if(currentUser){
+        await setUiPrefs(currentUser, { orgId: currentOrgId, activeProjectId: activeProjectId || null });
+      }
+    }
+
+    sel.addEventListener('change', async ()=>{
+      activeProjectId = sel.value || null;
+
+      // Uložit do users/{uid}/prefs/ui (jediný zdroj pravdy)
+      if(currentUser){
+        await setUiPrefs(currentUser, { orgId: currentOrgId, activeProjectId: activeProjectId || null, updatedAt: serverTimestamp() });
+      }
+
+      // změna aktivní zakázky => nabídky jsou pod projektem => reset výběru
+      currentOfferId = null;
+      currentOfferStatus = 'draft';
+      setStatusPill('draft');
+      autosaveDirty = false;
+      $('autosaveInfo').textContent = 'Autosave: připraven';
+
+      await fillFromActiveProject();
+      await refreshOfferSelect();
+      maybeAutoFillOfferName(false);
+      markDirty();
+    });
+
+    await fillFromActiveProject();
+  }
+
+  async function fillFromActiveProject(){
+    if(!currentOrgId || !activeProjectId) return;
+
+    const ref = doc(db, "orgs", currentOrgId, "projects", activeProjectId);
+    const snap = await getDoc(ref);
+    if(!snap.exists()){
+      showWarn('Aktivní zakázka nebyla nalezena v Firestore.');
+      return;
+    }
+
+    const d = snap.data() || {};
+    const projectNo = parseInt(d.projectNo || d.no || d.number || 0, 10);
+    const projectName = d.title || d.name || d.projectName || d.nazev || d.akce || '';
+    const siteAddr = d.place || d.siteAddress || d.stavbaAdresa || d.address || d.mistoRealizace || '';
+
+    const customer = d.customer || {};
+    const invName = customer.name || d.investorName || d.objednatel || d.investor || d.customerName || '';
+    const invIco = customer.ico || d.investorIco || d.ico || d.customerIco || '';
+    const invAddr = customer.address || d.investorAddress || d.adresaInvestora || d.customerAddress || '';
+    const invContactParts = [];
+    if(customer.phone) invContactParts.push(customer.phone);
+    if(customer.email) invContactParts.push(customer.email);
+    const invContact = invContactParts.join(' / ') || d.investorContact || d.kontakt || d.customerContact || '';
+
+    if(invName && !$('invNazev').value.trim()) $('invNazev').value = invName;
+    if(invContact && !$('invKontakt').value.trim()) $('invKontakt').value = invContact;
+    if(invIco && !$('invIco').value.trim()) $('invIco').value = invIco;
+    if(invAddr && !$('invAdresa').value.trim()) $('invAdresa').value = invAddr;
+    if(siteAddr && !$('stavbaAdresa').value.trim()) $('stavbaAdresa').value = siteAddr;
+    if(projectName && !$('stavbaNazev').value.trim()) $('stavbaNazev').value = projectName;
+
+    if(projectNo && !$('offerNumber').value.trim()){
+      $('offerNumber').value = `${projectNo}/${new Date().getFullYear()}`;
+    }
+
+    maybeAutoFillOfferName(false);
+    showWarn('');
+  }
+
+  // ======= Nabídky (Firestore) – POD PROJEKTEM: orgs/{orgId}/projects/{projectId}/offers/{offerId} =======
+  function offersCol(){
+    return collection(db, "orgs", currentOrgId, "projects", activeProjectId, "offers");
+  }
+
+  async function refreshOfferSelect(selectedId){
+    const sel = $('offerSelect');
+    sel.innerHTML = `<option value="">— načítám —</option>`;
+    if(!currentOrgId){ sel.innerHTML = `<option value="">— není firma —</option>`; return; }
+    if(!activeProjectId){ sel.innerHTML = `<option value="">— není vybraná zakázka —</option>`; return; }
+
+    const showArchived = $('showArchived').checked;
+
+    const qy = query(offersCol(), orderBy("updatedAt","desc"), limit(50));
+    const snaps = await getDocs(qy);
+
+    const list = snaps.docs
+      .map(d=>({ id:d.id, ...d.data() }))
+      .filter(x => showArchived ? true : (x.status !== 'archived'));
+
+    sel.innerHTML = '';
+    if(list.length === 0){
+      sel.innerHTML = `<option value="">— žádné nabídky —</option>`;
+      return;
+    }
+
+    for(const o of list){
+      const d = o.updatedAt && o.updatedAt.toDate ? o.updatedAt.toDate() : (o.updatedAt ? new Date(o.updatedAt) : null);
+      const dt = (d && !isNaN(d))
+        ? (pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()))
+        : '';
+      const st = (o.status==='done') ? ' (Dokonč.)' : (o.status==='archived' ? ' (Archiv)' : ' (Rozpr.)');
+      const opt = document.createElement('option');
+      opt.value = o.id;
+      opt.textContent = (o.name || o.id) + st + (dt ? (' • ' + dt) : '');
+      sel.appendChild(opt);
+    }
+
+    if(selectedId) sel.value = selectedId;
+    else sel.selectedIndex = 0;
+  }
+
+  async function loadOfferById(id){
+    if(!currentOrgId) throw new Error('Chybí firma (org).');
+    if(!activeProjectId) throw new Error('Vyber nejprve zakázku.');
+    const ref = doc(db, "orgs", currentOrgId, "projects", activeProjectId, "offers", id);
+    const snap = await getDoc(ref);
+    if(!snap.exists()) throw new Error('Nabídka nebyla nalezena.');
+    const o = snap.data() || {};
+    currentOfferId = id;
+    currentOfferStatus = o.status || 'draft';
+    setStatusPill(currentOfferStatus);
+    applyFormState(o.data || {});
+    $('autosaveInfo').textContent = 'Autosave: načteno';
+    autosaveDirty = false;
+    await refreshOfferSelect(id);
+  }
+
+  window.loadSelectedOffer = async function(){
+    try{
+      showErr('');
+      const id = $('offerSelect').value;
+      if(!id) return alert('Nejprve vyber nabídku.');
+      await loadOfferById(id);
+      alert('Nabídka načtena.');
+    }catch(e){
+      showErr(e.message || String(e));
+    }
+  };
+
+  async function saveOfferToFirestore(status, alertAfter){
+    if(!currentOrgId) throw new Error('Chybí firma (org).');
+    if(!activeProjectId) throw new Error('Chybí aktivní zakázka.');
+    const name = $('offerName').value.trim();
+    if(!name) { if(alertAfter) alert('Vyplň prosím název nabídky.'); return false; }
+
+    const data = collectFormState();
+    const base = {
+      name,
+      status: status || 'draft',
+      projectId: activeProjectId || null,
+      updatedAt: serverTimestamp(),
+      updatedAtMs: Date.now(),
+      data
+    };
+
+    if(!currentOfferId){
+      const created = await addDoc(offersCol(), { ...base, createdAt: serverTimestamp(), createdAtMs: Date.now() });
+      currentOfferId = created.id;
+    }else{
+      const ref = doc(db, "orgs", currentOrgId, "projects", activeProjectId, "offers", currentOfferId);
+      await updateDoc(ref, base);
+    }
+
+    currentOfferStatus = (status || 'draft');
+    setStatusPill(currentOfferStatus);
+    await refreshOfferSelect(currentOfferId);
+
+    if(alertAfter) alert('Nabídka uložena.');
+    return true;
+  }
+
+  window.saveDraft = async function(){
+    try{
+      showErr('');
+      const ok = await saveOfferToFirestore('draft', true);
+      if(ok){ autosaveDirty = false; $('autosaveInfo').textContent = 'Autosave: uloženo'; }
+    }catch(e){ showErr(e.message || String(e)); }
+  };
+
+  window.markCompleted = async function(){
+    try{
+      showErr('');
+      if(!currentOfferId){
+        alert('Nejdřív ulož nabídku jako rozpracovanou.');
+        return;
+      }
+      await saveOfferToFirestore('done', true);
+    }catch(e){ showErr(e.message || String(e)); }
+  };
+
+  window.archiveSelectedOffer = async function(){
+    try{
+      showErr('');
+      const id = $('offerSelect').value;
+      if(!id) return alert('Nejprve vyber nabídku.');
+      if(!confirm('Opravdu archivovat vybranou nabídku?')) return;
+      if(!activeProjectId) return alert('Vyber nejprve zakázku.');
+      const ref = doc(db, "orgs", currentOrgId, "projects", activeProjectId, "offers", id);
+      await updateDoc(ref, { status:'archived', updatedAt: serverTimestamp(), updatedAtMs: Date.now() });
+      if(currentOfferId === id){ currentOfferStatus='archived'; setStatusPill('archived'); }
+      await refreshOfferSelect();
+      alert('Archivováno.');
+    }catch(e){ showErr(e.message || String(e)); }
+  };
+
+  window.duplicateSelectedOffer = async function(){
+    try{
+      showErr('');
+      const id = $('offerSelect').value;
+      if(!id) return alert('Nejprve vyber nabídku.');
+      if(!activeProjectId) return alert('Vyber nejprve zakázku.');
+
+      const ref = doc(db, "orgs", currentOrgId, "projects", activeProjectId, "offers", id);
+      const snap = await getDoc(ref);
+      if(!snap.exists()) return alert('Nabídka nebyla nalezena.');
+
+      const o = snap.data() || {};
+      const copyData = o.data || collectFormState();
+      const newName = (o.name || 'Nabídka') + ' (kopie)';
+      try{ copyData.fields.offerName = newName; }catch(_){}
+
+      const created = await addDoc(offersCol(), {
+        name: newName,
+        status:'draft',
+        projectId: activeProjectId || o.projectId || null,
+        createdAt: serverTimestamp(),
+        createdAtMs: Date.now(),
+        updatedAt: serverTimestamp(),
+        updatedAtMs: Date.now(),
+        data: copyData
+      });
+
+      currentOfferId = created.id;
+      currentOfferStatus = 'draft';
+      setStatusPill('draft');
+      applyFormState(copyData);
+      autosaveDirty = false;
+      await refreshOfferSelect(created.id);
+      alert('Duplikováno.');
+    }catch(e){ showErr(e.message || String(e)); }
+  };
+
+  window.newOffer = async function(){
+    if(!confirm('Vytvořit novou nabídku? Neuložené změny se ztratí.')) return;
+
+    currentOfferId = null;
+    currentOfferStatus = 'draft';
+    setStatusPill('draft');
+    autosaveDirty = false;
+    $('autosaveInfo').textContent = 'Autosave: připraven';
+
+    $('offerName').value = '';
+    offerNameTouched = false;
+    lastAutoOfferName = '';
+
+    $('paymentTerms').value = '';
+    $('deliveryTerms').value = '';
+    $('note').value = '';
+    $('globalDiscount').value = '0';
+
+    setDefaultDates();
+    if(!$('offerNumber').value.trim()){
+      $('offerNumber').value = `N-${new Date().getFullYear()}-${pad2(new Date().getMonth()+1)}${pad2(new Date().getDate())}-01`;
+    }
+
+    items = [{ name:'', qty:1, unitSel:'ks', unitCustom:'', unitPrice:0, discountPct:0, vatRate:'inherit' }];
+    payStages = [];
+    buildItemsTable();
+    renderPayStages(true);
+    maybeAutoFillOfferName(true);
+
+    await refreshOfferSelect();
+  };
+
+  // ======= Autosave (Firestore) =======
+  let autosaveTimer = null;
+  let autosaveDirty = false;
+  let autosaveCooldown = false;
+
+  function markDirty(){
+    autosaveDirty = true;
+    $('autosaveInfo').textContent = 'Autosave: změny čekají…';
+  }
+
+  function setupAutosave(){
+    if(autosaveTimer) clearInterval(autosaveTimer);
+    autosaveTimer = setInterval(async ()=>{
+      if(!autosaveDirty) return;
+      if(!currentOrgId) return;
+      if(!activeProjectId) return;
+      if(autosaveCooldown) return; // proti spamování
+      if(!$('offerName').value.trim()) return; // bez názvu neukládáme
+
+      try{
+        autosaveCooldown = true;
+        await saveOfferToFirestore(currentOfferStatus === 'done' ? 'done' : 'draft', false);
+        autosaveDirty = false;
+        const d = new Date();
+        $('autosaveInfo').textContent =
+          'Autosave: uloženo ' + pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+      }catch(_){}
+      finally{
+        setTimeout(()=>{ autosaveCooldown = false; }, 1200);
+      }
+    }, 2200);
+  }
+
+  // ======= Default dates =======
+  function setDefaultDates(){
+    const today = new Date();
+    $('offerDate').value = today.toISOString().slice(0,10);
+    const v = new Date(today.getTime() + 7*24*60*60*1000);
+    $('validUntil').value = v.toISOString().slice(0,10);
+  }
+
+  // ======= PDF =======
+  function getUnitLabel(it){
+    if((it.unitSel||'') === 'vlastní') return (it.unitCustom || '').trim() || '—';
+    return it.unitSel || '—';
+  }
+
+  function validateBeforePdf(){
+    const required = [
+      ['offerName','Název nabídky'],
+      ['zhNazev','Název firmy'],
+      ['zhIco','IČO firmy'],
+      ['invNazev','Investor/objednatel'],
+      ['invKontakt','Kontakt investora'],
+      ['stavbaAdresa','Adresa stavby'],
+      ['offerNumber','Nabídka č.'],
+      ['offerDate','Datum nabídky'],
+      ['validUntil','Platnost do']
+    ];
+    for(const [id, label] of required){
+      const v = ($(`${id}`).value || '').trim();
+      if(!v){ alert('Vyplň prosím povinné pole: ' + label); return false; }
+    }
+    const anyMeaningful = items.some(it => (it.name||'').trim() && (parseFloat(it.qty)||0) > 0);
+    if(!anyMeaningful){ alert('Doplň prosím alespoň jednu položku (název + množství).'); return false; }
+    return true;
+  }
+
+  function buildPayStagesPdfHtml(total){
+    if(!Array.isArray(payStages) || payStages.length === 0) return '';
+    const rows = payStages.map((s, idx)=>{
+      const pct = Math.max(0, Math.min(100, parseFloat(s.pct)||0));
+      const amt = total * (pct/100);
+      const method = (s.method === 'cash') ? 'Hotově' : 'Bankovní účet';
+      const note = (s.note||'').trim();
+      return `
+        <tr>
+          <td style="width:10mm;text-align:right;">${idx+1}</td>
+          <td style="width:18mm;text-align:right;">${pct.toLocaleString('cs-CZ',{maximumFractionDigits:1})} %</td>
+          <td style="width:34mm;">${escapeHtml(method)}</td>
+          <td>${escapeHtml(note)}</td>
+          <td style="width:28mm;text-align:right;">${formatMoney(amt)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="pdf-paystages">
+        <div class="pdf-paystages-title">Platební etapy</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:10mm;text-align:right;">#</th>
+              <th style="width:18mm;text-align:right;">%</th>
+              <th style="width:34mm;">Platba</th>
+              <th>Poznámka</th>
+              <th style="width:28mm;text-align:right;">Částka</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function buildPdfPagesHtml(){
+    const s = collectFormState();
+    const f = s.fields;
+    const totals = calcTotalsNumbers();
+
+    const offerDateTxt = f.offerDate ? f.offerDate.split('-').reverse().join('.') : '';
+    const validUntilTxt = f.validUntil ? f.validUntil.split('-').reverse().join('.') : '';
+
+    const showUnitPrices = (f.pdfShowUnitPrices || 'yes') === 'yes';
+    const totalView = f.pdfTotalView || 'split';
+
+    const rows = items
+      .map((it, idx)=>({ idx:idx+1, ...it }))
+      .filter(x => (x.name||'').trim() && (parseFloat(x.qty)||0) > 0);
+
+    const ROWS_PER_PAGE = 22;
+    const chunks = [];
+    for(let i=0;i<rows.length;i+=ROWS_PER_PAGE) chunks.push(rows.slice(i,i+ROWS_PER_PAGE));
+    if(chunks.length === 0) chunks.push([]);
+
+    let pagesHtml = '';
+
+    for(let p=0;p<chunks.length;p++){
+      const pageRows = chunks[p];
+
+      let rowsHtml = '';
+      for(const r of pageRows){
+        const qty = (parseFloat(r.qty)||0);
+        const priceInput = (parseFloat(r.unitPrice)||0);
+        const disc = Math.max(0, Math.min(100, parseFloat(r.discountPct)||0));
+        const lineNet = calcLineNet(r);
+        const unitLabel = escapeHtml(getUnitLabel(r));
+        const priceCell = showUnitPrices ? `<td style="width:24mm;text-align:right;">${formatMoney(priceInput)}</td>` : '';
+        const discCell  = showUnitPrices ? `<td style="width:16mm;text-align:right;">${disc.toLocaleString('cs-CZ',{maximumFractionDigits:1})}</td>` : '';
+
+        rowsHtml += `
+          <tr>
+            <td style="width:10mm;text-align:right;">${r.idx}</td>
+            <td>${escapeHtml(r.name||'')}</td>
+            <td style="width:18mm;text-align:right;">${qty.toLocaleString('cs-CZ',{maximumFractionDigits:2})}</td>
+            <td style="width:16mm;">${unitLabel}</td>
+            ${priceCell}
+            ${discCell}
+            <td style="width:26mm;text-align:right;">${formatMoney(lineNet)}</td>
+          </tr>
+        `;
+      }
+
+      const showTotals = (p === chunks.length-1);
+      const headCols = showUnitPrices ? `<th style="width:24mm;text-align:right;">Cena / j.</th><th style="width:16mm;text-align:right;">Sleva %</th>` : ``;
+
+      pagesHtml += `
+        <div class="pdf-page" id="pdfPage_${p}">
+          <img src="/media/stavion_logo.png" class="pdf-watermark" alt="STAVION">
+
+          <div class="pdf-header">
+            <div>
+              <div class="pdf-title">CENOVÁ NABÍDKA</div>
+              <div class="pdf-sub">
+                <div><b>Nabídka č.:</b> ${escapeHtml(f.offerNumber||'')}</div>
+                <div><b>Datum:</b> ${escapeHtml(offerDateTxt||'')}</div>
+                <div><b>Platnost do:</b> ${escapeHtml(validUntilTxt||'')}</div>
+              </div>
+              <div class="pdf-sub" style="margin-top:2mm;">
+                ${f.stavbaNazev ? `<div><b>Akce:</b> ${escapeHtml(f.stavbaNazev)}</div>` : ''}
+                <div><b>Stavba:</b> ${escapeHtml(f.stavbaAdresa||'')}</div>
+              </div>
+            </div>
+            <div>${contractorLogoDataUrl ? `<img src="${contractorLogoDataUrl}" class="pdf-logo" alt="Logo firmy">` : ''}</div>
+          </div>
+
+          <div class="pdf-blocks">
+            <div class="pdf-block">
+              <div class="pdf-block-title">Zhotovitel</div>
+              <table class="pdf-table">
+                <tr><th>Firma</th><td>${escapeHtml(f.zhNazev||'')}</td></tr>
+                <tr><th>IČO</th><td>${escapeHtml(f.zhIco||'')}</td></tr>
+                ${f.zhDic ? `<tr><th>DIČ</th><td>${escapeHtml(f.zhDic)}</td></tr>` : ''}
+                ${f.zhAdresa ? `<tr><th>Adresa</th><td>${escapeHtml(f.zhAdresa)}</td></tr>` : ''}
+                ${f.zhKontakt ? `<tr><th>Kontakt</th><td>${escapeHtml(f.zhKontakt)}</td></tr>` : ''}
+                ${f.zhWeb ? `<tr><th>Web</th><td>${escapeHtml(f.zhWeb)}</td></tr>` : ''}
+              </table>
+            </div>
+
+            <div class="pdf-block">
+              <div class="pdf-block-title">Investor / objednatel</div>
+              <table class="pdf-table">
+                <tr><th>Objednatel</th><td>${escapeHtml(f.invNazev||'')}</td></tr>
+                <tr><th>Kontakt</th><td>${escapeHtml(f.invKontakt||'')}</td></tr>
+                ${f.invIco ? `<tr><th>IČO</th><td>${escapeHtml(f.invIco)}</td></tr>` : ''}
+                ${f.invAdresa ? `<tr><th>Adresa</th><td>${escapeHtml(f.invAdresa)}</td></tr>` : ''}
+              </table>
+            </div>
+          </div>
+
+          <div class="pdf-block-title" style="position:relative;z-index:2;margin-bottom:1mm;">Položkový rozpočet</div>
+          <table class="pdf-table">
+            <thead>
+              <tr>
+                <th style="width:10mm;text-align:right;">#</th>
+                <th>Položka</th>
+                <th style="width:18mm;text-align:right;">Množ.</th>
+                <th style="width:16mm;">Jedn.</th>
+                ${headCols}
+                <th style="width:26mm;text-align:right;">Mezisoučet</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || `<tr><td colspan="${showUnitPrices ? 7 : 5}">—</td></tr>`}</tbody>
+          </table>
+
+          ${showTotals ? `
+            <div class="pdf-totals">
+              ${totalView === 'split' ? `
+                <div class="line"><div>Mezisoučet</div><div>${formatMoney(totals.lineNetAfterDiscounts)}</div></div>
+                <div class="line"><div>Sleva</div><div>${formatMoney(totals.globalDiscountAmount)}</div></div>
+                <div class="line strong"><div>Základ (bez DPH)</div><div>${formatMoney(totals.baseNet)}</div></div>
+                <div class="line"><div>DPH</div><div>${formatMoney(totals.vat)}</div></div>
+                <div class="line grand"><div>Celkem</div><div>${formatMoney(totals.total)}</div></div>
+              ` : `
+                <div class="line grand"><div>Celkem</div><div>${formatMoney(totals.total)}</div></div>
+              `}
+            </div>
+
+            ${buildPayStagesPdfHtml(totals.total)}
+
+            <div class="pdf-meta">
+              ${f.paymentTerms ? `<div><b>Platební podmínky:</b> ${escapeHtml(f.paymentTerms)}</div>` : ''}
+              ${f.deliveryTerms ? `<div><b>Termín realizace:</b> ${escapeHtml(f.deliveryTerms)}</div>` : ''}
+              ${!isVatEnabled() ? `<div style="margin-top:1mm;"><b>DPH:</b> Neplátce DPH</div>` : ''}
+              ${f.note ? `<div style="margin-top:2mm;"><b>Poznámka:</b> ${escapeHtml(f.note)}</div>` : ''}
+            </div>
+          ` : `
+            <div class="pdf-meta"><b>Pozn.:</b> Pokračování položek na další straně.</div>
+          `}
+
+          <div class="pdf-footer">
+            <img src="/media/stavion_logo.png" class="pdf-footer-logo" alt="STAVION">
+            <div>Tento dokument byl vytvořen v systému STAVION.cz</div>
+            <div>Stránka ${p+1}/${chunks.length}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    return pagesHtml;
+  }
+
+  window.generatePdf = async function(){
+    if(!validateBeforePdf()) return;
+
+    const f = collectFormState().fields;
+    const pdfWrap = $('pdfContent');
+    pdfWrap.innerHTML = buildPdfPagesHtml();
+
+    const pages = Array.from(pdfWrap.querySelectorAll('.pdf-page'));
+    const dpr = window.devicePixelRatio || 1;
+    const renderScale = Math.min(4.0, Math.max(3.0, dpr * 2.0));
+    const pdf = new jsPDF({ orientation:'p', unit:'mm', format:'a4', compressPdf:true });
+
+    for(let i=0;i<pages.length;i++){
+      const pageEl = pages[i];
+      const canvas = await html2canvas(pageEl, { scale: renderScale, useCORS: true, backgroundColor:"#ffffff", logging:false });
+      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      let imgWidth = pageWidth;
+      let imgHeight = canvas.height * imgWidth / canvas.width;
+
+      let x=0,y=0;
+      if(imgHeight > pageHeight){
+        const sc = pageHeight / imgHeight;
+        imgWidth *= sc;
+        imgHeight *= sc;
+        x = (pageWidth - imgWidth)/2;
+        y = (pageHeight - imgHeight)/2;
+      }
+
+      if(i>0) pdf.addPage();
+      pdf.addImage(imgData, 'JPEG', x, y, imgWidth, imgHeight, undefined, 'FAST');
+    }
+
+    const baseName = sanitizeFileName((f.stavbaNazev || f.stavbaAdresa || f.offerNumber || 'nabidka'));
+    pdf.save(`nabidka_${baseName}.pdf`);
+  };
+
+  // ======= Logo do Firestore (org profil) =======
+  $('logoInput').addEventListener('change', function(){
+    const file = this.files && this.files[0];
+    if(!file) return;
+    const r = new FileReader();
+    r.onload = (evt)=>{
+      contractorLogoDataUrl = evt.target.result;
+      $('logoPreview').src = contractorLogoDataUrl;
+      $('logoPreview').style.display = 'block';
+      markDirty();
+    };
+    r.readAsDataURL(file);
+  });
+
+  window.saveLogoToFirestore = async function(){
+    try{
+      showErr('');
+      if(!currentOrgId) throw new Error('Chybí orgId (firma).');
+      if(!contractorLogoDataUrl) throw new Error('Nejprve vyber logo soubor.');
+      if(contractorLogoDataUrl.length > 1_200_000) throw new Error('Logo je moc velké. Zmenši ho (ideálně do ~300 KB).');
+
+      const orgRef = doc(db, "orgs", currentOrgId);
+      await setDoc(orgRef, {
+        brandingLogoDataUrl: contractorLogoDataUrl,
+        brandingLogoUpdatedAt: new Date().toISOString()
+      }, { merge:true });
+
+      alert('Logo uloženo do Firestore (profil firmy).');
+    }catch(e){
+      showErr('Logo se nepodařilo uložit: ' + (e.message || e));
+    }
+  };
+
+  window.removeLogo = async function(){
+    if(!confirm('Opravdu odebrat logo?')) return;
+    contractorLogoDataUrl = '';
+    $('logoPreview').style.display = 'none';
+    $('logoPreview').src = '';
+    $('logoInput').value = '';
+
+    try{
+      if(currentOrgId){
+        const orgRef = doc(db, "orgs", currentOrgId);
+        await setDoc(orgRef, { brandingLogoDataUrl: "" }, { merge:true });
+      }
+    }catch(_){}
+    markDirty();
+  };
+
+  // ======= Dirty binding =======
+  function bindDirtyToAll(){
+    const all = document.querySelectorAll('input,select,textarea');
+    all.forEach(el=>{
+      el.addEventListener('input', ()=>{
+        markDirty();
+        if(['globalDiscount','vatRate','currency','vatMode','priceInputMode'].includes(el.id)) recalcTotals();
+        if(['offerNumber','stavbaAdresa'].includes(el.id)) maybeAutoFillOfferName(false);
+      });
+      el.addEventListener('change', ()=>{
+        markDirty();
+        if(['globalDiscount','vatRate','currency','vatMode','priceInputMode'].includes(el.id)) recalcTotals();
+        if(['offerNumber','stavbaAdresa'].includes(el.id)) maybeAutoFillOfferName(false);
+      });
+    });
+  }
+
+  $('showArchived').addEventListener('change', ()=>refreshOfferSelect(currentOfferId));
+
+  window.goBack = function(){
+    window.location.href = 'zakazky.html';
+  };
+
+  // ======= INIT =======
+  window.addEventListener('DOMContentLoaded', async ()=>{
+    buildItemsTable();
+    renderPayStages(true);
+    bindDirtyToAll();
+    setupAutosave();
+    setStatusPill('draft');
+
+    if(!$('offerDate').value || !$('validUntil').value) setDefaultDates();
+
+    maybeAutoFillOfferName(false);
+    $('autosaveInfo').textContent = 'Autosave: připraven';
+
+    onAuthStateChanged(auth, async (user)=>{
+      try{
+        showErr('');
+        if(!user){
+          window.location.href = "login.html";
+          return;
+        }
+
+        currentUser = user;
+        $('authState').textContent = user.email || 'přihlášen';
+        $('loadInfo').textContent = 'Přihlášen. Načítám Firestore…';
+
+        // 1) prefs (jediný zdroj stavu)
+        const prefs = await getUiPrefs(user);
+        currentOrgId = (prefs.orgId || "stavion").trim();
+        activeProjectId = (prefs.activeProjectId || "").trim() || null;
+
+        // pokud prefs neměly orgId, doplníme je (merge)
+        if(!prefs.orgId){
+          await setUiPrefs(user, { orgId: currentOrgId });
+        }
+
+        // 2) auth guard + membership guard (stejná logika jako zakazky.html)
+        const memRef = doc(db, "orgs", currentOrgId, "members", user.uid);
+        const memSnap = await getDoc(memRef);
+        if(!memSnap.exists()){
+          $('loadInfo').textContent = 'Nemáš přístup do této firmy.';
+          showWarn('Nemáš přístup do této firmy (chybí orgs/'+currentOrgId+'/members/'+user.uid+').');
+          return;
+        }
+        const mem = memSnap.data() || {};
+        if(mem.active !== true){
+          $('loadInfo').textContent = 'Účet čeká na schválení správcem firmy.';
+          showWarn('Účet čeká na schválení správcem firmy.');
+          return;
+        }
+
+        // 3) načíst profil firmy
+        await loadOrgProfile();
+
+        // 4) načíst projekty do selectu (při tom se vyřeší i default activeProjectId a uloží do prefs)
+        await loadProjectsToSelect();
+
+        // 5) načíst nabídky pod aktivním projektem
+        await refreshOfferSelect();
+
+        $('loadInfo').textContent = 'Načteno.';
+        showWarn('');
+        recalcTotals();
+      }catch(e){
+        $('loadInfo').textContent = 'Chyba načítání.';
+        showErr(e.message || String(e));
+      }
+    });
+  });
+</script>
+</body>
+</html>

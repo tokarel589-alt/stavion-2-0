@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Přihlášení</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+      --danger:#d92d20;
+      --ok:#12b76a;
+      --soft:#fff7f2;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    header{background:#fff;border-bottom:1px solid var(--border)}
+    .wrap{
+      max-width:1100px;margin:0 auto;padding:14px 18px;
+      display:flex;align-items:center;justify-content:space-between;gap:14px
+    }
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+    .brand img{height:34px}
+    .tag{font-size:12px;color:var(--muted)}
+    main{max-width:1100px;margin:0 auto;padding:26px 18px 46px}
+    .center{display:grid;place-items:center;min-height:calc(100vh - 80px)}
+    .card{
+      width:min(520px, 100%);
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:22px;
+    }
+    h1{margin:0 0 6px;font-size:24px}
+    p{margin:0 0 14px;color:var(--muted);line-height:1.45}
+    label{display:block;margin:10px 0 6px;font-size:13px;color:var(--muted)}
+    input{
+      width:100%;
+      padding:12px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#fff;
+      outline:none;
+      font-size:14px;
+    }
+    input:focus{
+      border-color:rgba(255,122,0,.55);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12)
+    }
+
+    .pw-wrap{ position:relative; }
+    .pw-wrap input{ padding-right:46px; }
+    .pw-toggle{
+      position:absolute;right:8px;top:50%;transform:translateY(-50%);
+      width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+      background:#fff;cursor:pointer;display:grid;place-items:center;
+      user-select:none;font-size:16px;line-height:1;
+    }
+    .pw-toggle:hover{
+      border-color:rgba(255,122,0,.55);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12);
+    }
+    .pw-toggle:active{ transform:translateY(-50%) scale(.98); }
+
+    .row-between{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-top:8px;
+    }
+
+    .forgot-btn{
+      border:0;
+      background:transparent;
+      color:var(--accent2);
+      cursor:pointer;
+      padding:0;
+      font-size:13px;
+      font-weight:800;
+    }
+    .forgot-btn:hover{text-decoration:underline}
+    .forgot-btn:disabled{opacity:.6;cursor:not-allowed;text-decoration:none}
+
+    .btn{
+      width:100%;border:0;border-radius:12px;
+      padding:12px 14px;font-weight:800;
+      background:var(--accent);color:#fff;
+      cursor:pointer;margin-top:14px;
+    }
+    .btn:hover{background:var(--accent2)}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+
+    .links{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+    .links a{color:var(--accent2);text-decoration:none;font-weight:700}
+    .links a:hover{text-decoration:underline}
+
+    .out{
+      margin-top:14px;padding:12px;
+      border-radius:12px;border:1px dashed var(--border);
+      background:#fafafa;min-height:48px;
+      white-space:pre-wrap;font-size:14px;
+    }
+
+    .out.is-error{
+      background:#fff5f5;
+      border-color:#fecaca;
+      color:#991b1b;
+    }
+
+    .out.is-success{
+      background:#f0fdf4;
+      border-color:#bbf7d0;
+      color:#166534;
+    }
+
+    .out.is-info{
+      background:var(--soft);
+      border-color:#fed7aa;
+      color:#9a3412;
+    }
+
+    .mini{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.45}
+
+    @media (max-width: 560px){
+      .card{padding:18px}
+      h1{font-size:22px}
+      .row-between{align-items:flex-start;flex-direction:column}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="media/stavion_logo.png" alt="STAVION">
+      <div>
+        <b>STAVION.cz</b>
+        <div class="tag">Klientská zóna</div>
+      </div>
+    </a>
+    <div class="tag">Přihlášení</div>
+  </div>
+</header>
+
+<main class="center">
+  <section class="card">
+    <h1>Přihlášení</h1>
+    <p>Přihlas se pomocí e-mailu a hesla.</p>
+
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="email" placeholder="např. pracovnik@firma.cz">
+
+    <label for="password">Heslo</label>
+    <div class="pw-wrap">
+      <input id="password" type="password" autocomplete="current-password">
+      <button id="pwToggle" class="pw-toggle" type="button" aria-label="Zobrazit heslo" title="Zobrazit heslo">👁</button>
+    </div>
+
+    <div class="row-between">
+      <div class="tag">Použij svůj firemní e-mail a heslo.</div>
+      <button id="forgotBtn" class="forgot-btn" type="button">Zapomenuté heslo?</button>
+    </div>
+
+    <button id="btn" class="btn">Přihlásit</button>
+
+    <div class="links">
+      <a href="register.html">Registrace pracovníka</a>
+      <a href="register_firma.html">Registrace firmy</a>
+    </div>
+
+    <div id="out" class="out"></div>
+
+    <div class="mini">
+      Firma se hledá v <b>orgs/{orgId}/users/{uid}</b> (členství uživatele ve firmě).
+    </div>
+  </section>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    sendPasswordResetEmail
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    collection, getDocs,
+    doc, getDoc,
+    limit, query
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+
+  try{
+    auth.languageCode = "cs";
+  }catch(e){
+    console.warn("Nepodařilo se nastavit jazyk auth:", e);
+  }
+
+  const out = document.getElementById("out");
+  const btn = document.getElementById("btn");
+  const forgotBtn = document.getElementById("forgotBtn");
+
+  const emailInput = document.getElementById("email");
+  const pwInput    = document.getElementById("password");
+  const pwToggle   = document.getElementById("pwToggle");
+
+  function msg(t, type = ""){
+    out.textContent = t || "";
+    out.classList.remove("is-error", "is-success", "is-info");
+    if(type) out.classList.add(type);
+  }
+
+  function setLoadingState(isLoading){
+    btn.disabled = isLoading;
+    forgotBtn.disabled = isLoading;
+  }
+
+  function setPwToggleState(){
+    const shown = pwInput.type === "text";
+    pwToggle.textContent = shown ? "🙈" : "👁";
+    pwToggle.setAttribute("aria-label", shown ? "Skrýt heslo" : "Zobrazit heslo");
+    pwToggle.title = shown ? "Skrýt heslo" : "Zobrazit heslo";
+  }
+
+  pwToggle.addEventListener("click", () => {
+    pwInput.type = (pwInput.type === "password") ? "text" : "password";
+    setPwToggleState();
+    pwInput.focus();
+  });
+  setPwToggleState();
+
+  (function bindEnterLogin(){
+    [emailInput, pwInput].forEach(inp => {
+      inp.addEventListener("keydown", (e) => {
+        if(e.key === "Enter"){
+          e.preventDefault();
+          btn.click();
+        }
+      });
+    });
+  })();
+
+  async function tryResolveOrgFromRootUsers(uid){
+    try{
+      const snap = await getDoc(doc(db, "users", uid));
+      if(!snap.exists()) return null;
+      const data = snap.data() || {};
+      const v = (data.orgId || data.companyId || "").toString().trim();
+      return v || null;
+    }catch(e){
+      return null;
+    }
+  }
+
+  async function findOrgByMembership(uid, maxOrgsToScan = 300){
+    const q = query(collection(db, "orgs"), limit(maxOrgsToScan));
+    const orgsSnap = await getDocs(q);
+
+    for (const o of orgsSnap.docs){
+      const memberRef = doc(db, "orgs", o.id, "users", uid);
+      const memberSnap = await getDoc(memberRef);
+      if(memberSnap.exists()) return o.id;
+    }
+    return null;
+  }
+
+  async function handleForgotPassword(){
+    const email = emailInput.value.trim().toLowerCase();
+
+    if(!email){
+      msg("Nejdřív zadej e-mail, na který máme poslat odkaz pro změnu hesla.", "is-error");
+      emailInput.focus();
+      return;
+    }
+
+    setLoadingState(true);
+    msg("Odesílám odkaz pro změnu hesla…", "is-info");
+
+    try{
+      await sendPasswordResetEmail(auth, email, {
+        url: "https://stavion.cz/login.html",
+        handleCodeInApp: false
+      });
+
+      msg("Pokud je tento e-mail ve STAVIONU registrovaný, poslali jsme na něj odkaz pro změnu hesla.", "is-success");
+    }catch(e){
+      console.error("Password reset error:", e);
+      msg("Pokud je tento e-mail ve STAVIONU registrovaný, poslali jsme na něj odkaz pro změnu hesla.", "is-success");
+    }finally{
+      setLoadingState(false);
+    }
+  }
+
+  forgotBtn.addEventListener("click", handleForgotPassword);
+
+  btn.onclick = async ()=>{
+    msg("");
+    setLoadingState(true);
+
+    const email = emailInput.value.trim().toLowerCase();
+    const pass  = pwInput.value;
+
+    if(!email || !pass){
+      msg("Vyplň e-mail a heslo.", "is-error");
+      setLoadingState(false);
+      return;
+    }
+
+    try{
+      const cred = await signInWithEmailAndPassword(auth, email, pass);
+      const uid  = cred.user.uid;
+
+      msg("Načítám firmu…", "is-info");
+
+      let orgId = await tryResolveOrgFromRootUsers(uid);
+
+      if(!orgId){
+        orgId = await findOrgByMembership(uid, 500);
+      }
+
+      if(!orgId){
+        await signOut(auth);
+        msg("Uživatel není přiřazen k žádné firmě (orgs/{orgId}/users/{uid}).", "is-error");
+        setLoadingState(false);
+        return;
+      }
+
+      try{
+        localStorage.setItem("orgId", orgId);
+      }catch(e){
+        console.warn("Nepodařilo se uložit orgId do localStorage:", e);
+      }
+
+      msg("Přihlášení úspěšné. Přesměrovávám…", "is-success");
+      setTimeout(()=>{
+        window.location.href = "remeslnici.html?org=" + encodeURIComponent(orgId);
+      }, 350);
+
+    }catch(e){
+      console.error(e);
+      msg("Nesprávný e-mail nebo heslo (nebo blokace účtu).", "is-error");
+      setLoadingState(false);
+    }
+  };
+</script>
+</body>
+</html>

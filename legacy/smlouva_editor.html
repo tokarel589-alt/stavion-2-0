@@ -1,0 +1,2562 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Editor smlouvy o dílo</title>
+  <meta name="theme-color" content="#ff6b00" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#fff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+      --danger:#d92d20;
+      --ok:#12b76a;
+      --warn:#f79009;
+      --dark:#111827;
+      --soft:#f2f4f7;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      position:sticky;
+      top:0;
+      z-index:100;
+    }
+
+    .wrap{
+      max-width:1560px;
+      margin:0 auto;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .brand{display:flex;align-items:center;gap:12px}
+    .tag{font-size:12px;color:var(--muted)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:8px 12px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+
+    .btn{
+      border:0;
+      border-radius:12px;
+      padding:10px 14px;
+      background:var(--accent);
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .btn:hover{background:var(--accent2)}
+    .btn.secondary{background:#eef1f5;color:#111}
+    .btn.secondary:hover{background:#e4e7ec}
+    .btn.ghost{background:#fff;color:#111;border:1px solid var(--border)}
+    .btn.ghost:hover{background:#fafafa}
+    .btn.danger{background:var(--danger)}
+    .btn.ok{background:var(--ok)}
+    .btn.small{padding:8px 11px;border-radius:10px;font-size:12px}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+
+    main{
+      max-width:1560px;
+      margin:0 auto;
+      padding:18px 18px 44px;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 420px;
+      gap:18px;
+      align-items:start;
+    }
+    @media(max-width:1180px){
+      .layout{grid-template-columns:1fr}
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+    }
+
+    h1{margin:0 0 4px;font-size:20px}
+    h2{margin:0;font-size:18px}
+    h3{margin:0;font-size:16px}
+    .sub{color:var(--muted);font-size:13px;line-height:1.45;margin:0 0 14px}
+    .muted{color:var(--muted)}
+    .hidden{display:none!important}
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    @media(max-width:960px){
+      .grid2,.grid3,.grid4{grid-template-columns:1fr}
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:10px 0 6px;
+    }
+
+    input,select,textarea{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      outline:none;
+      background:#fff;
+      font:inherit;
+    }
+
+    textarea{
+      min-height:90px;
+      resize:vertical;
+      line-height:1.5;
+    }
+
+    input:focus,textarea:focus,select:focus{
+      border-color:rgba(255,122,0,.55);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12)
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .right{text-align:right}
+
+    .notice{
+      margin-top:12px;
+      padding:12px;
+      border-radius:12px;
+      background:#fff;
+      border:1px dashed var(--border);
+      color:var(--muted);
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+    .okBox{background:#ecfdf3;border:1px solid #abefc6;color:#067647}
+    .warnBox{background:#fffaeb;border:1px solid #fedf89;color:#b54708}
+    .errBox{background:#fef3f2;border:1px solid #fecdca;color:#b42318}
+
+    .summary{
+      position:sticky;
+      top:88px;
+      align-self:start;
+      max-height:calc(100vh - 110px);
+      overflow:auto;
+    }
+    @media(max-width:1180px){
+      .summary{
+        position:static;
+        top:auto;
+        max-height:none;
+        overflow:visible;
+      }
+    }
+
+    .sumRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin:6px 0;
+    }
+    .sumRow b{font-size:18px}
+
+    .articleCard{
+      border:1px solid var(--border);
+      border-radius:16px;
+      overflow:hidden;
+      margin-top:12px;
+      background:#fff;
+    }
+    .articleHead{
+      padding:12px 14px;
+      background:#fafafa;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .articleBody{padding:14px}
+    .articleMeta{font-size:12px;color:var(--muted)}
+
+    .docTools{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:10px;
+    }
+
+    .miniBtn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:10px;
+      padding:8px 10px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:12px;
+    }
+    .miniBtn:hover{background:#f2f4f7}
+    .miniBtn.orange{border-color:rgba(255,122,0,.3);color:#b54708}
+    .miniBtn.orange:hover{background:#fff7ed}
+    .miniBtn.gray{color:#344054}
+    .miniBtn.gray:hover{background:#f8fafc}
+    .miniBtn.danger{border-color:rgba(217,45,32,.35);color:#b42318}
+    .miniBtn.danger:hover{background:#fef3f2}
+
+    .paymentRow{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+      margin-top:10px;
+    }
+
+    .invoiceActionList{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-top:10px;
+    }
+    .invoiceActionCard{
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fff;
+      padding:10px 12px;
+    }
+    .invoiceActionTitle{
+      font-weight:900;
+      font-size:13px;
+      color:#111827;
+      margin-bottom:4px;
+    }
+    .invoiceActionMeta{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+      margin-bottom:8px;
+    }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(15,23,42,.35);
+      backdrop-filter:blur(2px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      padding:18px;
+    }
+    .modal.open{display:flex}
+    .modalBox{
+      width:min(1280px,96vw);
+      max-height:92vh;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:20px;
+      box-shadow:0 30px 90px rgba(0,0,0,.22);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+    }
+    .modalHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      background:#fff;
+    }
+    .modalHeadTitle{font-weight:1000}
+    .modalBody{
+      padding:16px;
+      background:#f5f7fa;
+      overflow:auto;
+      min-height:0;
+    }
+    .modalFoot{
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:14px 16px;
+      border-top:1px solid var(--border);
+      background:#fff;
+    }
+
+    .pdfPreviewFrame{
+      width:100%;
+      min-height:78vh;
+      border:0;
+      border-radius:16px;
+      background:#fff;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div>
+        <b>STAVION.cz</b>
+        <div class="tag">Editor smlouvy o dílo</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <span class="pill">Nabídka: <span id="offerPill" class="mono">—</span></span>
+      <span class="pill">Smlouva: <span id="contractPill" class="mono">—</span></span>
+      <span class="pill">Stav: <span id="statePill" class="mono">—</span></span>
+      <button class="btn secondary" id="backBtn">Zpět na nabídku</button>
+      <button class="btn secondary" id="logoutBtn">Odhlásit</button>
+      <button class="btn" id="saveBtn">Uložit</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="layout">
+
+    <div>
+      <div class="card">
+        <h1 id="hTitle">Smlouva o dílo</h1>
+        <p class="sub" id="hSub">Načítám data smlouvy…</p>
+
+        <div class="grid4">
+          <div>
+            <label>Číslo smlouvy</label>
+            <input id="contractNumber" />
+          </div>
+          <div>
+            <label>Číslo nabídky</label>
+            <input id="offerNumber" disabled />
+          </div>
+          <div>
+            <label>Datum podpisu</label>
+            <input id="signatureDate" type="date" />
+          </div>
+          <div>
+            <label>Místo podpisu</label>
+            <input id="signaturePlace" />
+          </div>
+        </div>
+
+        <div class="grid4">
+          <div>
+            <label>Název zakázky</label>
+            <input id="projectName" />
+          </div>
+          <div>
+            <label>Místo realizace</label>
+            <input id="placeOfWork" />
+          </div>
+          <div>
+            <label>Termín zahájení</label>
+            <input id="startDate" type="date" />
+          </div>
+          <div>
+            <label>Termín dokončení</label>
+            <input id="finishDate" type="date" />
+          </div>
+        </div>
+
+        <div class="grid4">
+          <div>
+            <label>Cena bez DPH</label>
+            <input id="priceEx" inputmode="decimal" />
+          </div>
+          <div>
+            <label>DPH</label>
+            <input id="priceVat" inputmode="decimal" />
+          </div>
+          <div>
+            <label>Cena celkem</label>
+            <input id="priceInc" inputmode="decimal" />
+          </div>
+          <div>
+            <label>Splatnost faktur (dní)</label>
+            <input id="invoiceDueDays" inputmode="decimal" />
+          </div>
+        </div>
+
+        <div class="grid4">
+          <div>
+            <label>Záloha před zahájením prací (%)</label>
+            <input id="advancePercent" inputmode="decimal" />
+          </div>
+          <div>
+            <label>Číslo účtu zhotovitele</label>
+            <input id="sellerBankAccount" />
+          </div>
+          <div>
+            <label>Sankce objednatele (% / den)</label>
+            <input id="penaltyClient" inputmode="decimal" />
+          </div>
+          <div>
+            <label>Sankce zhotovitele (% / den)</label>
+            <input id="penaltyContractor" inputmode="decimal" />
+          </div>
+        </div>
+
+        <div class="grid4">
+          <div>
+            <label>Max. sankce zhotovitele (% ceny díla)</label>
+            <input id="penaltyContractorCap" inputmode="decimal" />
+          </div>
+          <div>
+            <label>Měna</label>
+            <select id="currency">
+              <option value="CZK">CZK</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+          <div>
+            <label>Plátce DPH</label>
+            <select id="vatEnabledSelect">
+              <option value="yes">Ano</option>
+              <option value="no">Ne</option>
+            </select>
+          </div>
+          <div></div>
+        </div>
+
+        <div class="notice" id="out">…</div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="row" style="justify-content:space-between">
+          <div style="font-weight:1000">Smluvní strany</div>
+          <div class="muted" style="font-size:12px">Automaticky načteno z nabídky a firmy, ale jde upravit</div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <h3 style="margin-top:8px">Objednatel</h3>
+            <label>Název / jméno</label>
+            <input id="buyerName" />
+            <label>IČ / datum narození</label>
+            <input id="buyerIc" />
+            <label>Adresa</label>
+            <input id="buyerAddress" />
+            <label>Telefon</label>
+            <input id="buyerPhone" />
+            <label>E-mail</label>
+            <input id="buyerEmail" />
+          </div>
+
+          <div>
+            <h3 style="margin-top:8px">Zhotovitel</h3>
+            <label>Název</label>
+            <input id="sellerName" />
+            <label>IČ</label>
+            <input id="sellerIc" />
+            <label>DIČ</label>
+            <input id="sellerDic" />
+            <label>Adresa</label>
+            <input id="sellerAddress" />
+            <label>Telefon</label>
+            <input id="sellerPhone" />
+            <label>E-mail</label>
+            <input id="sellerEmail" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="row" style="justify-content:space-between">
+          <div style="font-weight:1000">Platby a platební podmínky</div>
+          <div class="muted" style="font-size:12px">Načteno z nabídky a lze upravit i pro smlouvu</div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>Platební režim</label>
+            <select id="paymentMode">
+              <option value="single">Jednorázová platba</option>
+              <option value="deposit_balance">Záloha + doplatek</option>
+              <option value="milestones">Platba po etapách</option>
+            </select>
+          </div>
+          <div>
+            <label>Souhrn etap</label>
+            <div class="notice" id="paymentPlanSummary" style="margin-top:0">Součet etap: 0 %</div>
+          </div>
+        </div>
+
+        <div id="paymentPlanRows"></div>
+
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="btn ghost small" id="addPaymentRowBtn">+ Přidat etapu</button>
+        </div>
+
+        <label style="margin-top:12px">Generovaný text platebních podmínek</label>
+        <textarea id="paymentTermsText" placeholder="Sem se automaticky doplní platební podmínky a lze je ručně upravit."></textarea>
+
+        <div class="notice" style="margin-top:12px">
+          Po vystavení faktury ze smlouvy se do faktury předají parametry:
+          <span class="mono">org</span>,
+          <span class="mono">project</span>,
+          <span class="mono">offer</span>,
+          <span class="mono">contract=main</span>
+          a případně i
+          <span class="mono">stage=&lt;id_etapy&gt;</span>.
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="row" style="justify-content:space-between">
+          <div style="font-weight:1000">Text smlouvy</div>
+          <div class="muted" style="font-size:12px">Každý článek lze upravit samostatně</div>
+        </div>
+
+        <div class="docTools">
+          <div class="row">
+            <button class="btn secondary" id="restoreTemplateBtn">Obnovit výchozí texty</button>
+            <button class="btn ghost" id="expandArticlesBtn">Rozbalit vše</button>
+            <button class="btn ghost" id="collapseArticlesBtn">Sbalit vše</button>
+          </div>
+          <div class="muted" style="font-size:12px">
+            Placeholdery se při náhledu a PDF doplní automaticky z formuláře.
+          </div>
+        </div>
+
+        <div id="articlesRoot"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card summary">
+        <div style="font-weight:1000;margin-bottom:10px">Souhrn smlouvy</div>
+
+        <div class="sumRow">
+          <span class="muted">Číslo smlouvy</span>
+          <span id="sumContractNo" style="font-weight:1000">—</span>
+        </div>
+
+        <div class="sumRow">
+          <span class="muted">Zakázka</span>
+          <span id="sumProjectName" style="font-weight:1000">—</span>
+        </div>
+
+        <div class="sumRow">
+          <span class="muted">Objednatel</span>
+          <span id="sumBuyerName" style="font-weight:1000">—</span>
+        </div>
+
+        <div class="sumRow">
+          <span class="muted">Zhotovitel</span>
+          <span id="sumSellerName" style="font-weight:1000">—</span>
+        </div>
+
+        <div class="sumRow">
+          <span class="muted">Účet zhotovitele</span>
+          <span id="sumBankAccount" style="font-weight:1000">—</span>
+        </div>
+
+        <div class="sumRow">
+          <span class="muted">Záloha před zahájením</span>
+          <span id="sumAdvancePercent" style="font-weight:1000">0 %</span>
+        </div>
+
+        <div class="sumRow">
+          <span class="muted">Cena díla</span>
+          <span id="sumPrice" style="font-weight:1000">0</span>
+        </div>
+
+        <div class="sumRow" style="margin-top:10px">
+          <b>Článků ve smlouvě</b>
+          <b id="sumArticles">0</b>
+        </div>
+
+        <div class="notice" id="statusBox">
+          Smlouva zatím nebyla uložena.
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn secondary" id="previewBtn">Náhled PDF</button>
+          <button class="btn" id="pdfBtn">Vygenerovat PDF</button>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <button class="btn ok" id="saveAndBackBtn">Uložit a zpět do nabídky</button>
+        </div>
+
+        <div class="notice" id="invoiceActionStatus" style="margin-top:12px">
+          Faktury zatím nebyly otevřeny ze smlouvy.
+        </div>
+
+        <div style="font-weight:1000;margin-top:12px">Vystavení faktur</div>
+        <div id="invoiceActionsRoot" class="invoiceActionList"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="modal" id="previewModal" aria-hidden="true">
+  <div class="modalBox">
+    <div class="modalHead">
+      <div class="modalHeadTitle">Náhled smlouvy</div>
+      <button class="btn secondary" id="closePreviewBtn">Zavřít</button>
+    </div>
+    <div class="modalBody">
+      <iframe id="pdfPreviewFrame" class="pdfPreviewFrame" title="Náhled PDF"></iframe>
+    </div>
+    <div class="modalFoot">
+      <button class="btn" id="previewDownloadBtn">Vygenerovat PDF</button>
+      <button class="btn secondary" id="previewCloseBtn2">Zavřít</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc, getDoc, updateDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+  import {
+    getStorage, ref, getDownloadURL, uploadBytes
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjjLGTf1L8k0mEKD2z70tJARSLZH4yY5U",
+    authDomain: "stavion.firebaseapp.com",
+    projectId: "stavion",
+    storageBucket: "stavion.firebasestorage.app",
+    messagingSenderId: "216853535480",
+    appId: "1:216853535480:web:eeb2a3510c0f1d9b02b90d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  const qs = new URLSearchParams(location.search);
+  const orgId = (qs.get("org") || "").trim();
+  const projectId = (qs.get("project") || "").trim();
+  const offerId = (qs.get("offer") || "").trim();
+
+  const el = (id)=>document.getElementById(id);
+
+  let __user = null;
+  let __role = "worker";
+  let __org = null;
+  let __project = null;
+  let __offerRef = null;
+  let __orgLogoUrl = "";
+  let __orgLogoDataUrl = "";
+  let __stavionLogoDataUrl = "";
+  let __lastPdfBlob = null;
+  let __lastPdfPreviewUrl = null;
+  let __vatEnabled = true;
+
+  const STAVION_LOGO_SRC = "media/stavion_logo.png";
+  let __stavionLogoOk = true;
+
+  const articleOpenState = {};
+  const defaultArticleDefs = getDefaultArticles();
+
+  let offer = null;
+  let contract = {
+    contractNumber: "",
+    offerNumber: "",
+    state: "draft",
+    signatureDate: "",
+    signaturePlace: "",
+    projectName: "",
+    placeOfWork: "",
+    startDate: "",
+    finishDate: "",
+    currency: "CZK",
+    vatEnabled: true,
+    priceEx: 0,
+    priceVat: 0,
+    priceInc: 0,
+    invoiceDueDays: 14,
+    advancePercent: 50,
+    sellerBankAccount: "",
+    penaltyClient: 0.05,
+    penaltyContractor: 0.05,
+    penaltyContractorCap: 10,
+    paymentPlan: {
+      mode: "deposit_balance",
+      items: [
+        { id: "pp1", title: "Záloha", percent: 50, note: "Před zahájením prací" },
+        { id: "pp2", title: "Doplatek", percent: 50, note: "Po dokončení a předání díla" }
+      ]
+    },
+    paymentTermsText: "",
+    buyer: {
+      name: "",
+      ic: "",
+      address: "",
+      phone: "",
+      email: ""
+    },
+    seller: {
+      name: "",
+      ic: "",
+      dic: "",
+      address: "",
+      phone: "",
+      email: ""
+    },
+    articles: []
+  };
+
+  function getDefaultArticles(){
+    return [
+      {
+        id:"article_1",
+        title:"Článek I – Smluvní strany",
+        text:`Tato smlouva o dílo (dále jen „Smlouva“) je uzavřena mezi následujícími smluvními stranami.
+
+Objednatelem je {objednatel_nazev}, IČ nebo datum narození {objednatel_ic}, se sídlem nebo bydlištěm {objednatel_adresa}, telefon {objednatel_tel}, email {objednatel_email}, dále jen „Objednatel“.
+
+Zhotovitelem je {zhotovitel_nazev}, IČ {zhotovitel_ic}, DIČ {zhotovitel_dic}, se sídlem {zhotovitel_adresa}, telefon {zhotovitel_tel}, email {zhotovitel_email}, dále jen „Zhotovitel“.
+
+Objednatel a Zhotovitel jsou dále společně označováni jako „Smluvní strany“.`
+      },
+      {
+        id:"article_2",
+        title:"Článek II – Předmět smlouvy",
+        text:`Zhotovitel se touto smlouvou zavazuje provést pro Objednatele dílo spočívající v realizaci stavebních, montážních nebo jiných prací podle nabídky, položkového rozpočtu, projektové dokumentace nebo jiných technických podkladů, které byly mezi smluvními stranami sjednány.
+
+Objednatel se zavazuje řádně provedené dílo převzít a zaplatit za něj sjednanou cenu.
+
+Dílo bude realizováno v rámci zakázky označené jako {nazev_zakazky}, a to v místě realizace {misto_realizace}.
+
+Rozsah díla je vymezen zejména nabídkou zhotovitele, položkovým rozpočtem, projektovou dokumentací, technickými normami, technologickými postupy a dokumenty vytvořenými prostřednictvím systému STAVION. Smluvní strany se výslovně dohodly, že dokumenty vytvořené v systému STAVION, zejména nabídky, rozpočty, harmonogramy, stavební deník, protokoly a záznamy komunikace, mohou tvořit nedílnou součást této smlouvy a mohou sloužit jako důkazní prostředek o průběhu realizace díla.`
+      },
+      {
+        id:"article_3",
+        title:"Článek III – Cena díla",
+        text:`Smluvní strany se dohodly, že cena díla činí {cena_dila} {mena}.
+
+Cena bez DPH činí {cena_bez_dph} {mena}.
+
+DPH činí {cena_dph} {mena}.
+
+Cena díla zahrnuje pouze práce, dodávky a služby výslovně uvedené v nabídce nebo položkovém rozpočtu. Jakékoli práce nebo dodávky, které nejsou v těchto dokumentech uvedeny, nejsou součástí sjednané ceny díla a budou považovány za vícepráce.`
+      },
+      {
+        id:"article_4",
+        title:"Článek IV – Změna ceny díla",
+        text:`Smluvní strany berou na vědomí, že cena díla byla stanovena na základě cenových podmínek platných v době vytvoření nabídky.
+
+Zhotovitel nese cenové riziko změny nákladů do výše 5 %.
+
+Pokud dojde v průběhu realizace díla k růstu cen materiálů, energií, dopravy nebo jiných vstupních nákladů o více než 5 %, je Zhotovitel oprávněn cenu díla odpovídajícím způsobem upravit.
+
+Pro posouzení změny cen mohou být použity cenové soustavy URS, RTS, statistiky Českého statistického úřadu nebo aktuální ceníky dodavatelů.`
+      },
+      {
+        id:"article_5",
+        title:"Článek V – Vícepráce a méněpráce",
+        text:`Vícepracemi se rozumí práce nebo dodávky, které nejsou zahrnuty v rozsahu díla podle této smlouvy.
+
+Návrh víceprací může být objednateli doručen zejména prostřednictvím emailové komunikace nebo prostřednictvím systému STAVION.
+
+Pokud se objednatel k návrhu víceprací nevyjádří do 3 pracovních dnů od jeho doručení, má se za to, že s provedením víceprací souhlasí.
+
+V případě požadavku na vícepráce může být realizace díla dočasně přerušena do doby odsouhlasení jejich rozsahu a ceny.
+
+Cena víceprací může být stanovena podle cenové soustavy URS nebo RTS navýšené o 15 % režijních nákladů.
+
+V případě méněprací má zhotovitel nárok na úhradu již vynaložených nákladů a přiměřeného zisku.`
+      },
+      {
+        id:"article_6",
+        title:"Článek VI – Předání staveniště",
+        text:`Objednatel je povinen před zahájením prací předat zhotoviteli staveniště způsobilé k provádění díla.
+
+O předání staveniště bude vyhotoven protokol o předání staveniště, který potvrdí připravenost stavby k zahájení prací.`
+      },
+      {
+        id:"article_7",
+        title:"Článek VII – Podmínky realizace díla",
+        text:`Objednatel je povinen zajistit přístup na staveniště, elektrickou energii, vodu a hygienické zázemí, zejména toaletu.
+
+Náklady na energie a média potřebná pro realizaci díla nese objednatel.`
+      },
+      {
+        id:"article_8",
+        title:"Článek VIII – Vstup na staveniště",
+        text:`Objednateli a osobám jednajícím jeho jménem je zakázáno vstupovat na staveniště bez předchozí písemné dohody se zhotovitelem.
+
+Toto opatření je stanoveno zejména z důvodu zajištění bezpečnosti a ochrany zdraví osob nacházejících se na staveništi.`
+      },
+      {
+        id:"article_9",
+        title:"Článek IX – Harmonogram prací",
+        text:`Zhotovitel může předložit harmonogram prací určující postup realizace jednotlivých částí díla.`
+      },
+      {
+        id:"article_10",
+        title:"Článek X – Stavební deník",
+        text:`O průběhu realizace díla může být veden stavební deník, a to i elektronicky prostřednictvím systému STAVION.`
+      },
+      {
+        id:"article_11",
+        title:"Článek XI – Kontrolní dny",
+        text:`Kontrolní dny stavby budou probíhat zpravidla nejméně jednou za 14 dní.`
+      },
+      {
+        id:"article_12",
+        title:"Článek XII – Platební podmínky",
+        text:`Cena díla bude hrazena na základě faktur vystavených zhotovitelem.
+
+Objednatel se zavazuje uhradit zálohu ve výši {zalohove_procento} % z celkové ceny díla před zahájením prací, a to na účet zhotovitele č. {cislo_uctu_zhotovitele}.
+
+Zhotovitel je oprávněn zahájit práce po připsání této zálohy na uvedený účet, není-li mezi smluvními stranami písemně sjednáno jinak.
+
+Splatnost faktur činí {splatnost} dní, pokud není sjednáno jinak.
+
+Platební režim smluvních stran:
+{platebni_podminky}`
+      },
+      {
+        id:"article_13",
+        title:"Článek XIII – Sankce",
+        text:`V případě prodlení objednatele s úhradou faktury je objednatel povinen zaplatit smluvní pokutu ve výši {sankce_objednatel} % z dlužné částky za každý den prodlení.
+
+V případě prodlení zhotovitele s dokončením díla je zhotovitel povinen zaplatit smluvní pokutu ve výši {sankce_zhotovitel} % z ceny díla za každý den prodlení, maximálně {sankce_zhotovitel_strop} % ceny díla.`
+      },
+      {
+        id:"article_14",
+        title:"Článek XIV – Přerušení prací",
+        text:`Zhotovitel je oprávněn přerušit práce zejména v případě prodlení objednatele s úhradou faktur, neposkytnutí součinnosti objednatele, nezajištění podmínek na staveništi nebo vzniku bezpečnostního rizika.`
+      },
+      {
+        id:"article_15",
+        title:"Článek XV – Předání a převzetí díla",
+        text:`Po dokončení díla vyzve zhotovitel objednatele k převzetí díla.
+
+O předání díla bude sepsán předávací protokol, ve kterém budou uvedeny případné vady a nedodělky.
+
+Objednatel je povinen dílo převzít, pokud nevykazuje vady bránící jeho užívání nebo ohrožující zdraví.
+
+Odpovědnost za dílo přechází na objednatele podpisem předávacího protokolu.`
+      },
+      {
+        id:"article_16",
+        title:"Článek XVI – Odpovědnost za projektovou dokumentaci",
+        text:`Zhotovitel nenese odpovědnost za vady způsobené projektovou dokumentací, pokyny objednatele nebo materiály dodanými objednatelem.`
+      },
+      {
+        id:"article_17",
+        title:"Článek XVII – Pojištění",
+        text:`Zhotovitel prohlašuje, že má sjednáno odpovídající pojištění odpovědnosti za škodu způsobenou při výkonu své činnosti.`
+      },
+      {
+        id:"article_18",
+        title:"Článek XVIII – Reklamace",
+        text:`Objednatel je povinen oznámit vady díla bez zbytečného odkladu po jejich zjištění.
+
+Zhotovitel zahájí řešení reklamace zpravidla do 30 dnů.`
+      },
+      {
+        id:"article_19",
+        title:"Článek XIX – Prodlení dodavatelů",
+        text:`Zhotovitel není v prodlení s dokončením díla, pokud prodlení vzniklo v důsledku prodlení dodavatele nebo subdodavatele a zhotovitel prokáže, že učinil veškeré kroky, aby takovému prodlení zabránil.`
+      },
+      {
+        id:"article_20",
+        title:"Článek XX – Vyšší moc",
+        text:`Smluvní strany nejsou odpovědné za nesplnění svých povinností v důsledku událostí vyšší moci.`
+      },
+      {
+        id:"article_21",
+        title:"Článek XXI – Řešení sporů",
+        text:`Smluvní strany se zavazují řešit případné spory přednostně smírnou cestou.`
+      },
+      {
+        id:"article_22",
+        title:"Článek XXII – Závěrečná ustanovení",
+        text:`Veškeré změny této smlouvy musí být provedeny písemně.
+
+Dokumenty vytvořené v systému STAVION, zejména nabídky, rozpočty, harmonogramy, stavební deník, protokoly a faktury, mohou tvořit nedílnou součást této smlouvy.
+
+V {misto_podpisu} dne {datum_podpisu}
+
+Objednatel
+(podpis)
+
+Zhotovitel
+(podpis)`
+      }
+    ];
+  }
+
+  function moneyPlain(n){
+    return Number(n || 0).toLocaleString("cs-CZ", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function money(n, cur="CZK"){
+    return moneyPlain(n) + " " + cur;
+  }
+
+  function num(v){
+    const s = String(v ?? "").trim().replace(/\s+/g, "").replace(/,/g, ".");
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function escapeAttr(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function formatDateCZ(iso){
+    if(!iso) return "—";
+    const d = new Date(iso);
+    if(Number.isNaN(d.getTime())){
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if(m) return `${m[3]}.${m[2]}.${m[1]}`;
+      return String(iso);
+    }
+    return d.toLocaleDateString("cs-CZ");
+  }
+
+  function fileSafe(s){
+    return String(s || "smlouva")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .toLowerCase() || "smlouva";
+  }
+
+  function uid(prefix="id"){
+    return `${prefix}_${Math.random().toString(36).slice(2,10)}_${Date.now().toString(36)}`;
+  }
+
+  async function imageUrlToDataUrl(url){
+    if(!url) return "";
+    return await new Promise((resolve, reject)=>{
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = ()=>{
+        try{
+          const canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth || img.width || 1;
+          canvas.height = img.naturalHeight || img.height || 1;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL("image/png"));
+        }catch(err){
+          reject(err);
+        }
+      };
+      img.onerror = ()=> reject(new Error("Obrázek se nepodařilo načíst: " + url));
+      img.src = url;
+    });
+  }
+
+  async function testStavionLogo(){
+    try{
+      const img = new Image();
+      await new Promise((resolve, reject)=>{
+        img.onload = ()=>resolve();
+        img.onerror = ()=>reject(new Error("logo"));
+        img.src = STAVION_LOGO_SRC;
+      });
+      __stavionLogoOk = true;
+    }catch{
+      __stavionLogoOk = false;
+    }
+  }
+
+  async function loadMembership(){
+    const tryPaths = [
+      doc(db, "orgs", orgId, "members", __user.uid),
+      doc(db, "orgs", orgId, "users", __user.uid),
+    ];
+
+    for(const refDoc of tryPaths){
+      const snap = await getDoc(refDoc);
+      if(snap.exists()){
+        const mem = snap.data() || {};
+        if(mem.active !== true) throw new Error("Účet čeká na schválení správcem firmy.");
+        __role = mem.role || "worker";
+        return mem;
+      }
+    }
+    throw new Error("Nemáš přístup do této firmy.");
+  }
+
+  async function tryResolveLogoUrl(org){
+    const directCandidates = [
+      org?.logoUrl,
+      org?.logoURL,
+      org?.companyLogoUrl,
+      org?.brandLogoUrl,
+      org?.profileLogoUrl,
+      org?.branding?.logoUrl,
+      org?.profile?.logoUrl,
+      org?.company?.logoUrl,
+      org?.media?.logoUrl
+    ].filter(Boolean);
+
+    for(const url of directCandidates){
+      if(/^https?:\/\//i.test(url) || /^data:image\//i.test(url)) return url;
+    }
+
+    const storagePathCandidates = [
+      org?.logoPath,
+      org?.companyLogoPath,
+      org?.branding?.logoPath,
+      org?.profile?.logoPath,
+      org?.company?.logoPath,
+      org?.media?.logoPath,
+      org?.logo?.path,
+      org?.logo?.storagePath
+    ].filter(Boolean);
+
+    for(const path of storagePathCandidates){
+      try{
+        const u = await getDownloadURL(ref(storage, path));
+        if(u) return u;
+      }catch{}
+    }
+    return "";
+  }
+
+  async function loadOrgProjectOffer(){
+    const oSnap = await getDoc(doc(db, "orgs", orgId));
+    __org = oSnap.exists() ? (oSnap.data() || {}) : {};
+    __orgLogoUrl = await tryResolveLogoUrl(__org);
+    __vatEnabled = !!String(__org?.dic || "").trim();
+
+    if(__orgLogoUrl){
+      try{
+        __orgLogoDataUrl = await imageUrlToDataUrl(__orgLogoUrl);
+      }catch{
+        __orgLogoDataUrl = "";
+      }
+    }else{
+      __orgLogoDataUrl = "";
+    }
+
+    if(__stavionLogoOk && STAVION_LOGO_SRC){
+      try{
+        __stavionLogoDataUrl = await imageUrlToDataUrl(STAVION_LOGO_SRC);
+      }catch{
+        __stavionLogoDataUrl = "";
+      }
+    }else{
+      __stavionLogoDataUrl = "";
+    }
+
+    const pSnap = await getDoc(doc(db, "orgs", orgId, "projects", projectId));
+    if(!pSnap.exists()) throw new Error("Zakázka neexistuje.");
+    __project = pSnap.data() || {};
+
+    const assigned = Array.isArray(__project.assignedUids) ? __project.assignedUids : [];
+    if(__role !== "owner" && !assigned.includes(__user.uid)){
+      throw new Error("Nemáš oprávnění k této zakázce.");
+    }
+
+    __offerRef = doc(db, "orgs", orgId, "projects", projectId, "offers", offerId);
+    const offerSnap = await getDoc(__offerRef);
+    if(!offerSnap.exists()) throw new Error("Nabídka neexistuje.");
+    offer = offerSnap.data() || {};
+  }
+
+  function getSellerName(){
+    return __org?.companyName ||
+      __org?.legalName ||
+      __org?.displayName ||
+      __org?.name ||
+      __org?.businessName ||
+      offer?.contractSnapshot?.seller?.name ||
+      "Zhotovitel";
+  }
+
+  function getSellerEmail(){
+    return __org?.contactEmail || __org?.email || __org?.contact?.email || __org?.company?.email || offer?.contractSnapshot?.seller?.email || "";
+  }
+
+  function getSellerPhone(){
+    return __org?.phone || __org?.contact?.phone || __org?.company?.phone || offer?.contractSnapshot?.seller?.phone || "";
+  }
+
+  function getSellerBankAccount(){
+    return __org?.bank || __org?.bankAccount || __org?.iban || offer?.contractSnapshot?.seller?.bankAccount || "";
+  }
+
+  function formatSellerAddr(){
+    const seat = __org?.seatAddress || __org?.addressText || __org?.address || __org?.company?.address || __org?.contact?.address || offer?.contractSnapshot?.seller?.address || "";
+    if(typeof seat === "string") return seat || "";
+    if(seat && typeof seat === "object"){
+      const left = [seat.street, seat.no, seat.number].filter(Boolean).join(" ");
+      const right = [seat.zip, seat.city].filter(Boolean).join(" ");
+      return [left, right, seat.country].filter(Boolean).join(", ");
+    }
+    return "";
+  }
+
+  function formatBuyerAddr(b){
+    if(typeof b?.address === "string") return b.address;
+    const a = b?.address || {};
+    const street = (a.street || "").trim();
+    const no = (a.no || a.number || "").trim();
+    const zip = (a.zip || "").trim();
+    const city = (a.city || "").trim();
+    const country = (a.country || "").trim();
+    const left = [street, no].filter(Boolean).join(" ");
+    const right = [zip, city].filter(Boolean).join(" ");
+    return [left, right, country].filter(Boolean).join(", ");
+  }
+
+  function buildDefaultContractNumber(){
+    const offerNo = offer?.offerNumber || offer?.contractSnapshot?.offerNumber || offerId || "";
+    return offerNo ? `SOD-${String(offerNo).replace(/\s+/g,"-")}` : `SOD-${offerId}`;
+  }
+
+  function detectBuyerIc(buyer){
+    return buyer?.ic || buyer?.ico || buyer?.birthNumber || buyer?.rc || buyer?.companyId || "";
+  }
+
+  function normalizePaymentPlan(plan){
+    const mode = plan?.mode || "deposit_balance";
+    const items = Array.isArray(plan?.items) && plan.items.length
+      ? plan.items.map((x, i)=>({
+          id: x?.id || uid("pp"),
+          title: String(x?.title || `Etapa ${i+1}`),
+          percent: num(x?.percent ?? 0),
+          note: String(x?.note || "")
+        }))
+      : (mode === "single"
+          ? [{ id: uid("pp"), title: "Platba", percent: 100, note: "Úhrada dle vystavené faktury" }]
+          : mode === "milestones"
+            ? [
+                { id: uid("pp"), title: "Etapa 1", percent: 50, note: "Po dokončení 1. etapy" },
+                { id: uid("pp"), title: "Etapa 2", percent: 50, note: "Po dokončení 2. etapy" }
+              ]
+            : [
+                { id: uid("pp"), title: "Záloha", percent: 50, note: "Před zahájením prací" },
+                { id: uid("pp"), title: "Doplatek", percent: 50, note: "Po dokončení a předání díla" }
+              ]);
+
+    return { mode, items };
+  }
+
+  function getPaymentPlanItems(){
+    return Array.isArray(contract.paymentPlan?.items) ? contract.paymentPlan.items : [];
+  }
+
+  function hasInvoiceStages(){
+    return getPaymentPlanItems().length > 0;
+  }
+
+  function paymentAmountFromPercent(percent){
+    const total = Number(contract.priceInc || 0);
+    const mode = contract.paymentPlan?.mode || "deposit_balance";
+    if(mode === "single") return total;
+    return total * (Number(percent || 0) / 100);
+  }
+
+  function getStageAmount(stage){
+    if(!stage) return 0;
+    return paymentAmountFromPercent(stage.percent || 0);
+  }
+
+  function generatePaymentTermsText(){
+    const rows = getPaymentPlanItems();
+    const mode = contract.paymentPlan?.mode || "deposit_balance";
+    if(!rows.length) return "";
+
+    return rows.map((row, index)=>{
+      const amount = getStageAmount(row);
+      const title = row.title || (mode === "single" ? "Platba" : `Etapa ${index+1}`);
+      const pct = mode === "single" ? "100,00" : moneyPlain(row.percent || 0);
+      const note = (row.note || "").trim();
+      return `${title} – ${pct} % (${moneyPlain(amount)} ${contract.currency || "CZK"})${note ? " – " + note : ""}`;
+    }).join("\n");
+  }
+
+  function loadContractData(){
+    const snap = offer?.contractSnapshot || {};
+    const existing = offer?.contractData || {};
+    const buyerFallback = offer?.buyerSnapshot || offer?.investorSnapshot || __project?.investor || {};
+    const sellerFallback = snap?.seller || {};
+    const preparedPaymentPlan = normalizePaymentPlan(existing.paymentPlan || snap?.paymentPlan || offer?.paymentPlan || null);
+    const preparedTermsText = existing.paymentTermsText || snap?.termsText || offer?.termsText || "";
+
+    contract = {
+      contractNumber: existing.contractNumber || buildDefaultContractNumber(),
+      offerNumber: offer?.offerNumber || snap?.offerNumber || "",
+      state: existing.state || "draft",
+      signatureDate: existing.signatureDate || new Date().toISOString().slice(0,10),
+      signaturePlace: existing.signaturePlace || __project?.city || __project?.address?.city || "",
+      projectName: existing.projectName || snap?.title || offer?.title || __project?.name || "",
+      placeOfWork: existing.placeOfWork || snap?.buyer?.address || formatBuyerAddr(buyerFallback) || __project?.addressText || "",
+      startDate: existing.startDate || "",
+      finishDate: existing.finishDate || "",
+      currency: existing.currency || snap?.currency || offer?.currency || "CZK",
+      vatEnabled: typeof existing.vatEnabled === "boolean" ? existing.vatEnabled : (__vatEnabled),
+      priceEx: Number(existing.priceEx ?? snap?.totals?.exVat ?? offer?.totals?.exVat ?? 0),
+      priceVat: Number(existing.priceVat ?? snap?.totals?.vat ?? offer?.totals?.vat ?? 0),
+      priceInc: Number(existing.priceInc ?? snap?.totals?.incVat ?? offer?.totals?.incVat ?? 0),
+      invoiceDueDays: Number(existing.invoiceDueDays ?? 14),
+      advancePercent: Number(existing.advancePercent ?? preparedPaymentPlan.items?.[0]?.percent ?? 50),
+      sellerBankAccount: existing.sellerBankAccount || getSellerBankAccount() || "",
+      penaltyClient: Number(existing.penaltyClient ?? 0.05),
+      penaltyContractor: Number(existing.penaltyContractor ?? 0.05),
+      penaltyContractorCap: Number(existing.penaltyContractorCap ?? 10),
+      paymentPlan: preparedPaymentPlan,
+      paymentTermsText: preparedTermsText || generatePaymentTermsText(),
+      buyer: {
+        name: existing?.buyer?.name || snap?.buyer?.name || buyerFallback?.name || buyerFallback?.contactPerson || "",
+        ic: existing?.buyer?.ic || snap?.buyer?.ico || detectBuyerIc(buyerFallback) || "",
+        address: existing?.buyer?.address || snap?.buyer?.address || formatBuyerAddr(buyerFallback) || "",
+        phone: existing?.buyer?.phone || snap?.buyer?.phone || buyerFallback?.phone || "",
+        email: existing?.buyer?.email || snap?.buyer?.email || buyerFallback?.email || ""
+      },
+      seller: {
+        name: existing?.seller?.name || sellerFallback?.name || getSellerName(),
+        ic: existing?.seller?.ic || sellerFallback?.ico || __org?.ico || __org?.ic || "",
+        dic: existing?.seller?.dic || sellerFallback?.dic || __org?.dic || "",
+        address: existing?.seller?.address || sellerFallback?.address || formatSellerAddr() || "",
+        phone: existing?.seller?.phone || sellerFallback?.phone || getSellerPhone(),
+        email: existing?.seller?.email || sellerFallback?.email || getSellerEmail()
+      },
+      articles: Array.isArray(existing.articles) && existing.articles.length
+        ? existing.articles.map((a, i)=>({
+            id: a?.id || defaultArticleDefs[i]?.id || `article_${i+1}`,
+            title: a?.title || defaultArticleDefs[i]?.title || `Článek ${i+1}`,
+            text: a?.text || ""
+          }))
+        : defaultArticleDefs.map(a=>({ ...a }))
+    };
+
+    contract.articles.forEach(a=>{
+      if(typeof articleOpenState[a.id] !== "boolean") articleOpenState[a.id] = true;
+    });
+  }
+
+  function syncContractFromInputs(){
+    contract.contractNumber = el("contractNumber").value.trim();
+    contract.signatureDate = el("signatureDate").value || "";
+    contract.signaturePlace = el("signaturePlace").value.trim();
+    contract.projectName = el("projectName").value.trim();
+    contract.placeOfWork = el("placeOfWork").value.trim();
+    contract.startDate = el("startDate").value || "";
+    contract.finishDate = el("finishDate").value || "";
+    contract.currency = el("currency").value || "CZK";
+    contract.vatEnabled = el("vatEnabledSelect").value === "yes";
+    contract.priceEx = num(el("priceEx").value);
+    contract.priceVat = num(el("priceVat").value);
+    contract.priceInc = num(el("priceInc").value);
+    contract.invoiceDueDays = num(el("invoiceDueDays").value);
+    contract.advancePercent = num(el("advancePercent").value);
+    contract.sellerBankAccount = el("sellerBankAccount").value.trim();
+    contract.penaltyClient = num(el("penaltyClient").value);
+    contract.penaltyContractor = num(el("penaltyContractor").value);
+    contract.penaltyContractorCap = num(el("penaltyContractorCap").value);
+
+    contract.buyer.name = el("buyerName").value.trim();
+    contract.buyer.ic = el("buyerIc").value.trim();
+    contract.buyer.address = el("buyerAddress").value.trim();
+    contract.buyer.phone = el("buyerPhone").value.trim();
+    contract.buyer.email = el("buyerEmail").value.trim();
+
+    contract.seller.name = el("sellerName").value.trim();
+    contract.seller.ic = el("sellerIc").value.trim();
+    contract.seller.dic = el("sellerDic").value.trim();
+    contract.seller.address = el("sellerAddress").value.trim();
+    contract.seller.phone = el("sellerPhone").value.trim();
+    contract.seller.email = el("sellerEmail").value.trim();
+
+    contract.paymentPlan.mode = el("paymentMode").value || "deposit_balance";
+    contract.paymentTermsText = el("paymentTermsText").value || "";
+
+    contract.articles.forEach((article, i)=>{
+      const titleEl = el(`articleTitle_${i}`);
+      const textEl = el(`articleText_${i}`);
+      if(titleEl) article.title = titleEl.value.trim();
+      if(textEl) article.text = textEl.value;
+    });
+  }
+
+  function renderHeader(){
+    el("offerPill").textContent = offer?.offerNumber || "—";
+    el("contractPill").textContent = contract.contractNumber || "—";
+    el("statePill").textContent = contract.state || "draft";
+
+    el("hTitle").textContent = contract.contractNumber
+      ? `Smlouva ${contract.contractNumber}`
+      : "Smlouva o dílo";
+
+    el("hSub").textContent = "Smlouva je napojená na konkrétní nabídku, přebírá data z nabídky a ukládá se přímo k ní.";
+
+    el("contractNumber").value = contract.contractNumber || "";
+    el("offerNumber").value = contract.offerNumber || "";
+    el("signatureDate").value = contract.signatureDate || "";
+    el("signaturePlace").value = contract.signaturePlace || "";
+    el("projectName").value = contract.projectName || "";
+    el("placeOfWork").value = contract.placeOfWork || "";
+    el("startDate").value = contract.startDate || "";
+    el("finishDate").value = contract.finishDate || "";
+    el("currency").value = contract.currency || "CZK";
+    el("vatEnabledSelect").value = contract.vatEnabled ? "yes" : "no";
+    el("priceEx").value = String(contract.priceEx).replace(".", ",");
+    el("priceVat").value = String(contract.priceVat).replace(".", ",");
+    el("priceInc").value = String(contract.priceInc).replace(".", ",");
+    el("invoiceDueDays").value = String(contract.invoiceDueDays).replace(".", ",");
+    el("advancePercent").value = String(contract.advancePercent).replace(".", ",");
+    el("sellerBankAccount").value = contract.sellerBankAccount || "";
+    el("penaltyClient").value = String(contract.penaltyClient).replace(".", ",");
+    el("penaltyContractor").value = String(contract.penaltyContractor).replace(".", ",");
+    el("penaltyContractorCap").value = String(contract.penaltyContractorCap).replace(".", ",");
+
+    el("buyerName").value = contract.buyer.name || "";
+    el("buyerIc").value = contract.buyer.ic || "";
+    el("buyerAddress").value = contract.buyer.address || "";
+    el("buyerPhone").value = contract.buyer.phone || "";
+    el("buyerEmail").value = contract.buyer.email || "";
+
+    el("sellerName").value = contract.seller.name || "";
+    el("sellerIc").value = contract.seller.ic || "";
+    el("sellerDic").value = contract.seller.dic || "";
+    el("sellerAddress").value = contract.seller.address || "";
+    el("sellerPhone").value = contract.seller.phone || "";
+    el("sellerEmail").value = contract.seller.email || "";
+
+    el("paymentMode").value = contract.paymentPlan?.mode || "deposit_balance";
+    el("paymentTermsText").value = contract.paymentTermsText || "";
+
+    renderPaymentPlan();
+    updateSummary();
+  }
+
+  function renderArticles(){
+    const root = el("articlesRoot");
+    root.innerHTML = contract.articles.map((article, i)=>{
+      const open = articleOpenState[article.id] !== false;
+      return `
+        <div class="articleCard">
+          <div class="articleHead">
+            <div>
+              <div style="font-weight:1000">${escapeHtml(article.title || `Článek ${i+1}`)}</div>
+              <div class="articleMeta">Článek ${i+1}</div>
+            </div>
+            <div class="row">
+              <button class="miniBtn gray" data-toggle-article="${escapeAttr(article.id)}">${open ? "Sbalit" : "Rozbalit"}</button>
+            </div>
+          </div>
+          <div class="articleBody ${open ? "" : "hidden"}">
+            <label>Nadpis článku</label>
+            <input id="articleTitle_${i}" value="${escapeAttr(article.title || "")}" />
+
+            <label>Text článku</label>
+            <textarea id="articleText_${i}" style="min-height:${Math.max(110, Math.min(320, (article.text || "").split("\n").length * 24))}px">${escapeHtml(article.text || "")}</textarea>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    document.querySelectorAll("[data-toggle-article]").forEach(btn=>{
+      btn.onclick = ()=>{
+        const id = btn.getAttribute("data-toggle-article");
+        articleOpenState[id] = !(articleOpenState[id] !== false);
+        syncContractFromInputs();
+        renderArticles();
+      };
+    });
+
+    contract.articles.forEach((article, i)=>{
+      const titleEl = el(`articleTitle_${i}`);
+      const textEl = el(`articleText_${i}`);
+      titleEl?.addEventListener("input", ()=>{
+        contract.articles[i].title = titleEl.value;
+        updateSummary();
+      });
+      textEl?.addEventListener("input", ()=>{
+        contract.articles[i].text = textEl.value;
+      });
+    });
+  }
+
+  function renderPaymentPlan(){
+    const root = el("paymentPlanRows");
+    if(!root) return;
+
+    root.innerHTML = "";
+
+    const rows = getPaymentPlanItems();
+    const mode = contract.paymentPlan?.mode || "deposit_balance";
+    const showStageInvoiceButtons = mode === "deposit_balance" || mode === "milestones";
+
+    rows.forEach((row, index)=>{
+      const amount = getStageAmount(row);
+
+      const div = document.createElement("div");
+      div.className = "paymentRow";
+      div.innerHTML = `
+        <div class="grid2">
+          <div>
+            <label>Název etapy</label>
+            <input data-pay-title="${index}" value="${escapeAttr(row.title || "")}">
+          </div>
+          <div>
+            <label>%</label>
+            <input data-pay-percent="${index}" value="${escapeAttr(row.percent || 0)}">
+          </div>
+        </div>
+
+        <label>Poznámka</label>
+        <input data-pay-note="${index}" value="${escapeAttr(row.note || "")}">
+
+        <div class="notice" style="margin-top:8px">
+          Částka: <b>${money(amount, contract.currency || "CZK")}</b>
+        </div>
+
+        <div class="row" style="margin-top:8px">
+          ${showStageInvoiceButtons ? `<button class="miniBtn orange" data-pay-invoice="${index}">Vystavit fakturu z této etapy</button>` : ``}
+          <button class="miniBtn danger" data-pay-del="${index}">Smazat</button>
+        </div>
+      `;
+      root.appendChild(div);
+
+      const titleInput = div.querySelector(`[data-pay-title="${index}"]`);
+      const percentInput = div.querySelector(`[data-pay-percent="${index}"]`);
+      const noteInput = div.querySelector(`[data-pay-note="${index}"]`);
+      const delBtn = div.querySelector(`[data-pay-del="${index}"]`);
+      const invoiceBtn = div.querySelector(`[data-pay-invoice="${index}"]`);
+
+      titleInput?.addEventListener("input", ()=>{
+        contract.paymentPlan.items[index].title = titleInput.value || "";
+        autoRefreshPaymentTerms();
+      });
+
+      percentInput?.addEventListener("input", ()=>{
+        contract.paymentPlan.items[index].percent = num(percentInput.value);
+
+        if(contract.paymentPlan.mode === "deposit_balance" && contract.paymentPlan.items.length === 2 && index === 0){
+          contract.paymentPlan.items[1].percent = Math.max(0, 100 - contract.paymentPlan.items[0].percent);
+        }
+
+        if(contract.paymentPlan.mode === "deposit_balance" && contract.paymentPlan.items.length === 2 && index === 1){
+          contract.paymentPlan.items[0].percent = Math.max(0, 100 - contract.paymentPlan.items[1].percent);
+        }
+
+        if(index === 0){
+          el("advancePercent").value = String(contract.paymentPlan.items[0].percent).replace(".", ",");
+          contract.advancePercent = contract.paymentPlan.items[0].percent;
+        }
+
+        autoRefreshPaymentTerms();
+        updateSummary();
+      });
+
+      noteInput?.addEventListener("input", ()=>{
+        contract.paymentPlan.items[index].note = noteInput.value || "";
+        autoRefreshPaymentTerms();
+      });
+
+      delBtn?.addEventListener("click", ()=>{
+        if((contract.paymentPlan.items || []).length <= 1) return;
+        contract.paymentPlan.items.splice(index, 1);
+
+        if(contract.paymentPlan.mode === "deposit_balance" && contract.paymentPlan.items.length === 1){
+          contract.paymentPlan.items[0].percent = 100;
+          contract.advancePercent = contract.paymentPlan.items[0].percent;
+          el("advancePercent").value = String(contract.advancePercent).replace(".", ",");
+        }
+
+        autoRefreshPaymentTerms();
+      });
+
+      invoiceBtn?.addEventListener("click", async ()=>{
+        const stage = contract.paymentPlan.items[index];
+        if(!stage?.id) return;
+        await openInvoiceFromContract(stage.id, stage.title || `Etapa ${index+1}`);
+      });
+    });
+
+    const sum = rows.reduce((acc, row)=> acc + Number(row.percent || 0), 0);
+    const summary = el("paymentPlanSummary");
+    summary.className = "notice " + (sum === 100 ? "okBox" : "warnBox");
+    summary.textContent = sum === 100
+      ? `Součet etap: ${moneyPlain(sum)} % ✅`
+      : `Součet etap: ${moneyPlain(sum)} % — součet musí být 100 %`;
+
+    el("addPaymentRowBtn").style.display = contract.paymentPlan?.mode === "milestones" ? "inline-flex" : "none";
+  }
+
+  function renderInvoiceActions(){
+    const root = el("invoiceActionsRoot");
+    if(!root) return;
+
+    const items = getPaymentPlanItems();
+    const totalAmount = Number(contract.priceInc || 0);
+    const mode = contract.paymentPlan?.mode || "deposit_balance";
+    const html = [];
+
+    if(mode === "single"){
+      html.push(`
+        <div class="invoiceActionCard">
+          <div class="invoiceActionTitle">Celá smlouva</div>
+          <div class="invoiceActionMeta">
+            Vystaví fakturu z celé smlouvy v částce <b>${money(totalAmount, contract.currency || "CZK")}</b>.
+          </div>
+          <button class="btn small" id="openWholeContractInvoiceBtn">Vystavit fakturu z celé smlouvy</button>
+        </div>
+      `);
+      root.innerHTML = html.join("");
+      const wholeBtn = document.getElementById("openWholeContractInvoiceBtn");
+      if(wholeBtn){
+        wholeBtn.onclick = async ()=>{
+          await openInvoiceFromContract("", "Celá smlouva");
+        };
+      }
+      return;
+    }
+
+    if(!items.length){
+      root.innerHTML = `
+        <div class="invoiceActionCard">
+          <div class="invoiceActionTitle">Vystavení faktur není dostupné</div>
+          <div class="invoiceActionMeta">
+            Ve smlouvě zatím nejsou definované žádné platební etapy. Nejprve doplň etapy a ulož smlouvu.
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    items.forEach((item, index)=>{
+      const amount = getStageAmount(item);
+      html.push(`
+        <div class="invoiceActionCard">
+          <div class="invoiceActionTitle">${escapeHtml(item.title || `Etapa ${index+1}`)}</div>
+          <div class="invoiceActionMeta">
+            ${moneyPlain(item.percent || 0)} % z ceny díla • ${money(amount, contract.currency || "CZK")}
+            ${item.note ? `<br>${escapeHtml(item.note)}` : ""}
+            <br><span class="mono">stage=${escapeHtml(item.id || "")}</span>
+          </div>
+          <button class="btn secondary small" data-open-stage-invoice="${escapeAttr(item.id || "")}">
+            Vystavit fakturu z této etapy
+          </button>
+        </div>
+      `);
+    });
+
+    root.innerHTML = html.join("");
+
+    document.querySelectorAll("[data-open-stage-invoice]").forEach(btn=>{
+      btn.onclick = async ()=>{
+        const stageId = btn.getAttribute("data-open-stage-invoice") || "";
+        const stage = items.find(x => String(x.id) === String(stageId));
+        if(!stageId) return;
+        await openInvoiceFromContract(stageId, stage?.title || "Etapa");
+      };
+    });
+  }
+
+  function autoRefreshPaymentTerms(){
+    const autoText = generatePaymentTermsText();
+    contract.paymentTermsText = autoText;
+    el("paymentTermsText").value = autoText;
+    renderPaymentPlan();
+    renderInvoiceActions();
+  }
+
+  function updateSummary(){
+    syncContractFromInputs();
+    el("sumContractNo").textContent = contract.contractNumber || "—";
+    el("sumProjectName").textContent = contract.projectName || "—";
+    el("sumBuyerName").textContent = contract.buyer.name || "—";
+    el("sumSellerName").textContent = contract.seller.name || "—";
+    el("sumBankAccount").textContent = contract.sellerBankAccount || "—";
+    el("sumAdvancePercent").textContent = `${String(contract.advancePercent || 0).replace(".", ",")} %`;
+    el("sumPrice").textContent = money(contract.priceInc || 0, contract.currency || "CZK");
+    el("sumArticles").textContent = String(contract.articles.length);
+    el("contractPill").textContent = contract.contractNumber || "—";
+    renderInvoiceActions();
+  }
+
+  function setStatus(msg, mode="info"){
+    const box = el("statusBox");
+    box.className = "notice";
+    if(mode === "ok") box.classList.add("okBox");
+    if(mode === "warn") box.classList.add("warnBox");
+    if(mode === "err") box.classList.add("errBox");
+    box.textContent = msg;
+  }
+
+  function setInvoiceActionStatus(msg, mode="info"){
+    const box = el("invoiceActionStatus");
+    box.className = "notice";
+    if(mode === "ok") box.classList.add("okBox");
+    if(mode === "warn") box.classList.add("warnBox");
+    if(mode === "err") box.classList.add("errBox");
+    box.textContent = msg;
+  }
+
+  function placeholdersMap(){
+    return {
+      "{objednatel_nazev}": contract.buyer.name || "—",
+      "{objednatel_ic}": contract.buyer.ic || "—",
+      "{objednatel_adresa}": contract.buyer.address || "—",
+      "{objednatel_tel}": contract.buyer.phone || "—",
+      "{objednatel_email}": contract.buyer.email || "—",
+      "{zhotovitel_nazev}": contract.seller.name || "—",
+      "{zhotovitel_ic}": contract.seller.ic || "—",
+      "{zhotovitel_dic}": contract.seller.dic || "—",
+      "{zhotovitel_adresa}": contract.seller.address || "—",
+      "{zhotovitel_tel}": contract.seller.phone || "—",
+      "{zhotovitel_email}": contract.seller.email || "—",
+      "{nazev_zakazky}": contract.projectName || "—",
+      "{misto_realizace}": contract.placeOfWork || "—",
+      "{cena_dila}": moneyPlain(contract.priceInc || 0),
+      "{cena_bez_dph}": moneyPlain(contract.priceEx || 0),
+      "{cena_dph}": moneyPlain(contract.priceVat || 0),
+      "{mena}": contract.currency || "CZK",
+      "{splatnost}": String(contract.invoiceDueDays || 0).replace(".", ","),
+      "{misto_podpisu}": contract.signaturePlace || "—",
+      "{datum_podpisu}": formatDateCZ(contract.signatureDate),
+      "{sankce_objednatel}": String(contract.penaltyClient || 0).replace(".", ","),
+      "{sankce_zhotovitel}": String(contract.penaltyContractor || 0).replace(".", ","),
+      "{sankce_zhotovitel_strop}": String(contract.penaltyContractorCap || 0).replace(".", ","),
+      "{zalohove_procento}": String(contract.advancePercent || 0).replace(".", ","),
+      "{cislo_uctu_zhotovitele}": contract.sellerBankAccount || "—",
+      "{platebni_podminky}": contract.paymentTermsText || "—"
+    };
+  }
+
+  function resolvePlaceholders(text){
+    let out = String(text || "");
+    const map = placeholdersMap();
+    Object.entries(map).forEach(([key, value])=>{
+      out = out.split(key).join(String(value ?? ""));
+    });
+    return out;
+  }
+
+  function buildResolvedContract(){
+    syncContractFromInputs();
+
+    return {
+      ...contract,
+      orgId,
+      projectId,
+      offerId,
+      articlesResolved: contract.articles.map(a=>({
+        id: a.id,
+        title: a.title,
+        text: resolvePlaceholders(a.text)
+      })),
+      paymentPlanResolved: getPaymentPlanItems().map(item=>({
+        ...item,
+        amount: getStageAmount(item)
+      }))
+    };
+  }
+
+  function revokeLastPdfPreviewUrl(){
+    if(__lastPdfPreviewUrl){
+      URL.revokeObjectURL(__lastPdfPreviewUrl);
+      __lastPdfPreviewUrl = null;
+    }
+  }
+
+  async function openPreview(){
+    const frame = el("pdfPreviewFrame");
+    const btn = el("previewBtn");
+
+    btn.disabled = true;
+    setStatus("Generuji náhled skutečného PDF…", "warn");
+
+    try{
+      const blob = await generatePdfBlob();
+      __lastPdfBlob = blob;
+
+      revokeLastPdfPreviewUrl();
+      __lastPdfPreviewUrl = URL.createObjectURL(blob);
+
+      frame.src = __lastPdfPreviewUrl;
+      el("previewModal").classList.add("open");
+      el("previewModal").setAttribute("aria-hidden", "false");
+
+      setStatus("Náhled zobrazuje skutečný PDF výstup smlouvy.", "ok");
+    }catch(err){
+      console.error(err);
+      setStatus("Chyba při generování náhledu PDF: " + (err?.message || err), "err");
+    }finally{
+      btn.disabled = false;
+    }
+  }
+
+  function closePreview(){
+    const frame = el("pdfPreviewFrame");
+    if(frame) frame.src = "about:blank";
+
+    revokeLastPdfPreviewUrl();
+
+    el("previewModal").classList.remove("open");
+    el("previewModal").setAttribute("aria-hidden", "true");
+  }
+
+  async function generatePdfBlob(){
+    syncContractFromInputs();
+
+    const resolved = buildResolvedContract();
+    const safeCurrency = resolved.currency || "CZK";
+    const moneyPdf = (n)=> ({
+      text: `${moneyPlain(n)} ${safeCurrency}`,
+      alignment: "right",
+      noWrap: true
+    });
+    const moneyPdfBold = (n)=> ({
+      text: `${moneyPlain(n)} ${safeCurrency}`,
+      alignment: "right",
+      noWrap: true,
+      bold: true
+    });
+    const safeText = (v)=> String(v ?? "");
+
+    const content = [];
+
+    content.push({
+      columns: [
+        __stavionLogoDataUrl
+          ? {
+              width: 90,
+              image: __stavionLogoDataUrl,
+              fit: [78, 32],
+              margin: [0, 0, 0, 6]
+            }
+          : {
+              width: 90,
+              text: "STAVION",
+              style: "logoFallback",
+              margin: [0, 6, 0, 6]
+            },
+        {
+          width: "*",
+          stack: [
+            { text: "SMLOUVA O DÍLO", style: "docTitle", alignment: "center" },
+            { text: "uzavřená dle § 2586 a násl. zákona č. 89/2012 Sb., občanský zákoník", style: "docSubtitle", alignment: "center", margin:[0,0,0,8] }
+          ]
+        },
+        __orgLogoDataUrl
+          ? {
+              width: 90,
+              image: __orgLogoDataUrl,
+              fit: [78, 32],
+              alignment: "right",
+              margin: [0, 0, 0, 6]
+            }
+          : {
+              width: 90,
+              text: "",
+              margin: [0, 0, 0, 6]
+            }
+      ],
+      columnGap: 12,
+      margin:[0,0,0,10]
+    });
+
+    content.push({
+      columns: [
+        [
+          { text: `Číslo smlouvy: ${safeText(resolved.contractNumber || "—")}`, style: "meta" },
+          { text: `Číslo nabídky: ${safeText(resolved.offerNumber || "—")}`, style: "meta" },
+          { text: `Datum podpisu: ${safeText(formatDateCZ(resolved.signatureDate))}`, style: "meta" },
+          { text: `Místo podpisu: ${safeText(resolved.signaturePlace || "—")}`, style: "meta" }
+        ],
+        [
+          { text: `Měna: ${safeText(safeCurrency)}`, style: "metaRight" }
+        ]
+      ],
+      margin:[0,0,0,12]
+    });
+
+    content.push({
+      columns: [
+        {
+          width: "*",
+          stack: [
+            { text: "Zhotovitel", style: "sectionMini" },
+            { text: safeText(resolved.seller.name || "—"), style: "partyName" },
+            { text: `IČO: ${safeText(resolved.seller.ic || "—")}`, style: "partyMeta" },
+            { text: `DIČ: ${safeText(resolved.seller.dic || (resolved.vatEnabled ? "—" : "Neplátce DPH"))}`, style: "partyMeta" },
+            { text: `E-mail: ${safeText(resolved.seller.email || "—")}`, style: "partyMeta" },
+            { text: `Telefon: ${safeText(resolved.seller.phone || "—")}`, style: "partyMeta" },
+            { text: `Adresa: ${safeText(resolved.seller.address || "—")}`, style: "partyMeta" }
+          ]
+        },
+        { width: 18, text: "" },
+        {
+          width: "*",
+          stack: [
+            { text: "Objednatel", style: "sectionMini" },
+            { text: safeText(resolved.buyer.name || "—"), style: "partyName" },
+            { text: `IČ / datum narození: ${safeText(resolved.buyer.ic || "—")}`, style: "partyMeta" },
+            { text: `E-mail: ${safeText(resolved.buyer.email || "—")}`, style: "partyMeta" },
+            { text: `Telefon: ${safeText(resolved.buyer.phone || "—")}`, style: "partyMeta" },
+            { text: `Adresa: ${safeText(resolved.buyer.address || "—")}`, style: "partyMeta" }
+          ]
+        }
+      ],
+      columnGap: 12,
+      margin:[0,0,0,14]
+    });
+
+    content.push({ text: "Základní údaje o díle", style: "sectionTitle" });
+    content.push({
+      table:{
+        widths:["*", 140],
+        body:[
+          [
+            { text:"Název zakázky", style:"sumMinorCell" },
+            { text:safeText(resolved.projectName || "—"), alignment:"right" }
+          ],
+          [
+            { text:"Místo realizace", style:"sumMinorCell" },
+            { text:safeText(resolved.placeOfWork || "—"), alignment:"right" }
+          ],
+          [
+            { text:"Termín zahájení", style:"sumMinorCell" },
+            { text:safeText(formatDateCZ(resolved.startDate)), alignment:"right" }
+          ],
+          [
+            { text:"Termín dokončení", style:"sumMinorCell" },
+            { text:safeText(formatDateCZ(resolved.finishDate)), alignment:"right" }
+          ],
+          [
+            { text:"Bez DPH", style:"sumMinorCell" },
+            moneyPdf(resolved.priceEx)
+          ],
+          ...(resolved.vatEnabled ? [[
+            { text:"DPH", style:"sumMinorCell" },
+            moneyPdf(resolved.priceVat)
+          ]] : []),
+          [
+            { text:"CELKEM", style:"sumTotalCell" },
+            moneyPdfBold(resolved.priceInc)
+          ]
+        ]
+      },
+      layout: {
+        hLineColor: ()=> "#d8dde6",
+        vLineColor: ()=> "#d8dde6",
+        hLineWidth: ()=> 0.8,
+        vLineWidth: ()=> 0.8,
+        fillColor: (rowIndex, node)=> rowIndex === node.table.body.length - 1 ? "#fff8f2" : null,
+        paddingLeft: ()=> 6,
+        paddingRight: ()=> 6,
+        paddingTop: ()=> 6,
+        paddingBottom: ()=> 6
+      },
+      margin:[0,0,0,14]
+    });
+
+    content.push({ text: "Platební podmínky", style: "sectionTitle" });
+
+    const paymentBody = [[
+      { text:"#", style:"tableHeadCenter" },
+      { text:"Etapa", style:"tableHead" },
+      { text:"% z ceny díla", style:"tableHeadRight" },
+      { text:"Částka", style:"tableHeadRight" },
+      { text:"Poznámka", style:"tableHead" }
+    ]];
+
+    (resolved.paymentPlanResolved || []).forEach((row, i)=>{
+      paymentBody.push([
+        { text:String(i+1), alignment:"center" },
+        { text:safeText(row.title || `Etapa ${i+1}`) },
+        { text:`${moneyPlain(row.percent || 0)} %`, alignment:"right", noWrap:true },
+        moneyPdfBold(row.amount || 0),
+        { text:safeText(row.note || "—") }
+      ]);
+    });
+
+    if(paymentBody.length === 1){
+      paymentBody.push([
+        { text:"—", alignment:"center" },
+        { text:"Bez etap", colSpan:4 },
+        {}, {}, {}
+      ]);
+    }
+
+    content.push({
+      table:{
+        headerRows:1,
+        widths:[24, "*", 70, 90, 140],
+        body: paymentBody
+      },
+      layout: {
+        fillColor: (rowIndex)=> rowIndex === 0 ? "#f5f7fa" : null,
+        hLineColor: ()=> "#d8dde6",
+        vLineColor: ()=> "#d8dde6",
+        hLineWidth: ()=> 0.8,
+        vLineWidth: ()=> 0.8,
+        paddingLeft: ()=> 6,
+        paddingRight: ()=> 6,
+        paddingTop: ()=> 5,
+        paddingBottom: ()=> 5
+      },
+      margin:[0,0,0,10]
+    });
+
+    content.push({
+      text: (resolved.paymentTermsText || "").trim() || "Platební podmínky nebyly samostatně zadány.",
+      style: "paragraph",
+      margin:[0,0,0,14]
+    });
+
+    content.push({ text: "Smluvní ustanovení", style: "sectionTitle" });
+
+    (resolved.articlesResolved || []).forEach((article, index)=>{
+      content.push({
+        stack: [
+          { text: safeText(article.title || `Článek ${index+1}`), style: "groupTitle", margin:[0,6,0,4] },
+          { text: safeText(article.text || ""), style: "paragraph" }
+        ],
+        margin:[0,0,0,10]
+      });
+    });
+
+    content.push({ text: "Podpisová část", style: "sectionTitle", pageBreak: "before" });
+
+    content.push({
+      table:{
+        widths:["*", 140],
+        body:[
+          [
+            { text:"Číslo smlouvy", style:"sumMinorCell" },
+            { text:safeText(resolved.contractNumber || "—"), alignment:"right" }
+          ],
+          [
+            { text:"Objednatel", style:"sumMinorCell" },
+            { text:safeText(resolved.buyer.name || "—"), alignment:"right" }
+          ],
+          [
+            { text:"Zhotovitel", style:"sumMinorCell" },
+            { text:safeText(resolved.seller.name || "—"), alignment:"right" }
+          ],
+          [
+            { text:"Účet zhotovitele", style:"sumMinorCell" },
+            { text:safeText(resolved.sellerBankAccount || "—"), alignment:"right" }
+          ],
+          [
+            { text:"Místo podpisu", style:"sumMinorCell" },
+            { text:safeText(resolved.signaturePlace || "—"), alignment:"right" }
+          ],
+          [
+            { text:"Datum podpisu", style:"sumMinorCell" },
+            { text:safeText(formatDateCZ(resolved.signatureDate)), alignment:"right" }
+          ],
+          [
+            { text:"Cena díla", style:"sumTotalCell" },
+            moneyPdfBold(resolved.priceInc)
+          ]
+        ]
+      },
+      layout: {
+        hLineColor: ()=> "#d8dde6",
+        vLineColor: ()=> "#d8dde6",
+        hLineWidth: ()=> 0.8,
+        vLineWidth: ()=> 0.8,
+        fillColor: (rowIndex, node)=> rowIndex === node.table.body.length - 1 ? "#fff8f2" : null,
+        paddingLeft: ()=> 6,
+        paddingRight: ()=> 6,
+        paddingTop: ()=> 6,
+        paddingBottom: ()=> 6
+      },
+      margin:[0,0,0,18]
+    });
+
+    content.push({
+      columns: [
+        {
+          width: "*",
+          stack: [
+            { text: "Objednatel", bold: true, margin:[0,0,0,34] },
+            { canvas:[{ type:"line", x1:0, y1:0, x2:220, y2:0, lineWidth:1, lineColor:"#98a2b3" }] },
+            { text: safeText(resolved.buyer.name || "—"), style:"partyMeta", margin:[0,6,0,0] },
+            { text: "podpis", style:"partyMeta" }
+          ]
+        },
+        { width: 40, text:"" },
+        {
+          width: "*",
+          stack: [
+            { text: "Zhotovitel", bold: true, margin:[0,0,0,34] },
+            { canvas:[{ type:"line", x1:0, y1:0, x2:220, y2:0, lineWidth:1, lineColor:"#98a2b3" }] },
+            { text: safeText(resolved.seller.name || "—"), style:"partyMeta", margin:[0,6,0,0] },
+            { text: "podpis", style:"partyMeta" }
+          ]
+        }
+      ],
+      columnGap: 18,
+      margin:[0,20,0,10]
+    });
+
+    content.push({
+      text: `V ${safeText(resolved.signaturePlace || "—")} dne ${safeText(formatDateCZ(resolved.signatureDate))}`,
+      style: "paragraph",
+      margin:[0,10,0,0]
+    });
+
+    const docDefinition = {
+      pageSize: "A4",
+      pageMargins: [30, 52, 30, 44],
+      footer: function(currentPage, pageCount){
+        return {
+          margin:[30, 6, 30, 0],
+          table:{
+            widths:[60, "*", 70],
+            body:[[
+              __stavionLogoDataUrl
+                ? {
+                    image: __stavionLogoDataUrl,
+                    fit: [42, 12],
+                    margin:[0,2,0,0]
+                  }
+                : { text:"STAVION.cz", style:"footerLeft" },
+              { text:"Tento dokument byl vytvořen v systému Stavion.cz", style:"footerCenter" },
+              { text:`Strana ${currentPage} z ${pageCount}`, style:"footerRight" }
+            ]]
+          },
+          layout:{
+            hLineWidth: (i)=> i === 0 ? 0.8 : 0,
+            vLineWidth: ()=> 0,
+            hLineColor: ()=> "#d8dde6",
+            paddingLeft: ()=> 0,
+            paddingRight: ()=> 0,
+            paddingTop: ()=> 6,
+            paddingBottom: ()=> 0
+          }
+        };
+      },
+      content,
+      styles: {
+        docTitle: {
+          fontSize: 21,
+          bold: true,
+          color: "#111827"
+        },
+        docSubtitle: {
+          fontSize: 10.5,
+          color: "#344054"
+        },
+        meta: {
+          fontSize: 9,
+          color: "#667085",
+          margin:[0,0,0,2]
+        },
+        metaRight: {
+          fontSize: 9,
+          color: "#667085",
+          alignment: "right",
+          margin:[0,0,0,2]
+        },
+        sectionTitle: {
+          fontSize: 12,
+          bold: true,
+          color: "#111827",
+          margin:[0,8,0,6]
+        },
+        sectionMini: {
+          fontSize: 9,
+          bold: true,
+          color: "#667085",
+          margin:[0,0,0,4]
+        },
+        partyName: {
+          fontSize: 11,
+          bold: true,
+          color: "#111827",
+          margin:[0,0,0,3]
+        },
+        partyMeta: {
+          fontSize: 9,
+          color: "#344054",
+          margin:[0,0,0,2]
+        },
+        paragraph: {
+          fontSize: 9.5,
+          lineHeight: 1.35,
+          color: "#344054"
+        },
+        groupTitle: {
+          fontSize: 11,
+          bold: true,
+          color: "#111827",
+          margin:[0,6,0,2]
+        },
+        tableHead: {
+          fontSize: 8,
+          bold: true,
+          color: "#475467"
+        },
+        tableHeadCenter: {
+          fontSize: 8,
+          bold: true,
+          color: "#475467",
+          alignment: "center"
+        },
+        tableHeadRight: {
+          fontSize: 8,
+          bold: true,
+          color: "#475467",
+          alignment: "right"
+        },
+        sumMinorCell: {
+          fontSize: 9,
+          color: "#344054"
+        },
+        sumTotalCell: {
+          bold: true,
+          fontSize: 10,
+          color: "#111827"
+        },
+        logoFallback: {
+          fontSize: 13,
+          bold: true,
+          color: "#111827"
+        },
+        footerLeft: {
+          fontSize: 8,
+          color: "#667085",
+          bold: true
+        },
+        footerCenter: {
+          fontSize: 8,
+          color: "#667085",
+          alignment: "center"
+        },
+        footerRight: {
+          fontSize: 8,
+          color: "#667085",
+          alignment: "right"
+        }
+      },
+      defaultStyle: {
+        font: "Roboto",
+        fontSize: 9
+      }
+    };
+
+    return await new Promise((resolve, reject)=>{
+      try{
+        pdfMake.createPdf(docDefinition).getBlob((blob)=>{
+          __lastPdfBlob = blob;
+          resolve(blob);
+        });
+      }catch(err){
+        reject(err);
+      }
+    });
+  }
+
+  async function downloadBlob(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=> URL.revokeObjectURL(url), 2000);
+  }
+
+  async function tryUploadPdf(blob){
+    const pdfPath = `orgs/${orgId}/projects/${projectId}/offers/${offerId}/contract.pdf`;
+    const pdfRef = ref(storage, pdfPath);
+    await uploadBytes(pdfRef, blob, { contentType: "application/pdf" });
+    const downloadUrl = await getDownloadURL(pdfRef);
+
+    await updateDoc(__offerRef, {
+      contractPdfUrl: downloadUrl,
+      contractPdfPath: pdfPath,
+      contractPdfUpdatedAt: serverTimestamp(),
+      contractPdfUpdatedBy: __user.uid
+    });
+
+    return { pdfPath, downloadUrl };
+  }
+
+  async function saveContract(extraPatch={}){
+    const saveButton = el("saveBtn");
+    saveButton.disabled = true;
+    el("out").textContent = "Ukládám smlouvu…";
+
+    try{
+      syncContractFromInputs();
+      updateSummary();
+
+      const resolved = buildResolvedContract();
+
+      await updateDoc(__offerRef, {
+        contractData: {
+          contractNumber: contract.contractNumber,
+          offerNumber: contract.offerNumber,
+          state: contract.state,
+          signatureDate: contract.signatureDate,
+          signaturePlace: contract.signaturePlace,
+          projectName: contract.projectName,
+          placeOfWork: contract.placeOfWork,
+          startDate: contract.startDate,
+          finishDate: contract.finishDate,
+          currency: contract.currency,
+          vatEnabled: contract.vatEnabled,
+          priceEx: contract.priceEx,
+          priceVat: contract.priceVat,
+          priceInc: contract.priceInc,
+          invoiceDueDays: contract.invoiceDueDays,
+          advancePercent: contract.advancePercent,
+          sellerBankAccount: contract.sellerBankAccount,
+          penaltyClient: contract.penaltyClient,
+          penaltyContractor: contract.penaltyContractor,
+          penaltyContractorCap: contract.penaltyContractorCap,
+          paymentPlan: contract.paymentPlan,
+          paymentTermsText: contract.paymentTermsText,
+          buyer: contract.buyer,
+          seller: contract.seller,
+          articles: contract.articles,
+          resolvedAtIso: new Date().toISOString()
+        },
+        contractResolvedSnapshot: resolved,
+        contractUpdatedAt: serverTimestamp(),
+        contractUpdatedBy: __user.uid,
+        updatedAt: serverTimestamp(),
+        updatedBy: __user.uid,
+        ...extraPatch
+      });
+
+      el("out").textContent = "Smlouva uložena ✅";
+      setStatus("Smlouva byla uložena k nabídce.", "ok");
+    }finally{
+      saveButton.disabled = false;
+    }
+  }
+
+  async function handleGeneratePdf(){
+    const btn1 = el("pdfBtn");
+    const btn2 = el("previewDownloadBtn");
+    btn1.disabled = true;
+    btn2.disabled = true;
+    setStatus("Generuji PDF smlouvy…", "warn");
+
+    try{
+      await saveContract();
+      const blob = await generatePdfBlob();
+      const filename = `${fileSafe(contract.contractNumber || "smlouva-o-dilo")}.pdf`;
+      await downloadBlob(blob, filename);
+
+      try{
+        const uploaded = await tryUploadPdf(blob);
+        setStatus(`PDF smlouvy bylo vygenerováno, staženo a uloženo do Storage.\n${uploaded.downloadUrl}`, "ok");
+      }catch(uploadErr){
+        console.error(uploadErr);
+        setStatus(
+          "PDF smlouvy bylo vygenerováno a staženo, ale nepodařilo se uložit do Firebase Storage.\n" +
+          "Důvod: " + (uploadErr?.message || uploadErr),
+          "warn"
+        );
+      }
+    }catch(err){
+      console.error(err);
+      setStatus("Chyba při generování PDF smlouvy: " + (err?.message || err), "err");
+    }finally{
+      btn1.disabled = false;
+      btn2.disabled = false;
+    }
+  }
+
+  async function openInvoiceFromContract(stageId = "", stageTitle = ""){
+    try{
+      const mode = contract.paymentPlan?.mode || "deposit_balance";
+
+      if(mode !== "single" && !stageId){
+        setInvoiceActionStatus("Pro etapové režimy je nutné otevřít fakturu pouze z konkrétní etapy.", "warn");
+        return;
+      }
+
+      if(mode === "single" && stageId){
+        setInvoiceActionStatus("V jednorázovém režimu se faktura vystavuje pouze z celé smlouvy.", "warn");
+        return;
+      }
+
+      setInvoiceActionStatus("Ukládám smlouvu a otevírám editor faktury…", "warn");
+      await saveContract();
+
+      const url = new URL("faktury_editor.html", location.href);
+      url.searchParams.set("org", orgId);
+      url.searchParams.set("project", projectId);
+      url.searchParams.set("offer", offerId);
+      url.searchParams.set("contract", "main");
+
+      if(stageId){
+        url.searchParams.set("stage", stageId);
+      }
+
+      setInvoiceActionStatus(
+        stageId
+          ? `Otevírám fakturu pro etapu „${stageTitle || stageId}“…`
+          : "Otevírám fakturu pro celou smlouvu…",
+        "ok"
+      );
+
+      location.href = url.toString();
+    }catch(err){
+      console.error(err);
+      setInvoiceActionStatus("Nepodařilo se otevřít editor faktury: " + (err?.message || err), "err");
+    }
+  }
+
+  function restoreDefaultArticles(){
+    if(!confirm("Opravdu obnovit výchozí texty všech článků?")) return;
+    contract.articles = defaultArticleDefs.map(a=>({ ...a }));
+    contract.articles.forEach(a=> articleOpenState[a.id] = true);
+    renderArticles();
+    updateSummary();
+  }
+
+  function expandAllArticles(){
+    contract.articles.forEach(a=> articleOpenState[a.id] = true);
+    renderArticles();
+  }
+
+  function collapseAllArticles(){
+    contract.articles.forEach(a=> articleOpenState[a.id] = false);
+    renderArticles();
+  }
+
+  function navToOffer(){
+    const url = new URL("nabidka_editor.html", location.href);
+    url.searchParams.set("org", orgId);
+    url.searchParams.set("project", projectId);
+    url.searchParams.set("offer", offerId);
+    location.href = url.toString();
+  }
+
+  function bindInputs(){
+    [
+      "contractNumber","signatureDate","signaturePlace","projectName","placeOfWork",
+      "startDate","finishDate","currency","vatEnabledSelect",
+      "priceEx","priceVat","priceInc","invoiceDueDays","advancePercent","sellerBankAccount",
+      "penaltyClient","penaltyContractor","penaltyContractorCap",
+      "buyerName","buyerIc","buyerAddress","buyerPhone","buyerEmail",
+      "sellerName","sellerIc","sellerDic","sellerAddress","sellerPhone","sellerEmail",
+      "paymentTermsText"
+    ].forEach(id=>{
+      el(id).addEventListener("input", ()=>{
+        updateSummary();
+      });
+      el(id).addEventListener("change", ()=>{
+        updateSummary();
+      });
+    });
+
+    el("paymentMode").addEventListener("change", ()=>{
+      contract.paymentPlan.mode = el("paymentMode").value || "deposit_balance";
+
+      if(contract.paymentPlan.mode === "single"){
+        contract.paymentPlan.items = [
+          { id: uid("pp"), title: "Platba", percent: 100, note: "Úhrada dle vystavené faktury" }
+        ];
+      }else if(contract.paymentPlan.mode === "deposit_balance"){
+        contract.paymentPlan.items = [
+          { id: uid("pp"), title: "Záloha", percent: num(el("advancePercent").value || 50), note: "Před zahájením prací" },
+          { id: uid("pp"), title: "Doplatek", percent: Math.max(0, 100 - num(el("advancePercent").value || 50)), note: "Po dokončení a předání díla" }
+        ];
+      }else if(contract.paymentPlan.mode === "milestones"){
+        contract.paymentPlan.items = [
+          { id: uid("pp"), title: "Etapa 1", percent: 50, note: "Po dokončení 1. etapy" },
+          { id: uid("pp"), title: "Etapa 2", percent: 50, note: "Po dokončení 2. etapy" }
+        ];
+      }
+
+      autoRefreshPaymentTerms();
+      updateSummary();
+    });
+
+    el("addPaymentRowBtn").addEventListener("click", ()=>{
+      if(contract.paymentPlan.mode !== "milestones") return;
+      contract.paymentPlan.items.push({
+        id: uid("pp"),
+        title: `Etapa ${contract.paymentPlan.items.length + 1}`,
+        percent: 0,
+        note: ""
+      });
+      autoRefreshPaymentTerms();
+    });
+
+    el("advancePercent").addEventListener("input", ()=>{
+      const p = num(el("advancePercent").value || 0);
+      contract.advancePercent = p;
+      if(contract.paymentPlan.mode === "deposit_balance" && contract.paymentPlan.items.length === 2){
+        contract.paymentPlan.items[0].percent = p;
+        contract.paymentPlan.items[1].percent = Math.max(0, 100 - p);
+        autoRefreshPaymentTerms();
+      }
+      updateSummary();
+    });
+  }
+
+  el("backBtn").onclick = ()=> navToOffer();
+
+  el("logoutBtn").onclick = async ()=>{
+    await signOut(auth);
+    location.href = "login.html";
+  };
+
+  el("saveBtn").onclick = async ()=>{
+    try{
+      await saveContract();
+    }catch(e){
+      console.error(e);
+      el("out").textContent = "Chyba: " + (e?.message || e);
+      el("saveBtn").disabled = false;
+    }
+  };
+
+  el("saveAndBackBtn").onclick = async ()=>{
+    try{
+      await saveContract();
+      navToOffer();
+    }catch(e){
+      console.error(e);
+      el("out").textContent = "Chyba: " + (e?.message || e);
+      el("saveBtn").disabled = false;
+    }
+  };
+
+  el("previewBtn").onclick = ()=> openPreview();
+  el("pdfBtn").onclick = ()=> handleGeneratePdf();
+  el("previewDownloadBtn").onclick = ()=> handleGeneratePdf();
+  el("closePreviewBtn").onclick = ()=> closePreview();
+  el("previewCloseBtn2").onclick = ()=> closePreview();
+
+  el("previewModal").addEventListener("click", (e)=>{
+    if(e.target === el("previewModal")) closePreview();
+  });
+
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "Escape" && el("previewModal").classList.contains("open")) closePreview();
+  });
+
+  el("restoreTemplateBtn").onclick = ()=> restoreDefaultArticles();
+  el("expandArticlesBtn").onclick = ()=> expandAllArticles();
+  el("collapseArticlesBtn").onclick = ()=> collapseAllArticles();
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      location.href = "login.html";
+      return;
+    }
+
+    __user = user;
+
+    try{
+      if(!orgId || !projectId || !offerId) throw new Error("Chybí org/project/offer v URL.");
+
+      el("out").textContent = "Načítám…";
+
+      await testStavionLogo();
+      await loadMembership();
+      await loadOrgProjectOffer();
+      loadContractData();
+
+      renderHeader();
+      renderArticles();
+      bindInputs();
+      renderInvoiceActions();
+
+      el("out").textContent = "Načteno.";
+      setStatus("Smlouva je připravena k úpravám, náhledu, PDF exportu i uložení.");
+      const mode = contract.paymentPlan?.mode || "deposit_balance";
+      if(mode === "single"){
+        setInvoiceActionStatus("Fakturu lze vystavit pouze z celé smlouvy.", "ok");
+      }else if(hasInvoiceStages()){
+        setInvoiceActionStatus("Fakturu lze vystavit pouze z jednotlivých etap smlouvy.", "ok");
+      }else{
+        setInvoiceActionStatus("Ve smlouvě zatím nejsou definované platební etapy.", "warn");
+      }
+    }catch(e){
+      console.error(e);
+      el("out").textContent = "Chyba: " + (e?.message || e);
+      setStatus("Editor smlouvy se nepodařilo načíst: " + (e?.message || e), "err");
+      setInvoiceActionStatus("Proklik do faktur není dostupný, dokud se editor správně nenačte.", "err");
+      [
+        "saveBtn","previewBtn","pdfBtn","previewDownloadBtn","saveAndBackBtn",
+        "restoreTemplateBtn","expandArticlesBtn","collapseArticlesBtn","addPaymentRowBtn"
+      ].forEach(id=> el(id).disabled = true);
+    }
+  });
+</script>
+</body>
+</html>

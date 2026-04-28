@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>STAVION – Všeobecný předávací protokol</title>
+  <meta name="theme-color" content="#ff7a00">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --ok:#12b76a;
+      --bad:#d92d20;
+      --blue:#0f2747;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:18px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    html,body{
+      margin:0;
+      padding:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    }
+
+    .wrap{
+      width:min(1100px,100%);
+      margin:0 auto;
+      padding:14px;
+    }
+
+    .topbar{
+      background:linear-gradient(135deg,var(--blue),#173863);
+      color:#fff;
+      border-radius:20px;
+      padding:18px 16px;
+      box-shadow:var(--shadow);
+      margin-bottom:14px;
+    }
+
+    .topbar h1{
+      margin:0;
+      font-size:22px;
+      line-height:1.15;
+    }
+
+    .topbar p{
+      margin:6px 0 0;
+      color:rgba(255,255,255,.82);
+      font-size:13px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+      margin-bottom:14px;
+    }
+
+    .section-title{
+      margin:0 0 12px;
+      font-size:17px;
+      font-weight:800;
+      color:var(--blue);
+    }
+
+    .section-sub{
+      margin:-2px 0 12px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    .grid{
+      display:grid;
+      gap:12px;
+    }
+
+    .grid-2,
+    .grid-3{
+      grid-template-columns:1fr;
+    }
+
+    label{
+      display:block;
+      font-size:13px;
+      font-weight:700;
+      color:#344054;
+      margin:0 0 6px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    textarea,
+    select{
+      width:100%;
+      min-height:46px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      color:var(--text);
+      padding:12px 14px;
+      font:inherit;
+      outline:none;
+    }
+
+    textarea{
+      min-height:110px;
+      resize:vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12);
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      appearance:none;
+      border:none;
+      background:var(--accent);
+      color:#fff;
+      min-height:46px;
+      border-radius:14px;
+      padding:0 16px;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow:0 8px 18px rgba(255,122,0,.22);
+    }
+
+    .btn.secondary{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+      box-shadow:none;
+    }
+
+    .btn.dark{
+      background:var(--blue);
+      box-shadow:none;
+    }
+
+    .btn.green{
+      background:var(--ok);
+      box-shadow:none;
+    }
+
+    .btn.red{
+      background:var(--bad);
+      box-shadow:none;
+    }
+
+    .hint{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:6px;
+      line-height:1.45;
+    }
+
+    .inline-check{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fafafa;
+      min-height:46px;
+    }
+
+    .inline-check input{
+      margin-top:3px;
+      transform:scale(1.15);
+      accent-color:var(--accent);
+    }
+
+    .inline-check span{
+      font-size:14px;
+      line-height:1.45;
+    }
+
+    .ares-box{
+      display:grid;
+      gap:12px;
+    }
+
+    .status{
+      margin-top:8px;
+      font-size:13px;
+      font-weight:700;
+      color:var(--muted);
+    }
+
+    .status.ok{ color:var(--ok); }
+    .status.err{ color:var(--bad); }
+
+    .point-card{
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:12px;
+      background:#fff;
+      margin-bottom:12px;
+    }
+
+    .point-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .point-head strong{
+      font-size:15px;
+      color:var(--blue);
+    }
+
+    .preview{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:16px;
+      line-height:1.6;
+    }
+
+    .preview h2{
+      margin:0 0 10px;
+      font-size:20px;
+      color:var(--blue);
+    }
+
+    .preview h3{
+      margin:18px 0 8px;
+      font-size:15px;
+      color:var(--blue);
+    }
+
+    .preview p{
+      margin:0 0 10px;
+      font-size:14px;
+    }
+
+    .preview ul{
+      margin:0;
+      padding-left:18px;
+    }
+
+    .preview li{
+      margin:0 0 8px;
+      font-size:14px;
+    }
+
+    .preview .muted{
+      color:var(--muted);
+    }
+
+    .sign-grid{
+      display:grid;
+      gap:14px;
+      grid-template-columns:1fr;
+    }
+
+    .sign-box{
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:12px;
+      background:#fff;
+    }
+
+    .sign-box h4{
+      margin:0 0 10px;
+      font-size:15px;
+      color:var(--blue);
+    }
+
+    .sign-canvas{
+      width:100%;
+      height:180px;
+      display:block;
+      border:1px dashed #cfd4dc;
+      border-radius:14px;
+      background:#fff;
+      touch-action:none;
+    }
+
+    .sign-actions{
+      display:flex;
+      gap:8px;
+      margin-top:10px;
+      flex-wrap:wrap;
+    }
+
+    .signature-line{
+      margin-top:10px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .sticky-actions{
+      position:sticky;
+      bottom:0;
+      z-index:5;
+      background:linear-gradient(to top, rgba(246,247,249,1), rgba(246,247,249,.94), rgba(246,247,249,0));
+      padding-top:14px;
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    @media (min-width:760px){
+      .wrap{ padding:20px; }
+      .grid-2{ grid-template-columns:1fr 1fr; }
+      .grid-3{ grid-template-columns:1fr 1fr 1fr; }
+      .sign-grid{ grid-template-columns:1fr 1fr; }
+      .topbar h1{ font-size:28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="topbar">
+      <h1>Všeobecný předávací protokol</h1>
+      <p>STAVION • mobilní předání díla • podpis prstem • finální PDF</p>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">1. Zhotovitel</h2>
+      <p class="section-sub">Zadej IČO zhotovitele. Systém se pokusí automaticky dohledat veřejné údaje firmy.</p>
+
+      <div class="ares-box">
+        <div class="grid grid-3">
+          <div>
+            <label for="zhotovitelIco">IČO zhotovitele</label>
+            <input id="zhotovitelIco" type="text" inputmode="numeric" placeholder="Např. 12345678">
+          </div>
+
+          <div style="align-self:end">
+            <button class="btn dark" type="button" id="btnAres">Načíst z ARES</button>
+          </div>
+
+          <div style="align-self:end">
+            <div id="aresStatus" class="status">Zatím nenačteno.</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div>
+            <label for="zhotovitelNazev">Název zhotovitele</label>
+            <input id="zhotovitelNazev" type="text" placeholder="Automaticky z ARES nebo ručně">
+          </div>
+          <div>
+            <label for="zhotovitelDic">DIČ</label>
+            <input id="zhotovitelDic" type="text" placeholder="Např. CZ12345678">
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div>
+            <label for="zhotovitelAdresa">Adresa sídla</label>
+            <input id="zhotovitelAdresa" type="text" placeholder="Ulice, číslo, město, PSČ">
+          </div>
+          <div>
+            <label for="zhotovitelZastoupen">Zastoupen / kontaktní osoba</label>
+            <input id="zhotovitelZastoupen" type="text" placeholder="Např. Jan Novák">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">2. Objednatel</h2>
+      <p class="section-sub">Údaje o objednateli vyplníš ručně.</p>
+
+      <div class="grid grid-2">
+        <div>
+          <label for="objednatelNazev">Jméno / název objednatele</label>
+          <input id="objednatelNazev" type="text" placeholder="Např. Město Liberec / Petr Novák">
+        </div>
+        <div>
+          <label for="objednatelIco">IČO objednatele</label>
+          <input id="objednatelIco" type="text" placeholder="Nepovinné">
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div>
+          <label for="objednatelAdresa">Adresa objednatele</label>
+          <input id="objednatelAdresa" type="text" placeholder="Ulice, číslo, město, PSČ">
+        </div>
+        <div>
+          <label for="objednatelZastoupen">Zastoupen / kontaktní osoba</label>
+          <input id="objednatelZastoupen" type="text" placeholder="Např. Ing. Petr Svoboda">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">3. Údaje o stavbě a předání</h2>
+
+      <div class="grid grid-2">
+        <div>
+          <label for="nazevStavby">Název stavby / zakázky</label>
+          <input id="nazevStavby" type="text" placeholder="Např. Rekonstrukce parkoviště">
+        </div>
+        <div>
+          <label for="mistoStavby">Místo stavby</label>
+          <input id="mistoStavby" type="text" placeholder="Např. Liberec, ul. ...">
+        </div>
+      </div>
+
+      <div class="grid grid-3">
+        <div>
+          <label for="cisloProtokolu">Číslo protokolu</label>
+          <input id="cisloProtokolu" type="text" placeholder="Např. PP-2026-001">
+        </div>
+        <div>
+          <label for="datumPredani">Datum předání</label>
+          <input id="datumPredani" type="date">
+        </div>
+        <div>
+          <label for="datumZaruky">Začátek záruční doby</label>
+          <input id="datumZaruky" type="date">
+        </div>
+      </div>
+
+      <div>
+        <label for="zakladniPopis">Celkový popis předání / obecný text</label>
+        <textarea id="zakladniPopis" placeholder="Např. Zhotovitel tímto předává objednateli dokončené stavební práce v rozsahu sjednaného díla..."></textarea>
+      </div>
+
+      <div>
+        <label for="vyjadreniObjednateleGlobal">Celkové vyjádření objednatele / investora</label>
+        <textarea id="vyjadreniObjednateleGlobal" placeholder="Např. Objednatel přebírá dílo s výhradami / bez výhrad..."></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">4. Jednotlivé body předání</h2>
+      <p class="section-sub">
+        Sem si můžeš přidat libovolný počet bodů. Například: parkoviště, chodník, opěrná zeď, kanalizační přípojka, rozvaděč, sklad, střecha…
+      </p>
+
+      <div id="pointsWrap"></div>
+
+      <div class="row">
+        <button class="btn dark" type="button" id="btnAddPoint">+ Přidat další bod</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">5. Náhled protokolu</h2>
+      <p class="section-sub">Nejprve si protokol přečteš. Pak dole podepíšete obě strany a až následně se vygeneruje finální PDF.</p>
+
+      <div class="row" style="margin-bottom:12px;">
+        <button class="btn" type="button" id="btnPreview">Připravit náhled</button>
+      </div>
+
+      <div id="previewBox" class="preview hidden"></div>
+    </div>
+
+    <div id="signSection" class="card hidden">
+      <h2 class="section-title">6. Podpisy</h2>
+      <p class="section-sub">Nechte obě strany podepsat prstem nebo myší. Potom klikni na finální vygenerování PDF.</p>
+
+      <div class="sign-grid">
+        <div class="sign-box">
+          <h4>Podpis objednatele / investora</h4>
+          <canvas id="signClient" class="sign-canvas"></canvas>
+          <div class="sign-actions">
+            <button class="btn secondary" type="button" data-clear="signClient">Vymazat podpis</button>
+          </div>
+          <div class="signature-line" id="signClientMeta"></div>
+        </div>
+
+        <div class="sign-box">
+          <h4>Podpis zhotovitele</h4>
+          <canvas id="signContractor" class="sign-canvas"></canvas>
+          <div class="sign-actions">
+            <button class="btn secondary" type="button" data-clear="signContractor">Vymazat podpis</button>
+          </div>
+          <div class="signature-line" id="signContractorMeta"></div>
+        </div>
+      </div>
+
+      <div class="sticky-actions">
+        <div class="row">
+          <button class="btn green" type="button" id="btnFinalPdf">Vygenerovat finální PDF</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const pointsWrap = document.getElementById('pointsWrap');
+    const previewBox = document.getElementById('previewBox');
+    const signSection = document.getElementById('signSection');
+    const aresStatus = document.getElementById('aresStatus');
+
+    let pointCounter = 0;
+    let previewModel = null;
+
+    const signatures = {};
+
+    function esc(value){
+      return String(value ?? '')
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#039;');
+    }
+
+    function nl2br(value){
+      return esc(value).replace(/\n/g,'<br>');
+    }
+
+    function todayIso(){
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,'0');
+      const day = String(d.getDate()).padStart(2,'0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function niceDate(value){
+      if(!value) return '—';
+      const d = new Date(value);
+      if(Number.isNaN(d.getTime())) return value;
+      return d.toLocaleDateString('cs-CZ');
+    }
+
+    function autoSetDates(){
+      const dp = document.getElementById('datumPredani');
+      const dz = document.getElementById('datumZaruky');
+      if(!dp.value) dp.value = todayIso();
+      if(!dz.value) dz.value = dp.value || todayIso();
+    }
+
+    function createPointCard(data = {}){
+      pointCounter += 1;
+      const id = pointCounter;
+
+      const card = document.createElement('div');
+      card.className = 'point-card';
+      card.dataset.pointId = id;
+
+      card.innerHTML = `
+        <div class="point-head">
+          <strong>Bod předání č. ${id}</strong>
+          <button class="btn red btnRemovePoint" type="button">Smazat</button>
+        </div>
+
+        <div class="grid grid-2">
+          <div>
+            <label>Předmět / část díla</label>
+            <input type="text" class="point-subject" placeholder="Např. parkoviště" value="${esc(data.subject || '')}">
+          </div>
+          <div>
+            <label>Rozsah / co se zde dělalo</label>
+            <input type="text" class="point-work" placeholder="Např. zemní práce, podkladní vrstvy, pokládka dlažby" value="${esc(data.work || '')}">
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="inline-check">
+            <input type="checkbox" class="point-has-defects" ${data.hasDefects ? 'checked' : ''}>
+            <span>Dílo vykazuje vady nebo nedodělky bránící užívání</span>
+          </div>
+
+          <div class="inline-check">
+            <input type="checkbox" class="point-handed-over" ${data.handedOver !== false ? 'checked' : ''}>
+            <span>Část díla byla předána objednateli</span>
+          </div>
+        </div>
+
+        <div>
+          <label>Vyjádření objednatele k tomuto bodu</label>
+          <textarea class="point-investor-note" placeholder="Např. objednatel přebírá bez výhrad / s uvedenými výhradami">${esc(data.investorNote || '')}</textarea>
+        </div>
+
+        <div>
+          <label>Seznam vad / nedodělků k tomuto bodu</label>
+          <textarea class="point-defects" placeholder="Např. drobné lokální propady, doplnění spár, očištění plochy...">${esc(data.defects || '')}</textarea>
+        </div>
+
+        <div>
+          <label>Doplňující poznámka k tomuto bodu</label>
+          <textarea class="point-extra" placeholder="Např. předány klíče, předána dokumentace, předán návod k obsluze...">${esc(data.extra || '')}</textarea>
+        </div>
+      `;
+
+      card.querySelector('.btnRemovePoint').addEventListener('click', () => {
+        card.remove();
+        renumberPoints();
+      });
+
+      pointsWrap.appendChild(card);
+    }
+
+    function renumberPoints(){
+      [...pointsWrap.querySelectorAll('.point-card')].forEach((card, index) => {
+        const num = index + 1;
+        card.querySelector('.point-head strong').textContent = `Bod předání č. ${num}`;
+      });
+    }
+
+    function getFormData(){
+      return {
+        zhotovitelIco: document.getElementById('zhotovitelIco').value.trim(),
+        zhotovitelNazev: document.getElementById('zhotovitelNazev').value.trim(),
+        zhotovitelDic: document.getElementById('zhotovitelDic').value.trim(),
+        zhotovitelAdresa: document.getElementById('zhotovitelAdresa').value.trim(),
+        zhotovitelZastoupen: document.getElementById('zhotovitelZastoupen').value.trim(),
+
+        objednatelNazev: document.getElementById('objednatelNazev').value.trim(),
+        objednatelIco: document.getElementById('objednatelIco').value.trim(),
+        objednatelAdresa: document.getElementById('objednatelAdresa').value.trim(),
+        objednatelZastoupen: document.getElementById('objednatelZastoupen').value.trim(),
+
+        nazevStavby: document.getElementById('nazevStavby').value.trim(),
+        mistoStavby: document.getElementById('mistoStavby').value.trim(),
+        cisloProtokolu: document.getElementById('cisloProtokolu').value.trim(),
+        datumPredani: document.getElementById('datumPredani').value,
+        datumZaruky: document.getElementById('datumZaruky').value,
+        zakladniPopis: document.getElementById('zakladniPopis').value.trim(),
+        vyjadreniObjednateleGlobal: document.getElementById('vyjadreniObjednateleGlobal').value.trim(),
+        points: collectPoints()
+      };
+    }
+
+    function collectPoints(){
+      return [...pointsWrap.querySelectorAll('.point-card')].map(card => ({
+        subject: card.querySelector('.point-subject').value.trim(),
+        work: card.querySelector('.point-work').value.trim(),
+        hasDefects: card.querySelector('.point-has-defects').checked,
+        handedOver: card.querySelector('.point-handed-over').checked,
+        investorNote: card.querySelector('.point-investor-note').value.trim(),
+        defects: card.querySelector('.point-defects').value.trim(),
+        extra: card.querySelector('.point-extra').value.trim()
+      }));
+    }
+
+    function buildPointParagraphs(point){
+      const subject = point.subject || 'neuvedená část díla';
+      const work = point.work || 'bez bližší specifikace';
+      const vadyText = point.hasDefects
+        ? `Tato část díla vykazuje vady nebo nedodělky bránící užívání.`
+        : `Tato část díla nevykazuje vady ani nedodělky bránící užívání.`;
+
+      const handoverText = point.handedOver
+        ? `Tato část díla byla objednateli předána a objednatel její převzetí potvrzuje.`
+        : `Tato část díla zatím nebyla objednateli předána jako převzatá bez dalšího.`;
+
+      const warrantyText = point.handedOver
+        ? `Dnem předání této části díla začíná běžet záruční doba, není-li mezi stranami sjednáno jinak.`
+        : `Záruční doba u této části díla začne běžet dnem jejího řádného předání, není-li mezi stranami sjednáno jinak.`;
+
+      return {
+        main: `V rámci tohoto předávacího protokolu bylo předmětem předání: ${subject}. Na této části díla byly provedeny zejména práce v rozsahu: ${work}.`,
+        vady: vadyText,
+        handover: handoverText,
+        warranty: warrantyText,
+        investor: point.investorNote
+          ? `Vyjádření objednatele: ${point.investorNote}`
+          : `Vyjádření objednatele: bez dalšího zvláštního vyjádření.`,
+        defectsList: point.defects
+          ? `Uvedené vady / nedodělky: ${point.defects}`
+          : (point.hasDefects ? `Uvedené vady / nedodělky: budou doplněny samostatným soupisem.` : ''),
+        extra: point.extra ? `Doplňující poznámka: ${point.extra}` : ''
+      };
+    }
+
+    function buildPreview(){
+      const data = getFormData();
+
+      if(!data.zhotovitelNazev){
+        alert('Doplň alespoň název zhotovitele.');
+        return null;
+      }
+      if(!data.objednatelNazev){
+        alert('Doplň alespoň objednatele.');
+        return null;
+      }
+      if(!data.nazevStavby){
+        alert('Doplň název stavby / zakázky.');
+        return null;
+      }
+      if(data.points.length === 0){
+        alert('Přidej alespoň jeden bod předání.');
+        return null;
+      }
+
+      const blocksHtml = data.points.map((point, index) => {
+        const p = buildPointParagraphs(point);
+        return `
+          <h3>Bod předání č. ${index + 1}</h3>
+          <p>${nl2br(p.main)}</p>
+          <p>${nl2br(p.vady)}</p>
+          <p>${nl2br(p.handover)}</p>
+          <p>${nl2br(p.investor)}</p>
+          ${p.defectsList ? `<p>${nl2br(p.defectsList)}</p>` : ''}
+          ${p.extra ? `<p>${nl2br(p.extra)}</p>` : ''}
+          <p>${nl2br(p.warranty)}</p>
+        `;
+      }).join('');
+
+      const html = `
+        <h2>PŘEDÁVACÍ PROTOKOL</h2>
+        <p class="muted">Číslo protokolu: <strong>${esc(data.cisloProtokolu || '—')}</strong></p>
+
+        <h3>Smluvní strany</h3>
+        <p><strong>Zhotovitel:</strong> ${esc(data.zhotovitelNazev)}</p>
+        <p><strong>IČO:</strong> ${esc(data.zhotovitelIco || '—')} &nbsp; | &nbsp; <strong>DIČ:</strong> ${esc(data.zhotovitelDic || '—')}</p>
+        <p><strong>Adresa:</strong> ${esc(data.zhotovitelAdresa || '—')}</p>
+        <p><strong>Zastoupen:</strong> ${esc(data.zhotovitelZastoupen || '—')}</p>
+
+        <p style="margin-top:12px;"><strong>Objednatel:</strong> ${esc(data.objednatelNazev)}</p>
+        <p><strong>IČO:</strong> ${esc(data.objednatelIco || '—')}</p>
+        <p><strong>Adresa:</strong> ${esc(data.objednatelAdresa || '—')}</p>
+        <p><strong>Zastoupen:</strong> ${esc(data.objednatelZastoupen || '—')}</p>
+
+        <h3>Údaje o stavbě</h3>
+        <p><strong>Název stavby / zakázky:</strong> ${esc(data.nazevStavby)}</p>
+        <p><strong>Místo stavby:</strong> ${esc(data.mistoStavby || '—')}</p>
+        <p><strong>Datum předání:</strong> ${esc(niceDate(data.datumPredani))}</p>
+        <p><strong>Začátek záruční doby:</strong> ${esc(niceDate(data.datumZaruky))}</p>
+
+        ${data.zakladniPopis ? `
+          <h3>Obecný popis předání</h3>
+          <p>${nl2br(data.zakladniPopis)}</p>
+        ` : ''}
+
+        <h3>Jednotlivé body předání</h3>
+        ${blocksHtml}
+
+        ${data.vyjadreniObjednateleGlobal ? `
+          <h3>Celkové vyjádření objednatele</h3>
+          <p>${nl2br(data.vyjadreniObjednateleGlobal)}</p>
+        ` : ''}
+
+        <h3>Závěr</h3>
+        <p>Objednatel a zhotovitel svými podpisy potvrzují, že se s obsahem tohoto předávacího protokolu seznámili, jeho obsah odpovídá jejich vůli a tento protokol byl po přečtení potvrzen.</p>
+      `;
+
+      return { data, html };
+    }
+
+    function preparePreview(){
+      const model = buildPreview();
+      if(!model) return;
+
+      previewModel = model;
+      previewBox.innerHTML = model.html;
+      previewBox.classList.remove('hidden');
+      signSection.classList.remove('hidden');
+
+      autoFillSignatureMeta();
+      setupCanvas('signClient', 'signClientMeta');
+      setupCanvas('signContractor', 'signContractorMeta');
+
+      window.scrollTo({ top: signSection.offsetTop - 12, behavior: 'smooth' });
+    }
+
+    function autoFillSignatureMeta(){
+      const objednatel = document.getElementById('objednatelNazev').value.trim();
+      const zhotovitel = document.getElementById('zhotovitelNazev').value.trim();
+      document.getElementById('signClientMeta').textContent = objednatel ? `Podepisuje: ${objednatel}` : '';
+      document.getElementById('signContractorMeta').textContent = zhotovitel ? `Podepisuje: ${zhotovitel}` : '';
+    }
+
+    function setupCanvas(id, metaId){
+      const canvas = document.getElementById(id);
+      if(canvas.dataset.ready === '1') return;
+
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      let hasStroke = false;
+
+      function resizeCanvas(){
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        const rect = canvas.getBoundingClientRect();
+
+        let oldImage = null;
+        try{
+          oldImage = canvas.toDataURL();
+        }catch(e){}
+
+        canvas.width = Math.max(1, Math.floor(rect.width * ratio));
+        canvas.height = Math.max(1, Math.floor(rect.height * ratio));
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#101828';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0,0,rect.width,rect.height);
+
+        if(oldImage){
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, rect.width, rect.height);
+          };
+          img.src = oldImage;
+        }
+      }
+
+      function getPos(evt){
+        const rect = canvas.getBoundingClientRect();
+        const point = evt.touches ? evt.touches[0] : evt;
+        return {
+          x: point.clientX - rect.left,
+          y: point.clientY - rect.top
+        };
+      }
+
+      function start(evt){
+        evt.preventDefault();
+        drawing = true;
+        hasStroke = true;
+        const pos = getPos(evt);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function move(evt){
+        if(!drawing) return;
+        evt.preventDefault();
+        const pos = getPos(evt);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function end(evt){
+        if(!drawing) return;
+        evt.preventDefault();
+        drawing = false;
+        ctx.closePath();
+        signatures[id] = hasStroke;
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+
+      canvas.addEventListener('touchstart', start, { passive:false });
+      canvas.addEventListener('touchmove', move, { passive:false });
+      window.addEventListener('touchend', end, { passive:false });
+
+      canvas.dataset.ready = '1';
+      signatures[id] = false;
+
+      document.querySelector(`[data-clear="${id}"]`).addEventListener('click', () => {
+        const rect = canvas.getBoundingClientRect();
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0,0,rect.width,rect.height);
+        ctx.beginPath();
+        signatures[id] = false;
+      });
+    }
+
+    function parseAresAddress(sidlo){
+      if(!sidlo) return '';
+
+      const parts = [];
+
+      const streetParts = [];
+      if(sidlo.nazevUlice) streetParts.push(sidlo.nazevUlice);
+      if(sidlo.cisloDomovni) streetParts.push(sidlo.cisloDomovni);
+      if(sidlo.cisloOrientacni) streetParts.push('/' + sidlo.cisloOrientacni);
+
+      let street = streetParts.join(' ').replace(' /','/');
+      if(street.trim()) parts.push(street.trim());
+
+      const cityParts = [];
+      if(sidlo.psc) cityParts.push(sidlo.psc);
+      if(sidlo.nazevObce) cityParts.push(sidlo.nazevObce);
+      if(sidlo.nazevCastiObce && sidlo.nazevCastiObce !== sidlo.nazevObce) cityParts.push('- ' + sidlo.nazevCastiObce);
+
+      const city = cityParts.join(' ').trim();
+      if(city) parts.push(city);
+
+      return parts.join(', ');
+    }
+
+    async function loadAres(){
+      const icoInput = document.getElementById('zhotovitelIco');
+      const ico = icoInput.value.replace(/\s+/g,'').trim();
+
+      if(!ico){
+        aresStatus.textContent = 'Zadej IČO.';
+        aresStatus.className = 'status err';
+        return;
+      }
+
+      aresStatus.textContent = 'Načítám ARES…';
+      aresStatus.className = 'status';
+
+      try{
+        const url = `https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/${encodeURIComponent(ico)}`;
+        const res = await fetch(url);
+
+        if(!res.ok){
+          throw new Error(`ARES odpověděl stavem ${res.status}`);
+        }
+
+        const data = await res.json();
+
+        document.getElementById('zhotovitelNazev').value = data.obchodniJmeno || data.nazev || '';
+        document.getElementById('zhotovitelDic').value = data.dic || '';
+        document.getElementById('zhotovitelAdresa').value = parseAresAddress(data.sidlo);
+
+        aresStatus.textContent = 'Firma byla načtena z ARES.';
+        aresStatus.className = 'status ok';
+      }catch(err){
+        console.error(err);
+        aresStatus.textContent = 'ARES nic nenačetl. Údaje můžeš vyplnit ručně.';
+        aresStatus.className = 'status err';
+      }
+    }
+
+    function pdfText(value){
+      return value && String(value).trim() ? String(value).trim() : '—';
+    }
+
+    function buildPdfDefinition(model, signClientDataUrl, signContractorDataUrl){
+      const d = model.data;
+
+      const pointContent = [];
+      d.points.forEach((point, index) => {
+        const p = buildPointParagraphs(point);
+
+        pointContent.push(
+          { text:`Bod předání č. ${index + 1}`, style:'subhead', margin:[0,10,0,6] },
+          { text:p.main, margin:[0,0,0,4] },
+          { text:p.vady, margin:[0,0,0,4] },
+          { text:p.handover, margin:[0,0,0,4] },
+          { text:p.investor, margin:[0,0,0,4] }
+        );
+
+        if(p.defectsList){
+          pointContent.push({ text:p.defectsList, margin:[0,0,0,4] });
+        }
+        if(p.extra){
+          pointContent.push({ text:p.extra, margin:[0,0,0,4] });
+        }
+
+        pointContent.push({ text:p.warranty, margin:[0,0,0,2] });
+      });
+
+      return {
+        pageSize:'A4',
+        pageMargins:[34,42,34,46],
+        footer: function(currentPage, pageCount){
+          return {
+            margin:[34,0,34,14],
+            columns:[
+              { text:'Vygenerováno v systému STAVION', alignment:'left', fontSize:9, color:'#667085' },
+              { text:`Strana ${currentPage}/${pageCount}`, alignment:'right', fontSize:9, color:'#667085' }
+            ]
+          };
+        },
+        content:[
+          {
+            columns:[
+              [
+                { text:'STAVION', style:'brand' },
+                { text:'VŠEOBECNÝ PŘEDÁVACÍ PROTOKOL', style:'title' }
+              ],
+              [
+                { text:`Číslo protokolu: ${pdfText(d.cisloProtokolu)}`, alignment:'right', margin:[0,2,0,4] },
+                { text:`Datum předání: ${pdfText(niceDate(d.datumPredani))}`, alignment:'right' }
+              ]
+            ]
+          },
+
+          { text:'', margin:[0,8,0,0] },
+
+          {
+            table:{
+              widths:['*','*'],
+              body:[
+                [
+                  {
+                    stack:[
+                      { text:'Zhotovitel', style:'tableHead' },
+                      { text:`Název: ${pdfText(d.zhotovitelNazev)}` },
+                      { text:`IČO: ${pdfText(d.zhotovitelIco)}` },
+                      { text:`DIČ: ${pdfText(d.zhotovitelDic)}` },
+                      { text:`Adresa: ${pdfText(d.zhotovitelAdresa)}` },
+                      { text:`Zastoupen: ${pdfText(d.zhotovitelZastoupen)}` }
+                    ]
+                  },
+                  {
+                    stack:[
+                      { text:'Objednatel', style:'tableHead' },
+                      { text:`Název: ${pdfText(d.objednatelNazev)}` },
+                      { text:`IČO: ${pdfText(d.objednatelIco)}` },
+                      { text:`Adresa: ${pdfText(d.objednatelAdresa)}` },
+                      { text:`Zastoupen: ${pdfText(d.objednatelZastoupen)}` }
+                    ]
+                  }
+                ]
+              ]
+            },
+            layout:{
+              hLineColor:()=> '#d0d5dd',
+              vLineColor:()=> '#d0d5dd',
+              paddingLeft:()=>10,
+              paddingRight:()=>10,
+              paddingTop:()=>8,
+              paddingBottom:()=>8
+            },
+            margin:[0,0,0,12]
+          },
+
+          { text:'Údaje o stavbě', style:'section' },
+          {
+            ul:[
+              `Název stavby / zakázky: ${pdfText(d.nazevStavby)}`,
+              `Místo stavby: ${pdfText(d.mistoStavby)}`,
+              `Začátek záruční doby: ${pdfText(niceDate(d.datumZaruky))}`
+            ],
+            margin:[0,0,0,10]
+          },
+
+          ...(d.zakladniPopis ? [
+            { text:'Obecný popis předání', style:'section' },
+            { text:d.zakladniPopis, margin:[0,0,0,10] }
+          ] : []),
+
+          { text:'Jednotlivé body předání', style:'section' },
+          ...pointContent,
+
+          ...(d.vyjadreniObjednateleGlobal ? [
+            { text:'Celkové vyjádření objednatele', style:'section', margin:[0,12,0,6] },
+            { text:d.vyjadreniObjednateleGlobal, margin:[0,0,0,10] }
+          ] : []),
+
+          { text:'Závěr', style:'section', margin:[0,12,0,6] },
+          {
+            text:'Objednatel a zhotovitel svými podpisy potvrzují, že se s obsahem tohoto předávacího protokolu seznámili, jeho obsah odpovídá skutečnému stavu ke dni podpisu a protokol byl po přečtení potvrzen oběma stranami.',
+            margin:[0,0,0,16]
+          },
+
+          {
+            columns:[
+              {
+                width:'*',
+                stack:[
+                  { text:'Objednatel / investor', margin:[0,0,0,8], bold:true },
+                  signClientDataUrl
+                    ? { image:signClientDataUrl, width:180, height:70, fit:[180,70], margin:[0,0,0,8] }
+                    : { text:'Bez podpisu', italics:true, color:'#667085', margin:[0,18,0,20] },
+                  { text: pdfText(d.objednatelNazev), fontSize:10, color:'#475467' }
+                ]
+              },
+              {
+                width:30,
+                text:''
+              },
+              {
+                width:'*',
+                stack:[
+                  { text:'Zhotovitel', margin:[0,0,0,8], bold:true },
+                  signContractorDataUrl
+                    ? { image:signContractorDataUrl, width:180, height:70, fit:[180,70], margin:[0,0,0,8] }
+                    : { text:'Bez podpisu', italics:true, color:'#667085', margin:[0,18,0,20] },
+                  { text: pdfText(d.zhotovitelNazev), fontSize:10, color:'#475467' }
+                ]
+              }
+            ],
+            margin:[0,10,0,0]
+          }
+        ],
+        styles:{
+          brand:{
+            fontSize:12,
+            bold:true,
+            color:'#ff7a00'
+          },
+          title:{
+            fontSize:18,
+            bold:true,
+            color:'#0f2747',
+            margin:[0,2,0,0]
+          },
+          section:{
+            fontSize:13,
+            bold:true,
+            color:'#0f2747',
+            margin:[0,8,0,6]
+          },
+          subhead:{
+            fontSize:11,
+            bold:true,
+            color:'#101828'
+          },
+          tableHead:{
+            fontSize:11,
+            bold:true,
+            color:'#0f2747',
+            margin:[0,0,0,5]
+          }
+        },
+        defaultStyle:{
+          fontSize:10.5,
+          lineHeight:1.3,
+          color:'#101828'
+        }
+      };
+    }
+
+    function generateFinalPdf(){
+      if(!previewModel){
+        alert('Nejdříve připrav náhled protokolu.');
+        return;
+      }
+
+      if(!signatures.signClient){
+        alert('Chybí podpis objednatele / investora.');
+        return;
+      }
+
+      if(!signatures.signContractor){
+        alert('Chybí podpis zhotovitele.');
+        return;
+      }
+
+      const signClientDataUrl = document.getElementById('signClient').toDataURL('image/png');
+      const signContractorDataUrl = document.getElementById('signContractor').toDataURL('image/png');
+
+      const docDefinition = buildPdfDefinition(previewModel, signClientDataUrl, signContractorDataUrl);
+      const fileNameBase = (previewModel.data.cisloProtokolu || 'predavaci_protokol')
+        .toString()
+        .trim()
+        .replace(/[^\p{L}\p{N}\-_]+/gu,'_');
+
+      pdfMake.createPdf(docDefinition).download(`${fileNameBase}.pdf`);
+    }
+
+    document.getElementById('btnAddPoint').addEventListener('click', () => {
+      createPointCard();
+      window.scrollTo({ top:document.body.scrollHeight, behavior:'smooth' });
+    });
+
+    document.getElementById('btnPreview').addEventListener('click', preparePreview);
+    document.getElementById('btnFinalPdf').addEventListener('click', generateFinalPdf);
+    document.getElementById('btnAres').addEventListener('click', loadAres);
+
+    autoSetDates();
+
+    if(!document.getElementById('cisloProtokolu').value){
+      const y = new Date().getFullYear();
+      document.getElementById('cisloProtokolu').value = `PP-${y}-001`;
+    }
+
+    createPointCard({
+      subject:'parkoviště',
+      work:'zemní práce, podkladní vrstvy a finální dokončení povrchu',
+      hasDefects:false,
+      handedOver:true,
+      investorNote:'Objednatel přebírá tuto část díla bez výhrad.',
+      defects:'',
+      extra:'Dnem předání této části díla začíná běžet záruční doba.'
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #101828;
+  --muted: #667085;
+  --border: #e4e7ec;
+  --accent: #ff7a00;
+  --accent2: #e36400;
+  --radius: 16px;
+  --shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+a {
+  color: inherit;
+}
+
+.app-shell { min-height: 100vh; display: flex; }
+
+.sidebar {
+  width: 260px;
+  background: #fff;
+  border-right: 1px solid var(--border);
+  padding: 20px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 18px;
+}
+
+.brand {
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+}
+
+.org-switch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.main { flex: 1; display: flex; flex-direction: column; }
+
+.content { padding: 16px; }
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav a {
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+}
+.nav a:hover,
+.nav a.active { background: #fff4ec; color: var(--accent2); }
+
+.nav a.nav-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nav a.nav-locked:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+a.link-button-primary {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+a.link-button-primary:hover {
+  background: var(--accent2);
+  color: #fff;
+}
+
+.page-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+
+.row {
+  display: grid;
+  gap: 8px;
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+label {
+  font-size: 13px;
+  color: #2c3748;
+}
+
+input,
+textarea,
+select,
+button {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #c7d4e6;
+  padding: 10px;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+}
+
+button.secondary {
+  background: #e9eff8;
+  color: #1b2c4f;
+}
+
+/** Odkaz stejné vizuály jako `button.secondary` (Ctrl+klik, kopírování URL). */
+a.btn-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 10px;
+  background: #e9eff8;
+  color: #1b2c4f;
+  text-decoration: none;
+  font: inherit;
+  width: auto;
+  max-width: max-content;
+  box-sizing: border-box;
+}
+
+a.btn-secondary-link:hover {
+  filter: brightness(0.97);
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error {
+  color: #bb1f29;
+  font-size: 13px;
+}
+
+.call-error-alert {
+  margin-top: 8px;
+}
+
+.call-error-alert .hint {
+  margin-top: 4px;
+}
+
+.call-error-alert .hint code {
+  font-size: 12px;
+  background: #f2f4f7;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.success {
+  color: #0f7a39;
+  font-size: 13px;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.inset-card {
+  background: #f9fafb;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.simple-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.simple-list li + li {
+  margin-top: 4px;
+}
+
+.diary-entry-list {
+  margin-top: 4px;
+}
+
+.diary-entry-card {
+  margin-bottom: 0;
+}
+
+.diary-entry-card--mine {
+  border-color: rgba(255, 122, 0, 0.35);
+  background: #fffaf6;
+}
+
+.diary-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.diary-entry-title {
+  flex: 1 1 auto;
+  min-width: 40%;
+}
+
+.diary-entry-author {
+  margin: 6px 0 0;
+}
+
+.diary-entry-body {
+  white-space: pre-wrap;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.diary-print-sheet {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.diary-print-heading {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.diary-print-meta {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.dashboard-stat-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.dashboard-stat-link:hover {
+  box-shadow: 0 12px 36px rgba(16, 24, 40, 0.12);
+}
+
+.dashboard-stat-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dashboard-stat-number {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 4px 0 0;
+}
+
+.module-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.module-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.module-pill.enabled {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+.module-pill.disabled {
+  background: #f2f4f7;
+  color: #667085;
+}
+
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  background: #eef3fb;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .app-shell { display: block; }
+  .row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/** Skryté na obrazovce, jen pro @media print (hlavička dokumentu aj.) */
+.print-only {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .sidebar,
+  .topbar {
+    display: none !important;
+  }
+
+  .main {
+    display: block;
+  }
+
+  .content {
+    padding: 0;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #e4e7ec;
+    break-inside: avoid;
+  }
+
+  .diary-entry-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a[href]:after {
+    content: "";
+  }
+}

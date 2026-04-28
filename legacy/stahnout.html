@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stáhnout e‑knihu – Cena za život</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+    header { background: #fff; padding: 10px 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-weight: bold; font-size: 22px; }
+    .menu { list-style: none; display: flex; gap: 15px; margin: 0; padding: 0; }
+    .menu li a { text-decoration: none; color: #333; font-weight: bold; }
+    main { max-width: 600px; background: white; margin: 40px auto; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); text-align: center; }
+    input[type="text"] { width: 80%; padding: 10px; margin-top: 20px; }
+    button { margin-top: 20px; padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background-color: #0056b3; }
+    .error { color: red; margin-top: 15px; }
+    .success { color: green; margin-top: 15px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CENA ZA ŽIVOT</div>
+  <ul class="menu">
+    <li><a href="anotace.html">Kniha</a></li>
+    <li><a href="detaily.html" id="odkazPromo" class="disabled">Info</a></li>
+    <li><a href="pravidla.html">Pravidla</a></li>
+    <li><a href="livestream.html">Živý výběr výherců</a></li>
+    <li><a href="vyherci.html">Naši výherci</a></li>
+    <li><a href="stahnout.html">Vyzvedni si e‑knihu</a></li>
+    <li><a href="mailto:info@cenazazivot.cz">Kontakt</a></li>
+  </ul>
+</header>
+
+<main>
+  <h2>Stáhnout e‑knihu</h2>
+  <p>Zadejte svůj variabilní symbol (VS), který jste obdrželi při nákupu:</p>
+  <input type="text" id="vsInput" placeholder="Např. 123456789" maxlength="9" />
+  <br>
+  <button onclick="ziskejKnihu()">Stáhnout</button>
+  <div id="vysledek" class="error"></div>
+</main>
+
+<script>
+  function ziskejKnihu() {
+    const vs = document.getElementById("vsInput").value.trim();
+    const vystup = document.getElementById("vysledek");
+
+    if (!vs.match(/^\d{9}$/)) {
+      vystup.textContent = "Zadejte platný 9místný variabilní symbol.";
+      return;
+    }
+
+    fetch("stahnout.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "vs=" + encodeURIComponent(vs)
+    })
+    .then(response => response.text())
+    .then(data => {
+      if (data.startsWith("OK:")) {
+        const odkaz = data.replace("OK:", "").trim();
+        vystup.className = "success";
+        vystup.innerHTML = 'Stahování začne za chvíli... Pokud ne, <a href="' + odkaz + '" download>klikněte zde</a>.';
+        setTimeout(() => { window.location.href = odkaz; }, 1000);
+      } else {
+        vystup.className = "error";
+        vystup.textContent = data;
+      }
+    })
+    .catch(() => {
+      vystup.className = "error";
+      vystup.textContent = "Chyba při komunikaci se serverem.";
+    });
+  }
+</script>
+
+</body>
+</html>

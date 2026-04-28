@@ -1,0 +1,14 @@
+---
+description: Own public web and inbound leads
+globs: public/**/*
+alwaysApply: false
+---
+
+# Public Web And Inbound
+
+- `public/` owns marketing, SEO, messaging, and inbound lead capture.
+- Keep the public web close to the real promise of `stavion.cz`.
+- Public lead capture may call approved endpoints like `submitPublicLead`, but must not redefine internal CRM behavior.
+- Do not silently change public positioning, pricing logic, or funnel promises without explicit direction.
+- Favor copy and UX that clearly lead into the app/ecosystem rather than creating a separate product story.
+- Paid traffic / Meta: `utm_campaign` → welcome banner copy lives in `public/src/utmCampaignWelcome.ts` (Czech only). When changing keys or strings, sync `docs/GO-LIVE-CS.md`, `marketing/facebook/` copy as needed, and note `AGENTS.md` §Veřejný web · **`npm run smoke:go-live:utm`** for bundle sanity checks post-deploy.

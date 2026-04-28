@@ -1,0 +1,2101 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION.cz — Registrace firmy</title>
+  <meta name="theme-color" content="#ff6b00" />
+  <meta name="description" content="Registrace firmy do systému STAVION.cz. Vyplnění údajů firmy, výběr licence a pokračování na platbu." />
+
+  <style>
+    :root{
+      --orange:#ff6b00;
+      --orange2:#e25e00;
+      --dark:#0f0f11;
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+
+      --chip:#f2f4f7;
+      --soft:#fafbfc;
+      --soft2:#f1f5f9;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    .container{width:min(1160px,92%);margin:0 auto}
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      backdrop-filter:saturate(140%) blur(6px);
+    }
+    nav{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:10px 0;
+    }
+    .nav-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:max-content;
+    }
+    .logo{
+      width:46px;
+      height:46px;
+      border-radius:12px;
+      background:linear-gradient(135deg, rgba(255,107,0,.14), rgba(255,107,0,.05));
+      border:1px solid rgba(255,107,0,.25);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+    }
+    .logo img{
+      width:34px;
+      height:34px;
+      object-fit:contain;
+    }
+    .brand{
+      font-weight:900;
+      letter-spacing:.02em;
+      font-size:1rem;
+      display:flex;
+      flex-direction:column;
+      line-height:1.1;
+    }
+    .brand small{
+      font-weight:700;
+      color:var(--muted);
+      font-size:.78rem;
+      letter-spacing:.01em;
+      margin-top:2px;
+    }
+
+    .hamburger{
+      display:none;
+      margin-left:auto;
+      background:none;
+      border:0;
+      cursor:pointer;
+      padding:10px;
+      border-radius:12px;
+    }
+    .hamburger:focus-visible{
+      outline:3px solid rgba(255,107,0,.35);
+      outline-offset:2px;
+    }
+    .hamburger span{
+      display:block;
+      width:26px;
+      height:3px;
+      background:var(--text);
+      margin:5px 0;
+      border-radius:3px;
+      transition:.25s ease;
+    }
+
+    .nav-right{
+      margin-left:auto;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .nav-links{
+      list-style:none;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+      margin:0;
+      padding:0;
+    }
+    .nav-links a{
+      font-weight:700;
+      font-size:.92rem;
+      color:var(--text);
+      padding:6px 2px;
+      border-bottom:2px solid transparent;
+    }
+    .nav-links a:hover,
+    .nav-links a.active{
+      color:var(--orange);
+      border-bottom-color:rgba(255,107,0,.55);
+    }
+
+    .nav-cta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:.55rem;
+      padding:.72rem 1.08rem;
+      border-radius:999px;
+      border:1px solid transparent;
+      background:var(--orange);
+      color:#fff;
+      font-weight:900;
+      font-size:.92rem;
+      cursor:pointer;
+      box-shadow:0 10px 24px rgba(255,107,0,.22);
+      transition:transform .15s ease, background .15s ease, box-shadow .15s ease, border-color .15s ease;
+      white-space:nowrap;
+      text-decoration:none;
+    }
+    .btn:hover{
+      background:var(--orange2);
+      transform:translateY(-1px);
+    }
+    .btn:active{transform:translateY(0)}
+    .btn.secondary{
+      background:#111827;
+      box-shadow:none;
+    }
+    .btn.secondary:hover{background:#0b1220}
+    .btn.ghost{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+      box-shadow:none;
+    }
+    .btn.ghost:hover{
+      border-color:rgba(255,107,0,.35);
+      color:var(--orange2);
+      transform:translateY(-1px);
+      background:#fff;
+    }
+
+    .hero{
+      background:
+        radial-gradient(900px 480px at 10% 0%, rgba(255,107,0,.14), transparent 60%),
+        radial-gradient(700px 420px at 92% 10%, rgba(0,0,0,.06), transparent 55%),
+        linear-gradient(135deg,#fff,#fbfbfd);
+      border-bottom:1px solid var(--border);
+      padding:46px 0 34px 0;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:22px;
+      align-items:start;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.55rem;
+      padding:.35rem .8rem;
+      border-radius:999px;
+      background:#fff7f0;
+      border:1px solid rgba(255,107,0,.25);
+      color:#7a4a1a;
+      font-weight:900;
+      font-size:.86rem;
+      width:max-content;
+    }
+    .badge .dot{
+      width:9px;
+      height:9px;
+      border-radius:50%;
+      background:var(--orange);
+      box-shadow:0 0 0 4px rgba(255,107,0,.16);
+    }
+    .hero h1{
+      margin:.8rem 0 0;
+      font-size:2.4rem;
+      line-height:1.07;
+      letter-spacing:-.02em;
+      color:var(--text);
+    }
+    .hero h1 b{color:var(--orange)}
+    .hero p{
+      margin-top:.72rem;
+      color:var(--muted);
+      font-size:1.02rem;
+      max-width:760px;
+    }
+    .hero-chips{
+      margin-top:1rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.5rem;
+      padding:.42rem .72rem;
+      border-radius:999px;
+      background:var(--chip);
+      border:1px solid var(--border);
+      color:#344054;
+      font-weight:800;
+      font-size:.86rem;
+    }
+
+    .hero-card{
+      background:#0b1220;
+      color:#fff;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow:0 18px 60px rgba(16,24,40,.16);
+      overflow:hidden;
+    }
+    .hero-card-inner{
+      padding:18px 18px 16px 18px;
+      background:
+        radial-gradient(560px 220px at 0% 0%, rgba(255,107,0,.22), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0));
+    }
+    .hero-card-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      font-weight:900;
+      letter-spacing:.01em;
+      font-size:1.02rem;
+    }
+    .hero-card-title small{
+      font-weight:800;
+      opacity:.78;
+      font-size:.82rem;
+    }
+    .hero-card-price{
+      margin-top:.5rem;
+      font-size:1.45rem;
+      font-weight:1000;
+      letter-spacing:-.01em;
+    }
+    .hero-card-sub{
+      margin-top:6px;
+      color:rgba(255,255,255,.8);
+      font-size:.92rem;
+    }
+    .hero-card-list{
+      margin-top:.8rem;
+      list-style:none;
+      display:grid;
+      gap:.46rem;
+      padding:0;
+    }
+    .hero-card-list li{
+      padding-left:1.65rem;
+      position:relative;
+      font-size:.94rem;
+      opacity:.92;
+    }
+    .hero-card-list li::before{
+      content:"✓";
+      position:absolute;
+      left:0;
+      top:0;
+      color:var(--orange);
+      font-weight:1000;
+    }
+
+    main{
+      padding:26px 0 42px;
+    }
+
+    .info-banner{
+      background:#fff8f1;
+      border:1px solid #ffd7b5;
+      color:#7a3b00;
+      border-radius:14px;
+      padding:14px 16px;
+      margin:0 0 16px;
+      box-shadow:0 8px 20px rgba(16,24,40,.06);
+      font-size:13px;
+      line-height:1.45;
+    }
+    .info-banner b{color:#5a2a00}
+
+    .layout{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 320px;
+      gap:18px;
+      align-items:start;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:26px 24px 24px;
+    }
+    .side-card{
+      position:sticky;
+      top:92px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+
+    .section-title{
+      margin:0 0 6px;
+      font-size:1.2rem;
+      letter-spacing:-.01em;
+      color:var(--text);
+    }
+    .section-sub{
+      margin:0 0 16px;
+      color:var(--muted);
+      line-height:1.45;
+      font-size:.96rem;
+    }
+
+    h1.form-title{
+      margin:0 0 8px;
+      font-size:1.9rem;
+      letter-spacing:-.02em;
+    }
+    h2{
+      margin:22px 0 6px;
+      font-size:1.12rem;
+      letter-spacing:-.01em;
+    }
+    p{
+      margin:0 0 16px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    label{
+      display:block;
+      margin:12px 0 6px;
+      font-size:13px;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    input,textarea,select{
+      width:100%;
+      padding:12px 13px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      font-size:14px;
+      background:#fff;
+      color:var(--text);
+      transition:border-color .15s ease, box-shadow .15s ease;
+    }
+    input:focus,textarea:focus,select:focus{
+      border-color:rgba(255,122,0,.6);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12);
+      outline:none;
+    }
+    textarea{
+      min-height:110px;
+      resize:vertical;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+
+    .inline-btn{
+      padding:12px 14px;
+      font-size:12px;
+      border-radius:12px;
+      border:0;
+      background:var(--orange);
+      color:#fff;
+      cursor:pointer;
+      font-weight:800;
+      white-space:nowrap;
+      box-shadow:0 10px 24px rgba(255,107,0,.18);
+    }
+    .inline-btn:hover{background:var(--orange2)}
+
+    .status-text{
+      margin-top:4px;
+      font-size:12px;
+      color:#667085;
+    }
+
+    hr{
+      margin:24px 0;
+      border:none;
+      border-top:1px solid var(--border);
+    }
+
+    .services-tip{
+      margin-top:0;
+      margin-bottom:4px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .services-tip.small{
+      margin-bottom:10px;
+      font-size:12px;
+    }
+
+    .services-header{
+      display:grid;
+      grid-template-columns:minmax(0,1.1fr) minmax(0,2.6fr);
+      gap:10px;
+      margin-top:18px;
+      margin-bottom:6px;
+      font-size:13px;
+      color:var(--muted);
+      font-weight:800;
+    }
+
+    .service-row{
+      display:grid;
+      grid-template-columns:minmax(0,1.1fr) minmax(0,2.6fr) auto;
+      gap:12px;
+      margin-bottom:10px;
+      align-items:center;
+    }
+
+    .service-scope{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .scope-inline{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:8px 12px;
+    }
+    .scope-inline .inline-label{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-weight:700;
+      color:var(--text);
+      margin:0;
+      font-size:12px;
+    }
+
+    .scope-block{
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+      position:relative;
+    }
+    .scope-block span{
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    .regionsBtn{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      font-size:12px;
+      cursor:pointer;
+      font-weight:700;
+      white-space:nowrap;
+      color:var(--text);
+    }
+    .regionsBtn:hover{
+      border-color:var(--orange);
+      background:#fffdf8;
+    }
+
+    .regionsList{
+      display:none;
+      position:absolute;
+      top:100%;
+      left:0;
+      width:260px;
+      max-height:190px;
+      padding:8px 10px;
+      font-size:12px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:12px;
+      box-shadow:0 8px 20px rgba(15,23,42,.15);
+      overflow-y:auto;
+      z-index:100;
+    }
+    .regionsList label{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      margin:4px 0;
+      font-size:12px;
+      color:var(--text);
+      cursor:pointer;
+      font-weight:600;
+    }
+    .regionsList input[type="checkbox"]{
+      width:auto;
+      padding:0;
+    }
+    .scope-block.open .regionsList{
+      display:block;
+    }
+
+    .scope-inline input[type="number"]{
+      width:92px;
+      padding:8px 8px;
+      border-radius:10px;
+      font-size:13px;
+    }
+
+    .scope-summary{
+      margin-left:auto;
+      font-size:12px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .scope-summary.error{color:var(--danger)}
+    .scope-summary.ok{color:var(--muted)}
+
+    .service-remove{
+      border:0;
+      background:transparent;
+      font-size:22px;
+      cursor:pointer;
+      padding:0 6px;
+      color:#999;
+      align-self:center;
+    }
+    .service-remove:hover{color:#cc0000}
+
+    .service-add-btn{
+      width:auto;
+      margin-top:8px;
+      padding:10px 16px;
+      font-size:13px;
+      border-radius:999px;
+      background:#fff;
+      border:1px dashed var(--orange);
+      color:var(--orange2);
+      font-weight:800;
+      cursor:pointer;
+    }
+    .service-add-btn:hover{background:#fff7f0}
+
+    .plan-section{
+      margin-top:20px;
+      padding:16px 14px;
+      border-radius:16px;
+      background:#fafafa;
+      border:1px solid var(--border);
+    }
+    .plan-section p{
+      margin-bottom:8px;
+      font-size:13px;
+    }
+    .plan-options,.billing-options{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px 18px;
+      margin-top:6px;
+    }
+    .plan-options label,.billing-options label{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      margin:0;
+      font-size:13px;
+      color:var(--text);
+      cursor:pointer;
+      font-weight:700;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:999px;
+    }
+    .plan-options input[type="radio"],
+    .billing-options input[type="radio"]{
+      width:auto;
+      margin:0;
+      accent-color:var(--orange);
+    }
+
+    .inline-help{
+      margin-top:8px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .pricing-box{
+      margin-top:12px;
+      padding:14px;
+      border-radius:14px;
+      background:#fff;
+      border:1px solid var(--border);
+    }
+    .pricing-box .big{
+      font-size:22px;
+      font-weight:900;
+      color:var(--text);
+      margin-bottom:4px;
+      letter-spacing:-.02em;
+    }
+    .pricing-box .small{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .city-suggestions{
+      margin-top:4px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#fff;
+      max-height:180px;
+      overflow-y:auto;
+      font-size:13px;
+      box-shadow:0 8px 18px rgba(15,23,42,.12);
+      display:none;
+      z-index:50;
+    }
+    .city-suggestion-item{
+      padding:8px 10px;
+      cursor:pointer;
+    }
+    .city-suggestion-item:hover{background:#fff7f0}
+    .city-suggestions-empty{
+      padding:8px 10px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .terms-box{
+      margin-top:12px;
+      padding:14px 14px;
+      border-radius:14px;
+      background:#fff;
+      border:1px solid var(--border);
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+    }
+    .terms-box input[type="checkbox"]{
+      width:auto;
+      margin-top:2px;
+      accent-color:var(--orange);
+    }
+    .terms-text{
+      font-size:13px;
+      color:var(--text);
+      line-height:1.4;
+    }
+    .terms-text a{
+      color:var(--orange2);
+      text-decoration:none;
+      font-weight:800;
+    }
+    .terms-text a:hover{text-decoration:underline}
+
+    .pw-wrap{position:relative}
+    .pw-wrap input{padding-right:48px}
+    .pw-toggle{
+      position:absolute;
+      right:10px;
+      top:50%;
+      transform:translateY(-50%);
+      width:34px;
+      height:34px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:#fff;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:0;
+    }
+    .pw-toggle:hover{
+      border-color:var(--orange);
+      background:#fffdf8;
+    }
+    .pw-toggle svg{
+      width:18px;
+      height:18px;
+      stroke:#667085;
+    }
+    .pw-toggle.on svg{stroke:var(--orange2)}
+
+    .submit-btn{
+      width:100%;
+      margin-top:18px;
+      padding:15px;
+      border:0;
+      border-radius:14px;
+      background:var(--orange);
+      color:#fff;
+      font-weight:900;
+      font-size:15px;
+      cursor:pointer;
+      box-shadow:0 12px 28px rgba(255,107,0,.22);
+    }
+    .submit-btn:hover{background:var(--orange2)}
+    .submit-btn:disabled{opacity:.65;cursor:not-allowed}
+
+    .links{
+      margin-top:14px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .links a{
+      color:var(--orange2);
+      text-decoration:none;
+      font-weight:800;
+      font-size:14px;
+    }
+    .links a:hover{text-decoration:underline}
+
+    .out{
+      margin-top:14px;
+      padding:12px;
+      border-radius:14px;
+      background:#fafafa;
+      border:1px dashed var(--border);
+      min-height:60px;
+      white-space:pre-wrap;
+      font-size:14px;
+      color:var(--text);
+    }
+
+    .support-box{
+      margin-top:10px;
+      padding:12px 14px;
+      border-radius:12px;
+      background:#fff8f5;
+      border:1px solid #ffd4b8;
+      font-size:13px;
+      color:var(--muted);
+      display:none;
+    }
+    .support-box p{
+      margin:0 0 8px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .support-btn{
+      display:inline-block;
+      padding:9px 14px;
+      border-radius:999px;
+      background:var(--orange);
+      color:#fff;
+      font-weight:800;
+      font-size:13px;
+      text-decoration:none;
+    }
+    .support-btn:hover{
+      background:var(--orange2);
+      text-decoration:none;
+    }
+
+    .note{
+      margin-top:12px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .side-card h3{
+      margin:0 0 10px;
+      font-size:1.02rem;
+      letter-spacing:-.01em;
+    }
+    .summary-row{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      padding:8px 0;
+      border-bottom:1px solid #f0f2f5;
+      font-size:.92rem;
+    }
+    .summary-row:last-child{border-bottom:0}
+    .summary-label{
+      color:var(--muted);
+      font-weight:700;
+    }
+    .summary-value{
+      text-align:right;
+      font-weight:900;
+      color:var(--text);
+    }
+    .summary-price{
+      margin-top:12px;
+      padding:14px;
+      border-radius:14px;
+      background:linear-gradient(135deg,#111827,#1f2937);
+      color:#fff;
+      box-shadow:0 14px 34px rgba(16,24,40,.16);
+    }
+    .summary-price .mini{
+      font-size:.8rem;
+      opacity:.8;
+      font-weight:800;
+    }
+    .summary-price .big{
+      margin-top:4px;
+      font-size:1.5rem;
+      font-weight:1000;
+      letter-spacing:-.02em;
+    }
+    .summary-price .sub{
+      margin-top:4px;
+      font-size:.86rem;
+      color:rgba(255,255,255,.82);
+    }
+
+    .status-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:.5rem;
+      padding:.36rem .78rem;
+      border-radius:999px;
+      background:#fff7f0;
+      border:1px solid rgba(255,107,0,.25);
+      color:#7a4a1a;
+      font-weight:900;
+      font-size:.82rem;
+      margin-bottom:12px;
+    }
+
+    footer{
+      margin-top:18px;
+      padding:34px 0;
+      background:var(--dark);
+      color:#cbd5e1;
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:18px;
+      align-items:start;
+    }
+    .footer-brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .footer-brand .logo{
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.10);
+    }
+    .footer-brand .brand{color:#fff}
+    .footer-brand .brand small{color:rgba(255,255,255,.65)}
+    .footer-links{
+      list-style:none;
+      display:grid;
+      gap:8px;
+      justify-items:start;
+      margin:0;
+      padding:0;
+    }
+    footer a{color:#fff}
+    footer a:hover{color:var(--orange)}
+    .copyright{
+      margin-top:14px;
+      color:rgba(255,255,255,.65);
+      font-size:.9rem;
+    }
+
+    @media (max-width: 1080px){
+      .layout{
+        grid-template-columns:1fr;
+      }
+      .side-card{
+        position:static;
+        top:auto;
+      }
+    }
+
+    @media (max-width: 980px){
+      .hamburger{display:block}
+      nav{flex-wrap:wrap}
+      .nav-right{
+        display:none;
+        width:100%;
+        margin-left:0;
+        flex-direction:column;
+        align-items:flex-start;
+        gap:14px;
+        padding:10px 0 14px 0;
+        border-top:1px solid var(--border);
+      }
+      .nav-right.open{display:flex}
+      .nav-links{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:8px;
+        width:100%;
+      }
+      .nav-links a{
+        padding:8px 4px;
+        border-bottom:0;
+      }
+      .nav-cta{width:100%}
+      .nav-cta .btn{width:100%}
+
+      .hero-grid{
+        grid-template-columns:1fr;
+      }
+      .hero h1{
+        font-size:2.05rem;
+      }
+      .grid{
+        grid-template-columns:1fr;
+      }
+      .service-row{
+        grid-template-columns:1fr;
+        align-items:flex-start;
+      }
+      .services-header{display:none}
+      .service-remove{
+        justify-self:flex-end;
+        margin-top:4px;
+      }
+      .scope-inline{align-items:flex-start}
+      .scope-summary{
+        margin-left:0;
+        margin-top:4px;
+        white-space:normal;
+      }
+      .footer-grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 640px){
+      .container{width:min(94%,1160px)}
+      .hero{padding:38px 0 28px 0}
+      .hero h1{font-size:1.85rem}
+      .card{
+        padding:18px 14px 18px;
+      }
+      .plan-options,.billing-options{
+        gap:10px;
+      }
+      .plan-options label,.billing-options label{
+        width:100%;
+        border-radius:14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <nav aria-label="Hlavní navigace">
+        <div class="nav-left">
+          <a href="index.html" class="logo" aria-label="STAVION domů">
+            <img src="media/stavion_logo.png" alt="STAVION logo">
+          </a>
+          <a href="index.html" class="brand">
+            STAVION.cz
+            <small>Ekosystém pro řízení zakázek</small>
+          </a>
+        </div>
+
+        <button class="hamburger" type="button" aria-label="Otevřít menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+
+        <div class="nav-right" id="mainNav">
+          <ul class="nav-links">
+            <li><a href="index.html#pocitadlo">Počítadlo</a></li>
+            <li><a href="index.html#proc">Proč STAVION</a></li>
+            <li><a href="index.html#partneri">Partneři</a></li>
+            <li><a href="cenik.html">Ceník licencí</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="register_firma.html" class="active">Registrace firmy</a></li>
+          </ul>
+
+          <div class="nav-cta">
+            <a class="btn ghost" href="registrovane_firmy.html">Registrované firmy</a>
+            <a class="btn ghost" href="shanim-remeslnika.html">Poptávky</a>
+            <a class="btn ghost" href="shanim-praci.html">Sháním práci</a>
+            <a class="btn secondary" href="remeslnici.html">Klientská zóna</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="badge"><span class="dot"></span> Založení firmy do systému STAVION</span>
+
+          <h1>
+            Registrace firmy pro <b>ekosystém STAVION</b> a následnou <b>platbu licence</b>.
+          </h1>
+
+          <p>
+            Vyplň údaje firmy, nastav obory a působnost, vyber licenci a pokračuj na platbu.
+            Firma se do systému definitivně založí až po úspěšné úhradě licence.
+          </p>
+
+          <div class="hero-chips">
+            <span class="chip">Nezapisuje se nic před platbou</span>
+            <span class="chip">ARES načtení firmy</span>
+            <span class="chip">Přesměrování na Stripe / platbu</span>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Shrnutí registrace">
+          <div class="hero-card-inner">
+            <div class="hero-card-title">
+              <span>Vybraný plán</span>
+              <small>automaticky z ceníku</small>
+            </div>
+
+            <div class="hero-card-price" id="heroPlanName">Zatím nevybráno</div>
+            <div class="hero-card-sub" id="heroPlanSub">Vyber licenci nebo přijď z ceníku STAVIONu.</div>
+
+            <ul class="hero-card-list">
+              <li>Registrace firmy a správce</li>
+              <li>Výběr oborů a působnosti</li>
+              <li>Uložení do prohlížeče před platbou</li>
+              <li>Přesměrování na platební stránku</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="container">
+      <div class="info-banner">
+        <b>⚠️ Stránka je dlouhodobě ve výstavbě.</b><br>
+        Firma se do systému založí až po úspěšné platbě licence.
+      </div>
+
+      <div class="layout">
+        <div class="card">
+          <h1 class="form-title">Registrace firmy</h1>
+          <p class="section-sub">
+            Vyplň údaje firmy. Do databáze se nic nezapisuje před platbou. Po kliknutí na pokračování se přejde na platební stránku.
+          </p>
+
+          <label for="inviteCode">Pozvánkový / promo kód (volitelné)</label>
+          <input id="inviteCode" type="text" placeholder="např. VIP-TEST-1 nebo sleva6" />
+
+          <div class="grid">
+            <div>
+              <label for="ico">IČO *</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="ico" type="text" placeholder="např. 12345678" />
+                <button type="button" id="aresBtn" class="inline-btn">Načíst z ARESu</button>
+              </div>
+              <div id="aresStatus" class="status-text"></div>
+            </div>
+            <div>
+              <label for="dic">DIČ</label>
+              <input id="dic" type="text" placeholder="např. CZ12345678" />
+            </div>
+          </div>
+
+          <label for="company">Název firmy / jméno *</label>
+          <input id="company" type="text" placeholder="např. STAVION.cz" />
+
+          <div class="grid">
+            <div>
+              <label for="brandName">Obchodní značka (volitelné)</label>
+              <input id="brandName" type="text" placeholder="např. STAVION" />
+            </div>
+            <div>
+              <label for="website">Webové stránky (volitelné)</label>
+              <input id="website" type="url" placeholder="např. https://stavion.cz" />
+            </div>
+          </div>
+
+          <h2>Adresa sídla firmy (dle ARES)</h2>
+          <div class="grid">
+            <div>
+              <label for="seatStreet">Ulice *</label>
+              <input id="seatStreet" type="text" placeholder="např. Ulice" />
+            </div>
+            <div>
+              <label for="seatCp">Číslo popisné *</label>
+              <input id="seatCp" type="text" placeholder="např. 12" />
+            </div>
+          </div>
+
+          <div class="grid">
+            <div>
+              <label for="seatPsc">PSČ *</label>
+              <input id="seatPsc" type="text" placeholder="např. 46001" />
+            </div>
+            <div>
+              <label for="seatCity">Město / obec *</label>
+              <input id="seatCity" type="text" placeholder="např. Liberec" />
+              <div id="seatCitySuggestions" class="city-suggestions"></div>
+            </div>
+          </div>
+
+          <h2>Místo výjezdu</h2>
+          <div class="grid">
+            <div>
+              <label for="city">Město / obec výjezdu *</label>
+              <input id="city" type="text" placeholder="např. Liberec" />
+              <div id="citySuggestions" class="city-suggestions"></div>
+            </div>
+            <div>
+              <label for="cityPsc">PSČ místa výjezdu *</label>
+              <input id="cityPsc" type="text" placeholder="např. 46001" />
+            </div>
+          </div>
+
+          <div class="grid">
+            <div>
+              <label for="phone">Telefon *</label>
+              <input id="phone" type="text" placeholder="+420…" />
+            </div>
+            <div>
+              <label for="contactEmail">Kontaktní e-mail</label>
+              <input id="contactEmail" type="email" placeholder="např. info@firma.cz" />
+            </div>
+          </div>
+
+          <label for="bank">Bankovní účet</label>
+          <input id="bank" type="text" placeholder="123456789/3030" />
+
+          <h2>Řemesla a působnost *</h2>
+          <p class="services-tip">
+            U každého řemesla nastav <b>jeden způsob působnosti</b>:
+            buď <b>celá ČR</b>, nebo <b>konkrétní kraje</b>, nebo <b>okruh v km od místa výjezdu</b>.
+          </p>
+          <p class="services-tip small">
+            Nenašli jste svůj obor v nabídce? Jednoduše ho <b>napište ručně</b>.
+          </p>
+
+          <datalist id="tradesList"></datalist>
+
+          <div class="services-header">
+            <span>Řemeslo / obor</span>
+            <span>Rozsah působnosti</span>
+          </div>
+
+          <div id="services"></div>
+          <button type="button" id="addService" class="service-add-btn">+ Přidat další řemeslo</button>
+
+          <label for="about">Krátké info o firmě</label>
+          <textarea id="about" placeholder="Napiš pár vět o tom, co děláte, jak dlouho jste na trhu, v čem jste jiní…"></textarea>
+
+          <div class="plan-section">
+            <h2 style="margin-top:0;font-size:18px;">Licencování STAVION.cz *</h2>
+            <p>
+              Po registraci se přejde na platbu. Firma se do systému založí až po úspěšné platbě.
+            </p>
+
+            <label style="margin-top:10px;margin-bottom:6px;">Licenční plán *</label>
+            <div class="plan-options">
+              <label><input type="radio" name="licensePlan" value="founder"> Founder</label>
+              <label><input type="radio" name="licensePlan" value="preorder"> Pre-order</label>
+              <label><input type="radio" name="licensePlan" value="basic"> BASIC</label>
+              <label><input type="radio" name="licensePlan" value="full"> FULL</label>
+            </div>
+
+            <label id="billingLabel" style="margin-top:12px;margin-bottom:6px;">Frekvence platby *</label>
+            <div class="billing-options" id="billingOptions">
+              <label><input type="radio" name="billingInterval" value="monthly"> Měsíčně</label>
+              <label><input type="radio" name="billingInterval" value="yearly"> Ročně</label>
+            </div>
+
+            <div id="pricingBox" class="pricing-box">
+              <div id="pricingValue" class="big">Vyber plán</div>
+              <div id="pricingNote" class="small">Po výběru plánu a frekvence se zde zobrazí cena licence.</div>
+            </div>
+
+            <div class="inline-help" id="billingHelp">
+              Ceny:
+              Founder 6 050 Kč / rok · Pre-order 14 520 Kč / rok · BASIC 2 420 Kč / měsíc nebo 24 200 Kč / rok · FULL 3 812 Kč / měsíc nebo 38 115 Kč / rok
+            </div>
+          </div>
+
+          <hr>
+
+          <h2 style="font-size:1.25rem;margin-top:0;">Účet správce firmy</h2>
+
+          <label for="ownerName">Jméno správce *</label>
+          <input id="ownerName" type="text" placeholder="např. Tomáš Karel" />
+
+          <label for="ownerEmail">Přihlašovací e-mail *</label>
+          <input id="ownerEmail" type="email" autocomplete="email" placeholder="např. majitel@firma.cz" />
+
+          <label for="password">Heslo (min. 8 znaků) *</label>
+          <div class="pw-wrap">
+            <input id="password" type="password" autocomplete="new-password" />
+            <button type="button" class="pw-toggle" data-target="password" aria-label="Zobrazit heslo">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <label for="password2">Heslo znovu *</label>
+          <div class="pw-wrap">
+            <input id="password2" type="password" autocomplete="new-password" />
+            <button type="button" class="pw-toggle" data-target="password2" aria-label="Zobrazit heslo znovu">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <div class="terms-box">
+            <input id="termsAgree" type="checkbox" />
+            <div class="terms-text">
+              Souhlasím s <a href="obchodni_podminky.html" target="_blank" rel="noopener">obchodními podmínkami</a> (povinné).
+              <div style="margin-top:4px;font-size:12px;color:var(--muted);">
+                Bez souhlasu nelze pokračovat.
+              </div>
+            </div>
+          </div>
+
+          <button id="btn" class="submit-btn">Pokračovat na platbu</button>
+
+          <div class="links">
+            <a href="login.html">Zpět na přihlášení</a>
+          </div>
+
+          <div id="out" class="out"></div>
+
+          <div id="supportBox" class="support-box">
+            <p>
+              Pokud je problém s registrací nebo je hláška chybná,
+              napište na podporu. Přiložte krátký popis a ideálně screenshot.
+            </p>
+            <a class="support-btn" href="mailto:podpora@stavion.cz?subject=Probl%C3%A9m%20s%20registrac%C3%AD%20firmy">
+              Napsat na podpora@stavion.cz
+            </a>
+          </div>
+
+          <div class="note">
+            Položky označené * jsou povinné.<br><br>
+            <b>Firma, IČO ani účet se nikam nezapisují před platbou.</b><br>
+            Nejprve se uloží pouze do prohlížeče a až poté se pokračuje na Stripe / platební stránku.
+          </div>
+        </div>
+
+        <aside class="side-card">
+          <span class="status-pill">Shrnutí registrace</span>
+          <h3>Aktuální výběr</h3>
+
+          <div class="summary-row">
+            <div class="summary-label">Plán</div>
+            <div class="summary-value" id="summaryPlan">Nevybráno</div>
+          </div>
+
+          <div class="summary-row">
+            <div class="summary-label">Frekvence</div>
+            <div class="summary-value" id="summaryInterval">Nevybráno</div>
+          </div>
+
+          <div class="summary-row">
+            <div class="summary-label">Founder období</div>
+            <div class="summary-value" id="summaryHalfYears">—</div>
+          </div>
+
+          <div class="summary-row">
+            <div class="summary-label">IČO</div>
+            <div class="summary-value" id="summaryIco">—</div>
+          </div>
+
+          <div class="summary-row">
+            <div class="summary-label">Firma</div>
+            <div class="summary-value" id="summaryCompany">—</div>
+          </div>
+
+          <div class="summary-price">
+            <div class="mini">Cena licence</div>
+            <div class="big" id="summaryPriceBig">Vyber plán</div>
+            <div class="sub" id="summaryPriceSub">Po výběru plánu se zde zobrazí cena.</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <div class="logo" aria-hidden="true">
+              <img src="media/stavion_logo.png" alt="">
+            </div>
+            <div class="brand">
+              STAVION.cz
+              <small>Ekosystém pro zakázky, dokumenty a řízení firmy</small>
+            </div>
+          </div>
+          <div style="color:rgba(255,255,255,.70); max-width:720px;">
+            Registrace firmy do STAVIONu probíhá přes formulář a následnou platbu licence. Firma se aktivuje až po úspěšné úhradě.
+          </div>
+          <div class="copyright">© <span id="y"></span> STAVION.cz</div>
+        </div>
+
+        <div>
+          <ul class="footer-links" aria-label="Odkazy">
+            <li><a href="index.html">Hlavní stránka</a></li>
+            <li><a href="cenik.html">Ceník licencí</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="login.html">Přihlášení</a></li>
+            <li><a href="remeslnici.html">Klientská zóna</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    const burger = document.querySelector('.hamburger');
+    const navRight = document.querySelector('.nav-right');
+
+    burger.addEventListener('click', () => {
+      const opened = navRight.classList.toggle('open');
+      burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
+    });
+
+    navRight.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.matchMedia('(max-width: 980px)').matches) {
+          navRight.classList.remove('open');
+          burger.setAttribute('aria-expanded','false');
+        }
+      });
+    });
+
+    const out = document.getElementById("out");
+    const btn = document.getElementById("btn");
+    const servicesContainer = document.getElementById("services");
+    const addServiceBtn = document.getElementById("addService");
+    const tradesListEl = document.getElementById("tradesList");
+    const supportBox = document.getElementById("supportBox");
+    const termsAgreeEl = document.getElementById("termsAgree");
+
+    const pricingValue = document.getElementById("pricingValue");
+    const pricingNote = document.getElementById("pricingNote");
+
+    const heroPlanName = document.getElementById("heroPlanName");
+    const heroPlanSub = document.getElementById("heroPlanSub");
+
+    const summaryPlan = document.getElementById("summaryPlan");
+    const summaryInterval = document.getElementById("summaryInterval");
+    const summaryHalfYears = document.getElementById("summaryHalfYears");
+    const summaryIco = document.getElementById("summaryIco");
+    const summaryCompany = document.getElementById("summaryCompany");
+    const summaryPriceBig = document.getElementById("summaryPriceBig");
+    const summaryPriceSub = document.getElementById("summaryPriceSub");
+
+    let founderHalfYears = 1;
+
+    function setMsg(msg){
+      out.textContent = msg || "";
+      if (supportBox) supportBox.style.display = "none";
+    }
+
+    function setError(msg){
+      out.textContent = msg || "";
+      if (supportBox) supportBox.style.display = msg ? "block" : "none";
+    }
+
+    function slugify(text){
+      return String(text || "").toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+        .replace(/[^a-z0-9]+/g,"_")
+        .replace(/^_+|_+$/g,"")
+        .slice(0,24);
+    }
+
+    function makePendingId(){
+      return "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8);
+    }
+
+    function wirePwToggles(){
+      document.querySelectorAll(".pw-toggle").forEach(b => {
+        b.addEventListener("click", () => {
+          const id = b.getAttribute("data-target");
+          const input = document.getElementById(id);
+          if(!input) return;
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          b.classList.toggle("on", show);
+        });
+      });
+    }
+    wirePwToggles();
+
+    const DEFAULT_TRADES = [
+      "Kompletní stavební práce – dům na klíč",
+      "Hrubá stavba",
+      "Zednické práce",
+      "Sádrokartonářské práce",
+      "Fasády a zateplení",
+      "Podlahářské práce",
+      "Anhydritové potěry",
+      "Betonové podlahy",
+      "Obkladačské práce",
+      "Rekonstrukce bytů",
+      "Rekonstrukce domů",
+      "Rekonstrukce koupelen",
+      "Malířské a lakýrnické práce",
+      "Elektroinstalace",
+      "Revize elektro",
+      "Instalatér",
+      "Voda – topení – plyn",
+      "Montáž tepelných čerpadel",
+      "Montáž klimatizací",
+      "Tesařské práce",
+      "Pokrývačské práce",
+      "Klempířské práce",
+      "Montáž oken a dveří",
+      "Truhlářské práce",
+      "Zámečnické práce",
+      "Svářečské práce",
+      "Výkopové a zemní práce",
+      "Demoliční práce",
+      "Stavební dozor / technický dozor investora",
+      "Projektant – pozemní stavby",
+      "Geodetické práce",
+      "Instalace fotovoltaiky",
+      "Úklid staveb po realizaci"
+    ];
+
+    function renderTradesDatalist(){
+      tradesListEl.innerHTML = "";
+      DEFAULT_TRADES.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        tradesListEl.appendChild(opt);
+      });
+    }
+    renderTradesDatalist();
+
+    const CZECH_REGIONS = [
+      "Hlavní město Praha","Středočeský kraj","Jihočeský kraj","Plzeňský kraj","Karlovarský kraj","Ústecký kraj",
+      "Liberecký kraj","Královéhradecký kraj","Pardubický kraj","Kraj Vysočina","Jihomoravský kraj","Olomoucký kraj",
+      "Zlínský kraj","Moravskoslezský kraj"
+    ];
+
+    function createRegionsList(){
+      const wrap = document.createElement("div");
+      wrap.className = "regionsList";
+      CZECH_REGIONS.forEach(r => {
+        const lbl = document.createElement("label");
+        const cb  = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = r;
+        cb.className = "regionOption";
+        lbl.appendChild(cb);
+        lbl.appendChild(document.createTextNode(r));
+        wrap.appendChild(lbl);
+      });
+      return wrap;
+    }
+
+    function createServiceRow(fieldValue = ""){
+      const row = document.createElement("div");
+      row.className = "service-row";
+
+      const fieldInput = document.createElement("input");
+      fieldInput.type = "text";
+      fieldInput.className = "serviceField";
+      fieldInput.placeholder = "začni psát název řemesla…";
+      fieldInput.value = fieldValue;
+      fieldInput.setAttribute("list","tradesList");
+
+      const scopeDiv = document.createElement("div");
+      scopeDiv.className = "service-scope";
+
+      const inline = document.createElement("div");
+      inline.className = "scope-inline";
+
+      const countryLabel = document.createElement("label");
+      countryLabel.className = "inline-label";
+      const countryCheckbox = document.createElement("input");
+      countryCheckbox.type = "checkbox";
+      countryCheckbox.className = "scopeCountry";
+      countryLabel.appendChild(countryCheckbox);
+      countryLabel.appendChild(document.createTextNode("celá ČR"));
+
+      const regionsBlock = document.createElement("div");
+      regionsBlock.className = "scope-block";
+      const regionsTitle = document.createElement("span");
+      regionsTitle.textContent = "kraje:";
+      const regionsBtn = document.createElement("button");
+      regionsBtn.type = "button";
+      regionsBtn.className = "regionsBtn";
+      regionsBtn.textContent = "Vybrat kraje";
+      const regionsList = createRegionsList();
+      regionsBlock.appendChild(regionsTitle);
+      regionsBlock.appendChild(regionsBtn);
+      regionsBlock.appendChild(regionsList);
+
+      regionsBtn.onclick = (e) => {
+        e.stopPropagation();
+        regionsBlock.classList.toggle("open");
+      };
+
+      const radiusBlock = document.createElement("div");
+      radiusBlock.className = "scope-block";
+      const radiusTitle = document.createElement("span");
+      radiusTitle.textContent = "okruh (km):";
+      const radiusInput = document.createElement("input");
+      radiusInput.type = "number";
+      radiusInput.min = "0";
+      radiusInput.placeholder = "např. 50";
+      radiusInput.className = "scopeRadius";
+      radiusBlock.appendChild(radiusTitle);
+      radiusBlock.appendChild(radiusInput);
+
+      const summarySpan = document.createElement("span");
+      summarySpan.className = "scope-summary error";
+      summarySpan.textContent = "Vyber rozsah působnosti";
+
+      inline.appendChild(countryLabel);
+      inline.appendChild(regionsBlock);
+      inline.appendChild(radiusBlock);
+      inline.appendChild(summarySpan);
+      scopeDiv.appendChild(inline);
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "service-remove";
+      removeBtn.innerHTML = "&times;";
+      removeBtn.title = "Odstranit řádek";
+      removeBtn.onclick = () => {
+        if (servicesContainer.children.length > 1){
+          row.remove();
+        } else {
+          fieldInput.value = "";
+          countryCheckbox.checked = false;
+          regionsList.querySelectorAll("input[type='checkbox']").forEach(c => c.checked = false);
+          radiusInput.value = "";
+          updateSummary();
+        }
+      };
+
+      row.appendChild(fieldInput);
+      row.appendChild(scopeDiv);
+      row.appendChild(removeBtn);
+      servicesContainer.appendChild(row);
+
+      function updateSummary(){
+        const regions = Array.from(regionsList.querySelectorAll("input[type='checkbox']:checked")).map(c => c.value);
+        const radiusRaw = radiusInput.value.trim();
+        const radiusKm = radiusRaw ? Number(radiusRaw) : null;
+
+        let scopeMode = null;
+        if (countryCheckbox.checked) scopeMode = "country";
+        else if (regions.length > 0) scopeMode = "regions";
+        else if (radiusKm && !Number.isNaN(radiusKm) && radiusKm > 0) scopeMode = "radius";
+
+        summarySpan.classList.remove("error","ok");
+
+        if (!scopeMode){
+          summarySpan.textContent = "Vyber rozsah působnosti";
+          summarySpan.classList.add("error");
+        } else if (scopeMode === "country"){
+          summarySpan.textContent = "Působnost: celá ČR";
+          summarySpan.classList.add("ok");
+        } else if (scopeMode === "regions"){
+          summarySpan.textContent = "Kraje: " + regions.join(", ");
+          summarySpan.classList.add("ok");
+        } else if (scopeMode === "radius"){
+          const cityInput = document.getElementById("city");
+          const city = cityInput ? cityInput.value.trim() : "";
+          summarySpan.textContent = city ? ("Okruh " + radiusKm + " km od " + city) : ("Okruh " + radiusKm + " km od místa výjezdu");
+          summarySpan.classList.add("ok");
+        }
+      }
+
+      countryCheckbox.addEventListener("change", updateSummary);
+      regionsList.addEventListener("change", updateSummary);
+      radiusInput.addEventListener("input", updateSummary);
+
+      const cityInputGlobal = document.getElementById("city");
+      if(cityInputGlobal) cityInputGlobal.addEventListener("input", updateSummary);
+
+      updateSummary();
+      return row;
+    }
+
+    createServiceRow();
+
+    addServiceBtn.onclick = () => {
+      createServiceRow();
+    };
+
+    document.addEventListener("click", (e) => {
+      document.querySelectorAll(".scope-block.open").forEach(block => {
+        if(!block.contains(e.target)) block.classList.remove("open");
+      });
+    });
+
+    async function loadFromAres(){
+      const icoInput = document.getElementById("ico");
+      const dicInput = document.getElementById("dic");
+      const aresStatus = document.getElementById("aresStatus");
+
+      const rawIco = icoInput.value.replace(/\D+/g, "");
+      if(!rawIco){
+        aresStatus.textContent = "Zadej IČO.";
+        aresStatus.style.color = "#d92d20";
+        return;
+      }
+
+      try{
+        aresStatus.textContent = "Načítám údaje z ARESu…";
+        aresStatus.style.color = "#667085";
+
+        const resp = await fetch("/ares_proxy.php?ico=" + encodeURIComponent(rawIco), { cache: "no-store" });
+        const data = await resp.json();
+
+        if(!resp.ok || !data || data.ok !== true){
+          aresStatus.textContent = "Firma nebyla v ARESu nalezena.";
+          aresStatus.style.color = "#d92d20";
+          return;
+        }
+
+        const rec = data?.ares?.odpovedi?.[0]?.zaznamy?.[0] || data?.ares || data || {};
+        const sidlo = rec.sidlo || rec.adresaSidla || rec.adresa || {};
+
+        document.getElementById("company").value = rec.obchodniJmeno || rec.name || rec.nazev || "";
+        dicInput.value = rec.dic || rec.dicDPH || "";
+
+        document.getElementById("seatStreet").value = sidlo.nazevUlice || sidlo.ulice || "";
+        document.getElementById("seatCp").value = sidlo.cisloDomovni || sidlo.cisloPopisne || "";
+        document.getElementById("seatPsc").value = sidlo.psc || sidlo.postCode || sidlo.zip || "";
+        document.getElementById("seatCity").value = sidlo.nazevObce || sidlo.obec || sidlo.city || "";
+
+        document.getElementById("city").value = sidlo.nazevObce || sidlo.obec || sidlo.city || "";
+        document.getElementById("cityPsc").value = sidlo.psc || sidlo.postCode || sidlo.zip || "";
+
+        icoInput.value = rawIco;
+        updateSideSummary();
+
+        aresStatus.textContent = "Údaje z ARESu byly načteny.";
+        aresStatus.style.color = "#12b76a";
+      }catch(e){
+        console.error(e);
+        aresStatus.textContent = "Nepodařilo se načíst ARES.";
+        aresStatus.style.color = "#d92d20";
+      }
+    }
+
+    document.getElementById("aresBtn").addEventListener("click", loadFromAres);
+
+    function getSelectedPlan(){
+      const planEl = document.querySelector('input[name="licensePlan"]:checked');
+      return planEl ? planEl.value : "";
+    }
+
+    function getSelectedInterval(){
+      const intervalEl = document.querySelector('input[name="billingInterval"]:checked');
+      return intervalEl ? intervalEl.value : "";
+    }
+
+    function getPlanLabel(plan){
+      if(plan === "founder") return "Founder";
+      if(plan === "preorder") return "Pre-order";
+      if(plan === "basic") return "BASIC";
+      if(plan === "full") return "FULL";
+      return "Nevybráno";
+    }
+
+    function getIntervalLabel(interval, plan){
+      if(plan === "founder" || plan === "preorder") return "Ročně";
+      if(interval === "monthly") return "Měsíčně";
+      if(interval === "yearly") return "Ročně";
+      return "Nevybráno";
+    }
+
+    function getPricingData(plan, interval){
+      if(plan === "founder"){
+        const total = founderHalfYears * 6050;
+        const years = founderHalfYears * 0.5;
+        return {
+          big: total.toLocaleString("cs-CZ") + " Kč",
+          note: "Founder licence • " + String(years).replace(".", ",") + " roku/let • " + founderHalfYears + " pololetí",
+          hero: "Founder",
+          heroSub: "Zaváděcí licence • " + String(years).replace(".", ",") + " roku/let • " + total.toLocaleString("cs-CZ") + " Kč"
+        };
+      }
+
+      if(plan === "preorder"){
+        return {
+          big: "14 520 Kč / rok",
+          note: "Pre-order licence – roční cena.",
+          hero: "Pre-order",
+          heroSub: "Dlouhodobý režim • 14 520 Kč / rok"
+        };
+      }
+
+      if(plan === "basic" && interval === "monthly"){
+        return {
+          big: "2 420 Kč / měsíc",
+          note: "BASIC licence – měsíční platba.",
+          hero: "BASIC",
+          heroSub: "Standardní tarif • 2 420 Kč / měsíc"
+        };
+      }
+
+      if(plan === "basic" && interval === "yearly"){
+        return {
+          big: "24 200 Kč / rok",
+          note: "BASIC licence – roční platba.",
+          hero: "BASIC",
+          heroSub: "Standardní tarif • 24 200 Kč / rok"
+        };
+      }
+
+      if(plan === "full" && interval === "monthly"){
+        return {
+          big: "3 812 Kč / měsíc",
+          note: "FULL licence – měsíční platba.",
+          hero: "FULL",
+          heroSub: "Plný tarif • 3 812 Kč / měsíc"
+        };
+      }
+
+      if(plan === "full" && interval === "yearly"){
+        return {
+          big: "38 115 Kč / rok",
+          note: "FULL licence – roční platba.",
+          hero: "FULL",
+          heroSub: "Plný tarif • 38 115 Kč / rok"
+        };
+      }
+
+      return {
+        big: "Vyber plán",
+        note: "Po výběru plánu a frekvence se zde zobrazí cena licence.",
+        hero: "Zatím nevybráno",
+        heroSub: "Vyber licenci nebo přijď z ceníku STAVIONu."
+      };
+    }
+
+    function updatePricing(){
+      const plan = getSelectedPlan();
+      const interval = getSelectedInterval();
+      const data = getPricingData(plan, interval);
+
+      pricingValue.textContent = data.big;
+      pricingNote.textContent = data.note;
+
+      heroPlanName.textContent = data.hero;
+      heroPlanSub.textContent = data.heroSub;
+
+      summaryPriceBig.textContent = data.big;
+      summaryPriceSub.textContent = data.note;
+
+      updateSideSummary();
+    }
+
+    function applyBillingRules(){
+      const plan = getSelectedPlan();
+
+      const monthly = document.querySelector('input[name="billingInterval"][value="monthly"]');
+      const yearly  = document.querySelector('input[name="billingInterval"][value="yearly"]');
+
+      if(monthly){ monthly.disabled = false; }
+      if(yearly){ yearly.disabled = false; }
+
+      if(plan === "founder" || plan === "preorder"){
+        if(monthly){
+          monthly.checked = false;
+          monthly.disabled = true;
+        }
+        if(yearly){
+          yearly.checked = true;
+          yearly.disabled = false;
+        }
+      }
+
+      if((plan === "basic" || plan === "full") && !getSelectedInterval()){
+        if(monthly) monthly.checked = true;
+      }
+
+      updatePricing();
+    }
+
+    function updateSideSummary(){
+      const plan = getSelectedPlan();
+      const interval = getSelectedInterval();
+
+      summaryPlan.textContent = getPlanLabel(plan);
+      summaryInterval.textContent = getIntervalLabel(interval, plan);
+      summaryHalfYears.textContent = plan === "founder" ? (founderHalfYears + " × 6 měsíců") : "—";
+      summaryIco.textContent = document.getElementById("ico").value.trim() || "—";
+      summaryCompany.textContent = document.getElementById("company").value.trim() || "—";
+    }
+
+    document.querySelectorAll('input[name="licensePlan"]').forEach(el => {
+      el.addEventListener("change", applyBillingRules);
+    });
+
+    document.querySelectorAll('input[name="billingInterval"]').forEach(el => {
+      el.addEventListener("change", updatePricing);
+    });
+
+    document.getElementById("ico").addEventListener("input", updateSideSummary);
+    document.getElementById("company").addEventListener("input", updateSideSummary);
+
+    function prefillPlanFromUrl(){
+      const params = new URLSearchParams(window.location.search);
+      const plan = (params.get("plan") || "").trim().toLowerCase();
+      const halfYearsRaw = parseInt(params.get("halfYears") || "1", 10);
+
+      if(!Number.isNaN(halfYearsRaw) && halfYearsRaw >= 1 && halfYearsRaw <= 10){
+        founderHalfYears = halfYearsRaw;
+      }
+
+      if(plan === "founder"){
+        const radio = document.querySelector('input[name="licensePlan"][value="founder"]');
+        if(radio) radio.checked = true;
+      } else if(plan === "preorder"){
+        const radio = document.querySelector('input[name="licensePlan"][value="preorder"]');
+        if(radio) radio.checked = true;
+      } else if(plan === "basic-monthly"){
+        const radio = document.querySelector('input[name="licensePlan"][value="basic"]');
+        const interval = document.querySelector('input[name="billingInterval"][value="monthly"]');
+        if(radio) radio.checked = true;
+        if(interval) interval.checked = true;
+      } else if(plan === "basic-yearly"){
+        const radio = document.querySelector('input[name="licensePlan"][value="basic"]');
+        const interval = document.querySelector('input[name="billingInterval"][value="yearly"]');
+        if(radio) radio.checked = true;
+        if(interval) interval.checked = true;
+      } else if(plan === "full-monthly"){
+        const radio = document.querySelector('input[name="licensePlan"][value="full"]');
+        const interval = document.querySelector('input[name="billingInterval"][value="monthly"]');
+        if(radio) radio.checked = true;
+        if(interval) interval.checked = true;
+      } else if(plan === "full-yearly"){
+        const radio = document.querySelector('input[name="licensePlan"][value="full"]');
+        const interval = document.querySelector('input[name="billingInterval"][value="yearly"]');
+        if(radio) radio.checked = true;
+        if(interval) interval.checked = true;
+      }
+    }
+
+    prefillPlanFromUrl();
+    applyBillingRules();
+    updateSideSummary();
+
+    btn.onclick = async () => {
+      setMsg("");
+      btn.disabled = true;
+
+      const company      = document.getElementById("company").value.trim();
+      const ico          = document.getElementById("ico").value.trim().replace(/\D+/g,"");
+      const dic          = document.getElementById("dic").value.trim();
+      const brandName    = document.getElementById("brandName").value.trim();
+      const websiteRaw   = document.getElementById("website").value.trim();
+      const website      = websiteRaw ? (websiteRaw.startsWith("http://") || websiteRaw.startsWith("https://") ? websiteRaw : ("https://" + websiteRaw)) : "";
+
+      const seatStreet   = document.getElementById("seatStreet").value.trim();
+      const seatCp       = document.getElementById("seatCp").value.trim();
+      const seatPsc      = document.getElementById("seatPsc").value.trim();
+      const seatCity     = document.getElementById("seatCity").value.trim();
+
+      const city         = document.getElementById("city").value.trim();
+      const cityPsc      = document.getElementById("cityPsc").value.trim();
+
+      const phone        = document.getElementById("phone").value.trim();
+      const contactEmail = document.getElementById("contactEmail").value.trim().toLowerCase();
+      const bank         = document.getElementById("bank").value.trim();
+      const about        = document.getElementById("about").value.trim();
+
+      const ownerName    = document.getElementById("ownerName").value.trim();
+      const ownerEmail   = document.getElementById("ownerEmail").value.trim().toLowerCase();
+      const password     = document.getElementById("password").value;
+      const password2    = document.getElementById("password2").value;
+
+      const inviteCodeRaw = document.getElementById("inviteCode").value.trim();
+
+      const selectedLicensePlan = getSelectedPlan();
+      let billingInterval = getSelectedInterval();
+
+      if(selectedLicensePlan === "founder" || selectedLicensePlan === "preorder"){
+        billingInterval = "yearly";
+      }
+
+      const missing = [];
+      if(!company) missing.push("Název firmy / jméno");
+      if(!ico) missing.push("IČO");
+      if(!seatStreet || !seatCp || !seatPsc || !seatCity) missing.push("Adresa sídla firmy");
+      if(!city) missing.push("Město / obec výjezdu");
+      if(!cityPsc) missing.push("PSČ místa výjezdu");
+      if(!phone) missing.push("Telefon");
+      if(!ownerName) missing.push("Jméno správce");
+      if(!ownerEmail) missing.push("E-mail");
+      if(!password) missing.push("Heslo");
+      if(!password2) missing.push("Heslo znovu");
+      if(!selectedLicensePlan) missing.push("Licenční plán");
+      if(!billingInterval) missing.push("Frekvence platby");
+      if(!termsAgreeEl || !termsAgreeEl.checked) missing.push("Souhlas s obchodními podmínkami");
+
+      if(missing.length > 0){
+        setError("Vyplň prosím všechny povinné údaje:\n- " + missing.join("\n- "));
+        btn.disabled = false;
+        return;
+      }
+
+      if(password.length < 8){
+        setError("Heslo musí mít alespoň 8 znaků.");
+        btn.disabled = false;
+        return;
+      }
+
+      if(password !== password2){
+        setError("Hesla se neshodují.");
+        btn.disabled = false;
+        return;
+      }
+
+      const services = [];
+      const missingScopeFor = [];
+
+      servicesContainer.querySelectorAll(".service-row").forEach(row => {
+        const field = row.querySelector(".serviceField").value.trim();
+        if (!field) return;
+
+        const country = row.querySelector(".scopeCountry").checked;
+        const regionsList = row.querySelector(".regionsList");
+        const radiusInput = row.querySelector(".scopeRadius");
+        const regions = Array.from(regionsList.querySelectorAll("input[type='checkbox']:checked")).map(c => c.value);
+
+        const radiusRaw = radiusInput.value.trim();
+        const radiusKm = radiusRaw ? Number(radiusRaw) : null;
+
+        let scopeMode = null;
+        if (country) scopeMode = "country";
+        else if (regions.length > 0) scopeMode = "regions";
+        else if (radiusKm && !Number.isNaN(radiusKm) && radiusKm > 0) scopeMode = "radius";
+
+        if (!scopeMode) missingScopeFor.push(field);
+
+        services.push({
+          field,
+          scopeMode,
+          wholeCountry: country,
+          regions,
+          radiusKm
+        });
+      });
+
+      if (services.length === 0){
+        setError("Zadej alespoň jedno řemeslo a nastav u něj rozsah působnosti.");
+        btn.disabled = false;
+        return;
+      }
+
+      if (missingScopeFor.length > 0){
+        setError("U těchto řemesel není nastaven rozsah působnosti:\n- " + missingScopeFor.join("\n- "));
+        btn.disabled = false;
+        return;
+      }
+
+      try{
+        const pendingId = makePendingId();
+        const orgId = slugify(company) || ("firma_" + Date.now().toString(36));
+        const inviteCode = inviteCodeRaw || null;
+
+        const pendingPayload = {
+          pendingId,
+          orgId,
+          company: {
+            name: company,
+            ico,
+            dic,
+            brandName,
+            website,
+            phone,
+            contactEmail,
+            bank,
+            about,
+            seat: {
+              seatStreet,
+              seatCp,
+              seatPsc,
+              seatCity,
+              seatAddress: `${seatStreet} ${seatCp}, ${seatPsc} ${seatCity}`
+            },
+            departure: {
+              city,
+              zip: cityPsc
+            },
+            services
+          },
+          owner: {
+            name: ownerName,
+            email: ownerEmail,
+            password
+          },
+          license: {
+            plan: selectedLicensePlan,
+            interval: billingInterval,
+            founderHalfYears: selectedLicensePlan === "founder" ? founderHalfYears : null
+          },
+          invite: inviteCode ? { code: inviteCode } : null,
+          createdAtMs: Date.now()
+        };
+
+        localStorage.setItem("stavion_pending_registration_" + pendingId, JSON.stringify(pendingPayload));
+        setMsg("Přesměrovávám na platbu…");
+
+        window.location.href = "register.html";
+      }catch(err){
+        console.error(err);
+        setError("Nepodařilo se připravit registraci pro platbu.");
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

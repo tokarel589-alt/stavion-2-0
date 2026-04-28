@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>STAVION – Protokol skladby izolantu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- PDF knihovny -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #05070a;
+      --bg-card: #0c1115;
+      --bg-input: #111821;
+      --border-soft: #222a35;
+      --text-main: #f5f5f5;
+      --text-muted: #8c96a5;
+      --accent: #ff7a00;
+      --accent-soft: rgba(255, 122, 0, 0.15);
+      --danger: #e53935;
+      --success: #17c964;
+      --radius-card: 16px;
+      --radius-input: 10px;
+      --shadow-card: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: radial-gradient(circle at top left, #222 0, #05070a 55%, #000 100%);
+      color: var(--text-main);
+    }
+
+    @media (min-width: 960px) {
+      body { padding: 24px 32px; }
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto 40px auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    header img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 18px;
+      background: radial-gradient(circle at 20% 20%, rgba(255,122,0,0.28), transparent 55%);
+      padding: 6px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+    }
+
+    header p {
+      margin: 4px 0 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(255,122,0,0.12) 0, #080d13 35%, #05070a 100%);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-soft);
+      padding: 16px 16px 20px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 960px) {
+      .card { padding: 20px 20px 24px 20px; }
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .card-subtitle {
+      margin: 0 0 16px 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 8px 12px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] { -moz-appearance: textfield; }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(255, 122, 0, 0.6);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .row > * { flex: 1 1 180px; }
+
+    .btn {
+      border-radius: 999px;
+      padding: 7px 14px;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.18s ease, transform 0.1s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #000;
+      box-shadow: 0 10px 25px rgba(255, 122, 0, 0.35);
+    }
+
+    .btn-accent:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 32px rgba(255, 122, 0, 0.5);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-xs {
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+    }
+
+    .btn-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+    }
+
+    .floor {
+      margin-top: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: linear-gradient(135deg, rgba(255,122,0,0.05), rgba(10,16,22,0.98));
+      padding: 10px;
+    }
+
+    .floor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .floor-name-input {
+      background: transparent;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #ffffff;
+      padding: 0;
+      outline: none;
+      min-width: 120px;
+    }
+
+    .floor-name-input:focus { border-bottom: 1px solid var(--accent); }
+
+    .floor-sand-info {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .floor-summary-line {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin: 6px 0 0 0;
+    }
+
+    .rooms-header {
+      display: grid;
+      grid-template-columns: 1.1fr 0.6fr 1fr 0.6fr 0.6fr 0.6fr 0.5fr 0.7fr 0.9fr 0.3fr;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .room-row {
+      display: grid;
+      grid-template-columns: 1.1fr 0.6fr 1fr 0.6fr 0.6fr 0.6fr 0.5fr 0.7fr 0.9fr 0.3fr;
+      gap: 6px;
+      padding: 5px 0;
+      align-items: flex-start;
+    }
+
+    .room-row input,
+    .room-row select {
+      padding: 5px 7px;
+      font-size: 0.8rem;
+    }
+
+    .room-row span { font-size: 0.78rem; }
+
+    @media (max-width: 960px) {
+      .rooms-header { display: none; }
+      .room-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--border-soft);
+      }
+      .room-row > div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .room-label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+      }
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(23, 201, 100, 0.1);
+      color: var(--success);
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    .pill-warn {
+      background: rgba(229, 57, 53, 0.08);
+      color: var(--danger);
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 4px;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      border: 1px solid var(--border-soft);
+      padding: 4px 6px;
+      text-align: right;
+    }
+
+    .summary-table th:first-child,
+    .summary-table td:first-child {
+      text-align: left;
+    }
+
+    .summary-table th {
+      background: rgba(255,122,0,0.18);
+      color: #f0f0f0;
+    }
+
+    .summary-table tfoot td {
+      font-weight: 600;
+      border-top: 2px solid var(--border-soft);
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .logo-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .logo-preview {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #0b1018;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .logo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .measure-points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .measure-points input {
+      width: 68px;
+      text-align: right;
+    }
+
+    .footer-note {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-note img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <div class="page" id="app">
+
+    <header>
+      <img src="/media/stavion_logo.png" alt="STAVION logo" />
+      <div>
+        <h1>STAVION – Protokol skladby izolantu</h1>
+        <p>Protokol zaměření podlah • výpočet EPS dle skutečných výšek a ploch</p>
+      </div>
+      <div class="badge">
+        <span>skladba izolantu</span>
+      </div>
+    </header>
+
+    <!-- 1. Údaje -->
+    <div class="card">
+      <h2>1. Údaje o zaměřovateli a akci</h2>
+      <p class="card-subtitle">Identifikace akce, místa realizace a osoby, která provádí zaměření.</p>
+
+      <div class="grid grid-2">
+        <div>
+          <label for="zamerovatel">Zaměřovatel</label>
+          <input type="text" id="zamerovatel" placeholder="Jméno a příjmení" />
+        </div>
+        <div>
+          <label for="firma">Firma / IČO</label>
+          <input type="text" id="firma" placeholder="STAVION.cz / IČO" />
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:8px;">
+        <div>
+          <label for="akce">Název akce</label>
+          <input type="text" id="akce" placeholder="Např. RD Novákovi – podlahy" />
+        </div>
+        <div>
+          <label for="misto">Místo realizace</label>
+          <input type="text" id="misto" placeholder="Ulice, město" />
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:8px;">
+        <div>
+          <label for="stavba">Specifikace stavby (volitelné)</label>
+          <input type="text" id="stavba" placeholder="Např. novostavba RD, rekonstrukce byt 3+kk..." />
+        </div>
+        <div>
+          <label for="datum">Datum zaměření</label>
+          <input type="date" id="datum" />
+        </div>
+      </div>
+
+      <div class="logo-upload-row">
+        <div>
+          <label for="logoZamerovatele">Logo zhotovitele (razítko)</label>
+          <input type="file" id="logoZamerovatele" accept="image/*" onchange="handleSurveyLogoUpload(event)" />
+          <div class="muted" style="margin-top:4px; font-size:0.75rem;">
+            Nahraj logo (PNG/JPG). Zobrazí se v hlavičce a u podpisu v PDF.
+          </div>
+        </div>
+        <div class="logo-preview" id="logoPreview">
+          Logo zhotovitele
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Výchozí skladba -->
+    <div class="card">
+      <h2>2. Výchozí skladba vrstev (pro všechny místnosti)</h2>
+      <p class="card-subtitle">
+        Zadej standardní výšky vrstev. Tlačítkem „Aplikovat“ je přepíšeš do všech místností (krytina, roznášecí, separační, typ izolantu).
+      </p>
+      <div class="grid grid-3">
+        <div>
+          <label for="default_krytina">Krytina [mm]</label>
+          <input type="number" id="default_krytina" min="0" step="1" placeholder="např. 15" />
+        </div>
+        <div>
+          <label for="default_roznaseci">Roznášecí vrstva [mm]</label>
+          <input type="number" id="default_roznaseci" min="0" step="1" placeholder="např. 55" />
+        </div>
+        <div>
+          <label for="default_separacni">Separační vrstva [mm]</label>
+          <input type="number" id="default_separacni" min="0" step="1" placeholder="např. 1" />
+        </div>
+      </div>
+      <div class="grid grid-2" style="margin-top:8px;">
+        <div>
+          <label for="default_izolant">Výchozí typ izolantu</label>
+          <select id="default_izolant">
+            <option value="">– nezadáno –</option>
+            <option value="EPS 100">EPS 100</option>
+            <option value="EPS 150">EPS 150</option>
+            <option value="XPS">XPS</option>
+            <option value="Minerální vata">Minerální vata</option>
+          </select>
+        </div>
+      </div>
+      <div class="switch-row">
+        <button type="button" class="btn btn-outline" onclick="applyDefaultsToRooms()">
+          Aplikovat hodnoty do všech místností
+        </button>
+        <span class="muted">Lze použít kdykoliv – přepíše krytinu, roznášecí i separační vrstvy a typ izolantu.</span>
+      </div>
+    </div>
+
+    <!-- 3. Patra a místnosti -->
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <h2>3. Patra a místnosti</h2>
+          <p class="card-subtitle">
+            Přidávej patra a v nich jednotlivé místnosti. U každé místnosti zadej m², měřicí body a výšky vrstev v mm.
+          </p>
+        </div>
+        <button type="button" class="btn btn-accent" onclick="addFloor()">
+          + Přidat patro
+        </button>
+      </div>
+
+      <div id="floorsContainer"></div>
+    </div>
+
+    <!-- 4. Souhrn EPS a písku -->
+    <div class="card" id="summaryCard">
+      <div class="flex-between">
+        <h2>4. Souhrn skladby izolantu (EPS) &amp; písku</h2>
+        <button type="button" class="btn btn-accent" onclick="generatePDF()">
+          PDF protokol
+        </button>
+      </div>
+      <p class="card-subtitle">
+        Součet polystyrenu podle tloušťky napříč všemi místnostmi + spotřeba písku pro patra, kde je zvolen.
+      </p>
+      <div id="summaryContent">
+        <p class="muted">Zatím nejsou zadány žádné místnosti.</p>
+      </div>
+      <div class="pdf-note">PDF obsahuje všechny údaje z této stránky tak, jak jsou aktuálně vyplněny.</div>
+      <div class="footer-note">
+        <img src="/media/stavion_logo.png" alt="STAVION" />
+        <span>Vytvořeno v projektu <strong>STAVION.cz</strong> – Váš partner pro jednodušší stavby</span>
+      </div>
+    </div>
+
+    <!-- Skrytý blok pro PDF -->
+    <div id="pdfArea" style="position:absolute; left:-9999px; top:0; width:800px; background:#ffffff; color:#000000; padding:24px; font-size:12px;"></div>
+  </div>
+
+  <script>
+    const STANDARD_EPS_THICKNESSES = [10, 20, 30, 40, 50, 60, 80, 100, 120, 150, 200];
+    const SAND_THICKNESS_M = 0.005; // 0,5 cm
+    const STORAGE_KEY = "stavion_polystyren_state_v1";
+
+    let floorCounter = 0;
+    let roomCounter = 0;
+    let surveyorLogoDataUrl = null;
+
+    function formatNumber(num, decimals = 2) {
+      if (isNaN(num) || num === null) return "";
+      return num.toLocaleString("cs-CZ", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function parseNumber(value) {
+      const n = parseFloat(
+        (value || "")
+          .toString()
+          .replace(",", ".")
+          .trim()
+      );
+      return isNaN(n) ? 0 : n;
+    }
+
+    function closestStandardThickness(mm) {
+      if (mm <= 0) return 0;
+      let closest = STANDARD_EPS_THICKNESSES[0];
+      let diff = Math.abs(mm - closest);
+      for (const t of STANDARD_EPS_THICKNESSES) {
+        const d = Math.abs(mm - t);
+        if (d < diff) {
+          diff = d;
+          closest = t;
+        }
+      }
+      return closest;
+    }
+
+    function calculateEpsLayers(totalMm, layersCount) {
+      if (totalMm <= 0 || layersCount <= 0) return [];
+      const layers = [];
+      const base = totalMm / layersCount;
+      let sum = 0;
+
+      for (let i = 0; i < layersCount; i++) {
+        let target = base;
+        if (i === 0 && layersCount > 1) target = base * 1.15;
+        else if (i === layersCount - 1 && layersCount > 1) target = base * 0.85;
+        let layer = closestStandardThickness(target);
+        layers.push(layer);
+        sum += layer;
+      }
+
+      let diff = totalMm - sum;
+
+      while (Math.abs(diff) >= 5) {
+        if (diff > 0) {
+          let adjusted = false;
+          for (let i = 0; i < layers.length; i++) {
+            const idx = STANDARD_EPS_THICKNESSES.indexOf(layers[i]);
+            if (idx >= 0 && idx < STANDARD_EPS_THICKNESSES.length - 1) {
+              const next = STANDARD_EPS_THICKNESSES[idx + 1];
+              const delta = next - layers[i];
+              if (delta <= diff + 1) {
+                diff -= delta;
+                layers[i] = next;
+                adjusted = true;
+                break;
+              }
+            }
+          }
+          if (!adjusted) break;
+        } else {
+          let adjusted = false;
+          for (let i = layers.length - 1; i >= 0; i--) {
+            const idx = STANDARD_EPS_THICKNESSES.indexOf(layers[i]);
+            if (idx > 0) {
+              const prev = STANDARD_EPS_THICKNESSES[idx - 1];
+              const delta = layers[i] - prev;
+              if (delta <= -diff + 1) {
+                diff += delta;
+                layers[i] = prev;
+                adjusted = true;
+                break;
+              }
+            }
+          }
+          if (!adjusted) break;
+        }
+      }
+
+      return layers;
+    }
+
+    // LOGO ZHOTOVITELE
+    function handleSurveyLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      const previewBox = document.getElementById("logoPreview");
+
+      if (!file) {
+        surveyorLogoDataUrl = null;
+        previewBox.innerHTML = "Logo zhotovitele";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        surveyorLogoDataUrl = e.target.result;
+        previewBox.innerHTML = '<img src="' + surveyorLogoDataUrl + '" alt="Logo zhotovitele" />';
+        saveState();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // PATRA A MÍSTNOSTI
+    function addFloor(data) {
+      floorCounter++;
+      const floorsContainer = document.getElementById("floorsContainer");
+      const floorId = "floor_" + floorCounter;
+      const floorName = data && data.name ? data.name : (floorCounter === 1 ? "Přízemí" : "Patro " + (floorCounter - 1));
+
+      const floorDiv = document.createElement("div");
+      floorDiv.className = "floor";
+      floorDiv.dataset.floorId = floorId;
+
+      floorDiv.innerHTML = `
+        <div class="floor-header">
+          <input type="text" class="floor-name-input" data-floor-name value="${floorName}" oninput="updateSummary()" />
+          <div class="row" style="justify-content:flex-end; gap:6px;">
+            <button type="button" class="btn btn-danger btn-xs" onclick="removeFloor('${floorId}')">Odstranit patro</button>
+          </div>
+        </div>
+        <div class="switch-row" style="margin-bottom:4px;">
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted);">
+            <input type="checkbox" data-floor-sand onchange="updateSummary()" />
+            Písek nutný pro toto patro (průměrná tloušťka 0,5&nbsp;cm)
+          </label>
+          <span class="floor-sand-info" data-floor-sand-info>Písek: nezapočítán</span>
+        </div>
+        <div class="floor-summary-line" data-floor-summary>
+          Součet plochy patra: 0 m² (0 místností)
+        </div>
+        <div class="rooms-header">
+          <div>Místnost</div>
+          <div>plocha [m²]</div>
+          <div>výšky / měření [mm]</div>
+          <div>krytina [mm]</div>
+          <div>roznášecí [mm]</div>
+          <div>separační [mm]</div>
+          <div>počet vrstev EPS</div>
+          <div>EPS celkem [mm]</div>
+          <div>typ / skladba izolantu</div>
+          <div></div>
+        </div>
+        <div class="rooms-container"></div>
+        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline btn-xs" onclick="addRoom('${floorId}')">+ Přidat místnost</button>
+        </div>
+      `;
+
+      floorsContainer.appendChild(floorDiv);
+
+      const sandCheckbox = floorDiv.querySelector('input[data-floor-sand]');
+      if (data && data.sandNeeded) {
+        sandCheckbox.checked = true;
+      }
+
+      if (data && data.rooms && data.rooms.length) {
+        data.rooms.forEach(r => addRoom(floorId, r));
+      } else {
+        addRoom(floorId);
+      }
+    }
+
+    function removeFloor(floorId) {
+      const floor = document.querySelector('[data-floor-id="' + floorId + '"]');
+      if (floor) {
+        floor.remove();
+        updateSummary();
+      }
+    }
+
+    function addMeasurePoint(buttonOrRow, value) {
+      let row;
+      if (buttonOrRow.classList && buttonOrRow.classList.contains("room-row")) {
+        row = buttonOrRow;
+      } else {
+        row = buttonOrRow.closest(".room-row");
+      }
+      if (!row) return;
+
+      const container = row.querySelector("[data-measure-points]");
+      if (!container) return;
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.step = "1";
+      input.min = "0";
+      input.placeholder = "mm";
+      input.className = "measure-input";
+      if (typeof value !== "undefined") input.value = value;
+      input.oninput = updateSummary;
+
+      container.appendChild(input);
+    }
+
+    function addRoom(floorId, data) {
+      roomCounter++;
+      const floor = document.querySelector('[data-floor-id="' + floorId + '"]');
+      if (!floor) return;
+
+      const roomsContainer = floor.querySelector(".rooms-container");
+      const row = document.createElement("div");
+      row.className = "room-row";
+      row.dataset.floorId = floorId;
+      row.dataset.roomId = "room_" + roomCounter;
+
+      row.innerHTML = `
+        <div>
+          <div class="room-label">Místnost</div>
+          <input type="text" placeholder="Název místnosti" data-field="name" oninput="updateSummary()" />
+        </div>
+        <div>
+          <div class="room-label">Plocha [m²]</div>
+          <input type="number" min="0" step="0.01" placeholder="m²" data-field="area" oninput="updateSummary()" />
+        </div>
+        <div>
+          <div class="room-label">Celk. výška / měření [mm]</div>
+          <input type="number" min="0" step="1" placeholder="–" data-field="height" readonly />
+          <div class="room-label" style="margin-top:3px;">Měřicí body [mm]</div>
+          <div class="measure-points" data-measure-points></div>
+          <button type="button" class="btn btn-xs btn-outline" onclick="addMeasurePoint(this)">+ Přidat měřicí bod</button>
+          <div class="room-label" data-measure-info style="margin-top:2px;">Vyplněno 0 bodů</div>
+        </div>
+        <div>
+          <div class="room-label">Krytina [mm]</div>
+          <input type="number" min="0" step="1" placeholder="" data-field="krytina" oninput="updateSummary()" />
+        </div>
+        <div>
+          <div class="room-label">Roznášecí [mm]</div>
+          <input type="number" min="0" step="1" placeholder="" data-field="roznaseci" oninput="updateSummary()" />
+        </div>
+        <div>
+          <div class="room-label">Separační [mm]</div>
+          <input type="number" min="0" step="1" placeholder="" data-field="separacni" oninput="updateSummary()" />
+        </div>
+        <div>
+          <div class="room-label">Počet vrstev EPS</div>
+          <input type="number" min="1" step="1" value="2" data-field="layers" oninput="updateSummary()" />
+        </div>
+        <div>
+          <div class="room-label">EPS celkem [mm]</div>
+          <span class="pill" data-eps-total>–</span>
+        </div>
+        <div>
+          <div class="room-label">Typ izolantu</div>
+          <select data-field="insulationType" onchange="updateSummary()">
+            <option value="">– vyber –</option>
+            <option value="EPS 100">EPS 100</option>
+            <option value="EPS 150">EPS 150</option>
+            <option value="XPS">XPS</option>
+            <option value="Minerální vata">Minerální vata</option>
+          </select>
+          <div class="room-label" style="margin-top:3px;">Skladba izolantu</div>
+          <span class="muted" data-eps-layout>–</span>
+        </div>
+        <div style="display:flex; justify-content:center;">
+          <button type="button" class="btn btn-icon btn-danger" onclick="removeRoom(this)" title="Odstranit místnost">×</button>
+        </div>
+      `;
+
+      roomsContainer.appendChild(row);
+      applyDefaultsToSingleRoom(row);
+
+      // měřicí body – minimálně jeden prázdný
+      const mp = data && data.measurementPoints ? data.measurementPoints : [""];
+      mp.forEach(v => addMeasurePoint(row, v));
+
+      if (data) {
+        if (data.name) row.querySelector('input[data-field="name"]').value = data.name;
+        if (typeof data.area !== "undefined") row.querySelector('input[data-field="area"]').value = data.area;
+        if (typeof data.krytina !== "undefined") row.querySelector('input[data-field="krytina"]').value = data.krytina;
+        if (typeof data.roznaseci !== "undefined") row.querySelector('input[data-field="roznaseci"]').value = data.roznaseci;
+        if (typeof data.separacni !== "undefined") row.querySelector('input[data-field="separacni"]').value = data.separacni;
+        if (typeof data.layersCount !== "undefined") row.querySelector('input[data-field="layers"]').value = data.layersCount;
+        if (data.insulationType) row.querySelector('select[data-field="insulationType"]').value = data.insulationType;
+      }
+
+      updateSummary();
+    }
+
+    function removeRoom(button) {
+      const row = button.closest(".room-row");
+      if (row) {
+        row.remove();
+        updateSummary();
+      }
+    }
+
+    // VÝCHOZÍ HODNOTY
+    function applyDefaultsToSingleRoom(row) {
+      const defKrytina = document.getElementById("default_krytina").value;
+      const defRoznaseci = document.getElementById("default_roznaseci").value;
+      const defSeparacni = document.getElementById("default_separacni").value;
+      const defIzolant = document.getElementById("default_izolant").value;
+
+      const krytinaInput = row.querySelector('input[data-field="krytina"]');
+      const roznaseciInput = row.querySelector('input[data-field="roznaseci"]');
+      const separacniInput = row.querySelector('input[data-field="separacni"]');
+      const izolantSelect = row.querySelector('select[data-field="insulationType"]');
+
+      if (defKrytina !== "" && krytinaInput) krytinaInput.value = defKrytina;
+      if (defRoznaseci !== "" && roznaseciInput) roznaseciInput.value = defRoznaseci;
+      if (defSeparacni !== "" && separacniInput) separacniInput.value = defSeparacni;
+      if (izolantSelect && defIzolant !== "") izolantSelect.value = defIzolant;
+    }
+
+    function applyDefaultsToRooms() {
+      const rows = document.querySelectorAll(".room-row");
+      rows.forEach(function(row) {
+        applyDefaultsToSingleRoom(row);
+      });
+      updateSummary();
+    }
+
+    // SBĚR DAT
+    function collectData() {
+      const floors = document.querySelectorAll(".floor");
+      const rooms = [];
+      const floorsData = [];
+
+      floors.forEach(function(floor) {
+        const floorId = floor.dataset.floorId;
+        const nameInput = floor.querySelector('[data-floor-name]');
+        const floorName =
+          (nameInput && nameInput.value ? nameInput.value : "").trim() ||
+          (nameInput && nameInput.placeholder ? nameInput.placeholder : "");
+        const sandCheckbox = floor.querySelector('input[data-floor-sand]');
+        const manualSandChecked = sandCheckbox ? sandCheckbox.checked : false;
+
+        let floorArea = 0;
+        let someRoomNeedsSand = false;
+
+        const rows = floor.querySelectorAll(".room-row");
+        rows.forEach(function(row) {
+          const name = (row.querySelector('input[data-field="name"]') && row.querySelector('input[data-field="name"]').value ? row.querySelector('input[data-field="name"]').value : "").trim();
+          const area = parseNumber(row.querySelector('input[data-field="area"]') && row.querySelector('input[data-field="area"]').value);
+
+          const heightInput = row.querySelector('input[data-field="height"]');
+          const measureInputs = row.querySelectorAll(".measure-input");
+          const measureInfo = row.querySelector("[data-measure-info]");
+
+          let measurementPoints = [];
+          measureInputs.forEach(function(inp) {
+            const v = parseNumber(inp.value);
+            if (v > 0) measurementPoints.push(v);
+          });
+
+          if (measureInfo) {
+            measureInfo.textContent = "Vyplněno " + measurementPoints.length + " bodů";
+          }
+
+          let totalHeight = 0;
+          let unevenness = 0;
+          let compensationEPS = 0;
+          let needsSand = false;
+
+          if (measurementPoints.length) {
+            const maxH = Math.max.apply(null, measurementPoints);
+            const minH = Math.min.apply(null, measurementPoints);
+            totalHeight = minH;
+            unevenness = maxH - minH;
+
+            if (unevenness > 0) {
+              if (unevenness <= 10) {
+                compensationEPS = 10;
+              } else if (unevenness <= 20) {
+                compensationEPS = 20;
+              } else {
+                needsSand = true;
+              }
+            }
+          }
+
+          if (heightInput) heightInput.value = totalHeight || "";
+
+          const krytina = parseNumber(row.querySelector('input[data-field="krytina"]') && row.querySelector('input[data-field="krytina"]').value);
+          const roznaseci = parseNumber(row.querySelector('input[data-field="roznaseci"]') && row.querySelector('input[data-field="roznaseci"]').value);
+          const separacni = parseNumber(row.querySelector('input[data-field="separacni"]') && row.querySelector('input[data-field="separacni"]').value);
+          let layersCount = parseInt(row.querySelector('input[data-field="layers"]') && row.querySelector('input[data-field="layers"]').value, 10);
+          if (isNaN(layersCount) || layersCount < 1) layersCount = 1;
+
+          const insulationTypeSelect = row.querySelector('select[data-field="insulationType"]');
+          const insulationType = insulationTypeSelect ? insulationTypeSelect.value : "";
+
+          const rawEps = totalHeight - (krytina + roznaseci + separacni);
+          const epsTotalPositive = rawEps > 0 ? rawEps : 0;
+          let epsLayers = calculateEpsLayers(epsTotalPositive, layersCount);
+          let epsTotalFromLayers = epsLayers.reduce(function(s, v) { return s + v; }, 0);
+
+          if (compensationEPS > 0) {
+            epsLayers.push(compensationEPS);
+            epsTotalFromLayers += compensationEPS;
+          }
+
+          if (needsSand) {
+            someRoomNeedsSand = true;
+          }
+
+          floorArea += area > 0 ? area : 0;
+
+          rooms.push({
+            floorId: floorId,
+            floorName: floorName,
+            name: name,
+            area: area,
+            totalHeight: totalHeight,
+            measurementPoints: measurementPoints,
+            unevenness: unevenness,
+            compensationEPS: compensationEPS,
+            needsSand: needsSand,
+            krytina: krytina,
+            roznaseci: roznaseci,
+            separacni: separacni,
+            layersCount: layersCount,
+            insulationType: insulationType,
+            epsRaw: rawEps,
+            epsTotal: epsTotalFromLayers,
+            epsLayers: epsLayers,
+            row: row
+          });
+        });
+
+        floorsData.push({
+          id: floorId,
+          name: floorName,
+          sandNeeded: manualSandChecked || someRoomNeedsSand,
+          sandAuto: someRoomNeedsSand,
+          area: floorArea,
+          element: floor
+        });
+      });
+
+      return { rooms: rooms, floors: floorsData };
+    }
+
+    // SOUHRN + ZOBRAZENÍ
+    function updateSummary() {
+      const data = collectData();
+      const rooms = data.rooms;
+      const floors = data.floors;
+      const summaryDiv = document.getElementById("summaryContent");
+
+      // update místností (EPS, nerovnost)
+      rooms.forEach(function(room) {
+        const epsTotalSpan = room.row.querySelector("[data-eps-total]");
+        const epsLayoutSpan = room.row.querySelector("[data-eps-layout]");
+
+        if (!epsTotalSpan || !epsLayoutSpan) return;
+
+        if (room.epsLayers.length === 0 || room.epsTotal <= 0) {
+          epsTotalSpan.textContent = "0";
+          epsTotalSpan.className = "pill pill-warn";
+          epsLayoutSpan.textContent = "Nutno zkontrolovat výšky";
+          epsLayoutSpan.className = "muted";
+        } else {
+          epsTotalSpan.textContent = formatNumber(room.epsTotal, 0);
+          epsTotalSpan.className = "pill";
+
+          let layoutText = room.epsLayers.join(" + ") + " mm";
+          if (room.insulationType) {
+            layoutText = room.insulationType + ": " + layoutText;
+          }
+
+          if (room.measurementPoints && room.measurementPoints.length > 0) {
+            layoutText += " | měřicí body: " + room.measurementPoints.join(", ");
+            if (room.unevenness > 0) {
+              layoutText += " (nerovnost " + formatNumber(room.unevenness, 0) + " mm";
+              if (room.compensationEPS > 0) {
+                layoutText += ", kompenzace EPS " + room.compensationEPS + " mm";
+              } else if (room.needsSand) {
+                layoutText += ", doporučen písek";
+              }
+              layoutText += ")";
+            }
+          }
+
+          epsLayoutSpan.textContent = layoutText;
+          epsLayoutSpan.className = "";
+        }
+      });
+
+      // update info o písku a součtu plochy / počtu místností u pater
+      floors.forEach(function(fl) {
+        const info = fl.element.querySelector("[data-floor-sand-info]");
+        if (info) {
+          if (!fl.sandNeeded || fl.area <= 0) {
+            info.textContent = "Písek: nezapočítán";
+          } else {
+            const sandVolume = fl.area * SAND_THICKNESS_M;
+            info.textContent =
+              "Písek: plocha " +
+              (formatNumber(fl.area) || "0") +
+              " m² → " +
+              formatNumber(sandVolume, 2) +
+              " m³" +
+              (fl.sandAuto ? " (automaticky kvůli nerovnostem)" : "");
+          }
+        }
+
+        const summaryLine = fl.element.querySelector("[data-floor-summary]");
+        if (summaryLine) {
+          const roomsInFloor = rooms.filter(function(r) { return r.floorId === fl.id; });
+          const count = roomsInFloor.length;
+          summaryLine.textContent =
+            "Součet plochy patra: " + (formatNumber(fl.area) || "0") + " m² (" + count + " místností)";
+        }
+      });
+
+      if (!rooms.length) {
+        summaryDiv.innerHTML = '<p class="muted">Zatím nejsou zadány žádné místnosti.</p>';
+        saveState();
+        return;
+      }
+
+      // EPS souhrn – globálně podle tloušťky i podle typu
+      const epsTotalsByThickness = {};
+      const epsTotalsByType = {};
+      let totalArea = 0;
+
+      rooms.forEach(function(room) {
+        if (room.area <= 0 || !room.epsLayers.length) return;
+        totalArea += room.area;
+
+        room.epsLayers.forEach(function(th) {
+          if (!epsTotalsByThickness[th]) epsTotalsByThickness[th] = 0;
+          epsTotalsByThickness[th] += room.area;
+        });
+
+        if (room.insulationType) {
+          if (!epsTotalsByType[room.insulationType]) {
+            epsTotalsByType[room.insulationType] = {};
+          }
+          room.epsLayers.forEach(function(th) {
+            if (!epsTotalsByType[room.insulationType][th]) {
+              epsTotalsByType[room.insulationType][th] = 0;
+            }
+            epsTotalsByType[room.insulationType][th] += room.area;
+          });
+        }
+      });
+
+      const thicknesses = Object.keys(epsTotalsByThickness)
+        .map(function(k) { return parseFloat(k); })
+        .sort(function(a, b) { return a - b; });
+
+      let html = "";
+
+      if (thicknesses.length) {
+        let totalVolume = 0;
+        html += `
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Tloušťka EPS [mm]</th>
+                <th>Plocha [m²]</th>
+                <th>Objem [m³]</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        thicknesses.forEach(function(th) {
+          const area = epsTotalsByThickness[th];
+          const volume = (area * th) / 1000;
+          totalVolume += volume;
+
+          html += `
+            <tr>
+              <td>${th}</td>
+              <td>${formatNumber(area)}</td>
+              <td>${formatNumber(volume, 2)}</td>
+            </tr>
+          `;
+        });
+
+        html += `
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Celkem</td>
+                <td>${formatNumber(totalArea)}</td>
+                <td>${formatNumber(totalVolume, 2)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        `;
+      } else {
+        html += '<p class="muted">Zadej plochy a výšky, aby bylo možné spočítat spotřebu EPS.</p>';
+      }
+
+      const typeOrder = ["EPS 100", "EPS 150", "XPS", "Minerální vata"];
+      typeOrder.forEach(function(typeName) {
+        const map = epsTotalsByType[typeName];
+        if (!map) return;
+
+        const typeThicknesses = Object.keys(map)
+          .map(function(k) { return parseFloat(k); })
+          .sort(function(a, b) { return a - b; });
+
+        if (!typeThicknesses.length) return;
+
+        let typeTotalArea = 0;
+        let typeTotalVolume = 0;
+
+        html += `
+          <h4 style="margin-top:14px; margin-bottom:4px; font-size:0.9rem;">
+            Typ ${typeName}
+          </h4>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Tloušťka [mm]</th>
+                <th>Plocha [m²]</th>
+                <th>Objem [m³]</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        typeThicknesses.forEach(function(th) {
+          const area = map[th];
+          const volume = (area * th) / 1000;
+          typeTotalArea += area;
+          typeTotalVolume += volume;
+
+          html += `
+            <tr>
+              <td>${th}</td>
+              <td>${formatNumber(area)}</td>
+              <td>${formatNumber(volume, 2)}</td>
+            </tr>
+          `;
+        });
+
+        html += `
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Celkem</td>
+                <td>${formatNumber(typeTotalArea)}</td>
+                <td>${formatNumber(typeTotalVolume, 2)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        `;
+      });
+
+      // souhrn písku
+      const sandFloors = floors.filter(function(f) { return f.sandNeeded && f.area > 0; });
+      if (sandFloors.length) {
+        let totalSandVolume = 0;
+        html += `
+          <h4 style="margin-top:14px; margin-bottom:4px; font-size:0.9rem;">Souhrn písku</h4>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Patro</th>
+                <th>Plocha [m²]</th>
+                <th>Písek [m³]</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+        sandFloors.forEach(function(f) {
+          const v = f.area * SAND_THICKNESS_M;
+          totalSandVolume += v;
+          html += `
+            <tr>
+              <td>${f.name}</td>
+              <td>${formatNumber(f.area)}</td>
+              <td>${formatNumber(v, 2)}</td>
+            </tr>
+          `;
+        });
+        html += `
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Celkem</td>
+                <td>${formatNumber(sandFloors.reduce(function(s,f){return s+f.area;},0))}</td>
+                <td>${formatNumber(totalSandVolume,2)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        `;
+      }
+
+      summaryDiv.innerHTML = html;
+
+      saveState();
+    }
+
+    // LOCAL STORAGE
+    function getStateFromDom() {
+      const data = collectData();
+      const rooms = data.rooms;
+      const floors = data.floors;
+
+      const state = {
+        general: {
+          zamerovatel: document.getElementById("zamerovatel").value || "",
+          firma: document.getElementById("firma").value || "",
+          akce: document.getElementById("akce").value || "",
+          misto: document.getElementById("misto").value || "",
+          stavba: document.getElementById("stavba").value || "",
+          datum: document.getElementById("datum").value || "",
+          default_krytina: document.getElementById("default_krytina").value || "",
+          default_roznaseci: document.getElementById("default_roznaseci").value || "",
+          default_separacni: document.getElementById("default_separacni").value || "",
+          default_izolant: document.getElementById("default_izolant").value || "",
+          logoDataUrl: surveyorLogoDataUrl || null
+        },
+        floors: []
+      };
+
+      floors.forEach(function(fl) {
+        const floorRooms = rooms.filter(function(r) { return r.floorId === fl.id; });
+        const roomsData = floorRooms.map(function(r) {
+          return {
+            name: r.name,
+            area: r.area,
+            krytina: r.krytina,
+            roznaseci: r.roznaseci,
+            separacni: r.separacni,
+            layersCount: r.layersCount,
+            insulationType: r.insulationType,
+            measurementPoints: r.measurementPoints
+          };
+        });
+
+        state.floors.push({
+          name: fl.name,
+          sandNeeded: fl.sandNeeded,
+          rooms: roomsData
+        });
+      });
+
+      return state;
+    }
+
+    function saveState() {
+      try {
+        const state = getStateFromDom();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Nelze uložit stav do localStorage", e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const state = JSON.parse(raw);
+        if (!state) return false;
+
+        const g = state.general || {};
+        document.getElementById("zamerovatel").value = g.zamerovatel || "";
+        document.getElementById("firma").value = g.firma || "";
+        document.getElementById("akce").value = g.akce || "";
+        document.getElementById("misto").value = g.misto || "";
+        document.getElementById("stavba").value = g.stavba || "";
+        document.getElementById("datum").value = g.datum || "";
+        document.getElementById("default_krytina").value = g.default_krytina || "";
+        document.getElementById("default_roznaseci").value = g.default_roznaseci || "";
+        document.getElementById("default_separacni").value = g.default_separacni || "";
+        document.getElementById("default_izolant").value = g.default_izolant || "";
+
+        if (g.logoDataUrl) {
+          surveyorLogoDataUrl = g.logoDataUrl;
+          const previewBox = document.getElementById("logoPreview");
+          previewBox.innerHTML = '<img src="' + surveyorLogoDataUrl + '" alt="Logo zhotovitele" />';
+        }
+
+        const floorsContainer = document.getElementById("floorsContainer");
+        floorsContainer.innerHTML = "";
+        floorCounter = 0;
+        roomCounter = 0;
+
+        if (state.floors && state.floors.length) {
+          state.floors.forEach(f => addFloor(f));
+        } else {
+          addFloor();
+        }
+
+        updateSummary();
+        return true;
+      } catch (e) {
+        console.warn("Nelze načíst stav z localStorage", e);
+        return false;
+      }
+    }
+
+    // NÁZEV SOUBORU
+    function createFilenameFromMisto(misto) {
+      let base = "polystyren_zamereni";
+      if (!misto) {
+        return base + ".pdf";
+      }
+      let safe = misto.trim().replace(/\s+/g, "_");
+      safe = safe.replace(/[^\w\-]/g, "");
+      if (!safe) {
+        return base + ".pdf";
+      }
+      return base + "_" + safe + ".pdf";
+    }
+
+    // PDF
+    async function generatePDF() {
+      const data = collectData();
+      const rooms = data.rooms;
+      const floors = data.floors;
+
+      if (!rooms.length) {
+        alert("Pro generování PDF je potřeba zadat alespoň jednu místnost.");
+        return;
+      }
+
+      const pdfArea = document.getElementById("pdfArea");
+
+      const zamerovatel = document.getElementById("zamerovatel").value;
+      const firma = document.getElementById("firma").value;
+      const akce = document.getElementById("akce").value;
+      const misto = document.getElementById("misto").value;
+      const stavba = document.getElementById("stavba").value;
+      const datum = document.getElementById("datum").value;
+
+      const totalRooms = rooms.length;
+
+      // EPS souhrn pro PDF (tloušťky + typy)
+      const epsTotalsByThickness = {};
+      const epsTotalsByType = {};
+      let totalArea = 0;
+
+      rooms.forEach(function(room) {
+        if (room.area <= 0 || !room.epsLayers.length) return;
+        totalArea += room.area;
+
+        room.epsLayers.forEach(function(th) {
+          if (!epsTotalsByThickness[th]) epsTotalsByThickness[th] = 0;
+          epsTotalsByThickness[th] += room.area;
+        });
+
+        if (room.insulationType) {
+          if (!epsTotalsByType[room.insulationType]) {
+            epsTotalsByType[room.insulationType] = {};
+          }
+          room.epsLayers.forEach(function(th) {
+            if (!epsTotalsByType[room.insulationType][th]) {
+              epsTotalsByType[room.insulationType][th] = 0;
+            }
+            epsTotalsByType[room.insulationType][th] += room.area;
+          });
+        }
+      });
+
+      const thicknesses = Object.keys(epsTotalsByThickness)
+        .map(function(k) { return parseFloat(k); })
+        .sort(function(a, b) { return a - b; });
+
+      let epsRows = "";
+      let totalVolume = 0;
+      thicknesses.forEach(function(th) {
+        const area = epsTotalsByThickness[th];
+        const volume = (area * th) / 1000;
+        totalVolume += volume;
+        epsRows += `
+          <tr>
+            <td style="border:1px solid #999; padding:3px 4px;">${th}</td>
+            <td style="border:1px solid #999; padding:3px 4px; text-align:right;">${formatNumber(area)}</td>
+            <td style="border:1px solid #999; padding:3px 4px; text-align:right;">${formatNumber(volume,2)}</td>
+          </tr>
+        `;
+      });
+
+      const typeOrder = ["EPS 100", "EPS 150", "XPS", "Minerální vata"];
+      let epsByTypeHtml = "";
+      typeOrder.forEach(function(typeName) {
+        const map = epsTotalsByType[typeName];
+        if (!map) return;
+
+        const typeThicknesses = Object.keys(map)
+          .map(function(k) { return parseFloat(k); })
+          .sort(function(a, b) { return a - b; });
+
+        if (!typeThicknesses.length) return;
+
+        let typeTotalArea = 0;
+        let typeTotalVolume = 0;
+
+        epsByTypeHtml += `
+          <div style="font-size:10px; font-weight:600; margin:6px 0 2px 0;">
+            Typ ${typeName}
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:9px; margin-bottom:6px;">
+            <thead>
+              <tr style="background:#ffe0bf; color:#000;">
+                <th style="border:1px solid #999; padding:3px 4px;">Tloušťka [mm]</th>
+                <th style="border:1px solid #999; padding:3px 4px;">Plocha [m²]</th>
+                <th style="border:1px solid #999; padding:3px 4px;">Objem [m³]</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        typeThicknesses.forEach(function(th) {
+          const area = map[th];
+          const volume = (area * th) / 1000;
+          typeTotalArea += area;
+          typeTotalVolume += volume;
+
+          epsByTypeHtml += `
+            <tr>
+              <td style="border:1px solid #999; padding:3px 4px;">${th}</td>
+              <td style="border:1px solid #999; padding:3px 4px; text-align:right;">${formatNumber(area)}</td>
+              <td style="border:1px solid #999; padding:3px 4px; text-align:right;">${formatNumber(volume,2)}</td>
+            </tr>
+          `;
+        });
+
+        epsByTypeHtml += `
+            </tbody>
+            <tfoot>
+              <tr>
+                <td style="border:1px solid #999; padding:3px 4px; font-weight:600;">Celkem</td>
+                <td style="border:1px solid #999; padding:3px 4px; text-align:right; font-weight:600;">${formatNumber(typeTotalArea)}</td>
+                <td style="border:1px solid #999; padding:3px 4px; text-align:right; font-weight:600;">${formatNumber(typeTotalVolume,2)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        `;
+      });
+
+      // písek pro PDF
+      const sandFloors = floors.filter(function(f) { return f.sandNeeded && f.area > 0; });
+      let sandRows = "";
+      let totalSandVolume = 0;
+      sandFloors.forEach(function(f) {
+        const vol = f.area * SAND_THICKNESS_M;
+        totalSandVolume += vol;
+        sandRows += `
+          <tr>
+            <td style="border:1px solid #999; padding:3px 4px;">${f.name}${f.sandAuto ? " (nerovnosti)" : ""}</td>
+            <td style="border:1px solid #999; padding:3px 4px; text-align:right;">${formatNumber(f.area)}</td>
+            <td style="border:1px solid #999; padding:3px 4px; text-align:right;">${formatNumber(vol,2)}</td>
+          </tr>
+        `;
+      });
+
+      // tabulky místností po patrech
+      let floorsTablesHtml = "";
+      floors.forEach(function(fl) {
+        const floorRooms = rooms.filter(function(r) { return r.floorId === fl.id; });
+        if (!floorRooms.length || fl.area <= 0) return;
+
+        let rowsHtml = "";
+        floorRooms.forEach(function(room) {
+          const epsLayout = room.epsLayers.length ? room.epsLayers.join(" + ") + " mm" : "";
+          const epsTotal = room.epsLayers.length ? room.epsTotal : 0;
+
+          rowsHtml += `
+            <tr>
+              <td style="border:1px solid #bbb; padding:3px 4px;">${room.name || ""}</td>
+              <td style="border:1px solid #bbb; padding:3px 4px; text-align:right;">${formatNumber(room.area)}</td>
+              <td style="border:1px solid #bbb; padding:3px 4px; text-align:right;">${room.totalHeight || ""}</td>
+              <td style="border:1px solid #bbb; padding:3px 4px; text-align:right;">${room.krytina || ""}</td>
+              <td style="border:1px solid #bbb; padding:3px 4px; text-align:right;">${room.roznaseci || ""}</td>
+              <td style="border:1px solid #bbb; padding:3px 4px; text-align:right;">${room.separacni || ""}</td>
+              <td style="border:1px solid #bbb; padding:3px 4px; text-align:right;">${room.layersCount}</td>
+              <td style="border:1px solid #bbb; padding:3px 4px; text-align:right;">${epsTotal}</td>
+              <td style="border:1px solid #bbb; padding:3px 4px;">${epsLayout}</td>
+              <td style="border:1px solid #bbb; padding:3px 4px;">${room.insulationType || ""}</td>
+            </tr>
+          `;
+        });
+
+        const floorRoomsCount = floorRooms.length;
+
+        floorsTablesHtml += `
+          <div style="margin-top:10px; margin-bottom:4px; font-size:10px; font-weight:600;">
+            ${fl.name || ""} – součet plochy: ${formatNumber(fl.area) || "0"} m² (${floorRoomsCount} místností)
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:9px; margin-bottom:8px;">
+            <thead>
+              <tr style="background:#ff7a00; color:#000;">
+                <th style="border:1px solid #bbb; padding:3px 4px;">Místnost</th>
+                <th style="border:1px solid #bbb; padding:3px 4px;">Plocha [m²]</th>
+                <th style="border:1px solid #bbb; padding:3px 4px;">Celk. výška [mm]</th>
+                <th style="border:1px solid #bbb; padding:3px 4px;">Krytina [mm]</th>
+                <th style="border:1px solid #bbb; padding:3px 4px;">Roznášecí [mm]</th>
+                <th style="border:1px solid #bbb; padding:3px 4px;">Separační [mm]</th>
+                <th style="border:1px solid #bbb; padding:3px 4px;">Počet vrstev EPS</th>
+                <th style="border:1px solid #bbb; padding:3px 4px;">EPS celkem [mm]</th>
+                <th style="border:1px solid #bbb; padding:3px 4px;">Skladba izolantu</th>
+                <th style="border:1px solid #bbb; padding:3px 4px;">Typ izolantu</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        `;
+      });
+
+      const surveyorLogoHtml = surveyorLogoDataUrl
+        ? `
+          <div style="margin-left:12px; text-align:center;">
+            <div style="width:70px; height:70px; border-radius:10px; border:1px solid #ccc; overflow:hidden; background:#ffffff; margin:0 auto 2px auto;">
+              <img src="${surveyorLogoDataUrl}" style="width:100%; height:100%; object-fit:contain;" />
+            </div>
+            <div style="font-size:8.5px; color:#555;">Logo zhotovitele</div>
+          </div>
+        `
+        : "";
+
+      const surveyorLogoUnderSignature = surveyorLogoDataUrl
+        ? `
+          <div style="margin-top:8px; font-size:9px; color:#555;">
+            Razítko / logo zhotovitele:
+            <div style="margin-top:3px; width:70px; height:70px; border-radius:10px; border:1px solid #ccc; overflow:hidden; background:#ffffff;">
+              <img src="${surveyorLogoDataUrl}" style="width:100%; height:100%; object-fit:contain;" />
+            </div>
+          </div>
+        `
+        : "";
+
+      pdfArea.innerHTML = `
+        <div style="position:relative; min-height:960px; font-family:system-ui, -apple-system, 'Segoe UI', sans-serif;">
+          <!-- Vodoznak STAVION -->
+          <div style="
+            position:absolute;
+            inset:140px 40px 200px 40px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            opacity:0.2;
+            pointer-events:none;
+            z-index:5;
+          ">
+            <img src="/media/stavion_logo.png" style="max-width:80%; max-height:80%;" />
+          </div>
+
+          <!-- Obsah -->
+          <div style="position:relative; z-index:4;">
+            <!-- Hlavička -->
+            <div style="display:flex; align-items:center; margin-bottom:16px;">
+              <div style="padding:8px 10px; border-radius:12px; background:linear-gradient(135deg,#111,#222); margin-right:10px;">
+                <img src="/media/stavion_logo.png" style="width:52px; height:52px; object-fit:contain;" />
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:16px; font-weight:700;">STAVION – Protokol skladby izolantu</div>
+                <div style="font-size:11px; color:#555;">Váš partner pro jednodušší řešení staveb</div>
+              </div>
+              ${surveyorLogoHtml}
+              <div style="font-size:10px; text-align:right; color:#555; margin-left:12px;">
+                Datum: <strong>${datum || ""}</strong><br/>
+                Počet místností: <strong>${totalRooms}</strong><br/>
+                Systém: <strong>STAVION.cz</strong>
+              </div>
+            </div>
+
+            <!-- Údaje o akci -->
+            <table style="width:100%; font-size:10px; border-collapse:collapse; margin-bottom:10px;">
+              <tr>
+                <td style="padding:3px 4px;"><strong>Zaměřovatel:</strong> ${zamerovatel || ""}</td>
+                <td style="padding:3px 4px;"><strong>Firma / IČO:</strong> ${firma || ""}</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 4px;"><strong>Název akce:</strong> ${akce || ""}</td>
+                <td style="padding:3px 4px;"><strong>Místo realizace:</strong> ${misto || ""}</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 4px;"><strong>Specifikace stavby:</strong> ${stavba || ""}</td>
+                <td style="padding:3px 4px;"></td>
+              </tr>
+            </table>
+
+            <!-- Přehled místností podle pater -->
+            <div style="font-size:11px; font-weight:600; margin:8px 0 4px 0;">Přehled místností podle pater</div>
+            ${floorsTablesHtml || '<div style="font-size:9px; color:#666; margin-bottom:8px;">Bez dat o místnostech.</div>'}
+
+            <!-- Součet ploch všech místností -->
+            <div style="font-size:10px; margin:4px 0 8px 0;">
+              Součet ploch všech místností: <strong>${formatNumber(totalArea) || "0"}</strong> m²
+            </div>
+
+            <!-- Souhrn EPS -->
+            <div style="font-size:11px; font-weight:600; margin:10px 0 4px 0;">Souhrn EPS dle tloušťky</div>
+            <table style="width:100%; border-collapse:collapse; font-size:9px; margin-bottom:10px;">
+              <thead>
+                <tr style="background:#ff7a00; color:#000;">
+                  <th style="border:1px solid #999; padding:3px 4px;">Tloušťka EPS [mm]</th>
+                  <th style="border:1px solid #999; padding:3px 4px;">Plocha [m²]</th>
+                  <th style="border:1px solid #999; padding:3px 4px;">Objem [m³]</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${epsRows || '<tr><td colspan="3" style="border:1px solid #999; padding:3px 4px; text-align:center;">Bez dat</td></tr>'}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td style="border:1px solid #999; padding:3px 4px; font-weight:600;">Celkem</td>
+                  <td style="border:1px solid #999; padding:3px 4px; text-align:right; font-weight:600;">${formatNumber(totalArea)}</td>
+                  <td style="border:1px solid #999; padding:3px 4px; text-align:right; font-weight:600;">${formatNumber(totalVolume,2)}</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            ${epsByTypeHtml}
+
+            <!-- Souhrn písku -->
+            ${sandFloors.length ? `
+            <div style="font-size:11px; font-weight:600; margin:10px 0 4px 0;">Souhrn písku</div>
+            <table style="width:100%; border-collapse:collapse; font-size:9px; margin-bottom:10px;">
+              <thead>
+                <tr style="background:#ff7a00; color:#000;">
+                  <th style="border:1px solid #999; padding:3px 4px;">Patro</th>
+                  <th style="border:1px solid #999; padding:3px 4px;">Plocha [m²]</th>
+                  <th style="border:1px solid #999; padding:3px 4px;">Písek [m³] (0,5&nbsp;cm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sandRows}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td style="border:1px solid #999; padding:3px 4px; font-weight:600;">Celkem</td>
+                  <td style="border:1px solid #999; padding:3px 4px; text-align:right; font-weight:600;">${formatNumber(sandFloors.reduce(function(s,f){return s+f.area;},0))}</td>
+                  <td style="border:1px solid #999; padding:3px 4px; text-align:right; font-weight:600;">${formatNumber(totalSandVolume,2)}</td>
+                </tr>
+              </tfoot>
+            </table>
+            ` : ""}
+
+            <!-- Podpis + logo zhotovitele -->
+            <div style="margin-top:24px; font-size:10px; display:flex; align-items:flex-start; justify-content:space-between; gap:20px;">
+              <div>
+                _______________________________<br/>
+                Podpis zhotovitele
+                ${surveyorLogoUnderSignature}
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="margin-top:26px; font-size:8.5px; color:#666; display:flex; align-items:center; justify-content:space-between;">
+              <span>Vytvořeno v projektu <strong>STAVION.cz</strong> – Váš partner pro jednodušší stavby</span>
+              <img src="/media/stavion_logo.png" style="width:32px; height:32px; object-fit:contain; opacity:0.95;" />
+            </div>
+          </div>
+        </div>
+      `;
+
+      const jsPDFRef = window.jspdf;
+      const pdf = new jsPDFRef.jsPDF("p", "mm", "a4");
+
+      const canvas = await html2canvas(pdfArea, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff"
+      });
+
+      const imgData = canvas.toDataURL("image/jpeg", 0.9);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      const imgProps = pdf.getImageProperties(imgData);
+      const imgRatio = imgProps.height / imgProps.width;
+      const imgHeight = pdfWidth * imgRatio;
+
+      if (imgHeight <= pdfHeight) {
+        pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, imgHeight);
+      } else {
+        let position = 0;
+        let remainingHeight = imgHeight;
+        while (remainingHeight > 0) {
+          pdf.addImage(imgData, "JPEG", 0, position, pdfWidth, imgHeight);
+          remainingHeight -= pdfHeight;
+          position -= pdfHeight;
+          if (remainingHeight > 0) pdf.addPage();
+        }
+      }
+
+      const filename = createFilenameFromMisto(misto);
+      pdf.save(filename);
+    }
+
+    // INIT
+    window.addEventListener("DOMContentLoaded", function() {
+      const loaded = loadState();
+      if (!loaded) {
+        addFloor();
+        updateSummary();
+      }
+    });
+  </script>
+</body>
+</html>

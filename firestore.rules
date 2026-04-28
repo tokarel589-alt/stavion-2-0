@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isPlatformAdmin() {
+      return isSignedIn() && request.auth.token.stavion_admin == true;
+    }
+
+    function membershipPath(orgId) {
+      return /databases/$(database)/documents/orgs/$(orgId)/memberships/$(request.auth.uid);
+    }
+
+    function hasOrgRole(orgId, roles) {
+      return isSignedIn()
+        && exists(membershipPath(orgId))
+        && get(membershipPath(orgId)).data.role in roles
+        && get(membershipPath(orgId)).data.status == "active";
+    }
+
+    match /orgs/{orgId} {
+      allow read: if hasOrgRole(orgId, ["owner", "admin", "worker"]);
+      allow write: if false;
+
+      match /memberships/{uid} {
+        allow read: if hasOrgRole(orgId, ["owner", "admin"]) || (isSignedIn() && request.auth.uid == uid);
+        allow write: if false;
+      }
+
+      match /leads/{leadId} {
+        allow read: if hasOrgRole(orgId, ["owner", "admin", "worker"]);
+        allow write: if false;
+      }
+
+      match /projects/{projectId} {
+        allow read: if hasOrgRole(orgId, ["owner", "admin", "worker"]);
+        allow write: if false;
+
+        match /diary_entries/{entryId} {
+          allow read: if hasOrgRole(orgId, ["owner", "admin", "worker"]);
+          allow write: if false;
+        }
+
+        match /protocol_entries/{entryId} {
+          allow read: if hasOrgRole(orgId, ["owner", "admin", "worker"]);
+          allow write: if false;
+        }
+
+        match /work_logs/{entryId} {
+          allow read: if hasOrgRole(orgId, ["owner", "admin", "worker"]);
+          allow write: if false;
+        }
+      }
+
+      match /invoices/{invoiceId} {
+        allow read: if hasOrgRole(orgId, ["owner", "admin"]);
+        allow write: if false;
+      }
+
+      match /invites/{inviteId} {
+        allow read: if hasOrgRole(orgId, ["owner", "admin"]);
+        allow write: if false;
+      }
+
+      match /audit_logs/{logId} {
+        allow read: if hasOrgRole(orgId, ["owner", "admin"]) || isPlatformAdmin();
+        allow write: if false;
+      }
+
+      match /documents/{docId} {
+        allow read: if hasOrgRole(orgId, ["owner", "admin", "worker"]);
+        allow write: if false;
+      }
+    }
+
+    match /stripe_pending_registrations/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /stripe_events/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /admin_metrics/{docId} {
+      allow read: if isPlatformAdmin();
+      allow write: if false;
+    }
+
+    // Public lead pipeline data are server-managed only (Cloud Functions Admin SDK).
+    match /public_leads/{leadId} {
+      allow read, write: if false;
+    }
+
+    // Platform-level audit trail is server-managed only.
+    match /admin_audit_logs/{logId} {
+      allow read, write: if false;
+    }
+
+    // Operational anti-abuse data stores are internal only.
+    match /_rate_limits/{docId} {
+      allow read, write: if false;
+    }
+
+    match /_idempotency/{docId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

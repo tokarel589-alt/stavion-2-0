@@ -1,0 +1,12 @@
+---
+description: Keep CRM flow cohesive from lead to invoice
+globs: "{app/src/main.tsx,app/src/api.ts,functions/src/index.ts}"
+alwaysApply: false
+---
+
+# CRM Core
+
+- Treat internal leads, projects, and invoices as one business flow.
+- Preserve this conversion path: public lead or manual lead -> internal lead -> project -> invoice.
+- Do not mix public marketing concerns into CRM decisions.
+- Changes to CRM should strengthen traceability across company pipeline, delivery, and billing.

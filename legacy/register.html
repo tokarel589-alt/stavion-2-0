@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION – Registrace firmy</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --accent:#ff7a00;
+      --accent2:#e36400;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    header{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{
+      max-width:900px;
+      margin:0 auto;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      text-decoration:none;
+      color:inherit;
+      min-width:0;
+    }
+    .brand img{height:34px}
+    .tag{
+      font-size:12px;
+      color:var(--muted);
+      text-align:right;
+      line-height:1.35;
+    }
+    main{
+      max-width:560px;
+      margin:0 auto;
+      padding:40px 18px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:24px;
+    }
+    h1{
+      margin:0 0 10px;
+      font-size:24px;
+      line-height:1.2;
+    }
+    p{
+      margin:0 0 16px;
+      color:var(--muted);
+      line-height:1.5;
+    }
+    label{
+      display:block;
+      margin:12px 0 6px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    input, select{
+      width:100%;
+      padding:12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      font-size:14px;
+      background:#fff;
+      color:var(--text);
+    }
+    input:focus, select:focus{
+      border-color:rgba(255,122,0,.6);
+      box-shadow:0 0 0 4px rgba(255,122,0,.12);
+      outline:none;
+    }
+    button{
+      width:100%;
+      margin-top:16px;
+      padding:13px 12px;
+      border:0;
+      border-radius:12px;
+      background:var(--accent);
+      color:#fff;
+      font-weight:800;
+      cursor:pointer;
+      font-size:15px;
+    }
+    button:hover{background:var(--accent2)}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .links{
+      margin-top:14px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .links a{
+      color:var(--accent2);
+      text-decoration:none;
+      font-weight:600;
+      font-size:14px;
+    }
+    .links a:hover{text-decoration:underline}
+    .out{
+      margin-top:14px;
+      padding:12px;
+      border-radius:12px;
+      background:#fafafa;
+      border:1px dashed var(--border);
+      min-height:60px;
+      white-space:pre-wrap;
+      font-size:14px;
+      line-height:1.45;
+    }
+    .note{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+    .planBox{
+      margin-top:12px;
+      padding:14px;
+      border:1px solid #ffd8b8;
+      border-radius:12px;
+      background:#fff7f0;
+    }
+    .planTitle{
+      font-weight:800;
+      margin:0 0 6px;
+      color:#8a4d16;
+      font-size:14px;
+    }
+    .planMeta{
+      font-size:13px;
+      color:#8a4d16;
+      line-height:1.45;
+    }
+    .priceLine{
+      margin-top:6px;
+      font-weight:700;
+      color:#5b3210;
+    }
+    @media (max-width:700px){
+      .wrap{
+        align-items:flex-start;
+        flex-direction:column;
+      }
+      .tag{text-align:left}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="media/stavion_logo.png" alt="STAVION" />
+      <div>
+        <b>STAVION.cz</b>
+        <div class="tag">Registrace firmy</div>
+      </div>
+    </a>
+    <div class="tag">
+      Nejprve platba přes Stripe<br>
+      potom dokončení účtu
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h1>Registrace firmy</h1>
+    <p>
+      Vyplň údaje firmy, vyber tarif a pokračuj na platbu. Každý nový účet má
+      <b>30 dní zdarma</b>. Firemní účet ve STAVIONU se dokončí až po úspěšné platbě.
+    </p>
+
+    <label for="orgId">Org ID (unikátní kód firmy)</label>
+    <input id="orgId" type="text" autocomplete="off" placeholder="např. stavion" />
+
+    <label for="companyName">Název společnosti</label>
+    <input id="companyName" type="text" autocomplete="organization" placeholder="např. STAVION s.r.o." />
+
+    <label for="contactName">Jméno kontaktní osoby (nepovinné)</label>
+    <input id="contactName" type="text" autocomplete="name" placeholder="např. Jan Novák" />
+
+    <label for="email">Firemní e-mail (bude sloužit jako login)</label>
+    <input id="email" type="email" autocomplete="email" placeholder="např. info@firma.cz" />
+
+    <label for="plan">Vyber tarif</label>
+    <select id="plan">
+      <option value="basic_monthly">STAVION BASIC – měsíční licence</option>
+      <option value="basic_yearly">STAVION BASIC – roční licence</option>
+      <option value="full_monthly">STAVION FULL – měsíční licence</option>
+      <option value="full_yearly">STAVION FULL – roční licence</option>
+      <option value="preorder_yearly">STAVION PREORDER</option>
+      <option value="founder_yearly">STAVION FOUNDER</option>
+    </select>
+
+    <div class="planBox">
+      <div class="planTitle" id="planTitle">Vybraný tarif</div>
+      <div class="planMeta" id="planMeta">Načítám informace o tarifu…</div>
+      <div class="priceLine" id="planPrice"></div>
+    </div>
+
+    <button id="btn">Pokračovat na platbu</button>
+
+    <div class="links">
+      <a href="login.html">Zpět na přihlášení</a>
+      <a href="register_firma.html">Jiná registrační stránka</a>
+    </div>
+
+    <div id="out" class="out"></div>
+
+    <div class="note">
+      <b>Org ID</b> musí být unikátní, bez mezer, pouze malá písmena, čísla a pomlčka.
+      Například <code>stavion</code> nebo <code>moucha-stavby</code>.
+    </div>
+  </div>
+</main>
+
+<script type="module">
+  const out = document.getElementById("out");
+  const btn = document.getElementById("btn");
+  const planSelect = document.getElementById("plan");
+  const planTitle = document.getElementById("planTitle");
+  const planMeta = document.getElementById("planMeta");
+  const planPrice = document.getElementById("planPrice");
+
+  const PLAN_TO_PRICE = {
+    basic_monthly: "price_1TEEcwJrQQ1CWTa6uKxSDUP5",
+    basic_yearly: "price_1TEEcsJrQQ1CWTa6x3cUJeyT",
+    full_monthly: "price_1TEEctJrQQ1CWTa6Cos2cvhQ",
+    full_yearly: "price_1TEEcwJrQQ1CWTa68zEUEA8n",
+    preorder_yearly: "price_1TEEcsJrQQ1CWTa6Ph7P5Nr2",
+    founder_yearly: "price_1TEEcuJrQQ1CWTa6ys2OoEBA"
+  };
+
+  const PLAN_DETAILS = {
+    basic_monthly: {
+      title: "STAVION BASIC – měsíční licence",
+      meta: "30 dní zdarma. Poté měsíční platba přes Stripe.",
+      price: "2 420 Kč / měsíc"
+    },
+    basic_yearly: {
+      title: "STAVION BASIC – roční licence",
+      meta: "30 dní zdarma. Poté roční platba přes Stripe.",
+      price: "24 200 Kč / rok"
+    },
+    full_monthly: {
+      title: "STAVION FULL – měsíční licence",
+      meta: "30 dní zdarma. Poté měsíční platba přes Stripe.",
+      price: "3 812 Kč / měsíc"
+    },
+    full_yearly: {
+      title: "STAVION FULL – roční licence",
+      meta: "30 dní zdarma. Poté roční platba přes Stripe.",
+      price: "38 115 Kč / rok"
+    },
+    preorder_yearly: {
+      title: "STAVION PREORDER",
+      meta: "30 dní zdarma. Poté roční platba přes Stripe.",
+      price: "14 520 Kč / rok"
+    },
+    founder_yearly: {
+      title: "STAVION FOUNDER",
+      meta: "30 dní zdarma. Poté roční platba přes Stripe.",
+      price: "6 050 Kč / rok"
+    }
+  };
+
+  const savedOrg = localStorage.getItem("orgId");
+  if (savedOrg) document.getElementById("orgId").value = savedOrg;
+
+  function show(msg) {
+    out.textContent = msg;
+  }
+
+  function normalizeOrgId(value) {
+    return String(value || "").trim().toLowerCase();
+  }
+
+  function updatePlanInfo() {
+    const planKey = planSelect.value;
+    const detail = PLAN_DETAILS[planKey];
+
+    if (!detail) {
+      planTitle.textContent = "Vybraný tarif";
+      planMeta.textContent = "U tohoto tarifu chybí detail.";
+      planPrice.textContent = "";
+      return;
+    }
+
+    planTitle.textContent = detail.title;
+    planMeta.textContent = detail.meta;
+    planPrice.textContent = detail.price;
+  }
+
+  planSelect.addEventListener("change", updatePlanInfo);
+  updatePlanInfo();
+
+  btn.onclick = async () => {
+    show("");
+    btn.disabled = true;
+
+    try {
+      const orgId = normalizeOrgId(document.getElementById("orgId").value);
+      const companyName = document.getElementById("companyName").value.trim();
+      const contactName = document.getElementById("contactName").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const planKey = planSelect.value;
+      const priceId = PLAN_TO_PRICE[planKey];
+
+      if (!orgId || !companyName || !email) {
+        throw new Error("Vyplň Org ID, název společnosti a e-mail.");
+      }
+
+      const orgPattern = /^[a-z0-9-]{3,30}$/;
+      if (!orgPattern.test(orgId)) {
+        throw new Error("Org ID musí mít 3–30 znaků a může obsahovat pouze malá písmena, čísla a pomlčku.");
+      }
+
+      if (!priceId) {
+        throw new Error("U vybraného tarifu chybí Stripe price ID.");
+      }
+
+      show("Připravuji Stripe Checkout...");
+
+      const res = await fetch("https://europe-west1-stavion.cloudfunctions.net/createCheckoutSession", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          orgId,
+          companyName,
+          contactName,
+          email,
+          planKey,
+          priceId
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Nepodařilo se vytvořit platební relaci.");
+      }
+
+      localStorage.setItem("orgId", orgId);
+      window.location.href = data.url;
+    } catch (err) {
+      console.error(err);
+      show(err.message || "Došlo k chybě. Zkus to znovu.");
+      btn.disabled = false;
+    }
+  };
+</script>
+</body>
+</html>

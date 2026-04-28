@@ -1,0 +1,36 @@
+================================================================================
+STAVION — měsíční status Meta reklam (jeden řádek + odkaz na podklad)
+Doplněk k: dil-4 (čísla), dil-12 (čtvrtletní rozhodnutí)
+
+Účel: aby vedení nebo tým za 30 s vidělo, zda je kampaň „v normálu“, bez procházení
+celého Ads Manageru. Podkladem zůstává výkaz Meta a případně `tydenni-report-sablona.tsv`.
+================================================================================
+
+1) Co znamená „jeden řádek“
+
+   Každý měsíc jedna věta nebo jeden řádek v tabulce (šablona níže) obsahuje:
+   • měsíc a rok,
+   • celkovou **utrátu** za Meta v Kč (nebo v měně účtu Meta, konzistentně),
+   • **1 číslo výsledku**, které opravdu řešíte (např. kliky na odkaz, leady, sessions z UTM —
+     vždy ten samý typ měsíc od měsíce),
+   • jednoslovný stav: OK / POZOR / STOP (viz bod 2),
+   • odkaz na složku/export (Google Drive, Slack pin, interní ticket) — volitelné.
+
+2) Kdy dát stav POZOR nebo STOP
+
+   OK    — utrata v plánu ± rozumná odchylka, výsledek nehorší než předchozí měsíc o dramatický skok
+   POZOR — CPC nebo náklad na výsledek roste týden po týdnu; frekvence u retargetu vysoká;
+           častá zamítnutí reklam; web měl výpadek části měsíce
+   STOP  — rozpočet přečerpán bez výsledku; nutná pauza nebo přepis strategie (pak dil-12)
+
+3) Vztah k čtvrtletní retro
+
+   Měsíční řádky **nesuplují** čtvrtletní retro — jsou rychlý pulz. Při měsíčním STOP dvakrát
+   po sobě svolat mimořádné krátké retro nebo navýšit prioritu dil-12.
+
+4) Šablona tabulky
+
+   Soubor **mesicni-status-sablona.tsv** — jedna řádka na měsíc; lze vést v Google Tabulkách
+   a sdílet jen pro čtení.
+
+================================================================================

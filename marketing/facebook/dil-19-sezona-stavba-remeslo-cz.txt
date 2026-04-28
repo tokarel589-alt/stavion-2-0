@@ -1,0 +1,39 @@
+================================================================================
+STAVION — sezónní plán pro reklamy (ČR, stavba a řemeslo)
+Souvisí s: dil-8 (kalendář obsahu), dil-13 (měsíční status), dil-14 (archiv výpisů)
+
+Žádné tabulky rozpočtu ani procentní růst zde nejsou — vždy vlastní data z Meta za minulý rok nebo srovnání měsíc
+proti měsíci při stejném nastavení kampaně.
+================================================================================
+
+1) Princip
+
+   STAVION řeší řád u zakázky po celý rok. Sezóna ovlivňuje spíše úhel komunikace (terén,
+   dokončení, plánování v zimě) a konkureční tlak v aukcích — ne platnost produktu podle měsíců samotných.
+
+2) Náměty témat copy (nejsou kalendář na rok — doladíte podle vlastní zkušenosti)
+
+   Jaro a léto: přehled dokumentace a předání díla v provozu, fotografie z dokončené zakázky (s povolením klienta).
+
+   Podzim: uzavírání venkovních etap, dokončování dokumentace před zimním provozem uvnitř (dílny, rekonstrukce).
+
+   Zima a začátek roku: plánování kapacit, nabídky, řád v interní dokumentaci navzdory menšímu pohybu „na stavbě venku“ podle oboru.
+
+3) Rozpočty
+
+   V obdobích, kdy se předpokládá silnější zájem inzerentů v segmentu, může růst CPC při stejném denním rozpočtu —
+   rozhodují data (CPC, CTR, náklad na výsledek), ne kalendář sám. Možnosti: udržet rozpočet a akceptovat CPC, nebo zúžit cílení (viz dil-5).
+
+   V tišším období nemusíte udržovat stejnou útratu jen z návyku — často stačí posílit organiku (dil-8) a sledovat dil-13 bez zbytečné paniky při měřitelně dobrých číslech.
+
+4) Propojení s dil-8
+
+   Při plánování čtyř týdnů organiky můžete posunout váhu témat (zakázky, dokumenty, deník) podle toho, kde vaše cílovka
+   právě nejvíc pracuje venku versus uvnitř.
+
+5) Pozor na zkratky v interpretaci dil-13
+
+   Měsíc s nižším výkonem jen proto, že je únor oproti květnu, nevysvětlujte jen sezónou — ověřte kreativu, frekvenci
+   a případné meziroční srovnání, pokud už ho máte v archivu (dil-14).
+
+================================================================================

@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STAVION.cz — FAQ</title>
+  <meta name="description" content="Nejčastější otázky k licencím, ukončení a fungování ekosystému STAVION." />
+  <meta name="theme-color" content="#ff6b00" />
+
+  <style>
+    :root{
+      --orange:#ff6b00;
+      --orange2:#e25e00;
+      --dark:#0f0f11;
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#e4e7ec;
+      --shadow:0 10px 30px rgba(16,24,40,.08);
+      --radius:16px;
+
+      --ok:#12b76a;
+      --warn:#f79009;
+      --danger:#d92d20;
+
+      --chip:#f2f4f7;
+      --soft:#fafbfc;
+      --soft2:#f1f5f9;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{color:inherit}
+    img{max-width:100%;display:block}
+
+    .container{width:min(1160px,92%); margin:0 auto}
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:50;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      backdrop-filter:saturate(140%) blur(6px);
+    }
+    nav{
+      display:flex; align-items:center; gap:14px;
+      padding:10px 0;
+    }
+    .nav-left{
+      display:flex; align-items:center; gap:10px;
+      min-width:max-content;
+    }
+    .logo{
+      width:46px; height:46px; border-radius:12px;
+      background:linear-gradient(135deg, rgba(255,107,0,.14), rgba(255,107,0,.05));
+      border:1px solid rgba(255,107,0,.25);
+      display:grid; place-items:center;
+      overflow:hidden;
+    }
+    .logo img{width:34px;height:34px;object-fit:contain}
+    .brand{
+      text-decoration:none;
+      font-weight:900;
+      letter-spacing:.02em;
+      font-size:1rem;
+      display:flex; flex-direction:column;
+      line-height:1.1;
+    }
+    .brand small{
+      font-weight:700;
+      color:var(--muted);
+      font-size:.78rem;
+      letter-spacing:.01em;
+      margin-top:2px;
+    }
+
+    .nav-right{
+      margin-left:auto;
+      display:flex; align-items:center; gap:14px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .nav-links{
+      list-style:none;
+      display:flex; align-items:center; gap:14px;
+      flex-wrap:wrap;
+    }
+    .nav-links a{
+      text-decoration:none;
+      font-weight:700;
+      font-size:.92rem;
+      color:var(--text);
+      padding:6px 2px;
+      border-bottom:2px solid transparent;
+    }
+    .nav-links a:hover{
+      color:var(--orange);
+      border-bottom-color:rgba(255,107,0,.55);
+    }
+
+    .nav-cta{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:.55rem;
+      padding:.62rem 1.05rem;
+      border-radius:999px;
+      border:1px solid transparent;
+      background:var(--orange);
+      color:#fff;
+      text-decoration:none;
+      font-weight:900;
+      font-size:.92rem;
+      cursor:pointer;
+      box-shadow:0 10px 24px rgba(255,107,0,.22);
+      transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+      white-space:nowrap;
+    }
+    .btn:hover{background:var(--orange2); transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn.secondary{
+      background:#111827;
+      box-shadow:none;
+    }
+    .btn.secondary:hover{background:#0b1220}
+    .btn.ghost{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+      box-shadow:none;
+    }
+    .btn.ghost:hover{
+      border-color:rgba(255,107,0,.35);
+      color:var(--orange2);
+      transform:translateY(-1px);
+    }
+
+    .hamburger{
+      display:none;
+      margin-left:auto;
+      background:none;
+      border:0;
+      cursor:pointer;
+      padding:10px;
+      border-radius:12px;
+    }
+    .hamburger:focus-visible{
+      outline:3px solid rgba(255,107,0,.35);
+      outline-offset:2px;
+    }
+    .hamburger span{
+      display:block;
+      width:26px; height:3px;
+      background:var(--text);
+      margin:5px 0;
+      border-radius:3px;
+      transition:.25s ease;
+    }
+
+    /* Hero / page head */
+    .hero{
+      background:
+        radial-gradient(900px 480px at 10% 0%, rgba(255,107,0,.14), transparent 60%),
+        radial-gradient(700px 420px at 92% 10%, rgba(0,0,0,.06), transparent 55%),
+        linear-gradient(135deg,#fff, #fbfbfd);
+      border-bottom:1px solid var(--border);
+      padding:44px 0 28px 0;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.55rem;
+      padding:.35rem .8rem;
+      border-radius:999px;
+      background:#fff7f0;
+      border:1px solid rgba(255,107,0,.25);
+      color:#7a4a1a;
+      font-weight:900;
+      font-size:.86rem;
+      width:max-content;
+    }
+    .badge .dot{
+      width:9px;height:9px;border-radius:50%;
+      background:var(--orange);
+      box-shadow:0 0 0 4px rgba(255,107,0,.16);
+    }
+    .hero h1{
+      margin-top:.8rem;
+      font-size:2.25rem;
+      line-height:1.08;
+      letter-spacing:-.02em;
+      color:var(--text);
+    }
+    .hero p{
+      margin-top:.6rem;
+      color:var(--muted);
+      font-size:1.02rem;
+      max-width:860px;
+    }
+    .hero-actions{
+      margin-top:1.1rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    /* Sections */
+    .section{padding:44px 0}
+    .section-head{margin-bottom:14px}
+    .section h2{
+      font-size:1.65rem;
+      letter-spacing:-.01em;
+      color:var(--text);
+    }
+    .lead{
+      margin-top:.55rem;
+      color:var(--muted);
+      max-width:920px;
+      font-size:1.02rem;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+
+    /* FAQ search */
+    .search-wrap{
+      margin-top:12px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .search-wrap input{
+      flex:1;
+      min-width:240px;
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      font-size:1rem;
+      background:#fff;
+      outline:none;
+    }
+    .search-wrap input:focus{
+      border-color:rgba(255,107,0,.45);
+      box-shadow:0 0 0 4px rgba(255,107,0,.12);
+    }
+    .search-wrap button{
+      padding:12px 18px;
+      border-radius:12px;
+      border:none;
+      background:var(--orange);
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow:0 10px 24px rgba(255,107,0,.18);
+    }
+    .search-wrap button:hover{background:var(--orange2)}
+    .search-hint{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:.95rem;
+    }
+    .no-results{
+      display:none;
+      margin-top:10px;
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px dashed rgba(102,112,133,.35);
+      color:var(--muted);
+      background:rgba(255,255,255,.65);
+    }
+
+    /* FAQ */
+    .faq{
+      display:grid;
+      gap:10px;
+    }
+    details{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      box-shadow:0 6px 20px rgba(16,24,40,.05);
+      overflow:hidden;
+    }
+    summary{
+      list-style:none;
+      cursor:pointer;
+      padding:14px 16px;
+      font-weight:950;
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    summary::-webkit-details-marker{display:none}
+    .faq-body{
+      padding:0 16px 14px 16px;
+      color:var(--muted);
+      font-size:.98rem;
+    }
+    .faq-body p{margin-top:10px}
+    .faq-body ul{margin:10px 0 0 18px}
+    .faq-body li{margin:6px 0}
+    .faq-body b{color:var(--text)}
+    .chev{
+      width:22px;height:22px;
+      border-radius:8px;
+      display:grid; place-items:center;
+      background:var(--soft);
+      border:1px solid var(--border);
+      flex:0 0 auto;
+      transition:transform .18s ease;
+    }
+    details[open] .chev{transform:rotate(180deg)}
+    .chev svg{width:16px;height:16px;opacity:.75}
+
+    .mini-grid{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    .pillrow{
+      margin-top:12px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .pill{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:.3rem .6rem;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--soft);
+      font-weight:900;
+      font-size:.82rem;
+      color:#344054;
+      gap:.45rem;
+      width:max-content;
+    }
+    .pill .dot{
+      width:8px;height:8px;border-radius:50%;
+      background:#98a2b3;
+    }
+    .pill.ok .dot{background:var(--ok)}
+    .pill.warn .dot{background:var(--warn)}
+    .pill.danger .dot{background:var(--danger)}
+
+    /* Footer */
+    footer{
+      margin-top:10px;
+      padding:34px 0;
+      background:var(--dark);
+      color:#cbd5e1;
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:18px;
+      align-items:start;
+    }
+    .footer-brand{
+      display:flex; align-items:center; gap:12px;
+      margin-bottom:10px;
+    }
+    .footer-brand .logo{
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.10);
+    }
+    .footer-brand .brand{color:#fff}
+    .footer-brand .brand small{color:rgba(255,255,255,.65)}
+    .footer-links{
+      list-style:none;
+      display:grid;
+      gap:8px;
+      justify-items:start;
+    }
+    footer a{color:#fff; text-decoration:none}
+    footer a:hover{color:var(--orange)}
+    .copyright{
+      margin-top:14px;
+      color:rgba(255,255,255,.65);
+      font-size:.9rem;
+    }
+
+    /* Mobile */
+    @media (max-width: 980px){
+      .hamburger{display:block}
+      .nav-right{
+        display:none;
+        width:100%;
+        margin-left:0;
+        flex-direction:column;
+        align-items:flex-start;
+        gap:14px;
+        padding:10px 0 14px 0;
+        border-top:1px solid var(--border);
+      }
+      .nav-right.open{display:flex}
+      .nav-links{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:8px;
+        width:100%;
+      }
+      .nav-links a{padding:8px 4px; border-bottom:0}
+      .nav-cta{width:100%}
+      .nav-cta .btn{width:100%}
+
+      .hero h1{font-size:2rem}
+      .mini-grid{grid-template-columns:1fr}
+      .footer-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <nav aria-label="Hlavní navigace">
+        <div class="nav-left">
+          <a href="index.html#top" class="logo" aria-label="STAVION domů">
+            <img src="media/stavion_logo.png" alt="STAVION logo">
+          </a>
+          <a href="index.html#top" class="brand">
+            STAVION.cz
+            <small>Ekosystém pro řízení zakázek</small>
+          </a>
+        </div>
+
+        <button class="hamburger" type="button" aria-label="Otevřít menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+
+        <div class="nav-right" id="mainNav">
+          <ul class="nav-links">
+            <li><a href="index.html#kapacita">Kapacita</a></li>
+            <li><a href="index.html#proc">Proč STAVION</a></li>
+            <li><a href="index.html#srovnani">Srovnání</a></li>
+            <li><a href="index.html#tabulka">Tabulka</a></li>
+            <li><a href="index.html#svepomoc">Svépomocníci</a></li>
+            <li><a href="faq.html" aria-current="page">FAQ</a></li>
+          </ul>
+
+          <div class="nav-cta">
+            <a class="btn ghost" href="ome.html">O mně</a>
+            <a class="btn secondary" href="remeslnici.html">Vstup do systému</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="container">
+        <span class="badge"><span class="dot"></span> FAQ — přehled nejčastějších otázek</span>
+        <h1>Časté otázky a odpovědi</h1>
+        <p>
+          Souhrn informací k licencím, ukončení, práci s daty a fungování ekosystému. Texty jsou záměrně neutrální a věcné.
+        </p>
+        <div class="hero-actions">
+          <a class="btn secondary" href="remeslnici.html">Vstup do systému</a>
+          <a class="btn ghost" href="index.html">Zpět na hlavní stránku</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="mini-grid">
+          <div class="card">
+            <h2>Rychlá orientace</h2>
+            <p class="lead">
+              Vyhledej konkrétní téma zadáním klíčového slova do vyhledávání níže (např. „Pre-order“, „ukončení“, „data“, „tarif“).
+            </p>
+
+            <div class="search-wrap" role="search" aria-label="Vyhledávání v FAQ">
+              <input type="text" id="faqSearch" placeholder="Hledat v FAQ…" autocomplete="off" />
+              <button type="button" id="faqSearchBtn">Vyhledat</button>
+              <button type="button" id="faqClearBtn" class="btn ghost" style="border-radius:12px;padding:12px 14px;box-shadow:none;">Vymazat</button>
+            </div>
+
+            <div class="search-hint" id="faqSearchHint">
+              Tip: stačí začít psát — výsledky se filtrují automaticky.
+            </div>
+            <div class="no-results" id="noResults">
+              Nebyla nalezena žádná otázka pro zadaný výraz.
+            </div>
+
+            <div class="pillrow" aria-label="Témata">
+              <span class="pill ok"><span class="dot"></span>Licence</span>
+              <span class="pill ok"><span class="dot"></span>Tarify</span>
+              <span class="pill warn"><span class="dot"></span>Ukončení</span>
+              <span class="pill warn"><span class="dot"></span>Data</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Kontakt a navigace</h2>
+            <p class="lead">
+              Stránka FAQ doplňuje hlavní stránku. Detailnější popis vzniku a filozofie projektu je dostupný v sekci „O mně“.
+            </p>
+            <div class="hero-actions" style="margin-top:14px">
+              <a class="btn ghost" href="ome.html">O mně</a>
+              <a class="btn" href="index.html#kapacita">Kapacity</a>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:18px"></div>
+
+        <div class="faq" id="faqList" aria-label="FAQ seznam">
+          <details>
+            <summary>
+              Co je STAVION?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                STAVION je jednotný ekosystém pro řízení zakázek, dokumentace, práce a procesů. Cílem je dohledatelnost,
+                konzistence výstupů a stabilní provozní řád napříč týmem.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Pro koho je STAVION určený?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Primárně pro stavební firmy a řemeslníky, kteří potřebují mít přehled o zakázkách a dokumentaci. Součástí je i samostatný
+                modul pro svépomocníky.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Jak funguje licence? (1 IČO = 1 registrace)
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Licence je navázaná na <b>1 IČO</b>. Jedno IČO může být v systému registrované pouze jednou.
+                Podle tarifu se určuje obsah modulů a pravidla pro práci v systému.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Jaký je rozdíl mezi Founder a Pre-order?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                <b>Founder</b> (limit 500) je zaváděcí režim: <b>2 000 Kč / 6 měsíců</b>, maximálně na <b>5 let</b>, poté je nutný přechod na Basic/Full.
+              </p>
+              <p>
+                <b>Pre-order</b> (limit 2000) je dlouhodobý režim: <b>12 000 Kč / rok</b>, dlouhodobě stabilní logika a <b>neomezený počet pracovníků</b> v rámci IČO.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Proč jsou limity Founder 500 a Pre-order 2000?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Limity slouží pro kontrolované spouštění zaváděcích kapacit a cen. Cílem je stabilní onboarding, provoz a postupné rozšiřování modulů.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Co se stane, když se limity naplní?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Po naplnění Founder nebo Pre-order budou pro nové registrace dostupné standardní tarify (např. Basic/Full), podle aktuální nabídky.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Je možné, že se cena časem změní?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Pokud by v budoucnu došlo ke změně ceny, bude vždy navázaná na konkrétní balíček funkcí. Informace bude poskytnuta dopředu
+                a bude existovat možnost volby podle požadovaného rozsahu.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Dá se měnit tarif?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Změna tarifu je možná podle pravidel konkrétních licencí. Obecně platí, že změna se projeví v rámci dalšího zúčtovacího období.
+              </p>
+              <p>
+                U Founder je po skončení zaváděcího období nutný přechod na standardní tarif. U Pre-order změna typicky nedává praktický smysl,
+                pokud je cílem dlouhodobé používání ekosystému.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Co když Pre-order nebude uhrazen včas?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Po neuhrazení včas dojde k postupnému ukončení členství. Během ochranného období je možné situaci vyřešit (např. úhradou nebo volbou standardního tarifu),
+                a poté se přístup upraví podle pravidel systému.
+              </p>
+              <p>
+                Přesná délka ochranného období a dopady se řídí aktuálními podmínkami licence.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Co se stane po ukončení užívání?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Ukončení se neprovádí ze dne na den. Doběhne uhrazené zúčtovací období a následně se účet omezí tak, aby byla jasná hranice mezi aktivním a neaktivním stavem.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Vrací se peníze při ukončení předplatného?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Standardně ne. Doběhne již uhrazené (fakturované) období. Poté se přístup upraví dle pravidel licence.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Co se stane s daty po ukončení?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Po ukončení a vypršení aktivního období může být účet omezen do režimu náhledu (read-only).
+                Plný přístup lze obnovit reaktivací licence.
+              </p>
+              <p>
+                Přesné chování (např. exporty, editace) se řídí pravidly konkrétní licence a aktuálními podmínkami.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Jak rychle lze systém nasadit?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Základní nasazení je navržené tak, aby šlo provést rychle. V případě většího objemu dat je možné domluvit asistenci s migrací a nastavením.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Je STAVION vhodný i pro malou firmu (1–3 osoby)?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Ano. Menší týmy typicky nejvíce ocení, že dokumenty a výstupy jsou dohledatelné u zakázky a nevzniká duplicita v různých nástrojích.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Co znamená „elektronický šanon“?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Jedno místo, kde má zakázka kompletní dokumentaci: smlouvy, protokoly, fotografie, potvrzení a další výstupy.
+                Smyslem je dohledatelnost a konzistence.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Jak fungují dokumentace a protokoly?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Protokoly a dokumenty jsou uložené u zakázky. Při předání lze připravit sadu výstupů pro elektronické odeslání nebo pro tisk.
+                Výběr dokumentů se řídí tím, co má být součástí konkrétního předání.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Modul pro svépomocníky — co obsahuje?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Modul nabízí přehledný postup, checklisty a ukládání dokumentace k jednotlivým krokům. Součástí je i orientační vymezení,
+                kdy je vhodné přizvat odborníka a jak ho dohledat přes poptávkový systém.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Může poptávkový modul fungovat i mimo stavebnictví?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Princip poptávky může fungovat i v jiných oborech. STAVION je ale navržený primárně pro stavební praxi a návaznosti na zakázky a dokumentaci.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Jak je řešená podpora?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Podpora je součástí služby. Zaměření je na praktické vyřešení problému tak, aby systém byl použitelný v běžném provozu.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              Kde je detailní popis toho, proč projekt vznikl?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Detailní vysvětlení je dostupné v sekci <b>O mně</b>, která popisuje kontext vzniku, přístup a filozofii ekosystému.
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn ghost" href="ome.html">O mně</a>
+          <a class="btn secondary" href="remeslnici.html">Vstup do systému</a>
+          <a class="btn" href="index.html#kapacita">Kapacity</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <div class="logo" aria-hidden="true">
+              <img src="media/stavion_logo.png" alt="">
+            </div>
+            <div class="brand">
+              STAVION.cz
+              <small>Ekosystém pro zakázky, dokumenty a řízení firmy</small>
+            </div>
+          </div>
+          <div style="color:rgba(255,255,255,.70); max-width:720px;">
+            FAQ doplňuje hlavní stránku STAVION.cz. Pro podrobnější kontext projektu je určená sekce „O mně“.
+          </div>
+          <div class="copyright">© <span id="y"></span> STAVION.cz</div>
+        </div>
+
+        <div>
+          <ul class="footer-links" aria-label="Odkazy">
+            <li><a href="index.html">Hlavní stránka</a></li>
+            <li><a href="ome.html">O mně</a></li>
+            <li><a href="remeslnici.html">Vstup do systému</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    // Hamburger toggle
+    const burger = document.querySelector('.hamburger');
+    const navRight = document.querySelector('.nav-right');
+
+    burger.addEventListener('click', () => {
+      const opened = navRight.classList.toggle('open');
+      burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
+    });
+
+    // Close menu on mobile after click
+    navRight.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.matchMedia('(max-width: 980px)').matches) {
+          navRight.classList.remove('open');
+          burger.setAttribute('aria-expanded','false');
+        }
+      });
+    });
+
+    // FAQ search
+    const faqInput = document.getElementById('faqSearch');
+    const faqBtn = document.getElementById('faqSearchBtn');
+    const clearBtn = document.getElementById('faqClearBtn');
+    const faqItems = Array.from(document.querySelectorAll('#faqList details'));
+    const noResults = document.getElementById('noResults');
+
+    function filterFAQ(){
+      const q = (faqInput.value || '').toLowerCase().trim();
+      let shown = 0;
+
+      faqItems.forEach(d => {
+        const text = d.innerText.toLowerCase();
+        const ok = q === '' || text.includes(q);
+        d.style.display = ok ? 'block' : 'none';
+        if (ok) shown++;
+        // při filtrování zavřeme rozkliknutí, aby to bylo čisté
+        if (!ok) d.removeAttribute('open');
+      });
+
+      noResults.style.display = (q !== '' && shown === 0) ? 'block' : 'none';
+    }
+
+    faqBtn.addEventListener('click', filterFAQ);
+    faqInput.addEventListener('input', filterFAQ);
+    faqInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        filterFAQ();
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      faqInput.value = '';
+      filterFAQ();
+      faqInput.focus();
+    });
+  </script>
+</body>
+</html>

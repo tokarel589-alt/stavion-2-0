@@ -1,0 +1,50 @@
+================================================================================
+STAVION — omezení a režimy Meta účtu (obecně, bez pevných částek — Meta je mění)
+Doplněk k: dil-7 (problémy), dil-15 (pojmy)
+
+Konkrétní **minimální denní rozpočty, prahy platby a měna** si vždy ověř v aktuální
+nápovědě Meta for Business nebo v rozhraní při zakládání kampaně — níže jen logika situací.
+================================================================================
+
+1) Nový reklamní účet a limity utrácení
+
+   Meta může u nového účtu nastavit **limit útraty** (account spending limit), dokud neověříš
+   identitu firmy nebo platbu — není chyba „STAVION“, ale standardní šetření rizika.
+   Postupuj podle výzev v **Billing** a **Account quality**.
+
+2) Fáze učení (learning) a „learning limited“
+
+   Po spuštění nebo větší úpravě sady Meta **optimalizuje** doručování — první dny výkon kolísá.
+   Příliš časté rušení změn (rozpočet, cílení, kreativa) může udržovat úlohu v nestabilním stavu.
+   Nápis **Learning limited** často znamená úzké publikum, málo konverzí nebo tuhou kombinaci
+   omezení — řeší se rozšířením dat nebo změnou strategie (viz nápověda u diagnozy v Ads Manageru).
+
+3) Minimální rozpočty
+
+   **Minimální denní rozpočet na úrovni kampaně nebo sady** závisí na měně, cíli kampaně a způsobu,
+   jak Meta rozhraní aktuálně strukturuje útratu. Než šíříš např. „musí tam být 300 Kč denně“,
+   ověř číslo přímo v rozhraní nebo v Help Centru — tento dokument fixní koruny nedrží.
+
+4) Doručování omezené („Limited“, nízký dosah)
+
+   Vedle zamítnutého (Disapproved) může být inzerát **aktivní ale omezeně**. Důvod je u příspěvku —
+   konkurence aukce, nízká relevance, příliš nízký rozpočet versus cílem, problém na landing stránce.
+
+5) Speciální kategorie reklamy (Special Ad Categories)
+
+   Pro některá témata (např. bydlení, zaměstnání v některých zemích, finance) Meta vyžaduje označení
+   **special category** a zpřísňuje cílení — u typické **B2B řemeslné SaaS** kampaně bez náboru práce
+   nebo půjček obvykle platí běžný režim; při pochybnosti ověř klasifikaci s Meta průvodcem.
+
+6) Režim omezení celého účtu (Restriction)
+
+   Krátce řešeno v **dil-7**. Překročení pravidel plateb, opakovaná porušení obsahu nebo neověření
+   firmy může omezit reklamu na úrovni Business — pak nejde „textem v repu“ opravit, ale postupem
+   v Account quality.
+
+7) Kde hledat aktuální čísla a pravidla
+
+   • Centrum nápovědy Meta for Business (Business Help Center) — hledej podle klíčových slov (rozpočet, měna, limit).
+   • Uvnitř Ads Manageru při **vytváření kampaně** systém obvykle neumožní uložit hodnotu pod minimum.
+
+================================================================================

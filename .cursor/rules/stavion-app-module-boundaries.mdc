@@ -1,0 +1,16 @@
+---
+description: Keep app modules separated by responsibility
+globs: "{app/src/main.tsx,app/src/api.ts,app/src/routes/**,app/src/components/OrgWorkspace.tsx}"
+alwaysApply: false
+---
+
+# App Module Boundaries
+
+- Keep these app responsibilities distinct even if they currently live near each other:
+  - CRM core: internal leads, projects, invoices
+  - Documents and construction diary
+  - Onboarding, billing, team, invites
+  - Platform admin for public leads
+- If a change belongs to only one module, avoid blending it into unrelated UI logic.
+- `app/src/main.tsx` stays a minimal bootstrap; authenticated routes live in `app/src/routes/` (e.g. `OrgRoutes.tsx`) and shell wiring in `OrgWorkspace.tsx`. Prefer adding or editing routes there instead of bloating `main.tsx`.
+- Preserve the bridge from public lead handling into the internal CRM flow.

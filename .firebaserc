@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "stavion"
+  },
+  "targets": {
+    "stavion": {
+      "hosting": {
+        "app": [
+          "stavion-app"
+        ],
+        "public": [
+          "stavion-public"
+        ]
+      }
+    }
+  }
+}

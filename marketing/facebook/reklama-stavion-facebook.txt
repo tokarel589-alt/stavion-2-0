@@ -1,0 +1,327 @@
+================================================================================
+STAVION — balíček pro Facebook / Meta reklamy (inspirace legacy landing + aktuální web)
+Datum přípravy: 2026-04-28
+URL: https://stavion.cz (veřejný web — doplň ostrý odkaz na landing / aplikaci dle kampaně)
+
+Poznámka „styllu men / řemeslo“: v repu nebyla nalezena samostatná kampaň „stavion-men“;
+vizuály a texty kopírují tón legacy/index.html + cílení na stavební firmy a řemeslníky
+(confident B2B, terén, méně „office“, víc řádu a zakázky).
+================================================================================
+
+(Obsah / navigace)
+
+Část A — text přímo v tomto souboru (sekce 1–7, pak DÍL 2 jako 8–14)
+   • 1–2 … positioning, varianty A / B / C copy
+   • 3 … odrážky do karuselu nebo dlouhého postu
+   • 4 … formáty obrázků (feed, čtverec, Stories), názvy souborů vizuálů
+   • 5–6 … cílování, Pixel a UTM (kampaně `utm_campaign` pro uvítací pruh webu)
+   • 7 … ceny v reklamě — ověřovat na živém webu
+   • 8–10 … karusel 6 slidů (řádky textů též **karusel-slidy.csv**), Instagram, remarketing (D / E)
+   • 11–12 … rozšířené UTM příklady, checklist před spuštěním
+   • 13–14 … rozpočet na start, Reels 15 s
+
+Část B — samostatné soubory (v tomto dokumentu sekce 15–33 = odkazy do složky)
+   15 → dil-3-meta-abo-struktura.txt              (ABO, pojmenování kampaní)
+   16 → moderace-komentaru.txt
+   17 → dil-4-metriky-a-reporting.txt + tydenni-report-sablona.tsv
+   18 → dil-5-publika-lookalike-asset-plus.txt
+   19 → dil-6-gdpr-a-interni-brief.txt
+   20 → dil-7-zamitnuti-a-BM-problemy.txt
+   21 → dil-8-kalendar-obsahu-4tydny.txt + kalendar-4-tydny-sablona.tsv
+   22 → README-marketing-facebook.txt            (index celé složky)
+   23 → dil-9-ton-znacky-a-varovani-pro-reklamu.txt
+   24 → dil-10-den-spusteni-web-meta.txt
+   25 → dil-11-predani-externimu-marketerovi.txt
+   26 → dil-12-ctvrtletni-retrospektiva-meta.txt + ctvrtletni-retro-sablona.tsv
+   27 → dil-13-mesicni-status-meta.txt + mesicni-status-sablona.tsv
+   28 → dil-14-archiv-exportu-meta.txt + export-log-sablona.tsv
+   29 → dil-15-slovnicek-meta-skratek.txt
+   30 → dil-16-omezeni-a-rezimy-uctu.txt
+   31 → dil-17-meta-cta-tlacitka-cs.txt         (výzvy k akci na tlačítku v češtině)
+   32 → dil-18-prvni-mesic-kampane-kontrola.txt (shrnutí po prvních 30 dnech ostrého rozpočtu)
+   33 → dil-19-sezona-stavba-remeslo-cz.txt        (stav / řemeslo v roce, rozpočet bez procentních tabulek)
+
+Přehled souborů mimo tento text: README-marketing-facebook.txt
+--------------------------------------------------------------------------------
+
+1) POSITIONING (1 věta)
+   STAVION je jeden ekosystém pro stavební firmy a řemeslníky: zakázky, dokumenty,
+   deník, tým a faktury — méně chaosu z roztříštěných nástrojů.
+
+2) Hlavní kreativa — texty (A/B testuj 2–3 varianty)
+
+   --- Varianta A — „jeden systém“ (přímo z legacy hero) ---
+   Primární text (Primary text):
+   Místo pěti aplikací a chaosu v Excelu máš u každé zakázky jasno: co je hotové,
+   kdo to dělá a co se předává. STAVION dává zakázky, dokumenty a řízení firmy
+   do jednoho místa — tak, aby firma stála na datech, ne na domněnkách.
+
+   Nadpis (Headline):
+   Jeden systém pro zakázky, dokumenty a řízení firmy
+
+   Popisek pod nadpisem (Description — volitelný):
+   stavion.cz • Ekosystém pro řemeslo a stavbu
+
+   Výzva k akci (CTA tlačítko ve Facebooku):
+   Další informace / Zjistit více / Registrovat se (podle cíle kampaně)
+
+   --- Varianta B — bolest → řešení ---
+   Primární text:
+   Ztrácíte čas hledáním fotek, mailů a „kde to bylo“? STAVION váže dokumenty,
+   protokoly a práci ke konkrétní zakázce. Méně sporů, rychlejší předání,
+   přehled pro vás i pro lidi v terénu.
+
+   Nadpis:
+   Zakázka = jedno místo pravdy
+
+   --- Varianta C — krátká (retargeting / remarketing) ---
+   Primární text:
+   STAVION.cz — zakázky, dokumenty, tým, faktury. Jedna přihláška, jeden řád.
+
+   Nadpis:
+   Řízení firmy bez roztříštěných nástrojů
+
+3) Doplňkové odrážky (do karuselu nebo dlouhého postu)
+   • Méně chaosu v nástrojích — jeden ekosystém
+   • Dokumenty a protokoly u zakázky, ne „někde v mailu“
+   • Přehled o práci a nákladech bez mikromanagementu
+   • Firma se opírá o systém, ne o paměť jednoho člověka
+
+4) Technická příprava — Meta (2026)
+   • Obrázek feed (doporučené): 1200×628 px (poměr cca 1,91:1), formát JPG/PNG
+   • Čtverec / karusel: 1080×1080 px
+   • Stories / Reels plakát: 1080×1920 px (bez důležitého textu v horních/dolních 14 %)
+   • Text na obrázku: drž krátký (< 20 % plochy dříve doporučoval Meta — dnes méně
+     striktní, ale stále čitelnost na mobilu)
+   • Soubory v této složce: fb-feed-1200x628.png, fb-square-1080x1080.png,
+     fb-stories-1080x1920.png
+
+5) Cílování — návrh
+   • Zájem: stavebnictví, řemesla, rekonstrukce, projektový management, Živnostenský
+     rejstřík / podnikání (podle dostupných sad v CZ)
+   • Věk: 28–55 (doladit podle analýzy)
+   • Umístění: Česká republika
+   • Vyloučit: nekvalitní weby aplikace (App networks) pokud řešíš jen B2B lead
+
+6) Konverze / měření
+   • Pixel + Conversions API (pokud nasazeno) — cílová URL: landing stavion.cz
+     nebo registrační flow
+   • UTM: utm_source=facebook&utm_medium=paid&utm_campaign=<kampan>
+   • Pro horní uvítací pruh na veřejném webu (stavion.cz) používej přesně jednu z
+     kampaní: cz_firmy_2026 | cz_zakaznici_2026 | cz_firmy_rm_2026 | cz_zakaznici_rm_2026
+     (mapování v public/src/utmCampaignWelcome.ts; ověření po deployi v docs/GO-LIVE-CS.md).
+
+7) Poznámka k cenám z legacy HTML
+   Ceny licence (Founder, Pre-order, …) mohou být zastaralé — do reklamy dávej
+   jen ceny ověřené na živém webu nebo piš „aktuální ceny na stavion.cz“.
+
+--------------------------------------------------------------------------------
+DÍL 2 — pokračování (karusel, IG, remarketing, UTM, checklist)
+--------------------------------------------------------------------------------
+
+8) Karusel (6 slidů / karet) — text na každou kartu podle sekce „Proč STAVION“,
+   grafiku připrav jako 1080×1080 (jednotný rámeček: logo + slid číslo nahoře)
+
+   Slide 1 — titulní
+   Nadpis: Proč STAVION
+   Podnadpis: Řídíš realitu, ne domněnky.
+   Poznámka k vizuálu: použít fb-square nebo vlastní splash ve firemních barvách
+
+   Slide 2
+   Nadpis: Jedna zakázka = jedno místo pravdy
+   Text: Vše u zakázky na jednom místě. Méně hledání, víc jistoty.
+
+   Slide 3
+   Nadpis: Dokumenty a protokoly bez chaosu
+   Text: Fotky a protokoly u zakázky — rychlejší předání, méně sporů.
+
+   Slide 4
+   Nadpis: Evidence práce, která má smysl
+   Text: Přehled o práci a výstupech. Kontrola bez mikromanagementu.
+
+   Slide 5
+   Nadpis: Procesy, které drží firmu pohromadě
+   Text: Co se ukládá, co se předává, co je hotové — firma stojí na systému.
+
+   Slide 6 — závěr + CTA
+   Nadpis: Jeden login, jeden řád
+   Text: Ekosystém pro stavbu a řemeslo. → stavion.cz
+   (CTA kartička v Ads: Zjistit více)
+
+9) Instagram / krátké formáty
+
+   IG popisek krátký (feed):
+   Jedna zakázka, jeden přehled. Zakázky, dokumenty, tým — STAVION.cz
+   #stavion #stavba #remesla #zakázky
+
+   IG popisek delší:
+   Stavíš nebo řešíš zakázky a pořád to žongluješ mezi whatsappem tabulkou a složkou?
+   STAVION to váže k zakázce — dokumenty, deník, tým na jednom místě.
+   Odkaz v bio / Stories.
+
+   Poznámka: u firemního účtu ověř, zda používáte „Swipe up“ / link sticker
+   (Stories) — záleží na sledujících a typu účtu.
+
+10) Remarketing — další úhly
+
+   Varianta D (navštívili web, nedokončili registraci):
+   Primární: Už víte, že STAVION spojuje zakázky s dokumenty. Naběhněte na pár minut,
+   jak to sedí vaší firmě — bez závazku.
+   Nadpis: Vraťte se k nabídce
+
+   Varianta E (četli o dokumentech/deníku):
+   Primární: Stavební deník a dokumenty přímo u zakázky — aby předání bylo obrana,
+   ne hádanka.
+   Nadpis: Deník i dokumenty u jedné zakázky
+
+11) UTM — konvence pojmenování (kopírovat a měnit jen campaign)
+
+   Návštěvnost / povědomí:
+   ?utm_source=facebook&utm_medium=paid-social&utm_campaign=stavion-awareness-2026q2&utm_content=feed-varianta-a
+
+   Lead / registrace:
+   ?utm_source=facebook&utm_medium=paid-social&utm_campaign=stavion-leads-2026q2&utm_content=carousel-6
+
+   Parametr utm_term= můžeš použít na ad set (např. interest-construction)
+
+   Důležité: stejný cílový řetězec v odkazu v reklamě a v konverzní akci (bez mezer).
+
+12) Kontrolní seznam před spuštěním kampaně
+
+   [ ] Cílová URL funguje na mobilu HTTPS, bez nekonečného redirect řetězce
+   [ ] V Business Managerovi je přiřazený platný způsob platby, limit rozpočtu
+   [ ] Pixel (nebo jiná měření) testnuté v Events Manageru
+   [ ] Text reklamy v souladu s pravidly Meta (zdraví, diskriminace, přehnané výsledky)
+   [ ] Ikona/obrázky: máte právo k logu a fotkám — u generovaných AI vizuálů je
+       rozumné zkontrolovat čitelnost textu češtiny/angličtiny
+   [ ] Nabízené služby odpovídají skutečnému obsahu na stavion.cz (žádné sliby nad rámec produktu)
+   [ ] Právní / obchodní: obchodní podmínky a kontakt dostupné z webu pokud kampaně vede na placení
+
+13) Rozpočet — orientační start (nezávazný)
+
+   Testování: 7–14 dní, rozpočet denní spíše nižší, 2–3 sady kreativy (nekombinovat příliš
+   mnoho proměnných najednou). Po stabilním CTR / CPC doladit cílování nebo kopii.
+   Jedna kampaň = jeden jasný cíl (traffic vs. leads).
+
+14) Hook na krátké video / Reels (15 s, outline)
+
+   [0–3 s] Logo + „Stavíte nebo rekonstruujete?“
+   [3–8 s] B-roll styl: dokumenty/tablet/stavba (stock nebo vlastní) + „zakázku máte rozbitou po mailech?“
+   [8–12 s] Text na obrazovce: STAVION = zakázky + dokumenty + tým jedním způsobem
+   [12–15 s] CTA: „Zjistěte více na stavion.cz“ + QR volitelně v detailu prezentace, ne na samotné Stories
+
+15) Díl 3 — struktura Ads Manageru (ABO), pojmenování kampaní a sad
+
+   Kompletní návrh stromu kampaní, šablony názvů STAVION | CÍL | TRH | Q, rozdělení
+   rozpočtu cold/warm a poznámky k frekvenci kreativy:
+   → soubor dil-3-meta-abo-struktura.txt (ve stejné složce)
+
+16) Moderace komentářů pod reklamou
+
+   Krátké copy-paste odpovědi (cena, zkušebka, technika, negativní feedback, spam):
+   → soubor moderace-komentaru.txt (ve stejné složce)
+
+17) Metriky, týdenní reporting, export sloupců z Ads Manageru
+
+   Význam CTR/CPC/frekvence, týdenní checklist, červené vlajky, doporučené sloupce
+   výkazu na úrovni inzerátu, návaznost na GA4 přes UTM:
+   → soubor dil-4-metriky-a-reporting.txt
+   → šablona tabulky: tydenni-report-sablona.tsv (tab-separated — otevře se v Excelu)
+
+18) Vlastní publika, Lookalike, vyloučení, Advantage+ kreativa
+
+   Pixel vs. engagement vs. seznam; nastavení LAL pro ČR; vyloučení existujících
+   zákazníků / týmu; kombinace více textů a formátů obrázků; GDPR u seznamů;
+   checklist před škálováním LAL:
+   → soubor dil-5-publika-lookalike-asset-plus.txt (ve stejné složce)
+
+19) GDPR, lead formulář Meta, interní schválení (vedení)
+
+   Kontrolní body před lead kampaní (zásady na webu, minimalizace polí, souhlas
+   k rozšířené komunikaci, odkaz v Meta), proces práce s downloadovanými leady,
+   jednostránkový šablona briefu pro management — není náhradou právního posouzení:
+   → soubor dil-6-gdpr-a-interni-brief.txt (ve stejné složce)
+
+20) Zamítnutá reklama, odvolání, problémy Business Manageru
+
+   Časté důvody zamítnutí u B2B, postup opravy vs. appeal, šablona rozumného odůvodnění,
+   platební profil, Pixel/doména, omezení účtu, checklist před kontaktem podpory:
+   → soubor dil-7-zamitnuti-a-BM-problemy.txt (ve stejné složce)
+
+21) Obsahový kalendář 4 týdny (organika před platbou)
+
+   Tematické týdny (zakázky → dokumenty → deník → tým/faktury), návrhy postů Po/St/Pá,
+   šablona krátkého copy, kdy spustit první placenou kampaň; tabulková šablona:
+   → soubor dil-8-kalendar-obsahu-4tydny.txt
+   → kalendar-4-tydny-sablona.tsv (rozpis po řádcích do Excelu)
+
+22) Mapa složky — index všech souborů
+
+   Přehled dokumentů, doporučené pořadí čtení pro nového člověka, poznámka k obrázkům
+   (fb-feed / fb-square / fb-stories):
+   → soubor README-marketing-facebook.txt (ve stejné složce)
+
+23) Tón značky a varování (před schválením kreativy)
+
+   B2B/řemeslo, čemu se vyhnout v textu a vizuálu, reference, konzistence s webem:
+   → soubor dil-9-ton-znacky-a-varovani-pro-reklamu.txt (ve stejné složce)
+
+24) Den spuštění — go-live webu + první den placené Meta
+
+   Jedna strana: nejdřív docs/GO-LIVE-CS.md, pak ráno v Ads Manageru, co sledovat prvních
+   hodin, kdy pauznout kampaň:
+   → soubor dil-10-den-spusteni-web-meta.txt (ve stejné složce)
+
+25) Předání externímu marketérovi / agentuře
+
+   Vstupy z repa, role v Business Manageru, rozpočtový strop, co nesdílet (Firebase/Stripe),
+   eskalace (dil-7/dil-9), checklist před náběhem:
+   → soubor dil-11-predani-externimu-marketerovi.txt (ve stejné složce)
+
+26) Čtvrtletní retrospektiva Meta (škálovat / držet / pauza / test)
+
+   Vstupy na schůzku, otázky k rozhodnutí, matice SCALE–MAINTAIN–PAUSE–TEST, krátký zápis;
+   tabulková šablona:
+   → soubor dil-12-ctvrtletni-retrospektiva-meta.txt
+   → ctvrtletni-retro-sablona.tsv
+
+27) Měsíční status na jeden řádek (pulz pro vedení)
+
+   Definice jednoho čísla výsledku měsíc od měsíce, stavy OK / POZOR / STOP, vztah k dil-12:
+   → soubor dil-13-mesicni-status-meta.txt
+   → mesicni-status-sablona.tsv
+
+28) Archiv exportů z Ads Manageru (pojmenování, složky, bez Git)
+
+   Struktura podle měsíců, konvence názvu souboru, log stažených výpisů, retence:
+   → soubor dil-14-archiv-exportu-meta.txt
+   → export-log-sablona.tsv
+
+29) Slovníček zkratek a pojmů Meta (čeština)
+
+   CPM, CPC, CTR, dosah, frekvence, link clicks, Results, CPA/ROAS, úrovně Campaign/Ad set/Ad, Pixel/CAPI:
+   → soubor dil-15-slovnicek-meta-skratek.txt (ve stejné složce)
+
+30) Omezení a režimy účtu (bez zastaralých částek)
+
+   Nový účet a spending limit, learning / learning limited, minimální rozpočty ověřovat v Meta,
+   omezené doručování, Special Ad Categories, odkazy na help:
+   → soubor dil-16-omezeni-a-rezimy-uctu.txt (ve stejné složce)
+
+31) CTA tlačítka (české znění výběru) a soulad s landingem
+
+   Typické štítky Meta (Zjistit více, Další informace, Registrovat se…), kombinace podle cíle
+   kampaně, čemu se vyhnout, soulad s primárním textem:
+   → soubor dil-17-meta-cta-tlacitka-cs.txt (ve stejné složce)
+
+32) První měsíc ostrých reklam — kontrolní list
+
+   Co neřešit příliš brzy (7–14 dní) × kontrola po ~30 dnech — metriky, kreativy, rozpočet, kdy dílčí retro:
+   → soubor dil-18-prvni-mesic-kampane-kontrola.txt (ve stejné složce)
+
+33) Sezóna ve stavbě a řemesle (ČR) — téma kampaně a rozpočet bez tabulek čísel
+
+   Úhel komunikace v průběhu roku, náměty copy, konkurence v aukcích, práce rozpočtu, dil-8 / dil-13:
+   → soubor dil-19-sezona-stavba-remeslo-cz.txt (ve stejné složce)
+
+================================================================================
