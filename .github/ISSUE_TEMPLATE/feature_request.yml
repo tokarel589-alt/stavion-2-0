@@ -1,0 +1,38 @@
+name: Feature request
+description: Navrh nove funkcionality nebo vylepseni
+title: "[FEATURE] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Cil a business hodnota
+      description: Proc to potrebujeme a komu to pomuze
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Rozsah
+      description: Ktere casti systemu se maji menit
+      placeholder: "app/public/functions/shared/docs"
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Akceptacni kriterium
+      description: Jak pozname, ze je hotovo
+    validations:
+      required: true
+
+  - type: textarea
+    id: risks
+    attributes:
+      label: Rizika a zavislosti
+      description: Volitelne
+    validations:
+      required: false
