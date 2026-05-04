@@ -1,0 +1,41 @@
+name: Bug report
+description: Nahlasit chybu, regresi nebo neocekavane chovani
+title: "[BUG] "
+labels:
+  - bug
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Co je spatne
+      description: Popis problemu a dopad na uzivatele/tym
+      placeholder: "Po kliknuti na ... se stane ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Jak chybu reprodukovat
+      description: Kroky 1..N
+      placeholder: |
+        1. Jdi na ...
+        2. Klikni na ...
+        3. Zobraz se ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ocekavane chovani
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logy / screenshoty / odkazy
+      description: Volitelne, ale pomuze
+    validations:
+      required: false

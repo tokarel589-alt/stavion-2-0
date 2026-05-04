@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Stavion release / go-live
+    url: https://github.com/tokarel589-alt/stavion-2-0/tree/main/docs
+    about: Pro release a go-live postupy pouzij dokumentaci v `docs/`.
