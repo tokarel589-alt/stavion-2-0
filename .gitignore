@@ -4,6 +4,8 @@ lib
 .firebase
 .env
 .env.*
+!.env.example
+!.env.*.example
 firebase-debug.log
 
 # Lokální exporty Meta Ads Manageru (Citlivá data účtu — nekomitovat)
